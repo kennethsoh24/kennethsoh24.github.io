@@ -34,7 +34,7 @@
   #scan { position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: .07;
     background: repeating-linear-gradient(0deg, #000 0 1px, transparent 1px 3px); }
   canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; touch-action: none; outline: none; }
-  canvas#static { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; image-rendering: pixelated; opacity: 0; }
+  canvas#static { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; image-rendering: pixelated; opacity: 0; visibility: hidden; }
 
   .mono { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
   button, select { font: inherit; color: inherit; }
@@ -259,11 +259,13 @@
   /* impact: the whole screen inverts for a frame */
   #flash { position: fixed; inset: 0; z-index: 11; pointer-events: none; background: #fff; mix-blend-mode: difference; opacity: 0; }
   #flash.on { animation: inv .16s steps(2) both; }
+  #flash:not(.on) { visibility: hidden; }   /* an idle full-screen blend layer still costs a composite pass every frame */
   @keyframes inv { 0% { opacity: 1; } 100% { opacity: 0; } }
   #lines { position: fixed; inset: -10%; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .12s;
     background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(13,13,13,.55) 0deg .6deg, transparent .6deg 7deg);
     -webkit-mask: radial-gradient(circle at 50% 50%, transparent 0 32%, #000 70%); mask: radial-gradient(circle at 50% 50%, transparent 0 32%, #000 70%); }
   body.lines #lines { opacity: .55; }
+  body:not(.lines) #lines { visibility: hidden; transition: opacity .12s, visibility 0s .12s; }
 
   .modal { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; background: rgba(242,241,237,.75); }
   .modal[hidden] { display: none; }
@@ -1117,7 +1119,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 79</div>
+  <div class="build mono">Build 80</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1347,7 +1349,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=79';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=80';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -2603,9 +2605,14 @@ function out() {
   }
   return sfxBus;
 }
+// noise bursts are generated once per length/shape and reused (an AudioBuffer can be played any number of times)
+const NOISE = new Map();
 function noiseBuf(sec, shape = 2) {
+  const key = sec + '|' + shape;
+  if (NOISE.has(key)) return NOISE.get(key);
   const a = ac(), b = a.createBuffer(1, a.sampleRate * sec, a.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, shape);
+  NOISE.set(key, b);
   return b;
 }
 // rain ambience under the Cinema music
@@ -2948,6 +2955,7 @@ const hitStop = ms => { frozenUntil = Math.max(frozenUntil, performance.now() + 
 function screenFlash() {
   const f = $('flash');
   f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+  f.onanimationend = () => f.classList.remove('on');
 }
 const speedLines = on => document.body.classList.toggle('lines', on);
 
@@ -4046,7 +4054,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=79', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=80', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -4157,13 +4165,13 @@ document.querySelectorAll('#tLevel button').forEach(b => b.onclick = () => { set
 const staticCv = $('static'), sctx = staticCv.getContext('2d');
 function tvStatic(ms = 320) {
   const img = sctx.createImageData(160, 90), end = performance.now() + ms;
-  staticCv.style.opacity = 1;
+  staticCv.style.opacity = 1; staticCv.style.visibility = 'visible';
   (function tick() {
     for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255 | 0; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
     sctx.putImageData(img, 0, 0);
     const left = end - performance.now();
-    staticCv.style.opacity = Math.min(1, left / ms * 1.4);
-    if (left > 0) requestAnimationFrame(tick); else staticCv.style.opacity = 0;
+    staticCv.style.opacity = Math.min(1, left / ms * 1.4); staticCv.style.visibility = 'visible';
+    if (left > 0) requestAnimationFrame(tick); else { staticCv.style.opacity = 0; staticCv.style.visibility = 'hidden'; }
   })();
   if (soundOn) try { const a = ac(), b = a.createBuffer(1, a.sampleRate * ms / 1000, a.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * .08 * (1 - i / d.length);
@@ -5583,7 +5591,7 @@ applyLang();
 // each time a step up proves too much (no see-sawing between sizes)
 function adaptResolution(ms) {
   const target = Q.fps ? 1000 / Q.fps : 16.7;
-  ftAvg += (Math.min(ms, 100) - ftAvg) * .05;
+  ftAvg += (Math.min(ms, 100) - ftAvg) * .08;
   if (!Q.auto || performance.now() < ftCheck) return;
   let next = dprNow;
   if (ftAvg > target * (Q.fps ? 1.06 : 1.15) && dprNow > DPR_MIN) next = Math.max(DPR_MIN, dprNow - .15);   // locked: react once ~1 frame in 4 misses its slot
@@ -5592,7 +5600,7 @@ function adaptResolution(ms) {
     const down = next < dprNow;
     if (down && performance.now() < ftCheck + 4000) upWait = Math.min(60000, upWait * 2);   // the last step up was too much
     dprNow = next; renderer.setPixelRatio(dprNow); resize(); ftAvg = target;
-    ftCheck = performance.now() + (down ? 2500 : upWait);
+    ftCheck = performance.now() + (down ? 1200 : upWait);
   }
 }
 // GPU bench: times the real frame on this device, then again with each part switched off, so the cost of
