@@ -1152,7 +1152,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 89</div>
+  <div class="build mono">Build 90</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1383,7 +1383,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '89';
+  var BUILD = window.CF_BUILD = '90';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1396,7 +1396,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=89';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=90';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -2925,6 +2925,7 @@ function shockwave(pos, color, size = 2.4) {
 }
 function clank() {
   if (!soundOn) return;
+  const now = performance.now(); if (now - (clank.last || 0) < 80) return; clank.last = now;   // Gear Up: 64 clanks in 1.5 s → one every 80 ms sounds the same
   try {
     const a = ac(), t = a.currentTime;
     // soft: a struck metal plate (inharmonic sine partials, long ring); punchy: square-wave clank
@@ -4119,7 +4120,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=89', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=90', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -4210,17 +4211,14 @@ function setCameraForSide(side, animate = true) {
   const elev = ABYSS() ? (asp < 1 ? ELEV_P : .5) : asp < 1 ? 1.0 : .87;   // Monolith sits lower, so the towers rise behind the board
   if (asp < 1) { const fit = fitPortrait(elev, dist); dist = fit.dist; BOARD_SY = fit.sy; resize(); }
   const target = new V3(0, Math.sin(elev) * dist, Math.cos(elev) * dist * (flipped ? -1 : 1));
-  const yaw0 = worldYaw, yaw1 = flipped ? PI : 0;
-  if (!animate) { camera.position.copy(target); setWorldYaw(yaw1); return; }
+  if (!animate) { camera.position.copy(target); return; }
   const from = camera.position.clone();
   const a0 = Math.atan2(from.x, from.z), a1 = Math.atan2(target.x, target.z);
   const r0 = Math.hypot(from.x, from.z), r1 = Math.hypot(target.x, target.z);
   const da = angleTo(a0, a1);
-  let dy = angleTo(yaw0, yaw1); if (Math.abs(Math.abs(dy) - PI) < .01 && da) dy = Math.sign(da) * Math.abs(dy);   // turn with the camera
   return tween(1.1, k => {
     const e = easeIO(k), a = a0 + da * e, r = r0 + (r1 - r0) * e;
     camera.position.set(Math.sin(a) * r, from.y + (target.y - from.y) * e, Math.cos(a) * r);
-    if (dy) setWorldYaw(yaw0 + dy * e);
   });
 }
 
@@ -5183,6 +5181,14 @@ const ABYSS = () => GFX.startsWith('monolith');
 // world yaw: the backdrop and the key lights turn with the player's side, so the light source is always
 // ahead of the camera (playing Black used to put the lit opening behind the viewer and leave the board flat)
 let worldYaw = 0; const LIGHT_BASE = new Map();
+// the backdrop follows the camera round the board: the lit opening stays ahead of the viewer, a little to one
+// side so the pieces get a raking side light — from White's side, Black's side, or any angle the player drags to
+const SIDE_YAW = +(new URLSearchParams(location.search).get('yaw') ?? .15);
+function followYaw() {
+  if (galleryOn) return;
+  const target = Math.atan2(camera.position.x, camera.position.z) + SIDE_YAW, d = angleTo(worldYaw, target);
+  if (Math.abs(d) > .002) setWorldYaw(worldYaw + d * (Math.abs(d) > 1 ? .12 : .25));
+}
 function setWorldYaw(a) {
   worldYaw = a; abyss.rotation.y = a;
   const c = Math.cos(a), s = Math.sin(a), rot = (v, b) => v.set(b.x * c + b.z * s, b.y, -b.x * s + b.z * c);
@@ -5869,9 +5875,9 @@ function frame(ts = performance.now()) {
   }
   const time = clock.getElapsedTime();
   const list = galleryOn ? [gRig, gVictim].filter(Boolean) : allRigs();
-  let morphing = false, mechIdle = false;
+  let morphing = 0, mechIdle = false;
   for (const r of list) {
-    if (r._lastT !== r.t || r.fade < 1) morphing = true; else if (r.t > 0) mechIdle = true;
+    if (r._lastT !== r.t || r.fade < 1) morphing++; else if (r.t > 0) mechIdle = true;
     if (r.t > 0 || r._lastT !== r.t || r.fade < 1) {
       r.apply();
       r.idle?.(time);
@@ -5898,6 +5904,7 @@ function frame(ts = performance.now()) {
   placeTag();
   if (inkPass) inkPass.uniforms.uTime.value = Math.floor(time * 8) / 8;
   updateCamera(dt);
+  followYaw();
   for (const d of moveDots) {
     const k = .85 + Math.sin(time * 4 + d.userData.pulse) * .12;
     d.scale.setScalar(k);
@@ -5914,8 +5921,9 @@ function frame(ts = performance.now()) {
     else if (mechIdle && (frame.shTick = (frame.shTick || 0) + 1) % 6 === 0) frame.shHold = Math.max(frame.shHold || 0, 1);   // idle mechs only sway: 5 Hz is plenty
     frame.sig = sig;
     renderer.shadowMap.autoUpdate = false;
-    frame.shOdd = !frame.shOdd;   // phones: while pieces move, the shadow refreshes every other frame (15 Hz) — half the cost, no visible lag
-    renderer.shadowMap.needsUpdate = (frame.shHold = (frame.shHold || 0) - 1) >= 0 && (!isMobile || frame.shOdd || frame.shHold < 1);
+    const every = isMobile ? (morphing > 8 ? 3 : 2) : 1;   // a whole army transforming: shadows at 10 Hz on phones
+    frame.shN = ((frame.shN || 0) + 1) % every;
+    renderer.shadowMap.needsUpdate = (frame.shHold = (frame.shHold || 0) - 1) >= 0 && (frame.shN === 0 || frame.shHold < 1);
   }
   // the title menu is opaque and covers the whole canvas: don't draw a 3D frame nobody can see
   const covered = !titleEl.classList.contains('hide');
