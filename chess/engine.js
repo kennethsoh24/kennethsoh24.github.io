@@ -253,6 +253,11 @@ function quiesce(state, alpha, beta, depth) {
   return alpha;
 }
 
+// every legal move with its score for the side to move (best first) — the advisor compares the player's choice with these
+export function scoreMoves(state, depth = 2) {
+  return order(legalMoves(state)).map(m => ({ m, v: -negamax(makeMove(state, m), depth - 1, -Infinity, Infinity, 1) })).sort((a, b) => b.v - a.v);
+}
+
 export function bestMove(state, depth = 2, slack = 5) {
   const moves = order(legalMoves(state));
   if (!moves.length) return null;
