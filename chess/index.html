@@ -306,7 +306,7 @@
 
   @media (max-width: 760px) {
     #grid { background-size: 100% 25vh, 25vw 100%; }
-    #title { grid-template-columns: 1fr; grid-template-rows: 34vh 1fr; }
+    #title { grid-template-columns: 1fr; grid-template-rows: minmax(110px, 1fr) minmax(0, max-content); }   /* the menu takes what it needs; the key art fills the rest */
     #title .right { grid-row: 1; padding: 12px 14px 0; grid-template-rows: 1fr; }
     #title .right .credits, #title .right .meta { display: none; }
     #title .left { grid-row: 2; border-right: 0; padding: 14px 16px 16px; gap: 12px; }
@@ -1045,14 +1045,21 @@
   body.monolith #pressBtn { background: rgba(238,242,246,.94); color: #07080a; border-color: transparent; box-shadow: 0 0 30px rgba(220,232,255,.45); }
   body.monolith .tapsound { background: #e9edf2; color: #07080a; }
   @media (max-width: 760px) {
-    body.monolith #title { grid-template-rows: 40vh 1fr; }
-    body.monolith .screen { background-position: 70% 40%; }
+    body.monolith #title { grid-template-rows: minmax(110px, 1fr) minmax(0, max-content); }
+    body.monolith .screen { background-position: 70% 66%; }   /* keep the line-up of mechs in view when the art is short */
     body.monolith .screen::after { background: linear-gradient(0deg, rgba(7,8,10,1) 0%, rgba(7,8,10,.55) 45%, rgba(7,8,10,0) 75%); }
     body.monolith #panel { border-top: 1px solid var(--edge); }
     body.monolith .screen .tc { display: none; }
-    #title .left { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: none; touch-action: pan-y; padding-bottom: 44px; }   /* none: no Android stretch-and-spring-back; room above the ticker */
+    #title .left { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: none; touch-action: pan-y; padding-bottom: 34px; }   /* none: no Android stretch-and-spring-back; room above the ticker */
     #title { overflow: hidden; touch-action: pan-y; }
-    body.monolith .mi { padding: 6px 4px 5px; } body.monolith .mi .t { font-size: 25px; } body.monolith #title .foot { gap: 7px; } body.monolith .opts .btn { padding: 5px 9px; }
+    body.monolith .mi { padding: 6px 4px 5px; } body.monolith .mi .t { font-size: 25px; } body.monolith #title .foot { gap: 7px; } body.monolith .opts .btn { padding: 5px 7px; } body.monolith #title .opts { gap: 8px; }
+  }
+  /* short phone screens: tighter menu so it fits without scrolling */
+  @media (max-width: 760px) and (max-height: 720px) {
+    .wordmark { font-size: 58px; }
+    body.monolith .mi { padding: 3px 4px 2px; } body.monolith .mi .t { font-size: 21px; }
+    #title .left { gap: 8px; padding-top: 8px; }
+    body.monolith #title .foot { gap: 5px; }
   }
 
   /* hint button on the right edge, the hint bubble, and the tutorial card */
@@ -1128,7 +1135,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 83</div>
+  <div class="build mono">Build 84</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1359,7 +1366,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=83';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=84';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4065,7 +4072,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=83', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=84', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
