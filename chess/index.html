@@ -1152,7 +1152,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 92</div>
+  <div class="build mono">Build 93</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1383,7 +1383,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '92';
+  var BUILD = window.CF_BUILD = '93';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1396,7 +1396,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=92';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=93';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -1827,7 +1827,7 @@ class Rig {
           if (!mech.root.parent) mesh.add(mech.root);
           mesh.updateMatrixWorld(true); mesh.bind(mech.skeleton);
         }
-        if ((!isMobile || which === 'chess' || ANIME()) && !(MIRROR() && this.team === 'w') && OUTLINES()) {   // Chrome / Metal: White pieces have no ink outline
+        if ((!isMobile || which === 'chess' || ANIME()) && !GFX.startsWith('monolith') && OUTLINES()) {   // Monolith looks: no ink outline, like a real set   // Chrome / Metal: White pieces have no ink outline
           const th = FINE() ? (which === 'chess' ? .0065 : .004) : ANIME() ? (which === 'chess' ? .016 : .011) : HIGH() ? (which === 'chess' ? .007 : .0045) : (which === 'chess' ? .012 : .007);
           const ol = mech ? new THREE.SkinnedMesh(pt.geo, transformOutlineMat(U, th)) : new THREE.Mesh(pt.geo, transformOutlineMat(U, th));
           if (mech) { ol.bind(mech.skeleton, mesh.bindMatrix); ol.frustumCulled = false; }
@@ -2319,7 +2319,8 @@ function transformMat(pt, U) {
           if ( !red ) {
             vec3 body = uInvert > 0.5 ? ` + (GFX.startsWith('monolith') ? `( uAccent.b > uAccent.r ? vec3( 0.93 - 0.32 * smoothstep( 0.0, 0.5, L ) ) : vec3( mix( 1.0 - L * 0.8, ( 1.0 - L ) * 0.38, smoothstep( 0.35, 0.6, L ) ) ) ) /* White: clean white; Black (from a white-painted model): stays black */` : `vec3( mix( 1.0 - L * 0.8, ( 1.0 - L ) * 0.38, smoothstep( 0.35, 0.6, L ) ) )`) + ` : vec3( L * 0.9 );
             vec3 trim = ` + (CHROME() ? `( uAccent.b > uAccent.r ? vec3( 0.55, 0.74, 1.0 ) : vec3( 1.0, 0.8, 0.36 ) ) * mix( 0.8, 1.1, mx );   // chrome trim tint` : `uAccent * clamp( 0.3 + mx * 1.05, 0.0, 1.25 );`) + `
-            o = mix( body, trim, w ); tfAcc = w;
+            ` + (CHROME() ? `if ( uAccent.r > uAccent.b ) body = vec3( 0.03 );   // Chrome Black: deep piano black under the gold
+            ` : '') + `o = mix( body, trim, w ); tfAcc = w;
           }` + (METAL() ? `
           if ( !red ) { o = uAccent.b > uAccent.r ? vec3( 0.8 ) : vec3( 0.045 ); tfAcc = 0.0; }` : '') + `
           diffuseColor.rgb *= pow( o, vec3( 2.2 ) );
@@ -2327,15 +2328,15 @@ function transformMat(pt, U) {
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>' + (METAL() ? `
         metalnessFactor = uAccent.b > uAccent.r ? 0.25 : 0.55; roughnessFactor = uAccent.b > uAccent.r ? 0.28 : 0.18;   // white stays white, black stays black, both polished` : '') + (CHROME() ? `
         metalnessFactor = mix( metalnessFactor * 0.15, 1.0, tfAcc );
-        roughnessFactor = mix( max( roughnessFactor, 0.72 ), 0.07, tfAcc );` : ''))
+        roughnessFactor = mix( uAccent.r > uAccent.b ? 0.14 : 0.3, 0.07, tfAcc );   // Black: piano-black lacquer; White: pearl lacquer` : ''))
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         vec3 tfHot = pow( mix( uAccent, vec3( 1.0 ), 0.35 ), vec3( 2.2 ) );
         {
           float pr = 1.0 - max( dot( normalize( vViewPosition ), normal ), 0.0 );
           float pDark = 1.0 - smoothstep( 0.02, 0.25, dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) );   // 1 on black armour
           totalEmissiveRadiance += diffuseColor.rgb * uLift * ( 0.55 + 0.45 * max( normal.y, 0.0 ) ) * mix( 0.4, 1.0, pDark )   // soft fill from above (less on white: no blow-out in close-ups)
-            + vec3( 0.13, 0.14, 0.16 ) * uLift * pDark * ( 0.5 + 0.5 * max( normal.y, 0.0 ) )   // black reads as deep graphite, not void
-            + vec3( 0.5, 0.54, 0.62 ) * uLift * pDark * pow( max( normal.y, 0.0 ), 6.0 )            // a glossy sheen on top surfaces
+            + vec3( 0.13, 0.14, 0.16 ) * uLift * pDark * ( 0.5 + 0.5 * max( normal.y, 0.0 ) ) * ` + (CHROME() ? '0.2' : '1.0') + `   // black reads as deep graphite (Chrome: true piano black, its gloss shapes it)
+            + vec3( 0.5, 0.54, 0.62 ) * uLift * pDark * pow( max( normal.y, 0.0 ), 6.0 ) * ` + (CHROME() ? '0.35' : '1.0') + `            // a glossy sheen on top surfaces
             + vec3( 0.75, 0.82, 0.95 ) * uLift * ( 0.5 + 2.2 * pDark ) * smoothstep( 0.35, 0.95, pr );   // cold rim, strongest on black
         }
         totalEmissiveRadiance += tfHot * ( tfEdge * 4.0 + tfSeam * 2.2 );` + (GLOW() ? `
@@ -3069,6 +3070,20 @@ function screenFlash() {
   f.onanimationend = () => f.classList.remove('on');
 }
 const speedLines = on => document.body.classList.toggle('lines', on);
+// the radial speed lines are drawn once into a bitmap: a live conic gradient under a radial mask was recomputed by
+// the compositor on every frame they showed (every attack), at the phone's full resolution
+{
+  const S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  const cx = S / 2;
+  for (let a = 0; a < 360; a += 7) {
+    const r0 = a * PI / 180, r1 = (a + .6) * PI / 180;
+    g.beginPath(); g.moveTo(cx, cx); g.arc(cx, cx, S, r0, r1); g.closePath(); g.fillStyle = 'rgba(13,13,13,.55)'; g.fill();
+  }
+  g.globalCompositeOperation = 'destination-in';
+  const m = g.createRadialGradient(cx, cx, 0, cx, cx, cx * 1.06); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.32 / .7 * .5, 'rgba(0,0,0,0)'); m.addColorStop(1, 'rgba(0,0,0,1)');
+  g.fillStyle = m; g.fillRect(0, 0, S, S);
+  const el = $('lines'); el.style.background = `url(${c.toDataURL()}) center / cover no-repeat`; el.style.webkitMask = el.style.mask = 'none';
+}
 
 let camSaved = null;
 function camFocus(point, dist = 6.2, dur = .45) {
@@ -4165,7 +4180,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=92', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=93', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
