@@ -1140,6 +1140,13 @@
   #tutCard .th { display: flex; justify-content: space-between; align-items: center; color: var(--grey); margin-bottom: 6px; }
   #tutCard .tx { all: unset; cursor: pointer; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--ink); padding: 4px 2px; }
   #tutCard .tmove { font-weight: 900; font-stretch: 62%; font-size: 40px; line-height: .9; text-transform: none; }
+  #tapCue { position: fixed; left: 0; top: 0; z-index: 8; pointer-events: none; width: 0; height: 0; transition: opacity .2s; }
+  #tapCue[hidden] { display: none; }
+  #tapCue .rip { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #f2c14e; box-shadow: 0 0 14px rgba(242,193,78,.7); animation: tapRip 1.3s ease-out infinite; }
+  #tapCue .rip.r2 { animation-delay: .35s; }
+  #tapCue .fg { position: absolute; left: -6px; top: 2px; font-size: 30px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.8)); animation: tapFg 1.3s ease-in-out infinite; }
+  @keyframes tapRip { 0% { transform: scale(.35); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+  @keyframes tapFg { 0%, 100% { transform: translate(6px, 14px); } 40% { transform: translate(0, 0) scale(.92); } 55% { transform: translate(0, 0) scale(.92); } }
   #tutCard .tmrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   #tutCard .tdiag { display: flex; align-items: center; gap: 10px; flex: none; }
   #tutCard .tdiag svg { display: block; flex: none; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
@@ -1199,7 +1206,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 103</div>
+  <div class="build mono">Build 104</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1438,7 +1445,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '103';
+  var BUILD = window.CF_BUILD = '104';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1451,7 +1458,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=103';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=104';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4339,7 +4346,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=103', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=104', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -4733,13 +4740,13 @@ addEventListener('keydown', e => {
    ================================================================ */
 const LESSONS = [
   { id: 'basics', name: 'How to play', zh: '基本玩法', ja: "遊び方", steps: [
-    { say: 'Tap one of your pieces. Glowing dots show every square it can reach; a glowing ring marks a capture.', zh: '撳你嘅棋，發光圓點係可以行嘅格，光環係可以食嘅棋。' , ja: "自分の駒をタップ。光る点は移動できるマス、光る輪は取れる駒です。" },
-    { say: 'Tap a glowing square to move there. Each move transforms the piece into its mech and back.', zh: '撳發光嘅格就行過去，每行一步棋都會變身。' , ja: "光るマスをタップして移動。動くたびに駒がメカに変形して戻ります。" },
-    { say: 'Moving onto an enemy piece starts a battle — every piece has its own attack.', zh: '行去對方棋子嘅格就會開打，每隻棋有自己嘅攻擊。' , ja: "敵の駒に動くとバトル開始。駒ごとに専用の攻撃があります。" },
-    { say: 'Not sure what to play? Tap HINT on the right for the best move and why.', zh: '唔知點行？撳右邊 HINT，會話你下一步同原因。', point: '#hintBtn' , ja: "迷ったら右の HINT をタップ。最善手とその理由が表示されます。" },
-    { say: 'GEAR UP turns your whole army into mechs at once.', zh: 'GEAR UP 一次過將全軍變做機械人。', point: '#fab' , ja: "GEAR UP で全軍を一気にメカへ変形。" },
-    { say: 'Mono / Glow / Chrome / Metal change the finish any time. Config holds AI level and graphics quality.', zh: 'Mono / Glow / Chrome / Metal 隨時換顏色，Config 入面調 AI 同畫質。', point: '#styles' , ja: "Mono / Glow / Chrome / Metal でいつでも外観を変更。設定で AI の強さと画質を調整。" },
-    { say: 'CAST opens the gallery: every piece, its attack demo and the sketch it was born from.', zh: 'CAST 打開角色畫廊：睇每隻棋、攻擊示範同原稿。', point: '#bGallery' , ja: "CAST でギャラリーへ：全キャラ、攻撃デモ、そして元になった原画。" },
+    { cue: 'g1', show: 'g1', say: 'Tap one of your pieces. Glowing dots show every square it can reach; a glowing ring marks a capture.', zh: '撳你嘅棋，發光圓點係可以行嘅格，光環係可以食嘅棋。', ja: '自分の駒をタップ。光る点は移動できるマス、光る輪は取れる駒。' },
+    { cueBefore: 'f3', san: 'Nf3', say: 'Tap a glowing square to move there. Each move transforms the piece into its mech and back.', zh: '撳發光嘅格就行過去，每行一步棋都會變身。', ja: '光るマスをタップして移動。動くたびに駒がメカに変形して戻る。' },
+    { fen: 'rnbqkbnr/pppp1ppp/8/4p3/8/5N2/PPPPPPPP/RNBQKB1R w KQkq', cueBefore: 'e5', san: 'Nxe5', battle: 'full', say: 'Moving onto an enemy piece starts a battle — every piece has its own attack.', zh: '行去對方棋子嘅格就會開打，每隻棋有自己嘅攻擊。', ja: '敵の駒に動くとバトル開始。駒ごとに専用の攻撃があります。' },
+    { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq', cue: '#hintBtn', demo: 'hint', say: 'Not sure what to play? Tap HINT on the right: a glowing arrow shows the best move, with the reason.', zh: '唔知點行？撳右邊「提示」：發光箭嘴會指出最好嗰步，仲會講原因。', point: '#hintBtn', ja: '迷ったら右の HINT をタップ。光る矢印が最善手を示し、理由も表示。' },
+    { cue: '#fab', demo: 'gear', say: 'GEAR UP turns your whole army into mechs at once — tap it again to stand down.', zh: 'GEAR UP 一次過將全軍變做機械人，再撳一次就變返棋子。', point: '#fab', ja: 'GEAR UP で全軍を一気にメカへ。もう一度押すと元に戻る。' },
+    { cue: '#styles', say: 'Mono / Glow / Chrome / Metal change the finish any time. Config holds AI level and graphics quality.', zh: '黑白／發光／鏡面／金屬隨時換外觀，設定入面調 AI 同畫質。', point: '#styles', ja: 'モノ／グロウ／クローム／メタルでいつでも仕上げを変更。設定で AI と画質を調整。' },
+    { cue: '#bGallery', say: 'CAST opens the gallery: every piece, its attack demo and the sketch it was born from.', zh: '「角色」打開角色畫廊：睇每隻棋、攻擊示範同原稿。', point: '#bGallery', ja: 'キャストでギャラリーへ：全キャラ、攻撃デモ、元になった原画。' },
   ] },
   // ---------- the pieces: how each one moves, how to use it, and a model example (custom positions) ----------
   { id: 'pawn', name: '♙ Pawn', zh: '♙ 兵', ja: '♙ ポーン', steps: [
@@ -4855,6 +4862,22 @@ function startLesson(i) {
   if (document.body.classList.contains('intro') || settings.mode !== 'tutor') startGame('tutor');
   whenIdle(() => { jumpTo(0); renderStep(); });
 }
+// the tap cue: an animated finger and ripple on a board square ('e5') or a button ('#fab'), following it as the camera moves
+const tapCueEl = document.createElement('div'); tapCueEl.id = 'tapCue'; tapCueEl.hidden = true;
+tapCueEl.innerHTML = '<span class="rip"></span><span class="rip r2"></span><span class="fg">👆</span>'; document.body.appendChild(tapCueEl);
+let cueTarget = null;
+function tapCue(target) {
+  cueTarget = target || null; tapCueEl.hidden = !cueTarget;
+  if (!cueTarget) return;
+  (function follow() {
+    if (cueTarget !== target) return;
+    let x, y;
+    if (target[0] === '#') { const el = $(target.slice(1)); if (!el || el.hidden) { tapCueEl.style.opacity = 0; requestAnimationFrame(follow); return; } const r = el.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; }
+    else [x, y] = (() => { const v = sqPos(E.FILES.indexOf(target[0]) + 8 * (+target[1] - 1)).setY(.1).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; })();
+    tapCueEl.style.opacity = 1; tapCueEl.style.transform = `translate(${x}px, ${y}px)`;
+    requestAnimationFrame(follow);
+  })();
+}
 // a lesson step may set up its own position (FEN) before its move
 function fenState(f) {
   const [pos, t = 'w', c = '-', ep = '-'] = f.split(' '), b = new Array(64).fill(null); let r = 7, fi = 0;
@@ -4909,7 +4932,13 @@ function renderStep() {
   $('tutNext').onclick = nextStep;
   document.querySelectorAll('.tut-pulse').forEach(e => e.classList.remove('tut-pulse'));
   if (st.point && $(st.point.slice(1))) $(st.point.slice(1)).classList.add('tut-pulse');
-  if (st.show) { const sq = E.FILES.indexOf(st.show[0]) + 8 * (+st.show[1] - 1); deselect(); select(sq); }   // glowing dots: every square that piece can reach
+  tapCue(st.cue);
+  if (st.demo !== 'hint') clearHint();
+  const sqOf = n => E.FILES.indexOf(n[0]) + 8 * (+n[1] - 1);
+  if (st.show) { deselect(); const k0 = tut.k; setTimeout(() => { if (tut && tut.k === k0) { deselect(); select(sqOf(st.show)); thud(); } }, st.cue ? 900 : 0); }   // glowing dots: every square that piece can reach
+  if (geared && st.demo !== 'gear' && !busy) gearUp();   // a demo army goes back to chess pieces after its step
+  if (st.demo === 'hint') { const k0 = tut.k; setTimeout(() => { if (tut && tut.k === k0 && !busy) hintBtn.onclick(); }, 1100); }
+  if (st.demo === 'gear') { const k0 = tut.k; setTimeout(() => { if (tut && tut.k === k0 && !busy && !geared) gearUp(); }, 1100); }
 }
 async function nextStep() {
   if (busy) return;
@@ -4929,14 +4958,21 @@ async function nextStep() {
   if (st.san) {
     const m = E.legalMoves(state).find(m => E.toSAN(state, m).replace(/[+#]/g, '') === st.san);
     tutCard.classList.add('wait');
+    clearHint();
+    if (st.cueBefore) {   // the finger taps the piece, then its target square, then the move plays
+      tapCue(E.sqName(m.from)); await new Promise(r => setTimeout(r, 800)); select(m.from); thud();
+      tapCue(st.cueBefore); await new Promise(r => setTimeout(r, 1000)); tapCue(null);
+    }
+    if (st.battle) settings.battle = st.battle;
     await play(m);
+    if (st.battle) settings.battle = 'quick';
     await new Promise(r => whenIdle(r));
     tutCard.classList.remove('wait');
   }
   tut.k++; renderStep();
 }
 function closeTutorial(silent) {
-  tutCard.hidden = true;
+  tutCard.hidden = true; tapCue(null); clearHint();
   document.querySelectorAll('.tut-pulse').forEach(e => e.classList.remove('tut-pulse'));
   if (!tut) return;
   settings.tmode = tut.saved.tmode; settings.battle = tut.saved.battle;
@@ -5004,7 +5040,7 @@ hintBtn.onclick = async () => {
   hintBox.hidden = false;
 };
 setInterval(() => {
-  const show = !document.body.classList.contains('intro') && !galleryOn && ['ai-w', 'ai-b', 'pvp'].includes(settings.mode) && !gameOver && isHuman(state.turn) && !busy;
+  const show = !document.body.classList.contains('intro') && !galleryOn && ['ai-w', 'ai-b', 'pvp', 'tutor'].includes(settings.mode) && !gameOver && isHuman(state.turn) && !busy;
   hintBtn.hidden = !show || !hintOn;
   if (!show || selected < 0) clearHint();
 }, 250);
