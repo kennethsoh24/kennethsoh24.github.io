@@ -1152,7 +1152,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 90</div>
+  <div class="build mono">Build 91</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1383,7 +1383,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '90';
+  var BUILD = window.CF_BUILD = '91';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1396,7 +1396,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=90';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=91';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -2303,20 +2303,24 @@ function transformMat(pt, U) {
       .replace('#include <map_fragment>', `
         float tfAcc = 0.0;
         #ifdef USE_MAP
-          vec4 texel = texture2D( map, vMapUv );
+          vec4 texel = texture2D( map, vMapUv, -0.6 );   // a touch sharper: distant trim stays crisp instead of blurring into the body
           vec3 s = pow( max( texel.rgb, vec3( 0.0 ) ), vec3( 1.0 / 2.2 ) );
           float mx = max( s.r, max( s.g, s.b ) ), mn = min( s.r, min( s.g, s.b ) );
           float sat = mx > 0.02 ? ( mx - mn ) / mx : 0.0;
           float L = dot( s, vec3( 0.299, 0.587, 0.114 ) );
           bool red  = s.r > s.g * 1.7 && s.r > s.b * 1.7 && sat > 0.45;
-          bool blue = s.b > s.r * 1.2 && s.b >= s.g * 0.95 && sat > 0.28 && mx > 0.12;
-          bool gold = s.r > s.b * 1.35 && s.g > s.b * 1.1 && !red && sat > 0.28 && mx > 0.18;
+          bool blue = s.b > s.r * 1.2 && s.b >= s.g * 0.95;
+          bool gold = s.r > s.b * 1.35 && s.g > s.b * 1.1 && !red;
+          // trim weight, soft-edged: bright, saturated blue or gold only. Dark bluish crack lines and the brown
+          // shading round the trim used to pass a hard threshold and got painted (and glowed) past the trim's edge
+          float w = blue ? smoothstep( 0.15, 0.28, mx ) * smoothstep( 0.36, 0.52, sat ) : gold ? smoothstep( 0.22, 0.36, mx ) * smoothstep( 0.38, 0.55, sat ) : 0.0;
           vec3 o = s;
-          if ( blue || gold ) { o = uAccent * clamp( 0.3 + mx * 1.05, 0.0, 1.25 ); tfAcc = smoothstep( 0.28, 0.5, sat ); }
-          else if ( !red && uInvert > 0.5 ) o = ` + (GFX.startsWith('monolith') ? `( uAccent.b > uAccent.r ? vec3( 0.93 - 0.32 * smoothstep( 0.0, 0.5, L ) ) : vec3( mix( 1.0 - L * 0.8, ( 1.0 - L ) * 0.38, smoothstep( 0.35, 0.6, L ) ) ) ) /* White: clean white; Black (from a white-painted model): stays black */` : `vec3( mix( 1.0 - L * 0.8, ( 1.0 - L ) * 0.38, smoothstep( 0.35, 0.6, L ) ) )`) + `;
-          else if ( !red ) o = vec3( L * 0.9 );` + (METAL() ? `
-          if ( !red ) { o = uAccent.b > uAccent.r ? vec3( 0.8 ) : vec3( 0.045 ); tfAcc = 0.0; }` : '') + (CHROME() ? `
-          if ( blue || gold ) o = ( uAccent.b > uAccent.r ? vec3( 0.55, 0.74, 1.0 ) : vec3( 1.0, 0.8, 0.36 ) ) * mix( 0.8, 1.1, mx );   // chrome trim tint` : '') + `
+          if ( !red ) {
+            vec3 body = uInvert > 0.5 ? ` + (GFX.startsWith('monolith') ? `( uAccent.b > uAccent.r ? vec3( 0.93 - 0.32 * smoothstep( 0.0, 0.5, L ) ) : vec3( mix( 1.0 - L * 0.8, ( 1.0 - L ) * 0.38, smoothstep( 0.35, 0.6, L ) ) ) ) /* White: clean white; Black (from a white-painted model): stays black */` : `vec3( mix( 1.0 - L * 0.8, ( 1.0 - L ) * 0.38, smoothstep( 0.35, 0.6, L ) ) )`) + ` : vec3( L * 0.9 );
+            vec3 trim = ` + (CHROME() ? `( uAccent.b > uAccent.r ? vec3( 0.55, 0.74, 1.0 ) : vec3( 1.0, 0.8, 0.36 ) ) * mix( 0.8, 1.1, mx );   // chrome trim tint` : `uAccent * clamp( 0.3 + mx * 1.05, 0.0, 1.25 );`) + `
+            o = mix( body, trim, w ); tfAcc = w;
+          }` + (METAL() ? `
+          if ( !red ) { o = uAccent.b > uAccent.r ? vec3( 0.8 ) : vec3( 0.045 ); tfAcc = 0.0; }` : '') + `
           diffuseColor.rgb *= pow( o, vec3( 2.2 ) );
         #endif`)
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>' + (METAL() ? `
@@ -4120,7 +4124,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=90', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=91', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -4629,7 +4633,7 @@ function setGfx(v) {
   try { localStorage.setItem(GFX_KEY, GFX); } catch (er) { /* storage blocked */ }
   applyGfx(true);
 }
-document.querySelectorAll('#styles [data-gfx], .finish [data-gfx], #gSkin [data-gfx]').forEach(b => b.onclick = () => { if (gAnimating) return; if (!b.closest('.finish')) tvStatic(160); setGfx(b.dataset.gfx); });
+document.querySelectorAll('#styles [data-gfx], .finish [data-gfx], #gSkin [data-gfx]').forEach(b => b.onclick = async () => { if (gAnimating) await galleryFastForward(); if (!b.closest('.finish')) tvStatic(160); setGfx(b.dataset.gfx); });
 // title: the preview card shows what a finish looks like (the 3D scene is hidden behind the menu)
 var FIN_NAME = { monolith: 'Mono', monolithglow: 'Glow', monolithchrome: 'Chrome', monolithmetal: 'Metal' };
 function finPreview(g) {
@@ -5488,11 +5492,28 @@ const CHARS = [
   { type: 'R', name: 'Rook', zh: '06', note: 'extra · tower on spider legs, the sketch-sheet cannon', noteZh: '追加角色 · 蜘蛛腳塔，原稿上嘅大炮', noteJa: '追加キャラ · 蜘蛛脚の塔、原画の大砲' },
 ];
 let galleryOn = false, gIdx = 0, gTeam = 'b', gRig = null, gSaved = null, gAnimating = false, gVictim = null;
+// a tap during a gallery animation takes effect at once: the running animation is run to its end in a few
+// milliseconds (stage hidden, sound off), then the new action starts
+let gFF = null, gIntroT = 0;
+function galleryFastForward() {
+  if (!gAnimating) return Promise.resolve();
+  if (gFF) return gFF;
+  const snd = soundOn; soundOn = false; galleryStage.visible = false; fxGroup.visible = false; frozenUntil = 0;
+  gFF = (async () => {
+    for (let i = 0; i < 600 && gAnimating; i++) {
+      for (const tw of [...tweens]) { tweens.delete(tw); try { tw.fn(1); } catch (e) { /* finished early */ } tw.res(); }
+      await new Promise(r => setTimeout(r, 0));
+    }
+    gAnimating = false;
+  })().finally(() => { soundOn = snd; galleryStage.visible = galleryOn; dropPaper(); gFF = null; });
+  return gFF;
+}
+const gAct = fn => async (...a) => { await galleryFastForward(); return fn(...a); };
 const gChips = $('gChips');
 CHARS.forEach((c, i) => {
   const b = document.createElement('button');
   b.className = 'btn'; b.textContent = c.name;
-  b.onclick = () => { if (gAnimating) return; gIdx = i; buildGalleryRig(); setTimeout(galleryIntro, 350); };
+  b.onclick = gAct(() => { gIdx = i; buildGalleryRig(); clearTimeout(gIntroT); gIntroT = setTimeout(galleryIntro, 350); });
   gChips.append(b);
 });
 function buildGalleryRig(keepT = false) {
@@ -5553,7 +5574,7 @@ function openGallery(fromTitle = false) {
   controls.autoRotate = true; controls.autoRotateSpeed = 1.4;
   buildGalleryRig();
   resize();
-  setTimeout(galleryIntro, 500);
+  clearTimeout(gIntroT); gIntroT = setTimeout(galleryIntro, 500);
 }
 function closeGallery() {
   galleryOn = false;
@@ -5569,8 +5590,8 @@ function closeGallery() {
 }
 $('bGallery').onclick = () => openGallery(false);
 $('gClose').onclick = closeGallery;
-$('gGo').onclick = galleryGo;
-$('gTeam').onclick = () => { if (gAnimating) return; gTeam = gTeam === 'w' ? 'b' : 'w'; buildGalleryRig(true); };
+$('gGo').onclick = gAct(galleryGo);
+$('gTeam').onclick = gAct(() => { gTeam = gTeam === 'w' ? 'b' : 'w'; buildGalleryRig(true); });
 // attack demo: a sparring Pawn of the other side steps in, and the selected piece performs its full attack on it
 async function galleryAttack() {
   if (!gRig || gAnimating) return;
@@ -5602,7 +5623,7 @@ async function galleryAttack() {
     frameGallery();
   }
 }
-$('gAtk').onclick = galleryAttack;
+$('gAtk').onclick = gAct(galleryAttack);
 // the piece is drawn into its sketch, then swells out of the paper into 3D (like the heart painting)
 let gPaper = null;
 const paperTex = {};
@@ -5676,7 +5697,7 @@ $('ozImg').ondblclick = e => { const r = $('ozoom').getBoundingClientRect(); ozS
 }
 $('originClose').onclick = $('originBox').onclick = e => { if (e.target.id === 'originBox' || e.target.id === 'originClose') $('originBox').hidden = true; };
 $('gSpin').onclick = () => { controls.autoRotate = !controls.autoRotate; };
-$('gT').oninput = e => { if (gRig && !gAnimating) gRig.t = +e.target.value; };
+$('gT').oninput = async e => { const v = +e.target.value; if (gAnimating) await galleryFastForward(); if (gRig) gRig.t = v; };
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && galleryOn) closeGallery();
   if ((e.key === 't' || e.key === 'T') && galleryOn) galleryGo();
