@@ -1158,7 +1158,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 97</div>
+  <div class="build mono">Build 98</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1389,7 +1389,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '97';
+  var BUILD = window.CF_BUILD = '98';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1402,7 +1402,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=97';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=98';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -1802,8 +1802,9 @@ class Rig {
     this.chess.visible = visC > .001;
     this.robot.visible = visR > .001;
     const solidC = visC >= .999 && unlock < .001, solidR = visR >= .999 && Math.abs(relock) < .01;
-    this.chess.traverse(o => { if (o.isMesh && !o.userData.ol) o.castShadow = solidC; });
-    this.robot.traverse(o => { if (o.isMesh && !o.userData.ol) o.castShadow = solidR || (visR > .9 && t > .9); });
+    const castR = solidR || (visR > .9 && t > .9);
+    if (this._castC !== solidC) { this._castC = solidC; this.chess.traverse(o => { if (o.isMesh && !o.userData.ol) o.castShadow = solidC; }); }
+    if (this._castR !== castR) { this._castR = castR; this.robot.traverse(o => { if (o.isMesh && !o.userData.ol) o.castShadow = castR; }); }
     this.lift = Math.sin(clamp01(t) * PI) * .22;
     if (this.fx.robotGlow) this.fx.robotGlow.visible = visR > .95;
   }
@@ -2231,6 +2232,14 @@ const MODEL_SPEC = {
   R: { chess: 'rook_chess', robot: 'rook', ch: 1.0, rh: 1.65, cn: 'b', rn: 'b', muzzle: [0, 1.5, .3] },
 };
 const MODELS = {};
+// skinning reads a bone matrix (4 texture fetches) only where its weight is non-zero: the mech rigs bind one or two
+// bones per vertex, so three.js's fixed four lookups did 2-3x the work in the main and the shadow pass
+THREE.ShaderChunk.skinbase_vertex = `#ifdef USE_SKINNING
+	mat4 boneMatX = getBoneMatrix( skinIndex.x );
+	mat4 boneMatY = skinWeight.y > 0.0 ? getBoneMatrix( skinIndex.y ) : mat4( 0.0 );
+	mat4 boneMatZ = skinWeight.z > 0.0 ? getBoneMatrix( skinIndex.z ) : mat4( 0.0 );
+	mat4 boneMatW = skinWeight.w > 0.0 ? getBoneMatrix( skinIndex.w ) : mat4( 0.0 );
+#endif`;
 // three.js refreshes the world matrix of every object on each render, hidden or not (3000+ here: every piece's
 // hidden mech form, procedural model and skeleton). During the frame's own render, hidden subtrees are skipped;
 // they recompute the moment they are shown. Explicit updates elsewhere are unaffected.
@@ -2958,6 +2967,7 @@ const sparkColor = () => ABYSS() ? (Math.random() < .5 ? 0xffffff : Math.random(
 const SPARK_HDR = () => ABYSS() ? 2.6 : 1;   // Monolith: sparks burn above white so the bloom catches them
 // sparks thrown off the glowing seams of a transforming piece
 function seamSparks(rig, n) {
+  if (!n) return;
   const spec = MODEL_SPEC[rig.type], H = rig.t < .5 ? spec.ch : spec.rh;
   rig.root.updateWorldMatrix(true, true);
   for (let i = 0; i < n; i++) {
@@ -2968,12 +2978,15 @@ function seamSparks(rig, n) {
     emitSpark(p, out.multiplyScalar(1 + Math.random() * 2.2).setY(.6 + Math.random() * 1.8), sparkColor(), .35 + Math.random() * .4);
   }
 }
+let ringsLive = 0;
 function shockwave(pos, color, size = 2.4) {
+  if (ringsLive >= 10) return;   // Gear Up fires 64 at once: ten overlapping rings read the same
+  ringsLive++;
   const ring = flatSprite(ringTex, SC().ring, 1, 1);
   ring.position.copy(pos).setY(.03);
   fxGroup.add(ring);
   tween(.55, k => { ring.scale.setScalar(.3 + easeIO(k) * size); ring.material.opacity = 1 - k; })
-    .then(() => { ring.material.dispose(); ring.removeFromParent(); });
+    .then(() => { ring.material.dispose(); ring.removeFromParent(); ringsLive--; });
 }
 function clank() {
   if (!soundOn) return;
@@ -2992,6 +3005,9 @@ function clank() {
   } catch (e) { /* audio blocked */ }
 }
 // key moments of a transformation: the first unlock and the final lock
+// per-frame spark budget shared by every transforming piece (an army morphing at once stays one shower, not 32)
+let sparkFrame = 0, sparkLeft = 0;
+function sparkBudget(n) { if (sparkFrame !== frame.count) { sparkFrame = frame.count; sparkLeft = 40; } const k = Math.min(n, sparkLeft); sparkLeft -= k; return k; }
 function transformBeats(rig) {
   const t = rig.t, p = rig.prevT;
   if (!rig.chess || t === p) return;
@@ -2999,10 +3015,10 @@ function transformBeats(rig) {
   const pos = rig.root.getWorldPosition(new V3());
   if (crossed(.04) || crossed(.93)) {
     shockwave(pos, sparkColor(rig.team), rig.root.scale.x * 2.2);
-    seamSparks(rig, 26);
+    seamSparks(rig, sparkBudget(26));
     clank();
   }
-  if (t > .04 && t < .93) seamSparks(rig, isMobile ? 1 : 2);
+  if (t > .04 && t < .93) seamSparks(rig, sparkBudget(isMobile ? 1 : 2));
 }
 
 async function attack(att, vic) {
@@ -4186,7 +4202,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=97', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=98', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -5972,6 +5988,7 @@ function frame(ts = performance.now()) {
   if (menuQueued && !busy) $('bMenu').click();
   lastFrame = performance.now();
   const now = performance.now();
+  frame.count = (frame.count || 0) + 1;
   const frozen = now < frozenUntil, fdt = now - (frame.prev || now); frame.prev = now;
   for (const tw of [...tweens]) {
     if (frozen) { tw.t0 += fdt; continue; }
