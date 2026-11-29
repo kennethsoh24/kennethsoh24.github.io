@@ -1100,6 +1100,12 @@
   #tutCard .th { display: flex; justify-content: space-between; align-items: center; color: var(--grey); margin-bottom: 6px; }
   #tutCard .tx { all: unset; cursor: pointer; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--ink); padding: 4px 2px; }
   #tutCard .tmove { font-weight: 900; font-stretch: 62%; font-size: 40px; line-height: .9; text-transform: none; }
+  #tutCard .tmrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #tutCard .tdiag { display: flex; align-items: center; gap: 10px; flex: none; }
+  #tutCard .tdiag svg { display: block; flex: none; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+  #tutCard .tdw { font: 500 11px/1.5 var(--mono); letter-spacing: .06em; opacity: .9; }
+  #tutCard .tdw b { font-size: 14px; letter-spacing: .04em; }
+  #tutCard .tg { font-size: 17px; vertical-align: -2px; }
   #tutCard .ts { margin: 6px 0 2px; font-size: 15px; line-height: 1.4; }
   #tutCard .tz { margin: 0 0 4px; font-size: 13.5px; color: var(--grey); line-height: 1.45; }
   #tutCard .tb { display: grid; grid-template-columns: 1fr 1fr 1.3fr; margin-top: 10px; }
@@ -1152,7 +1158,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 96</div>
+  <div class="build mono">Build 97</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1383,7 +1389,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '96';
+  var BUILD = window.CF_BUILD = '97';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1396,7 +1402,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=96';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=97';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4180,7 +4186,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=96', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=97', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -4539,13 +4545,34 @@ function jumpTo(k) {
   tut.k = k;
   deselect(); syncAll(); renderMoves(); refreshStatus();
 }
+// a small map of the move just played: the board in the player's orientation, the piece's start square ringed,
+// the landing square filled, an arrow between them, and "♘ g1 → f3" in words
+const TD_GLYPH = { P: '♙', N: '♘', B: '♗', R: '♖', Q: '♕', K: '♔', p: '♟', n: '♞', b: '♝', r: '♜', q: '♛', k: '♚' };
+const TD_NAME = { P: 'Pawn', N: 'Knight', B: 'Bishop', R: 'Rook', Q: 'Queen', K: 'King' };
+function moveDiagram(m) {
+  if (!m) return '';
+  const c = 13, fl = flipped;
+  const xy = sq => { const f = E.fileOf(sq), r = E.rankOf(sq); return [(fl ? 7 - f : f) * c, (fl ? r : 7 - r) * c]; };
+  let cells = '';
+  for (let sq = 0; sq < 64; sq++) { const [x, y] = xy(sq); if ((E.fileOf(sq) + E.rankOf(sq)) % 2 === 0) cells += `<rect x="${x}" y="${y}" width="${c}" height="${c}" fill="#2a2e34"/>`; }
+  const [fx, fy] = xy(m.from), [tx, ty] = xy(m.to), h = c / 2;
+  const name = sq => E.FILES[E.fileOf(sq)] + (E.rankOf(sq) + 1);
+  const P = m.piece.toUpperCase();
+  return `<div class="tdiag"><svg viewBox="-1 -1 ${8 * c + 2} ${8 * c + 2}" width="88" height="88" aria-hidden="true">
+      <rect x="-1" y="-1" width="${8 * c + 2}" height="${8 * c + 2}" fill="#c9ced5"/>${cells}
+      <rect x="${tx}" y="${ty}" width="${c}" height="${c}" fill="#f2c14e"/>
+      <rect x="${fx + 1}" y="${fy + 1}" width="${c - 2}" height="${c - 2}" fill="none" stroke="#f2c14e" stroke-width="2"/>
+      <line x1="${fx + h}" y1="${fy + h}" x2="${tx + h}" y2="${ty + h}" stroke="#f2c14e" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="${tx + h}" cy="${ty + h}" r="3" fill="#07080a"/></svg>
+    <div class="tdw"><span class="tg">${TD_GLYPH[m.piece] || ''}</span> ${t(TD_NAME[P] || '')}<br><b>${name(m.from)} → ${name(m.to)}</b>${m.captured ? ' ×' : ''}</div></div>`;
+}
 function renderStep() {
   const L = tut.L, st = L.steps[tut.k], last = tut.k === L.steps.length - 1;
   tutCard.hidden = false; tutCard.classList.remove('picker');
   let say = st.say ? tl({ en: st.say, zh: st.zh, ja: st.ja }) : '';
   if (!say && st.san) say = t('{side} plays {san}.', { side: t(history.length % 2 ? 'White' : 'Black'), san: history[history.length - 1].san });
   tutCard.innerHTML = `<div class="th mono"><span>${tl({ en: L.name, zh: L.zh, ja: L.ja })} · ${tut.k + 1}/${L.steps.length}</span><button class="tx" id="tutX">${t('Skip ✕')}</button></div>
-    ${st.san ? `<div class="tmove">${history[history.length - 1].san}</div>` : ''}
+    ${st.san ? `<div class="tmrow"><div class="tmove">${history[history.length - 1].san}</div>${moveDiagram(history[history.length - 1].move)}</div>` : ''}
     <p class="ts">${say}</p>
     <div class="tb"><button class="btn" id="tutPrev" ${tut.k ? '' : 'disabled'}>${t('Back')}</button><button class="btn" id="tutList">${t('Lessons')}</button>
     <button class="btn primary" id="tutNext">${t(last ? 'Done' : 'Next')}</button></div>`;
