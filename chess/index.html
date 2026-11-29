@@ -1152,7 +1152,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 91</div>
+  <div class="build mono">Build 92</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1383,7 +1383,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '91';
+  var BUILD = window.CF_BUILD = '92';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1396,7 +1396,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=91';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=92';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -1406,6 +1406,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as E from './engine.js';
 
 // height fog: thick on the ground, thinning with altitude, warmer toward the sun, lighter in the low layer
@@ -2564,6 +2565,46 @@ function buildBoard() {
   const ol = new THREE.Mesh(box.geometry, OL); box.add(ol); ol.raycast = () => {};
 }
 buildBoard();
+/* ---------- Monolith board: lacquered tiles on a stepped, polished frame ----------
+   64 separate bevelled tiles (two instanced meshes, so two draw calls) with mirror-gloss lacquer, a dark chrome
+   bed showing in the seams, three stepped metal tiers carrying the coordinates, and stepped terraces at the corners.
+   Tile tops sit at y = 0 like the old board, so pieces, markers and picking are unchanged. */
+const luxe = new THREE.Group(); luxe.visible = false; boardGroup.add(luxe);
+{
+  const tileGeo = new RoundedBoxGeometry(.97, .16, .97, 2, .03).translate(0, -.08, 0);
+  const lacq = (c, r, env) => new THREE.MeshPhysicalMaterial({ color: c, roughness: r, metalness: 0, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: env });
+  const light = new THREE.InstancedMesh(tileGeo, lacq(0xeeede9, .2, 1.2), 32), dark = new THREE.InstancedMesh(tileGeo, lacq(0x1b1d22, .1, 2.6), 32);   // piano black: its sheen does the talking
+  const m4 = new THREE.Matrix4(); let li = 0, di = 0;
+  for (let sq = 0; sq < 64; sq++) {
+    const f = E.fileOf(sq), r = E.rankOf(sq); m4.makeTranslation(f - 3.5, 0, 3.5 - r);
+    if ((f + r) % 2 === 0) dark.setMatrixAt(di++, m4); else light.setMatrixAt(li++, m4);
+  }
+  for (const im of [light, dark]) { im.receiveShadow = true; im.castShadow = false; im.raycast = () => {}; luxe.add(im); }
+  const chrome = new THREE.MeshPhysicalMaterial({ color: 0xdfe3e8, metalness: .92, roughness: .14, envMapIntensity: 3.2, clearcoat: .6, clearcoatRoughness: .06 });
+  const gun = new THREE.MeshPhysicalMaterial({ color: 0x3a3e45, metalness: .85, roughness: .22, envMapIntensity: 2.2, clearcoat: .8, clearcoatRoughness: .06 });
+  const slab = (w, h, y, mat, rad = .04) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, w, 2, rad), mat); m.position.y = y; m.receiveShadow = true; m.castShadow = true; m.raycast = () => {}; luxe.add(m); return m; };
+  slab(8.12, .1, -.13, gun, .02);            // the bed between the tiles
+  slab(9.1, .2, -.2, chrome, .05);           // tier 1: carries the coordinates
+  slab(9.7, .18, -.36, gun, .05);            // tier 2
+  slab(10.4, .16, -.5, chrome, .05);         // tier 3
+  // coordinates engraved on tier 1
+  const ct = canvasTex(1024, (g, S) => {
+    g.clearRect(0, 0, S, S); const k = S / 9.1, off = (9.1 - 8) / 2 * k;
+    g.fillStyle = 'rgba(20,22,26,.85)'; g.font = `600 ${k * .26}px "IBM Plex Mono", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let i = 0; i < 8; i++) {
+      g.fillText(E.FILES[i], off + k * (i + .5), S - off / 2); g.fillText(E.FILES[i], off + k * (i + .5), off / 2);
+      g.fillText(String(i + 1), off / 2, off + k * (7 - i + .5)); g.fillText(String(i + 1), S - off / 2, off + k * (7 - i + .5));
+    }
+  });
+  const coords = new THREE.Mesh(new THREE.PlaneGeometry(9.1, 9.1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthWrite: false }));
+  coords.position.y = -.099; coords.raycast = () => {}; luxe.add(coords);
+  // stepped terraces at the four corners
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) for (let k = 0; k < 3; k++) {
+    const h = .28 + k * .26, m = new THREE.Mesh(new RoundedBoxGeometry(.78, h, .78, 2, .04), k % 2 ? gun : chrome);
+    m.position.set(sx * (5.55 + k * .82), -.58 + h / 2, sz * (5.55 - k * .0)); m.castShadow = m.receiveShadow = true; m.raycast = () => {}; luxe.add(m);
+    const m2 = m.clone(); m2.position.set(sx * 5.55, m.position.y, sz * (5.55 + k * .82)); if (k) luxe.add(m2);
+  }
+}
 document.fonts?.ready.then(() => { const t = boardTexture(); t.anisotropy = renderer.capabilities.getMaxAnisotropy(); boardMat.map = t; boardMat.needsUpdate = true; boardMatHi.map = t; boardMatHi.needsUpdate = true; if (boardMatAnime) { boardMatAnime.map = t; boardMatAnime.needsUpdate = true; } if (boardMatLam) { boardMatLam.map = t; boardMatLam.needsUpdate = true; } });
 
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: .28, color: 0x01040c }));
@@ -4124,7 +4165,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=91', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=92', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -5037,7 +5078,7 @@ skyAbyss.mapping = THREE.EquirectangularReflectionMapping;
     const g = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.6, h * 1.25), glowMat);
     g.position.set(x, -.37 + h / 2, z); g.lookAt(0, g.position.y, 0); g.raycast = () => {};
     abyss.add(g);
-    shaft(new V3(x, h * .55, z), new V3(x * .25, 0, z * .25), h * .45, h * 1.6, i ? .008 : .014);
+    shaft(new V3(x, h * .55, z), i ? new V3(x * .25, 0, z * .25) : new V3(x * .1, 0, z * .1), h * .45, h * 1.6, i ? .008 : .014);   // the main beam reaches the board's edge
   });
   // a column of light falling on the board from far above
   abyss.userData.column = shaft(new V3(0, 26, -1.5), new V3(0, -.3, 0), 2.2, 6.2, .045);
@@ -5185,14 +5226,9 @@ const ABYSS = () => GFX.startsWith('monolith');
 // world yaw: the backdrop and the key lights turn with the player's side, so the light source is always
 // ahead of the camera (playing Black used to put the lit opening behind the viewer and leave the board flat)
 let worldYaw = 0; const LIGHT_BASE = new Map();
-// the backdrop follows the camera round the board: the lit opening stays ahead of the viewer, a little to one
-// side so the pieces get a raking side light — from White's side, Black's side, or any angle the player drags to
-const SIDE_YAW = +(new URLSearchParams(location.search).get('yaw') ?? .15);
-function followYaw() {
-  if (galleryOn) return;
-  const target = Math.atan2(camera.position.x, camera.position.z) + SIDE_YAW, d = angleTo(worldYaw, target);
-  if (Math.abs(d) > .002) setWorldYaw(worldYaw + d * (Math.abs(d) > 1 ? .12 : .25));
-}
+// the lit opening sits beside the board, fixed: a side light for both players (on White's left, Black's right);
+// the world never turns
+const SIDE_YAW = +(new URLSearchParams(location.search).get('yaw') ?? (PI / 2));
 function setWorldYaw(a) {
   worldYaw = a; abyss.rotation.y = a;
   const c = Math.cos(a), s = Math.sin(a), rot = (v, b) => v.set(b.x * c + b.z * s, b.y, -b.x * s + b.z * c);
@@ -5367,6 +5403,7 @@ function applyGfx(rebuild = true) {
     sun.shadow.radius = 1; ground.material.opacity = .32;
   }
   boardBox.material = [side, side, top, side, side, side];
+  luxe.visible = GFX.startsWith('monolith'); boardBox.visible = !luxe.visible;
   plinthTop.envMapIntensity = .6;
   // the post chain needs an opaque background; Mono's paper colour
   if (usePost()) { if (!composer) buildComposer(); scene.background = new THREE.Color(0xf2f1ed); }
@@ -5425,8 +5462,8 @@ function applyGfx(rebuild = true) {
     ground.visible = false; terrain.visible = false; rain.visible = false;
     scene.fog = ABYSS_FOG; scene.background = new THREE.Color(0x353b41);
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .66;
-    hemi.color.setHex(0x9aa6b4); hemi.groundColor.setHex(0x050607); hemi.intensity = .1;
-    sun.color.setHex(0xe8eef6); sun.intensity = .8; sun.position.set(-2.5, 15, -3.5); sun.shadow.radius = 4;
+    hemi.color.setHex(0x9aa6b4); hemi.groundColor.setHex(0x050607); hemi.intensity = .32;
+    sun.color.setHex(0xeef2f8); sun.intensity = 2.1; sun.position.set(.6, 9, -10); sun.shadow.radius = 4;   // low key light from the lit opening (turned to the board's side): raking, sculpting
     rim.color.setHex(0xdfe9ff); rim.intensity = 1.7; rim.position.set(1, 3.5, -12);
     boardMatHi.color.setHex(0x9a9ea4); boardMatHi.roughness = .62; boardMatHi.clearcoat = .25; boardMatHi.clearcoatRoughness = .2; boardMatHi.envMapIntensity = .25;   // light squares read as pale stone, dark stay near-black
     boardSideHi.color.setHex(0x121315); boardSideHi.roughness = .6; boardSideHi.clearcoat = .4;
@@ -5925,7 +5962,6 @@ function frame(ts = performance.now()) {
   placeTag();
   if (inkPass) inkPass.uniforms.uTime.value = Math.floor(time * 8) / 8;
   updateCamera(dt);
-  followYaw();
   for (const d of moveDots) {
     const k = .85 + Math.sin(time * 4 + d.userData.pulse) * .12;
     d.scale.setScalar(k);
@@ -5964,6 +6000,7 @@ function frame(ts = performance.now()) {
 
 applyTheme(THEME);
 applyGfx(false);
+setWorldYaw(SIDE_YAW);
 
 /* ================================================================
    DIRECTOR'S CUT — episodes, transmissions, fourth-wall moments,
