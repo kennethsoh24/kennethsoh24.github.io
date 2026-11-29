@@ -79,6 +79,14 @@
   .foot { display: grid; gap: 12px; }
   .opts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .opts .btn { padding: 6px 12px; }
+  /* finish preview on the title: the chosen skin on a white and a black King, cross-fading on change */
+  .foot { position: relative; }
+  #finPrev { display: none; position: absolute; right: 0; top: 0; width: 66px; height: 88px; overflow: hidden; background: #07080a; border: 1px solid rgba(217,222,228,.22); transition: transform .25s cubic-bezier(.2,1,.2,1); }
+  body.monolith #finPrev { display: block; }
+  body.monolith #title .foot .opts { padding-right: 76px; }
+  #finPrev img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; }
+  #finPrev span { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 0 3px; text-align: center; font: 500 8.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #dfe4ea; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
+  #finPrev.pop { transform: scale(1.06); }
   .loadbar { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
   .loadbar .track { height: 1px; background: var(--rule); }
   .loadbar .fill { height: 3px; margin-top: -1px; width: 0; background: var(--ink); transition: width .3s; }
@@ -1042,7 +1050,8 @@
     body.monolith .screen::after { background: linear-gradient(0deg, rgba(7,8,10,1) 0%, rgba(7,8,10,.55) 45%, rgba(7,8,10,0) 75%); }
     body.monolith #panel { border-top: 1px solid var(--edge); }
     body.monolith .screen .tc { display: none; }
-    #title .left { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    #title .left { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
+    #title { overflow: hidden; touch-action: pan-y; }
     body.monolith .mi { padding: 6px 4px 5px; } body.monolith .mi .t { font-size: 25px; } body.monolith #title .foot { gap: 7px; } body.monolith .opts .btn { padding: 5px 9px; }
   }
 
@@ -1119,7 +1128,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 80</div>
+  <div class="build mono">Build 81</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1146,6 +1155,7 @@
       <button class="mi" id="tConfig"><span class="n">06</span><span class="t">Config</span><span class="a">→</span></button>
     </nav>
     <div class="foot">
+      <div id="finPrev" aria-hidden="true"><img alt=""><img alt=""><span></span></div>
       <div class="opts mono"><span>AI —</span><span id="tLevel" style="display:flex"><button class="btn" data-l="1">Easy</button><button class="btn" data-l="2" aria-pressed="true" style="margin-left:-1px">Normal</button><button class="btn" data-l="3" style="margin-left:-1px">Hard</button></span></div>
       <div class="opts mono finish-row"><span>Finish —</span><span style="display:flex" class="finish"><button class="btn" data-gfx="monolith">Mono</button><button class="btn" data-gfx="monolithglow" style="margin-left:-1px">Glow</button><button class="btn" data-gfx="monolithchrome" style="margin-left:-1px">Chrome</button><button class="btn" data-gfx="monolithmetal" style="margin-left:-1px">Metal</button></span></div>
       <div class="opts mono"><span>Music —</span><span style="display:flex"><button class="btn" data-music="1">On</button><button class="btn" data-music="0" style="margin-left:-1px">Off</button></span></div>
@@ -1349,7 +1359,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=80';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=81';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -1428,6 +1438,7 @@ function applyLang() {
 function setLang(l) {
   LANG = l; try { localStorage.setItem('cf-lang2', l); } catch (e) { /* storage blocked */ }
   applyLang();
+  if (typeof finPreview === 'function') finPreview(GFX);
   if (typeof refreshStatus === 'function' && state) { refreshStatus(); }
   if (typeof galleryOn !== 'undefined' && galleryOn && gRig) buildGalleryRig(true);
   if (tut && !tutCard.hidden && !tutCard.classList.contains('picker')) renderStep();
@@ -4054,7 +4065,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=80', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=81', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -4531,7 +4542,20 @@ function setGfx(v) {
   try { localStorage.setItem(GFX_KEY, GFX); } catch (er) { /* storage blocked */ }
   applyGfx(true);
 }
-document.querySelectorAll('#styles [data-gfx], .finish [data-gfx], #gSkin [data-gfx]').forEach(b => b.onclick = () => { if (gAnimating) return; tvStatic(160); setGfx(b.dataset.gfx); });
+document.querySelectorAll('#styles [data-gfx], .finish [data-gfx], #gSkin [data-gfx]').forEach(b => b.onclick = () => { if (gAnimating) return; if (!b.closest('.finish')) tvStatic(160); setGfx(b.dataset.gfx); });
+// title: the preview card shows what a finish looks like (the 3D scene is hidden behind the menu)
+var FIN_NAME = { monolith: 'Mono', monolithglow: 'Glow', monolithchrome: 'Chrome', monolithmetal: 'Metal' };
+function finPreview(g) {
+  const box = $('finPrev'); if (!box || !FIN_NAME || !FIN_NAME[g]) return;
+  const [a, b] = box.querySelectorAll('img'), top = a.style.opacity === '1' ? a : b, next = top === a ? b : a;
+  box.querySelector('span').textContent = t(FIN_NAME[g]);
+  if (top.dataset.g === g) return;
+  next.src = 'assets/finish_' + g + '.webp'; next.dataset.g = g;
+  next.style.opacity = '1'; top.style.opacity = '0';
+  if (top.dataset.g) { box.classList.add('pop'); setTimeout(() => box.classList.remove('pop'), 180); }
+}
+Object.keys(FIN_NAME).forEach(g => { new Image().src = 'assets/finish_' + g + '.webp'; });
+finPreview(GFX);
 $('gfx').onchange = e => {
   if (busy) { e.target.value = GFX; return; }
   GFX = e.target.value;
@@ -5301,6 +5325,7 @@ function applyGfx(rebuild = true) {
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', ab && BWED ? '#08090b' : '#f2f1ed');
   document.querySelectorAll('[data-gfx]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gfx === GFX));
   if ($('gfx')) $('gfx').value = GFX;
+  if (typeof finPreview === 'function') finPreview(GFX);
   if (rebuild) {
     if (typeof syncAll === 'function' && !busy) syncAll();
     if (galleryOn && gRig) buildGalleryRig(true);
@@ -6050,7 +6075,7 @@ refreshStatus();
 frame();
 
 // small hook for automated checks
-window.__chess = { get state() { return state; }, get R() { return { renderer, scene, camera, composer }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
+window.__chess = { get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
   setT: t => { if (gRig) { gRig.t = t; } }, setGallery: (i, team) => { gIdx = i; gTeam = team; buildGalleryRig(); }, get busy() { return busy; }, pose: p => { if (gRig) setPose(gRig, p); }, dc: { transmit, episode, rollCredits, get txBusy() { return txBusy; } }, get music() { return musicEl && { paused: musicEl.paused, src: musicEl.dataset.src, vol: musicEl.volume }; } };
 </script>
 </body>
