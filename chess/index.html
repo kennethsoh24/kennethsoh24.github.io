@@ -205,6 +205,26 @@
   }
   .qhead { margin: 12px 0 2px; padding-top: 8px; border-top: 1px solid var(--rule); color: var(--grey); grid-column: 1 / -1; }
   #bMenu.queued .mono { animation: blink .5s steps(1) infinite; }
+  /* tournament */
+  #tourModal { z-index: 27; }
+  .tourcard { position: relative; width: min(440px, 94vw); max-height: 88vh; overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px 18px !important; }
+  .tourcard h2 { margin: 0 0 2px; font-weight: 900; font-stretch: 70%; font-size: 30px; letter-spacing: .01em; text-transform: uppercase; }
+  .tourcard .tsub { font: 500 10.5px var(--mono); letter-spacing: .16em; text-transform: uppercase; opacity: .7; margin-bottom: 12px; }
+  .tourcard .trounds { display: flex; gap: 4px; margin: 0 0 12px; }
+  .tourcard .trounds span { flex: 1; text-align: center; padding: 5px 0; font: 500 9.5px var(--mono); letter-spacing: .08em; border: 1px solid rgba(217,222,228,.25); opacity: .55; }
+  .tourcard .trounds span.done { opacity: .9; } .tourcard .trounds span.now { opacity: 1; background: #e9edf2; color: #07080a; border-color: #e9edf2; }
+  .tourcard .vs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 12px; border: 1px solid rgba(217,222,228,.25); margin-bottom: 10px; }
+  .tourcard .vs .who { font-weight: 900; font-stretch: 70%; font-size: 20px; line-height: 1.05; text-transform: uppercase; }
+  .tourcard .vs .who small { display: block; font: 500 10px var(--mono); letter-spacing: .08em; opacity: .7; text-transform: none; margin-top: 3px; }
+  .tourcard .vs .x { font: 600 12px var(--mono); opacity: .6; } .tourcard .vs .r { text-align: right; }
+  .tourcard .quote { font-size: 13px; opacity: .85; margin: 0 0 12px; font-style: italic; }
+  .tourcard .tres { font: 500 11px/1.65 var(--mono); max-height: 170px; overflow-y: auto; border-top: 1px solid rgba(217,222,228,.18); padding-top: 8px; margin-bottom: 12px; }
+  .tourcard .tres .me { color: #f2c14e; } .tourcard .tres .lost { opacity: .45; }
+  .tourcard .tb { display: flex; gap: 8px; } .tourcard .tb .btn { flex: 1; padding: 10px 8px; }
+  .tourcard .tb .btn.primary { background: #e9edf2; color: #07080a; }
+  .tourcard .cup { display: block; margin: 4px auto 8px; filter: drop-shadow(0 0 24px rgba(242,193,78,.55)); animation: cupIn 1.2s cubic-bezier(.2,1,.2,1) both; }
+  @keyframes cupIn { from { transform: translateY(30px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  .tourcard .note { font: 500 10px/1.5 var(--mono); opacity: .6; margin: 0 0 12px; }
   .cfgcard { position: relative; width: min(420px, 94vw); max-height: 86vh; overflow-y: auto; overscroll-behavior: contain; }
   /* the card is taller than a phone: Done stays pinned in view, and a close cross sits in the corner */
   .cfgcard .cfgdone { position: sticky; bottom: -1px; width: 100%; margin-top: 12px; z-index: 2; background: #e9edf2; color: #07080a; box-shadow: 0 -14px 18px rgba(10,12,15,.85); }
@@ -1158,7 +1178,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 98</div>
+  <div class="build mono">Build 99</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1179,10 +1199,11 @@
       <button class="mi" id="tTutorial"><span class="n">00</span><span class="t">Tutorial</span><span class="a">→</span></button>
       <button class="mi" id="tSingle"><span class="n">01</span><span class="t">Single play</span><span class="a">→</span></button>
       <div class="sidepick" id="sidePick" hidden><button class="sp-back" id="spBack" aria-label="Back">←</button><button class="sp sp-w" data-mode="ai-w"><b><span aria-hidden="true">♔ </span><span>White</span></b><small>Moves first</small></button><button class="sp sp-b" data-mode="ai-b"><b><span aria-hidden="true">♚ </span><span>Black</span></b><small>vs AI</small></button></div>
-      <button class="mi" data-mode="pvp"><span class="n">02</span><span class="t">Versus</span><span class="a">→</span></button>
-      <button class="mi" data-mode="demo"><span class="n">03</span><span class="t">COM vs COM</span><span class="a">→</span></button>
-      <button class="mi" id="tGallery"><span class="n">04</span><span class="t">Gallery</span><span class="a">→</span></button>
-      <button class="mi" id="tConfig"><span class="n">05</span><span class="t">Config</span><span class="a">→</span></button>
+      <button class="mi" id="tTour"><span class="n">02</span><span class="t">Tournament</span><span class="a">→</span></button>
+      <button class="mi" data-mode="pvp"><span class="n">03</span><span class="t">Versus</span><span class="a">→</span></button>
+      <button class="mi" data-mode="demo"><span class="n">04</span><span class="t">COM vs COM</span><span class="a">→</span></button>
+      <button class="mi" id="tGallery"><span class="n">05</span><span class="t">Gallery</span><span class="a">→</span></button>
+      <button class="mi" id="tConfig"><span class="n">06</span><span class="t">Config</span><span class="a">→</span></button>
     </nav>
     <div class="foot">
       <div id="finPrev" aria-hidden="true"><img alt=""><img alt=""><span></span></div>
@@ -1389,7 +1410,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '98';
+  var BUILD = window.CF_BUILD = '99';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1402,7 +1423,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=98';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=99';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -1453,8 +1474,8 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 const V3 = THREE.Vector3, PI = Math.PI;
 const $ = id => document.getElementById(id);
 const isMobile = matchMedia('(max-width: 760px)').matches;
-const I18N = { zh: {"Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Single play": "單人對戰", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "03 — Log": "03 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
-  ja: {"Loading models": "モデル読み込み中", "Every piece transforms": "すべての駒が変形する", "Every piece transforms.": "すべての駒が変形する。", "Pawn 2": "ポーン 2", "Bishop 2.0": "ビショップ 2.0", "King": "キング", "Queen": "クイーン", "Knight": "ナイト", "Rook": "ルーク", "Bishop": "ビショップ", "Pawn": "ポーン", "On air — Channel 01": "オンエア — チャンネル 01", "Gear up": "全軍変形", "On air": "オンエア", "Channel 01": "チャンネル 01", "Tutorial": "チュートリアル", "Play White": "白で対戦", "Play Black": "黒で対戦", "Single play": "ひとりで対戦", "Moves first": "先手", "vs AI": "対 AI", "Versus": "二人対戦", "COM vs COM": "COM 対 COM", "Gallery": "ギャラリー", "Config": "設定", "AI —": "AI —", "Easy": "やさしい", "Normal": "ふつう", "Hard": "むずかしい", "Finish —": "仕上げ —", "Mono": "モノ", "Glow": "グロウ", "Chrome": "クローム", "Metal": "メタル", "Music —": "音楽 —", "On": "オン", "Off": "オフ", "Theme —": "テーマ —", "Moonlit": "月夜", "Language —": "言語 —", "Cast — 4": "キャスト — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "ポーン 2 / ビショップ 2.0 / キング / クイーン", "3D via Higgsfield": "3D 制作：Higgsfield", "♪ Tap anywhere for sound": "♪ タップでサウンド", "← Menu": "← メニュー", "Live": "ライブ", "01 — Players": "01 — プレイヤー", "vs AI": "対 AI", "Black": "黒", "White": "白", "YOU": "あなた", "Your move": "あなたの番", "Undo": "待った", "Flip": "反転", "Cast": "キャスト", "Retry": "やり直し", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "変形", "Every move": "毎手", "On capture": "駒取り時", "Always mech": "常にメカ", "Never": "しない", "Battle": "バトル", "Full": "フル", "Quick": "クイック", "Graphics": "グラフィック", "Cinema": "シネマ", "Anime 2.5D": "アニメ 2.5D", "Anime 2.5D · Fine line": "アニメ 2.5D · 細線", "Monolith": "モノリス", "Monolith · Glow": "モノリス · グロウ", "Monolith · Chrome": "モノリス · クローム", "Monolith · Metal": "モノリス · メタル", "High": "高", "Classic": "クラシック", "Camera": "カメラ", "Cinematic": "シネマティック", "Fixed": "固定", "Music": "音楽", "Theme": "テーマ", "Speed": "速度", "Sound": "効果音", "Language": "言語", "Graphics quality": "画質", "Preset": "プリセット", "Ultra": "最高", "Medium": "中", "Low": "低", "Custom": "カスタム", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "フレームレート", "Max": "最大", "UI blur": "UIぼかし", "FPS meter": "FPS表示", "GPU bench": "GPU ベンチマーク", "Performance record": "パフォーマンス記録", "Shadows": "影", "AO": "AO", "Bloom": "ブルーム", "Fog": "霧", "Particles": "パーティクル", "Reflect": "反射", "Outlines": "輪郭線", "03 — Log": "03 — 棋譜", "Hint": "ヒント", "Gear": "全軍", "Up": "変形", "All units": "全ユニット", "Origin": "原画", "sketch → 3D": "原画 → 3D", "Hand-drawn sketch": "手描きスケッチ", "Higgsfield render": "Higgsfield レンダー", "3D model": "3D モデル", "Rigged mech in game": "ゲーム内のリグ付きメカ", "Close": "閉じる", "Skin": "スキン", "Chess": "駒", "Mech": "メカ", "Transform": "変形", "Attack": "攻撃", "Team": "チーム", "Spin": "回転", "Back": "戻る", "Pawn reached the last rank": "ポーンが最終段に到達", "Promotion": "プロモーション", "CH.02 — Battle feed": "CH.02 — バトル映像", "Skip ›": "スキップ ›", "Press start": "スタート", "Click, tap or press any key — sound on": "クリック・タップ・任意のキーで開始（音声あり）", "Done": "完了", "Checkmate": "チェックメイト", "Check": "チェック", "DRAW": "引き分け", "Game Start": "ゲームスタート", "Next Match": "次の対局", "Demo": "デモ", "Gear Up": "全軍変形", "Stalemate": "ステイルメイト", "50-move rule": "50手ルール", "Insufficient material": "駒不足", "Demo move limit": "デモ手数上限", "Draw — move limit": "引き分け — 手数上限", "Demo — auto play": "デモ — 自動対局", "Player 1": "プレイヤー 1", "Player 2": "プレイヤー 2", "EASY": "やさしい", "NORMAL": "ふつう", "HARD": "むずかしい", "Skip ✕": "スキップ ✕", "Close ✕": "閉じる ✕", "Lessons": "レッスン", "Next": "次へ", "Lesson complete ✓": "レッスン完了 ✓", "Play vs AI": "AI と対戦", "Next lesson": "次のレッスン", "New here? — 新手？": "はじめて？", "Start tutorial": "チュートリアル開始", "Skip": "スキップ", "Tutorial — 教學": "チュートリアル", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "1分チュートリアル：遊び方と、クイーンズ・ギャンビットなどの定跡。", "Moves": "手数", "Sector": "マス", "{who} to move": "{who}の番", "{who} is in check": "{who}がチェック", "{who} is plotting…": "{who}が思考中…", "{who} is thinking…": "{who}が思考中…", "Checkmate — {who} wins": "チェックメイト — {who}の勝ち", "{who} wins": "{who}の勝ち", "Draw — {why}": "引き分け — {why}", "{who} king": "{who}のキング", "Move {n}": "{n} 手目", "Cast {n} / 06 — {team}": "キャスト {n} / 06 — {team}", "{side} plays {san}.": "{side}：{san}。", "Nice. Next up: {name}.": "お見事！次は：{name}。", "Hint · {san}": "ヒント · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"} };
+const I18N = { zh: {"Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Single play": "單人對戰", "Tournament": "錦標賽", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "03 — Log": "03 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
+  ja: {"Loading models": "モデル読み込み中", "Every piece transforms": "すべての駒が変形する", "Every piece transforms.": "すべての駒が変形する。", "Pawn 2": "ポーン 2", "Bishop 2.0": "ビショップ 2.0", "King": "キング", "Queen": "クイーン", "Knight": "ナイト", "Rook": "ルーク", "Bishop": "ビショップ", "Pawn": "ポーン", "On air — Channel 01": "オンエア — チャンネル 01", "Gear up": "全軍変形", "On air": "オンエア", "Channel 01": "チャンネル 01", "Tutorial": "チュートリアル", "Play White": "白で対戦", "Play Black": "黒で対戦", "Single play": "ひとりで対戦", "Tournament": "トーナメント", "Moves first": "先手", "vs AI": "対 AI", "Versus": "二人対戦", "COM vs COM": "COM 対 COM", "Gallery": "ギャラリー", "Config": "設定", "AI —": "AI —", "Easy": "やさしい", "Normal": "ふつう", "Hard": "むずかしい", "Finish —": "仕上げ —", "Mono": "モノ", "Glow": "グロウ", "Chrome": "クローム", "Metal": "メタル", "Music —": "音楽 —", "On": "オン", "Off": "オフ", "Theme —": "テーマ —", "Moonlit": "月夜", "Language —": "言語 —", "Cast — 4": "キャスト — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "ポーン 2 / ビショップ 2.0 / キング / クイーン", "3D via Higgsfield": "3D 制作：Higgsfield", "♪ Tap anywhere for sound": "♪ タップでサウンド", "← Menu": "← メニュー", "Live": "ライブ", "01 — Players": "01 — プレイヤー", "vs AI": "対 AI", "Black": "黒", "White": "白", "YOU": "あなた", "Your move": "あなたの番", "Undo": "待った", "Flip": "反転", "Cast": "キャスト", "Retry": "やり直し", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "変形", "Every move": "毎手", "On capture": "駒取り時", "Always mech": "常にメカ", "Never": "しない", "Battle": "バトル", "Full": "フル", "Quick": "クイック", "Graphics": "グラフィック", "Cinema": "シネマ", "Anime 2.5D": "アニメ 2.5D", "Anime 2.5D · Fine line": "アニメ 2.5D · 細線", "Monolith": "モノリス", "Monolith · Glow": "モノリス · グロウ", "Monolith · Chrome": "モノリス · クローム", "Monolith · Metal": "モノリス · メタル", "High": "高", "Classic": "クラシック", "Camera": "カメラ", "Cinematic": "シネマティック", "Fixed": "固定", "Music": "音楽", "Theme": "テーマ", "Speed": "速度", "Sound": "効果音", "Language": "言語", "Graphics quality": "画質", "Preset": "プリセット", "Ultra": "最高", "Medium": "中", "Low": "低", "Custom": "カスタム", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "フレームレート", "Max": "最大", "UI blur": "UIぼかし", "FPS meter": "FPS表示", "GPU bench": "GPU ベンチマーク", "Performance record": "パフォーマンス記録", "Shadows": "影", "AO": "AO", "Bloom": "ブルーム", "Fog": "霧", "Particles": "パーティクル", "Reflect": "反射", "Outlines": "輪郭線", "03 — Log": "03 — 棋譜", "Hint": "ヒント", "Gear": "全軍", "Up": "変形", "All units": "全ユニット", "Origin": "原画", "sketch → 3D": "原画 → 3D", "Hand-drawn sketch": "手描きスケッチ", "Higgsfield render": "Higgsfield レンダー", "3D model": "3D モデル", "Rigged mech in game": "ゲーム内のリグ付きメカ", "Close": "閉じる", "Skin": "スキン", "Chess": "駒", "Mech": "メカ", "Transform": "変形", "Attack": "攻撃", "Team": "チーム", "Spin": "回転", "Back": "戻る", "Pawn reached the last rank": "ポーンが最終段に到達", "Promotion": "プロモーション", "CH.02 — Battle feed": "CH.02 — バトル映像", "Skip ›": "スキップ ›", "Press start": "スタート", "Click, tap or press any key — sound on": "クリック・タップ・任意のキーで開始（音声あり）", "Done": "完了", "Checkmate": "チェックメイト", "Check": "チェック", "DRAW": "引き分け", "Game Start": "ゲームスタート", "Next Match": "次の対局", "Demo": "デモ", "Gear Up": "全軍変形", "Stalemate": "ステイルメイト", "50-move rule": "50手ルール", "Insufficient material": "駒不足", "Demo move limit": "デモ手数上限", "Draw — move limit": "引き分け — 手数上限", "Demo — auto play": "デモ — 自動対局", "Player 1": "プレイヤー 1", "Player 2": "プレイヤー 2", "EASY": "やさしい", "NORMAL": "ふつう", "HARD": "むずかしい", "Skip ✕": "スキップ ✕", "Close ✕": "閉じる ✕", "Lessons": "レッスン", "Next": "次へ", "Lesson complete ✓": "レッスン完了 ✓", "Play vs AI": "AI と対戦", "Next lesson": "次のレッスン", "New here? — 新手？": "はじめて？", "Start tutorial": "チュートリアル開始", "Skip": "スキップ", "Tutorial — 教學": "チュートリアル", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "1分チュートリアル：遊び方と、クイーンズ・ギャンビットなどの定跡。", "Moves": "手数", "Sector": "マス", "{who} to move": "{who}の番", "{who} is in check": "{who}がチェック", "{who} is plotting…": "{who}が思考中…", "{who} is thinking…": "{who}が思考中…", "Checkmate — {who} wins": "チェックメイト — {who}の勝ち", "{who} wins": "{who}の勝ち", "Draw — {why}": "引き分け — {why}", "{who} king": "{who}のキング", "Move {n}": "{n} 手目", "Cast {n} / 06 — {team}": "キャスト {n} / 06 — {team}", "{side} plays {san}.": "{side}：{san}。", "Nice. Next up: {name}.": "お見事！次は：{name}。", "Hint · {san}": "ヒント · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"} };
 // one language at a time: English, Traditional Chinese or Japanese
 let LANG = 'en';
 let LANG_SAVED = null; try { LANG_SAVED = localStorage.getItem('cf-lang2'); } catch (e) { /* storage blocked */ }
@@ -3945,10 +3966,10 @@ function updateTurnUI() {
   $('pW').classList.toggle('active', state.turn === 'w' && !gameOver);
   $('pB').classList.toggle('active', state.turn === 'b' && !gameOver);
   const lvl = t(['', 'EASY', 'NORMAL', 'HARD'][settings.level]);
-  const who = c => settings.mode === 'pvp' ? '' : settings.mode === 'demo' ? `COM ${c === 'w' ? 1 : 2} · ${lvl}` : (isHuman(c) ? t('YOU') : `AI · ${lvl}`);
+  const who = c => settings.mode === 'pvp' ? '' : settings.mode === 'demo' ? `COM ${c === 'w' ? 1 : 2} · ${lvl}` : (isHuman(c) ? t('YOU') : TOUR && TOUR.live ? `${tourEntrant(tourMyPair().find(x => x !== ME)).name} · ${tl(TOUR_ROUNDS[TOUR.round])}` : `AI · ${lvl}`);
   $('nW').innerHTML = `${t('White')}<small>${who('w') || t('Player 1')}</small>`;
   $('nB').innerHTML = `${t('Black')}<small>${who('b') || t('Player 2')}</small>`;
-  $('modeLabel').textContent = t({ 'ai-w': 'vs AI', 'ai-b': 'vs AI', pvp: 'Versus', demo: 'COM vs COM', tutor: 'Tutorial', idle: '—' }[settings.mode] || '—');
+  $('modeLabel').textContent = TOUR && TOUR.live ? 'Fantasia Cup' : t({ 'ai-w': 'vs AI', 'ai-b': 'vs AI', pvp: 'Versus', demo: 'COM vs COM', tutor: 'Tutorial', idle: '—' }[settings.mode] || '—');
   $('liveLabel').textContent = t(settings.mode === 'demo' ? 'Demo — auto play' : 'Live');
   $('mcount').textContent = t('Move {n}', { n: String(Math.floor(history.length / 2) + 1).padStart(3, '0') });
   // captured material, worked out from what is missing from the board
@@ -4002,12 +4023,14 @@ function refreshStatus() {
     victory(win);
     if (DC) dcEnd(win);
     demoNext();
+    if (TOUR && TOUR.live) tourResult(win === TOUR.color ? 'win' : 'loss');
   } else if (st === 'stalemate' || st === 'fifty' || st === 'insufficient') {
     const why = { stalemate: 'Stalemate', fifty: '50-move rule', insufficient: 'Insufficient material' }[st];
     gameOver = true;
     setStatus(t('Draw — {why}', { why: t(why) }), 'over'); toast(t('DRAW'), 3200, t(why));
     gameOver = true;
     demoNext();
+    if (TOUR && TOUR.live) tourResult(TOUR.color === 'b' ? 'win' : 'loss', true);   // Armageddon: Black takes the draw
   } else if (settings.mode === 'demo' && history.length >= 180) {
     gameOver = true;
     setStatus(t('Draw — move limit'), 'over'); toast(t('DRAW'), 3200, t('Demo move limit'));
@@ -4202,7 +4225,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=98', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=99', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -4220,10 +4243,10 @@ async function aiTurn() {
   busy = true;
   setStatus(t('{who} is thinking…', { who: t(NAME[state.turn]) }));
   await new Promise(r => setTimeout(r, 30));
-  const depth = settings.level;
-  const demo = settings.mode === 'demo';
+  const demo = settings.mode === 'demo', tAI = TOUR && TOUR.live ? tourAI() : null;
+  const depth = tAI ? tAI.depth : settings.level;
   const asked = state;
-  const m = await searchMove(state, depth, depth === 1 ? 90 : demo ? 14 : 6);   // a little looser in demo so games differ
+  const m = await searchMove(state, depth, tAI ? tAI.slack : depth === 1 ? 90 : demo ? 14 : 6);   // a little looser in demo so games differ
   if (state !== asked) { busy = false; return; }   // the game changed while thinking (undo / new game)
   if (demo) await new Promise(r => setTimeout(r, 450 / SPEED));
   busy = false;
@@ -4254,6 +4277,7 @@ function newGame() {
 }
 function undo() {
   if (busy || !history.length) return;
+  if (TOUR && TOUR.live) { toast(tl({ en: 'No undo', zh: '唔可以悔棋', ja: '待ったなし' }), 1400, tl({ en: 'Tournament rules', zh: '錦標賽規則', ja: '大会ルール' })); return; }
   if (DC) dcUndo();
   let n = 1;
   if (settings.mode !== 'pvp') {
@@ -4437,11 +4461,137 @@ function startGame(mode) {
     newGame();
     servo(true, .5);
     if (DC) dcStart();
-    if (['ai-w', 'ai-b', 'pvp'].includes(mode) && !DC) setTimeout(offerTutorial, 1800);
+    if (['ai-w', 'ai-b', 'pvp'].includes(mode) && !DC && !(TOUR && TOUR.live)) setTimeout(offerTutorial, 1800);
     if (DC) { /* handled above */ } else if (mode !== 'tutor') setTimeout(() => mode === 'demo' ? toast(t('Demo'), 1600, t('COM vs COM')) : toast(t('Game Start'), 1500, t('Channel 01')), 500);
   });
 }
-document.querySelectorAll('#title [data-mode]').forEach(b => b.onclick = () => startGame(b.dataset.mode));
+document.querySelectorAll('#title [data-mode]').forEach(b => b.onclick = () => { if (TOUR) TOUR.live = false; startGame(b.dataset.mode); });
+/* ================================================================
+   Tournament — the Fantasia Cup: 20 players, knockout. The 8 lowest seeds play a preliminary round
+   (8 → 4), joining the top 12 for a round of 16, then quarter-finals, semi-finals and the final.
+   The player enters as the 20th seed: five straight wins lift the cup. Opponents get stronger each round;
+   the other matches are decided by rating. A drawn game goes to Black (Armageddon). Progress is saved.
+   ================================================================ */
+const TOUR_FIELD = [   // [name, rating, line en, zh, ja] — fictional players
+  ['Seraphine Vale', 2480, 'I have seen this ending before. You have not.', '呢個殘局我見過，你未見過。', 'この終盤は見たことがある。君はまだだ。'],
+  ['Kaito Mori', 2410, 'The board is quiet. That is when I strike.', '棋盤靜落嚟，就係我出手嘅時候。', '盤面が静かな時こそ、仕掛ける時だ。'],
+  ['Iron Vesper', 2350, 'Every piece of mine is a promise kept.', '我每一隻棋都一定兌現承諾。', '私の駒は、すべて約束を守る。'],
+  ['Maren Holt', 2290, 'Patience is my sharpest blade.', '耐性係我最利嘅刀。', '忍耐こそ最も鋭い刃。'],
+  ['Dario Quill', 2240, 'Gambits are just invitations. Accept mine.', '棄兵只係邀請，接受我嘅啦。', 'ギャンビットは招待状だ。受け取れ。'],
+  ['Noor Halden', 2190, 'I calculate. You hope.', '我計算，你祈禱。', '私は計算する。君は祈る。'],
+  ['Ryo Ashgrave', 2140, 'One mistake. That is all I need.', '一個錯，我就夠。', 'ミスはひとつで十分だ。'],
+  ['Elin Brask', 2100, 'My rooks love open files.', '我啲車最鍾意開放線。', '私のルークは開いたファイルが好き。'],
+  ['Tomas Ferro', 2050, 'Steel bends. I do not.', '鋼都會彎，我唔會。', '鋼は曲がる。私は曲がらない。'],
+  ['Mika Sorrel', 2010, 'Fast hands, faster ideas.', '手快，諗法更快。', '手も速いが、発想はもっと速い。'],
+  ['Juno Pike', 1970, 'I came here to win, not to learn.', '我嚟係為咗贏，唔係學嘢。', '学びに来たんじゃない、勝ちに来た。'],
+  ['Hugo Wren', 1930, 'Let the knights dance.', '等啲馬跳下舞啦。', 'ナイトに踊らせよう。'],
+  ['Lena Okafor', 1880, 'Solid first. Brilliant later.', '先穩陣，後精彩。', 'まず堅実に。輝きは後で。'],
+  ['Pavel Rook', 1840, 'Yes, that is my real name.', '係，我真係叫 Rook。', 'ええ、本名です。'],
+  ['Sora Tanaka', 1800, 'I studied your openings last night.', '我琴晚研究咗你嘅開局。', '昨夜、君の序盤を研究した。'],
+  ['Bram Castell', 1760, 'Castle early, sleep well.', '早啲易位，瞓得安樂。', '早めのキャスリングで安眠。'],
+  ['Ines Duarte', 1720, 'My first cup starts with you.', '我第一個獎盃由你開始。', '初優勝は君から始まる。'],
+  ['Felix Grau', 1680, 'I only play for fun. Mostly.', '我玩開心啫，大部分時間。', '楽しむためだけさ。たぶんね。'],
+  ['Ada Linn', 1640, 'Newcomer too? Then let us see.', '你都係新人？咁睇下點。', '君も新人？じゃあ見せて。'],
+];
+// AI strength by round (search depth, randomness); the final is the full engine
+const TOUR_ROUNDS = [
+  { en: 'Prelim', zh: '外圍賽', ja: '予選', depth: 1, slack: 60 },
+  { en: 'Round of 16', zh: '十六強', ja: 'ベスト16', depth: 2, slack: 28 },
+  { en: 'Quarter-final', zh: '八強', ja: '準々決勝', depth: 2, slack: 8 },
+  { en: 'Semi-final', zh: '四強', ja: '準決勝', depth: 3, slack: 20 },
+  { en: 'Final', zh: '決賽', ja: '決勝', depth: 3, slack: 3 },
+];
+var TOUR = null;   // var: the turn UI reads it before this line runs
+try { TOUR = JSON.parse(localStorage.getItem('cf-tour') || 'null'); if (TOUR) TOUR.live = false; } catch (e) { TOUR = null; }
+function tourSave() { try { localStorage.setItem('cf-tour', JSON.stringify(TOUR)); } catch (e) { /* storage blocked */ } }
+const tourAI = () => TOUR_ROUNDS[TOUR.round];
+const ME = 19;   // index of the player in the entrant list
+function tourEntrant(i) { return i === ME ? { name: tl({ en: 'You', zh: '你', ja: 'あなた' }), rating: 1600 } : { name: TOUR_FIELD[i][0], rating: TOUR_FIELD[i][1], line: tl({ en: TOUR_FIELD[i][2], zh: TOUR_FIELD[i][3], ja: TOUR_FIELD[i][4] }) }; }
+function tourNew() {
+  // seeds 0..11 get byes; 12..19 (the player is seed 20) play the prelim: 12-19, 13-18, 14-17, 15-16
+  TOUR = { round: 0, alive: [...Array(20).keys()], pairs: [[12, 19], [13, 18], [14, 17], [15, 16]], log: [], out: null, champion: false, live: false, color: 'w' };
+  tourSave();
+}
+const tourRating = i => i === ME ? 1600 + TOUR.round * 120 : TOUR_FIELD[i][1];
+function tourSim(a, b) { const p = 1 / (1 + Math.pow(10, (tourRating(b) - tourRating(a)) / 400)); return Math.random() < p ? a : b; }
+function tourMyPair() { return TOUR.pairs.find(p => p.includes(ME)); }
+function tourAdvance(myWin) {
+  const winners = [];
+  for (const [a, b] of TOUR.pairs) {
+    const w = (a === ME || b === ME) ? (myWin ? ME : (a === ME ? b : a)) : tourSim(a, b);
+    winners.push(w); TOUR.log.push([TOUR.round, a, b, w]);
+  }
+  if (TOUR.round === 0) {   // the four prelim winners join the 12 seeded players: 1st seed meets the lowest qualifier, and so on
+    const field = [...Array(12).keys()].concat(winners.sort((x, y) => x - y));
+    TOUR.pairs = Array.from({ length: 8 }, (_, k) => [field[k], field[15 - k]]);
+  } else {
+    TOUR.pairs = Array.from({ length: winners.length / 2 }, (_, k) => [winners[k * 2], winners[k * 2 + 1]]);
+  }
+  TOUR.round++;
+  if (!myWin && (TOUR.out === null || TOUR.out === undefined)) TOUR.out = TOUR.round - 1;
+  if (TOUR.round === 5) { TOUR.champion = myWin; TOUR.pairs = []; }
+}
+function tourResult(res, byArmageddon) {
+  TOUR.live = false;
+  const r = TOUR.round, win = res === 'win';
+  if (!win) {   // play out the rest of the cup to name the winner
+    tourAdvance(false);
+    while (TOUR.round < 5) tourAdvance(false);
+  } else tourAdvance(true);
+  tourSave();
+  setTimeout(() => tourShow(win ? (TOUR.champion ? 'champion' : 'won') : 'lost', r, byArmageddon), 3600);
+}
+const tourModal = document.createElement('div');
+tourModal.className = 'modal'; tourModal.id = 'tourModal'; tourModal.hidden = true;
+document.body.appendChild(tourModal);
+const CUP_SVG = `<svg class="cup" width="120" height="132" viewBox="0 0 120 132" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#8a6416"/><stop offset=".35" stop-color="#f7d77a"/><stop offset=".55" stop-color="#fff3c4"/><stop offset=".8" stop-color="#d9a332"/><stop offset="1" stop-color="#7a5612"/></linearGradient></defs>
+  <path d="M28 10h64v18c0 26-14 44-32 46-18-2-32-20-32-46z" fill="url(#cg)"/><path d="M28 18H12c0 18 8 30 22 32M92 18h16c0 18-8 30-22 32" fill="none" stroke="url(#cg)" stroke-width="6"/>
+  <rect x="54" y="74" width="12" height="22" fill="url(#cg)"/><path d="M36 96h48l6 14H30z" fill="url(#cg)"/><rect x="24" y="110" width="72" height="14" rx="2" fill="#1b1d22" stroke="url(#cg)" stroke-width="2"/>
+  <text x="60" y="121" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#f7d77a" letter-spacing="1.5">FANTASIA CUP</text></svg>`;
+function tourRoundsBar() {
+  return '<div class="trounds">' + TOUR_ROUNDS.map((R, i) => `<span class="${i < TOUR.round ? 'done' : i === TOUR.round ? 'now' : ''}">${tl(R)}</span>`).join('') + '</div>';
+}
+function tourLog() {
+  const rows = TOUR.log.slice().reverse().map(([r, a, b, w]) => {
+    const mine = a === ME || b === ME, l = w === a ? b : a;
+    return `<div class="${mine ? 'me' : ''}">${tl(TOUR_ROUNDS[r]).padEnd(4)} · <b>${tourEntrant(w).name}</b> <span class="lost">${tl({ en: 'def.', zh: '勝', ja: '勝' })} ${tourEntrant(l).name}</span></div>`;
+  }).join('');
+  return rows ? `<div class="tres">${rows}</div>` : '';
+}
+function tourShow(kind, playedRound, byArmageddon) {
+  const T = TOUR, head = `<h2>Fantasia Cup</h2><div class="tsub">${tl({ en: '20 players · knockout', zh: '20 名棋手 · 淘汰賽', ja: '20人 · ノックアウト' })}</div>`;
+  let body = '';
+  if (kind === 'champion') {
+    body = `${CUP_SVG}<p class="quote" style="text-align:center;font-style:normal">${tl({ en: 'Five wins in a row. The Fantasia Cup is yours.', zh: '五連勝！Fantasia Cup 屬於你。', ja: '5連勝。ファンタジア・カップは君のものだ。' })}</p>${tourLog()}
+      <div class="tb"><button class="btn" id="tourMenu">${t('← Menu')}</button><button class="btn primary" id="tourNew">${tl({ en: 'New cup', zh: '再嚟一屆', ja: '新しい大会' })}</button></div>`;
+  } else if (kind === 'lost' || (T.out !== null && T.out !== undefined)) {
+    const r = T.out ?? playedRound, champ = T.log.filter(x => x[0] === 4).map(x => x[3])[0];
+    body = `${tourRoundsBar()}<p class="quote" style="font-style:normal">${tl({ en: `Out in the ${tl(TOUR_ROUNDS[r])}.`, zh: `喺${tl(TOUR_ROUNDS[r])}出局。`, ja: `${tl(TOUR_ROUNDS[r])}で敗退。` })} ${champ !== undefined ? tl({ en: `Champion: ${tourEntrant(champ).name}.`, zh: `冠軍：${tourEntrant(champ).name}。`, ja: `優勝：${tourEntrant(champ).name}。` }) : ''}</p>${tourLog()}
+      <div class="tb"><button class="btn" id="tourMenu">${t('← Menu')}</button><button class="btn primary" id="tourNew">${tl({ en: 'Try again', zh: '再挑戰', ja: '再挑戦' })}</button></div>`;
+  } else {
+    const [a, b] = tourMyPair(), opp = a === ME ? b : a, O = tourEntrant(opp), R = TOUR_ROUNDS[T.round];
+    T.color = T.round % 2 === 0 ? 'w' : 'b';
+    const you = `<div class="who">${tl({ en: 'You', zh: '你', ja: 'あなた' })}<small>${t(T.color === 'w' ? 'White' : 'Black')} · #20</small></div>`;
+    const them = `<div class="who r">${O.name}<small>${t(T.color === 'w' ? 'Black' : 'White')} · ${O.rating}</small></div>`;
+    body = `${tourRoundsBar()}${kind === 'won' ? `<p class="note">✓ ${tl({ en: 'You advance', zh: '你晉級', ja: '勝ち上がり' })}${byArmageddon ? ' — ' + tl({ en: 'draw, Black advances (Armageddon)', zh: '和局，黑方晉級（Armageddon）', ja: '引き分け、黒の勝ち上がり（アルマゲドン）' }) : ''}</p>` : ''}
+      <div class="vs">${you}<span class="x">VS</span>${them}</div><p class="quote">“${O.line}”</p>
+      <p class="note">${tl({ en: 'Rules: no undo · a draw goes to Black', zh: '規則：唔可以悔棋 · 和局由黑方晉級', ja: 'ルール：待ったなし・引き分けは黒の勝ち上がり' })}</p>${tourLog()}
+      <div class="tb"><button class="btn" id="tourMenu">${t('← Menu')}</button><button class="btn primary" id="tourPlay">${tl({ en: 'Play ' + tl(R), zh: '開始' + tl(R), ja: tl(R) + '開始' })}</button></div>`;
+  }
+  tourModal.innerHTML = `<div class="card tourcard">${head}${body}</div>`;
+  tourModal.hidden = false;
+  if (kind === 'champion') { try { clank(); } catch (e) { /* audio */ } }
+  $('tourMenu').onclick = () => { tourModal.hidden = true; if (!document.body.classList.contains('intro')) $('bMenu').click(); };
+  if ($('tourNew')) $('tourNew').onclick = () => { tourNew(); tourShow('next'); };
+  if ($('tourPlay')) $('tourPlay').onclick = () => {
+    tourModal.hidden = true; TOUR.live = true; tourSave();
+    if (!document.body.classList.contains('intro') && settings.mode === (TOUR.color === 'w' ? 'ai-w' : 'ai-b')) { settings.mode = TOUR.color === 'w' ? 'ai-w' : 'ai-b'; newGame(); }
+    else startGame(TOUR.color === 'w' ? 'ai-w' : 'ai-b');
+    setTimeout(() => toast(tl(TOUR_ROUNDS[TOUR.round]), 1800, tourEntrant(tourMyPair().find(x => x !== ME)).name), 900);
+  };
+}
+window.__tourForce = r => { if (TOUR && TOUR.live) { gameOver = true; tourResult(r === 'x' ? 'loss' : 'win'); } };   // test hook
+$('tTour').onclick = () => { if (!TOUR || TOUR.champion || (TOUR.out !== null && TOUR.out !== undefined)) { if (!TOUR) tourNew(); } tourShow(TOUR.champion ? 'champion' : 'next'); };
 // Single play: the row opens into White / Black in place (one menu line instead of two)
 // the row comes back in place: without .settled it would replay its entrance (invisible, sliding up from below)
 // and for half a second a tap meant for it landed on the Versus row underneath
@@ -4710,6 +4860,7 @@ $('bMenu').onclick = () => {
   // instead of silently ignoring the tap
   if (busy && settings.mode !== 'demo') { menuQueued = true; $('bMenu').classList.add('queued'); return; }
   menuQueued = false; $('bMenu').classList.remove('queued');
+  if (TOUR && TOUR.live) { TOUR.live = false; tourSave(); }
   if (tut || !tutCard.hidden) { const t = tut; tut = null; tutCard.hidden = true; if (t) { settings.tmode = t.saved.tmode; settings.battle = t.saved.battle; } }
   if (settings.mode === 'demo') { settings.mode = 'idle'; clearTimeout(demoTimer); controls.autoRotate = false; document.body.classList.remove('demo'); }
   tvStatic();
