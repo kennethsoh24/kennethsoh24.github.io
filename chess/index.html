@@ -1199,7 +1199,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 101</div>
+  <div class="build mono">Build 102</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1289,6 +1289,10 @@
         <select id="speed"><option value="1">1×</option><option value="1.6" selected>1.6×</option><option value="2.6">2.6×</option></select></label>
       <label class="field mono">Sound
         <select id="sound"><option value="1">On</option><option value="0">Off</option></select></label>
+      <label class="field mono">Hint
+        <select id="optHint"><option value="1">On</option><option value="0">Off</option></select></label>
+      <label class="field mono">Advisor
+        <select id="optAdv"><option value="1">On</option><option value="0">Off</option></select></label>
       <div class="qhead mono">Graphics quality</div>
       <label class="field mono">Preset
         <select id="qPreset"><option value="ultra">Ultra</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="custom">Custom</option></select></label>
@@ -1434,7 +1438,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '101';
+  var BUILD = window.CF_BUILD = '102';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1447,7 +1451,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=101';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=102';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4150,8 +4154,8 @@ async function onSquare(s) {
 /* ---------- side tools: reset view, 2D map, move advisor ---------- */
 var pref = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch (e) { return d; } };
 const setPref = (k, v) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch (e) { /* storage blocked */ } };
-var mapOn = pref('cf-map', true), advOn = pref('cf-adv', false);   // var: the turn UI draws the map before this line runs
-const advisorOn = () => advOn && (settings.mode === 'ai-w' || settings.mode === 'ai-b' || settings.mode === 'pvp');
+var mapOn = pref('cf-map', true), advOn = pref('cf-adv2', true), advShow = pref('cf-advshow', true), hintOn = pref('cf-hint', true);   // advShow: Config; advOn: the in-game switch   // var: the turn UI draws the map before this line runs
+const advisorOn = () => advShow && advOn && (settings.mode === 'ai-w' || settings.mode === 'ai-b' || settings.mode === 'pvp');
 function mySide() { return settings.mode === 'ai-b' ? 'b' : settings.mode === 'ai-w' ? 'w' : state.turn; }
 // one tap: back to the home view with your own pieces at the bottom (after orbiting the camera around)
 $('stView').onclick = () => {
@@ -4181,13 +4185,16 @@ function drawMap() {
   el.innerHTML = `<svg viewBox="-1 -1 ${8 * c + 2} ${8 * c + 2}"><rect x="-1" y="-1" width="${8 * c + 2}" height="${8 * c + 2}" fill="#0a0b0d"/>${g}</svg>`;
 }
 $('stMap').onclick = () => { mapOn = !mapOn; setPref('cf-map', mapOn); drawMap(); };
-$('stAdv').onclick = () => { advOn = !advOn; setPref('cf-adv', advOn); $('stAdv').setAttribute('aria-pressed', advOn);
+$('optHint').value = hintOn ? '1' : '0'; $('optAdv').value = advShow ? '1' : '0';
+$('optHint').onchange = e => { hintOn = e.target.value === '1'; setPref('cf-hint', hintOn); if (!hintOn) clearHint(); };
+$('optAdv').onchange = e => { advShow = e.target.value === '1'; setPref('cf-advshow', advShow); };
+$('stAdv').onclick = () => { advOn = !advOn; setPref('cf-adv2', advOn); $('stAdv').setAttribute('aria-pressed', advOn);
   toast(t('Advisor'), 1300, tl(advOn ? { en: 'On — asks before each move', zh: '開 — 每步行之前畀意見', ja: 'オン — 指す前に助言' } : { en: 'Off', zh: '關', ja: 'オフ' })); };
 $('stAdv').setAttribute('aria-pressed', advOn);
 setInterval(() => {
   const inGame = !document.body.classList.contains('intro') && !galleryOn && settings.mode !== 'idle';
   $('sideTools').hidden = !inGame;
-  $('stAdv').hidden = !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || (TOUR && TOUR.live);
+  $('stAdv').hidden = !advShow || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || (TOUR && TOUR.live);
 }, 300);
 // the advisor: scores every move (in the worker), compares the player's choice with the best and says why
 let advBusy = false;
@@ -4331,7 +4338,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=101', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=102', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -4953,7 +4960,7 @@ hintBtn.onclick = async () => {
 };
 setInterval(() => {
   const show = !document.body.classList.contains('intro') && !galleryOn && ['ai-w', 'ai-b', 'pvp'].includes(settings.mode) && !gameOver && isHuman(state.turn) && !busy;
-  hintBtn.hidden = !show;
+  hintBtn.hidden = !show || !hintOn;
   if (!show || selected < 0) clearHint();
 }, 250);
 
