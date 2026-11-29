@@ -1152,7 +1152,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 88</div>
+  <div class="build mono">Build 89</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1383,7 +1383,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '88';
+  var BUILD = window.CF_BUILD = '89';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1396,7 +1396,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=88';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=89';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -1582,7 +1582,7 @@ function resize() {
   // keep the board clear of the side panel (desktop) or bottom sheet (phone)
   const wide = w > 760, gal = document.body.classList.contains('gallery');
   const sx = wide && !gal ? -Math.min(150, w * .11) : 0;
-  const sy = wide ? (gal ? h * .15 : 0) : h * (gal ? .2 : SY_P());
+  const sy = wide ? (gal ? h * .15 : 0) : gal ? h * .2 : BOARD_SY != null && SY_Q === null ? BOARD_SY : h * SY_P();
   if (sx || sy) camera.setViewOffset(w, h, sx, sy, w, h); else camera.clearViewOffset();
   camera.updateProjectionMatrix();
 }
@@ -4119,7 +4119,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=88', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=89', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -4184,13 +4184,31 @@ function undo() {
   if (!isHuman(state.turn)) setTimeout(aiTurn, 300);
 }
 const ELEV_P = +(new URLSearchParams(location.search).get('elev') || .5);   // phones: low enough that the lit opening shows above the board
+// phones: the whole board (near edge to the far pieces' tops) must sit between the top bar and the control
+// sheet, whatever the screen height (short screens with a button bar used to lose the near ranks under the sheet)
+function fitPortrait(elev, dist0) {
+  const w = innerWidth, h = innerHeight, sgn = flipped ? -1 : 1;
+  const pr = $('panel')?.getBoundingClientRect();
+  const bottom = (pr && pr.top > h * .3 && pr.top < h ? pr.top : h * .62) - 10, top = 62;
+  const cam = new THREE.PerspectiveCamera(w < h ? 58 : 36, w / h, .1, 300);
+  const near = new V3(0, 0, 4.75 * sgn), far = new V3(0, 1.55, -4.6 * sgn);
+  let dist = dist0;
+  for (let i = 0; i < 80; i++, dist += .25) {
+    cam.position.set(0, Math.sin(elev) * dist, Math.cos(elev) * dist * sgn); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+    const yn = (1 - near.clone().project(cam).y) / 2 * h, yf = (1 - far.clone().project(cam).y) / 2 * h;
+    if (yn - yf <= bottom - top) return { dist, sy: (yn + yf) / 2 - (top + bottom) / 2 };
+  }
+  return { dist, sy: 0 };
+}
+var BOARD_SY = null;   // var: resize() runs before this line
 function setCameraForSide(side, animate = true) {
   if (camFollow || camReturning) { camHome = null; camFollow = null; camReturning = false; controls.enabled = true; controls.minDistance = 5; }
   flipped = side === 'b';
   const asp = innerWidth / innerHeight, vf = camera.fov * PI / 180;
   const hf = 2 * Math.atan(Math.tan(vf / 2) * asp);
-  const dist = Math.max(12.6, 4.7 / Math.tan(hf / 2));
+  let dist = Math.max(12.6, 4.7 / Math.tan(hf / 2));
   const elev = ABYSS() ? (asp < 1 ? ELEV_P : .5) : asp < 1 ? 1.0 : .87;   // Monolith sits lower, so the towers rise behind the board
+  if (asp < 1) { const fit = fitPortrait(elev, dist); dist = fit.dist; BOARD_SY = fit.sy; resize(); }
   const target = new V3(0, Math.sin(elev) * dist, Math.cos(elev) * dist * (flipped ? -1 : 1));
   const yaw0 = worldYaw, yaw1 = flipped ? PI : 0;
   if (!animate) { camera.position.copy(target); setWorldYaw(yaw1); return; }
