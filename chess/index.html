@@ -1199,7 +1199,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 102</div>
+  <div class="build mono">Build 103</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1438,7 +1438,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '102';
+  var BUILD = window.CF_BUILD = '103';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1451,7 +1451,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=102';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=103';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4012,6 +4012,7 @@ function updateTurnUI() {
   const d = mat('w') - mat('b');
   $('aW').textContent = d > 0 ? '+' + d : '';
   $('aB').textContent = d < 0 ? '+' + -d : '';
+  if (typeof tut !== 'undefined' && tut && tut.L && tut.L.steps.some(x => x.fen)) { $('cW').textContent = $('cB').textContent = $('aW').textContent = $('aB').textContent = ''; }   // piece lessons: set-up positions, nothing was captured
 }
 function renderMoves() {
   movesEl.innerHTML = '';
@@ -4338,7 +4339,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=102', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=103', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -4740,6 +4741,41 @@ const LESSONS = [
     { say: 'Mono / Glow / Chrome / Metal change the finish any time. Config holds AI level and graphics quality.', zh: 'Mono / Glow / Chrome / Metal 隨時換顏色，Config 入面調 AI 同畫質。', point: '#styles' , ja: "Mono / Glow / Chrome / Metal でいつでも外観を変更。設定で AI の強さと画質を調整。" },
     { say: 'CAST opens the gallery: every piece, its attack demo and the sketch it was born from.', zh: 'CAST 打開角色畫廊：睇每隻棋、攻擊示範同原稿。', point: '#bGallery' , ja: "CAST でギャラリーへ：全キャラ、攻撃デモ、そして元になった原画。" },
   ] },
+  // ---------- the pieces: how each one moves, how to use it, and a model example (custom positions) ----------
+  { id: 'pawn', name: '♙ Pawn', zh: '♙ 兵', ja: '♙ ポーン', steps: [
+    { fen: '7k/7p/8/8/8/8/4P3/7K w', show: 'e2', say: 'The pawn moves straight forward one square. On its very first move it may go two.', zh: '兵每次向前行一格；第一步可以一次行兩格。', ja: 'ポーンは前に1マス。最初の一手だけ2マス進める。' },
+    { fen: '7k/8/8/3ppp2/4P3/8/8/7K w', show: 'e4', say: 'It captures one square diagonally forward. A piece straight ahead blocks it — here e5 is shut, but d5 and f5 can be taken.', zh: '兵係斜前一格食子。正前方有棋就行唔到：e5 被擋住，但可以食 d5 或 f5。', ja: '取るのは斜め前1マス。真正面の駒には止められる：e5 は進めないが d5・f5 は取れる。' },
+    { fen: '7k/4P3/8/8/8/8/8/K7 w', san: 'e8=Q', say: 'Promotion: a pawn that reaches the last rank becomes any piece — almost always a queen.', zh: '升變：兵行到對方底線就可以變成任何棋子，通常揀后。', ja: 'プロモーション：最終段に着いたポーンは好きな駒に。ほぼ必ずクイーン。' },
+    { fen: '7k/8/8/8/3PP3/2P5/8/7K w', show: 'e4', say: 'Best use: pawns in the centre (d4, e4) control key squares, and pawns side by side or in a chain protect each other. They never move back — push them with a plan.', zh: '最佳用法：兵佔中心（d4、e4）控制重要格；兵並排或者斜住排（兵鏈）可以互相保護。兵唔可以後退，推之前要諗清楚。', ja: '使い方：中央のポーン（d4・e4）は要所を支配し、並びや斜めの連なり（ポーンチェーン）で互いを守る。後退できないので計画的に。' },
+  ] },
+  { id: 'knight', name: '♘ Knight', zh: '♘ 馬', ja: '♘ ナイト', steps: [
+    { fen: '7k/7p/8/8/3N4/8/8/7K w', show: 'd4', say: 'The knight moves in an L: two squares one way, then one to the side. From the centre it reaches eight squares.', zh: '馬行「L」字（日字）：一個方向兩格，再轉一格。喺中心有八個落點。', ja: 'ナイトはL字：2マス進んで横に1マス。中央なら8マスに届く。' },
+    { fen: '7k/8/8/2ppp3/2pNp3/2ppp3/8/7K w', show: 'd4', say: 'It is the only piece that jumps over others — even boxed in, it still has all eight squares.', zh: '馬係唯一可以跳過其他棋嘅棋子：就算四邊被圍住，八個落點都照去得。', ja: '他の駒を飛び越えられる唯一の駒。囲まれていても8マスすべてに行ける。' },
+    { fen: '7k/7p/8/8/8/8/8/N6K w', show: 'a1', say: 'On the edge it is weak: in the corner only two squares. Keep knights towards the centre.', zh: '去到棋盤邊就好弱：喺角落只有兩個落點。馬要盡量擺近中心。', ja: '端では弱い：隅ではたった2マス。ナイトは中央寄りに。' },
+    { fen: 'r3k3/8/8/3N4/8/8/8/7K w', say: 'Best use — the fork: one knight attacks two pieces at once. Watch Nc7.', zh: '最佳用法：「雙捉」，一隻馬同時攻擊兩隻棋。睇下 Nc7。', ja: '使い方：フォーク。1頭で2つを同時に狙う。Nc7 を見よう。' },
+    { san: 'Nc7', say: 'Check and attack on the rook together: the king must move, and next move the knight takes the rook.', zh: '將軍兼捉車：黑王一定要走，下一步馬就食車。', ja: 'チェックとルーク取りの両取り：キングが逃げた次にルークを取れる。' },
+  ] },
+  { id: 'bishop', name: '♗ Bishop', zh: '♗ 象', ja: '♗ ビショップ', steps: [
+    { fen: '7k/7p/8/8/3B4/8/8/7K w', show: 'd4', say: 'The bishop moves diagonally, as far as it likes — and so it stays on squares of one colour all game.', zh: '象斜行，格數不限；所以佢成局都只會企同一種顏色嘅格。', ja: 'ビショップは斜めに何マスでも。だから一生同じ色のマスにいる。' },
+    { fen: '7k/8/1p3p2/8/3B4/8/8/7K w', show: 'd4', say: 'Pieces stop it: it may capture the enemy piece in its path, but cannot pass it.', zh: '前面有棋就要停：可以食路上第一隻對方棋，但唔可以跳過。', ja: '駒があれば止まる：最初の敵駒は取れるが、飛び越えられない。' },
+    { fen: '7k/7p/8/8/8/8/1B6/7K w', show: 'b2', say: 'Best use: long diagonals. From b2 the bishop sweeps the whole board to h8. Two bishops together cover both colours and are very strong.', zh: '最佳用法：放喺長斜線。b2 嘅象一直控制到 h8。兩隻象一齊用，黑白格都控制到，好強。', ja: '使い方：長い対角線。b2 から h8 まで盤全体を見る。2つのビショップは両方の色を押さえ、とても強い。' },
+  ] },
+  { id: 'rook', name: '♖ Rook', zh: '♖ 車', ja: '♖ ルーク', steps: [
+    { fen: '7k/8/8/8/3R4/8/8/K7 w', show: 'd4', say: 'The rook moves in straight lines — along files and ranks — as far as it likes.', zh: '車直行或者橫行，格數不限。', ja: 'ルークは縦と横にまっすぐ、何マスでも。' },
+    { fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w', say: 'Best use: put rooks on open files with no pawns in the way. Here the d-file is open and the black king is trapped behind its own pawns…', zh: '最佳用法：將車擺喺冇兵擋住嘅直線（開放線）。呢度 d 線係開放嘅，而黑王被自己啲兵困住…', ja: '使い方：ポーンのいない開いたファイルに置く。d ファイルが開き、黒キングは自分のポーンに閉じ込められている…' },
+    { san: 'Rd8', say: 'Back-rank mate! The king has no escape square. Always give your own king an escape (a pawn move like h3) to avoid this.', zh: '底線將死！黑王冇格可以逃。所以自己都要留條路畀王（例如行 h3），避免中呢招。', ja: 'バックランクメイト！逃げ場がない。自分のキングにも逃げ道（h3 など）を作っておこう。' },
+  ] },
+  { id: 'queen', name: '♕ Queen', zh: '♕ 后', ja: '♕ クイーン', steps: [
+    { fen: '7k/8/8/8/3Q4/8/8/K7 w', show: 'd4', say: 'The queen = rook + bishop: straight and diagonal, as far as she likes. The strongest piece.', zh: '后＝車＋象：直、橫、斜都可以行，格數不限，全場最強。', ja: 'クイーン＝ルーク＋ビショップ。縦横斜めに何マスでも。最強の駒。' },
+    { fen: '7k/8/6K1/8/8/8/8/Q7 w', say: "Best use: don't bring her out too early — she gets chased by smaller pieces. She shines working with others, like the king here.", zh: '最佳用法：唔好太早出后，佢會被細棋追住打。后最適合同其他棋合作，例如呢度同王一齊。', ja: '使い方：早く出しすぎると小駒に追い回される。ここのようにキングなど他の駒と協力させると輝く。' },
+    { san: 'Qa8', say: 'Checkmate: the queen covers the back rank, the king covers h7 and g7.', zh: '將死：后控制底線，白王封住 g7、h7。', ja: 'チェックメイト：クイーンが最終段、キングが g7・h7 を押さえる。' },
+  ] },
+  { id: 'king', name: '♔ King', zh: '♔ 王', ja: '♔ キング', steps: [
+    { fen: '8/p7/8/8/3K4/8/8/7k w', show: 'd4', say: 'The king moves one square in any direction. Lose him and you lose the game.', zh: '王每次行一格，任何方向都得。王被將死就輸。', ja: 'キングはどの方向にも1マス。詰まされたら負け。' },
+    { fen: '7k/8/8/8/3K4/8/8/2r5 w', show: 'd4', say: 'He may never step onto an attacked square: the black rook controls the c-file, so c3, c4 and c5 are forbidden.', zh: '王唔可以行去被攻擊嘅格：黑車控制住 c 線，所以 c3、c4、c5 都唔行得。', ja: '攻撃されているマスには入れない：黒ルークが c ファイルを支配、c3・c4・c5 は禁止。' },
+    { fen: 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq', say: 'Castling: the king moves two squares toward a rook, and the rook jumps to his other side. Allowed only if neither has moved, the squares between are empty, and the king is not in check.', zh: '易位：王向車行兩格，車跳去王另一邊。條件：王同車都未行過、中間冇棋、王冇被將軍。', ja: 'キャスリング：キングがルーク側へ2マス、ルークが反対側へ。両方未移動・間が空・チェックされていない時だけ。' },
+    { san: 'O-O', say: 'Best use: castle early to tuck the king away; in the endgame, bring him to the centre — he becomes a fighter.', zh: '最佳用法：開局早啲易位保護王；到殘局，王要行出中心參戰。', ja: '使い方：序盤は早めにキャスリングで守り、終盤は中央に出して戦わせる。' },
+  ] },
   { id: 'principles', name: 'Opening principles', zh: '開局三原則', ja: "序盤の原則", steps: [
     { say: 'Three rules win most openings: take the centre, develop your pieces, castle early.', zh: '開局三大原則：搶中心、出子、早啲易位。' , ja: "序盤の三原則：中央を取る、駒を展開する、早めにキャスリング。" },
     { san: 'e4', say: 'Take the centre: the pawn on e4 controls d5 and f5 and frees the queen and bishop.', zh: '搶中心：e4 兵控制 d5、f5，亦打開后同象嘅路。' , ja: "中央を取る：e4 のポーンは d5・f5 を支配し、クイーンとビショップの道を開く。" },
@@ -4802,7 +4838,7 @@ const LESSONS = [
     { san: 'Qxf7', say: 'Checkmate! Guard f7 early and this never happens to you.', zh: '將死！早啲保護 f7 就唔會中呢招。' , ja: "チェックメイト！早めに f7 を守ればこうはならない。" },
   ] },
 ];
-let tut = null;   // { L, k, saved }
+var tut = null;     // { L, k, saved }
 const tutCard = $('tutCard');
 function openLessonPicker() {
   tutCard.hidden = false; tutCard.classList.add('picker');
@@ -4819,10 +4855,17 @@ function startLesson(i) {
   if (document.body.classList.contains('intro') || settings.mode !== 'tutor') startGame('tutor');
   whenIdle(() => { jumpTo(0); renderStep(); });
 }
+// a lesson step may set up its own position (FEN) before its move
+function fenState(f) {
+  const [pos, t = 'w', c = '-', ep = '-'] = f.split(' '), b = new Array(64).fill(null); let r = 7, fi = 0;
+  for (const ch of pos) { if (ch === '/') { r--; fi = 0; } else if (/\d/.test(ch)) fi += +ch; else { b[r * 8 + fi] = ch; fi++; } }
+  return { board: b, turn: t, castle: { K: c.includes('K'), Q: c.includes('Q'), k: c.includes('k'), q: c.includes('q') }, ep: ep === '-' ? -1 : E.FILES.indexOf(ep[0]) + 8 * (+ep[1] - 1), half: 0, history: [] };
+}
 // rebuild the position after the first k lesson moves, instantly
 function jumpTo(k) {
-  state = E.initialState(); history = []; gameOver = false;
-  for (let j = 1; j <= k; j++) {
+  let base = 0; for (let j = k; j >= 0; j--) if (tut.L.steps[j].fen) { base = j; break; }
+  state = tut.L.steps[base].fen ? fenState(tut.L.steps[base].fen) : E.initialState(); history = []; gameOver = false;
+  for (let j = base || 1; j <= k; j++) {
     const san = tut.L.steps[j].san; if (!san) continue;
     const m = E.legalMoves(state).find(m => E.toSAN(state, m).replace(/[+#]/g, '') === san);
     history.push({ state, san: E.toSAN(state, m), move: m }); state = E.makeMove(state, m);
@@ -4866,6 +4909,7 @@ function renderStep() {
   $('tutNext').onclick = nextStep;
   document.querySelectorAll('.tut-pulse').forEach(e => e.classList.remove('tut-pulse'));
   if (st.point && $(st.point.slice(1))) $(st.point.slice(1)).classList.add('tut-pulse');
+  if (st.show) { const sq = E.FILES.indexOf(st.show[0]) + 8 * (+st.show[1] - 1); deselect(); select(sq); }   // glowing dots: every square that piece can reach
 }
 async function nextStep() {
   if (busy) return;
@@ -4881,6 +4925,7 @@ async function nextStep() {
     return;
   }
   const st = L.steps[tut.k + 1];
+  if (st.fen) { state = fenState(st.fen); history = []; gameOver = false; deselect(); syncAll(); renderMoves(); refreshStatus(); if (!st.san) { tut.k++; renderStep(); return; } }
   if (st.san) {
     const m = E.legalMoves(state).find(m => E.toSAN(state, m).replace(/[+#]/g, '') === st.san);
     tutCard.classList.add('wait');
