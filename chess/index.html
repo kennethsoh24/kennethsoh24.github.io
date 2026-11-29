@@ -66,12 +66,15 @@
   #title nav { align-self: end; border-top: 1px solid var(--ink); }
   .mi { position: relative; display: grid; grid-template-columns: 56px 1fr auto; align-items: baseline; width: 100%; padding: 1.3vh 6px 1.1vh;
     border: 0; border-bottom: 1px solid var(--ink); background: none; text-align: left; isolation: isolate; transition: color .15s;
-    animation: rise .5s cubic-bezier(.2,1,.2,1) both; }
+    animation: riseMi .5s cubic-bezier(.2,1,.2,1) both; }
+  @keyframes riseMi { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }   /* reveal in place: a row that slides catches taps meant for the next one */
   .mi:nth-child(1) { animation-delay: .3s; } .mi:nth-child(2) { animation-delay: .36s; } .mi:nth-child(3) { animation-delay: .42s; } .mi:nth-child(4) { animation-delay: .48s; } .mi:nth-child(5) { animation-delay: .54s; }
   .mi::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); transform: scaleY(0); transform-origin: bottom;
     transition: transform .2s cubic-bezier(.7,0,.2,1); }
   /* Single play opens in place into a side choice */
-  .sidepick { display: grid; grid-template-columns: 44px 1fr 1fr; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--edge, var(--ink)); animation: rise .3s cubic-bezier(.2,1,.2,1) both; }
+  .sidepick { display: grid; grid-template-columns: 44px 1fr 1fr; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--edge, var(--ink)); animation: spFade .18s ease-out both; }
+  @keyframes spFade { from { opacity: .3; } to { opacity: 1; } }   /* fade only: a moving row would catch taps meant for its neighbours */
+  .mi.settled { animation: none; }
   .sidepick[hidden], .mi[hidden] { display: none; }
   .sidepick button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-content: center; text-align: center; padding: 8px 6px; border: 1px solid rgba(217,222,228,.35); }
   .sidepick .sp b { font-weight: 800; font-stretch: 75%; font-size: 21px; text-transform: uppercase; letter-spacing: .01em; line-height: 1.05; }
@@ -201,7 +204,11 @@
     .origin.none figcaption { display: block; font-size: 8.5px; }
   }
   .qhead { margin: 12px 0 2px; padding-top: 8px; border-top: 1px solid var(--rule); color: var(--grey); grid-column: 1 / -1; }
-  .cfgcard { width: min(420px, 94vw); max-height: 86vh; overflow-y: auto; }
+  #bMenu.queued .mono { animation: blink .5s steps(1) infinite; }
+  .cfgcard { position: relative; width: min(420px, 94vw); max-height: 86vh; overflow-y: auto; overscroll-behavior: contain; }
+  /* the card is taller than a phone: Done stays pinned in view, and a close cross sits in the corner */
+  .cfgcard .cfgdone { position: sticky; bottom: -1px; width: 100%; margin-top: 12px; z-index: 2; background: #e9edf2; color: #07080a; box-shadow: 0 -14px 18px rgba(10,12,15,.85); }
+  .cfgcard .cfgx { all: unset; cursor: pointer; position: sticky; top: 0; float: right; z-index: 3; width: 36px; height: 36px; display: grid; place-items: center; margin: -6px -6px 0 0; font: 500 18px var(--mono); color: #dfe4ea; background: rgba(10,12,15,.8); border: 1px solid rgba(217,222,228,.25); }
   .cfgcard #settings summary { display: none; }
   .cfgcard .styles { margin: 0 0 6px; }
   .finish-row { display: none !important; }
@@ -1145,7 +1152,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 85</div>
+  <div class="build mono">Build 86</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1375,7 +1382,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = '85';
+  var BUILD = '86';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1388,7 +1395,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=85';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=86';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -1561,6 +1568,8 @@ const rim = new THREE.DirectionalLight(0xffffff, 0.9);
 rim.position.set(6, 5, -8);
 scene.add(rim);
 
+const SY_Q = new URLSearchParams(location.search).get('sy');
+const SY_P = () => SY_Q !== null ? +SY_Q : GFX.startsWith('monolith') ? -.03 : .07;   // Monolith on phones: frame lower so the lit opening shows above the board
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
@@ -1572,7 +1581,7 @@ function resize() {
   // keep the board clear of the side panel (desktop) or bottom sheet (phone)
   const wide = w > 760, gal = document.body.classList.contains('gallery');
   const sx = wide && !gal ? -Math.min(150, w * .11) : 0;
-  const sy = wide ? (gal ? h * .15 : 0) : h * (gal ? .2 : .07);
+  const sy = wide ? (gal ? h * .15 : 0) : h * (gal ? .2 : SY_P());
   if (sx || sy) camera.setViewOffset(w, h, sx, sy, w, h); else camera.clearViewOffset();
   camera.updateProjectionMatrix();
 }
@@ -1829,7 +1838,7 @@ class Rig {
       return g;
     };
     this.chess = mk(this.hi || !src.chessLo ? src.chess : src.chessLo, 'chess');
-    this.robot = mk(src.robot, 'robot');
+    this.robot = mk(this.hi || !src.robotLo ? src.robot : src.robotLo, 'robot');
     this.yaw.add(this.chess, this.robot);
     this.proc.visible = false;
     const spec = MODEL_SPEC[this.type];
@@ -2397,13 +2406,17 @@ async function loadModels() {
   const one = async (file, h) => { const g = await loader.loadAsync(`models/${file}.glb`); modelsLoaded++; loadProgress(); return normaliseModel(g, h); };
   await Promise.all(Object.entries(MODEL_SPEC).map(async ([type, spec]) => {
     try {
-      const [chess, robot, lo] = await Promise.all([one(spec.chess, spec.ch), one(spec.robot, spec.rh),
-        loader.loadAsync(`models/${spec.chess}_lo.glb`).catch(() => null)]);
+      const [chess, robot, lo, rlo] = await Promise.all([one(spec.chess, spec.ch), one(spec.robot, spec.rh),
+        loader.loadAsync(`models/${spec.chess}_lo.glb`).catch(() => null), loader.loadAsync(`models/${spec.robot}_lo.glb`).catch(() => null)]);
       // board-distance version of the chess form (~40% of the triangles, same silhouette and textures);
       // the gallery and close-ups keep the full model
       let chessLo = null;
       if (lo) { chessLo = normaliseModel(lo, spec.ch, chess.fix); chessLo.parts.forEach((pt, i) => { const f = chess.parts[i] || chess.parts[0]; Object.assign(pt, { map: f.map, normalMap: f.normalMap, rmMap: f.rmMap }); }); }
-      MODELS[type] = { chess, robot, chessLo };
+      // the mech too: 32 full mechs after Gear Up were over 600k triangles; the rig weights are computed per vertex
+      // at attach time, so the simplified mesh binds to the same skeleton
+      let robotLo = null;
+      if (rlo) { robotLo = normaliseModel(rlo, spec.rh, robot.fix); robotLo.parts.forEach((pt, i) => { const f = robot.parts[i] || robot.parts[0]; Object.assign(pt, { map: f.map, normalMap: f.normalMap, rmMap: f.rmMap }); }); }
+      MODELS[type] = { chess, robot, chessLo, robotLo };
       for (const r of allRigs()) if (r.type === type) r.attachModels(MODELS[type]);
       if (gRig && gRig.type === type) gRig.attachModels(MODELS[type]);
     } catch (e) { console.warn('model failed', type, e); }
@@ -4094,7 +4107,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=85', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=86', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -4158,22 +4171,26 @@ function undo() {
   deselect(); syncAll(); renderMoves(); refreshStatus();
   if (!isHuman(state.turn)) setTimeout(aiTurn, 300);
 }
+const ELEV_P = +(new URLSearchParams(location.search).get('elev') || .5);   // phones: low enough that the lit opening shows above the board
 function setCameraForSide(side, animate = true) {
   if (camFollow || camReturning) { camHome = null; camFollow = null; camReturning = false; controls.enabled = true; controls.minDistance = 5; }
   flipped = side === 'b';
   const asp = innerWidth / innerHeight, vf = camera.fov * PI / 180;
   const hf = 2 * Math.atan(Math.tan(vf / 2) * asp);
   const dist = Math.max(12.6, 4.7 / Math.tan(hf / 2));
-  const elev = ABYSS() ? (asp < 1 ? .78 : .5) : asp < 1 ? 1.0 : .87;   // Monolith sits lower, so the towers rise behind the board
+  const elev = ABYSS() ? (asp < 1 ? ELEV_P : .5) : asp < 1 ? 1.0 : .87;   // Monolith sits lower, so the towers rise behind the board
   const target = new V3(0, Math.sin(elev) * dist, Math.cos(elev) * dist * (flipped ? -1 : 1));
-  if (!animate) { camera.position.copy(target); return; }
+  const yaw0 = worldYaw, yaw1 = flipped ? PI : 0;
+  if (!animate) { camera.position.copy(target); setWorldYaw(yaw1); return; }
   const from = camera.position.clone();
   const a0 = Math.atan2(from.x, from.z), a1 = Math.atan2(target.x, target.z);
   const r0 = Math.hypot(from.x, from.z), r1 = Math.hypot(target.x, target.z);
   const da = angleTo(a0, a1);
+  let dy = angleTo(yaw0, yaw1); if (Math.abs(Math.abs(dy) - PI) < .01 && da) dy = Math.sign(da) * Math.abs(dy);   // turn with the camera
   return tween(1.1, k => {
     const e = easeIO(k), a = a0 + da * e, r = r0 + (r1 - r0) * e;
     camera.position.set(Math.sin(a) * r, from.y + (target.y - from.y) * e, Math.cos(a) * r);
+    if (dy) setWorldYaw(yaw0 + dy * e);
   });
 }
 
@@ -4316,7 +4333,9 @@ function startGame(mode) {
 }
 document.querySelectorAll('#title [data-mode]').forEach(b => b.onclick = () => startGame(b.dataset.mode));
 // Single play: the row opens into White / Black in place (one menu line instead of two)
-const sidePick = open => { $('sidePick').hidden = !open; $('tSingle').hidden = open; if (open) $('sidePick').querySelector('.sp-w').focus(); };
+// the row comes back in place: without .settled it would replay its entrance (invisible, sliding up from below)
+// and for half a second a tap meant for it landed on the Versus row underneath
+const sidePick = open => { $('tSingle').classList.add('settled'); $('sidePick').hidden = !open; $('tSingle').hidden = open; if (open) $('sidePick').querySelector('.sp-w').focus(); };
 $('tSingle').onclick = () => sidePick(true);
 $('spBack').onclick = () => { sidePick(false); $('tSingle').focus(); };
 document.querySelectorAll('#title .mi:not(#tSingle)').forEach(b => b.addEventListener('click', () => sidePick(false)));
@@ -4541,25 +4560,30 @@ setInterval(() => {
 // title Config: the in-game settings (and the finish switch) move into a sheet over the menu, and back on close
 const cfgModal = document.createElement('div');
 cfgModal.className = 'modal'; cfgModal.id = 'cfgModal'; cfgModal.hidden = true;
-cfgModal.innerHTML = '<div class="card cfgcard"><h2>Config</h2><div id="cfgBody"></div><button class="btn" id="cfgClose" style="width:100%;margin-top:12px">Done</button></div>';
+cfgModal.innerHTML = '<div class="card cfgcard"><button class="cfgx" id="cfgX" aria-label="Close">✕</button><h2>Config</h2><div id="cfgBody"></div><button class="btn cfgdone" id="cfgClose">Done</button></div>';
 document.body.append(cfgModal);
 $('tConfig').onclick = () => {
   const body = $('cfgBody'); body.append($('styles'), $('settings')); $('settings').open = true; $('styles').style.display = 'grid';
   cfgModal.hidden = false;
 };
-$('cfgClose').onclick = cfgModal.onclick = e => {
-  if (e.target !== cfgModal && e.target.id !== 'cfgClose') return;
+$('cfgX').onclick = $('cfgClose').onclick = cfgModal.onclick = e => {
+  if (e.target !== cfgModal && !e.target.closest('#cfgClose, #cfgX')) return;
   const tools = document.querySelector('#panel .tools').parentNode; tools.append($('styles')); $('styles').style.display = '';
   document.querySelector('#panel section:nth-of-type(3)').append($('settings')); $('settings').open = false;
   cfgModal.hidden = true;
 };
 $('tGallery').onclick = () => { document.body.classList.remove('intro'); $('title').classList.add('hide'); openGallery(true); };
+let menuQueued = false;
 $('bMenu').onclick = () => {
-  if (busy && settings.mode !== 'demo') return;
+  // mid-move (AI thinking, a battle playing): remember the request and go as soon as the move lands,
+  // instead of silently ignoring the tap
+  if (busy && settings.mode !== 'demo') { menuQueued = true; $('bMenu').classList.add('queued'); return; }
+  menuQueued = false; $('bMenu').classList.remove('queued');
   if (tut || !tutCard.hidden) { const t = tut; tut = null; tutCard.hidden = true; if (t) { settings.tmode = t.saved.tmode; settings.battle = t.saved.battle; } }
   if (settings.mode === 'demo') { settings.mode = 'idle'; clearTimeout(demoTimer); controls.autoRotate = false; document.body.classList.remove('demo'); }
   tvStatic();
   setMusic('title');
+  sidePick(false);
   replayTitle();
   if (galleryOn) closeGallery();
   document.body.classList.add('intro');
@@ -5126,6 +5150,19 @@ const abyssSpot = new THREE.SpotLight(0xeef3ff, 0, 0, .42, .7, 2);
 abyssSpot.position.set(0, 16, -1.5); abyssSpot.target.position.set(0, 0, 0);
 scene.add(abyssSpot, abyssSpot.target);
 const ABYSS = () => GFX.startsWith('monolith');
+// world yaw: the backdrop and the key lights turn with the player's side, so the light source is always
+// ahead of the camera (playing Black used to put the lit opening behind the viewer and leave the board flat)
+let worldYaw = 0; const LIGHT_BASE = new Map();
+function setWorldYaw(a) {
+  worldYaw = a; abyss.rotation.y = a;
+  const c = Math.cos(a), s = Math.sin(a), rot = (v, b) => v.set(b.x * c + b.z * s, b.y, -b.x * s + b.z * c);
+  for (const L of [sun, rim, abyssSpot]) { if (!LIGHT_BASE.has(L)) LIGHT_BASE.set(L, L.position.clone()); rot(L.position, LIGHT_BASE.get(L)); }
+  for (const m of abyss.userData.shafts || []) {
+    const u = m.material.uniforms; m.userData.A ??= u.uA.value.clone(); m.userData.B ??= u.uB.value.clone();
+    rot(u.uA.value, m.userData.A); rot(u.uB.value, m.userData.B);
+  }
+  if (frame.shHold !== undefined) frame.shHold = 4;
+}
 // film grade: muted palette, teal shadows / warm highlights, lifted blacks, vignette, grain, chromatic aberration on impact
 const GradeShader = {
   uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uImpact: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uOps: { value: 0 }, uAbyss: { value: 0 }, uKeep: { value: 0 } },
@@ -5241,6 +5278,7 @@ function buildComposer() {
 }
 function usePost() { return ABYSS() || (HIGH() && (THEME === 'mono' || THEME === 'ops')); }
 function applyGfx(rebuild = true) {
+  const yaw = worldYaw; setWorldYaw(0);   // lights back to their base positions while this sets them
   const hi = HIGH();
   renderer.toneMapping = hi ? THREE.NeutralToneMapping : THREE.NoToneMapping;
   renderer.toneMappingExposure = hi ? 1.0 : 1;
@@ -5361,6 +5399,7 @@ function applyGfx(rebuild = true) {
   document.querySelectorAll('[data-gfx]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gfx === GFX));
   if ($('gfx')) $('gfx').value = GFX;
   if (typeof finPreview === 'function') finPreview(GFX);
+  LIGHT_BASE.clear(); setWorldYaw(yaw);
   if (rebuild) {
     if (typeof syncAll === 'function' && !busy) syncAll();
     if (galleryOn && gRig) buildGalleryRig(true);
@@ -5612,9 +5651,10 @@ const clock = new THREE.Clock();
 let lastFrame = performance.now();
 const DPR_BASE = Math.min(devicePixelRatio, 2);
 let DPR_MAX = DPR_BASE * Q.res, DPR_MIN = Math.min(DPR_MAX, 1.25);
+let gov = 0;   // performance governor level (see adaptResolution)
 function applyQuality(rebuild = false) {
   if (!window.__qReady) return;
-  DPR_MAX = DPR_BASE * Q.res; DPR_MIN = Math.min(DPR_MAX, Q.res >= .99 ? 1.25 : Q.res >= .8 ? 1.15 : .9);
+  DPR_MAX = DPR_BASE * Q.res; DPR_MIN = Math.min(DPR_MAX, isMobile ? .85 : Q.res >= .99 ? 1.25 : Q.res >= .8 ? 1.15 : .9);   // phones: a steady frame rate comes first
   dprNow = DPR_MAX; renderer.setPixelRatio(dprNow); resize(); ftAvg = Q.fps ? 1000 / Q.fps : 16; upWait = 8000;
   frame.shHold = 4;
   document.body.classList.toggle('noblur', !Q.blur);
@@ -5630,6 +5670,7 @@ function applyQuality(rebuild = false) {
   groundFog.forEach(m => { m.visible = m.visible && !!Q.fog; if (ab || CINE()) m.visible = !!Q.fog; });
   fogPuffs.forEach(sp => { sp.visible = !!Q.fog; });
   motes.visible = !!Q.particles; if (ab) dust.visible = !!Q.particles;
+  gov = 0;
   if (abyssMirror) abyssMirror.visible = !!Q.reflect;
   if (rebuild && typeof syncAll === 'function' && !busy) syncAll();
   // reflect in the UI
@@ -5649,13 +5690,26 @@ applyLang();
 // judged against the frame-rate target: with a 30 fps lock a frame is "late" when it misses its 33 ms slot.
 // Under a lock the true headroom is hidden, so it steps back up only after a calm spell, and waits longer
 // each time a step up proves too much (no see-sawing between sizes)
+// performance governor, past the lowest resolution: bloom, then fog, then particles step out for a while
+// (none needs a shader recompile, so switching is instant) and come back in reverse once frames are calm again
+function applyGov() {
+  if (bloomPass && ABYSS()) bloomPass.enabled = !!Q.bloom && gov < 1;
+  if (abyss.visible) groundFog.forEach(m => { m.visible = !!Q.fog && gov < 2; });
+  motes.visible = !!Q.particles && gov < 3; if (abyss.visible) dust.visible = !!Q.particles && gov < 3;
+}
 function adaptResolution(ms) {
   const target = Q.fps ? 1000 / Q.fps : 16.7;
   ftAvg += (Math.min(ms, 100) - ftAvg) * .08;
   if (!Q.auto || performance.now() < ftCheck) return;
+  const over = ftAvg > target * (Q.fps ? 1.06 : 1.15), calm = Q.fps ? ftAvg < target * 1.03 : ftAvg < 13;
+  if (over && dprNow <= DPR_MIN + 1e-3 && gov < 3) {
+    if (performance.now() < ftCheck + 4000) upWait = Math.min(60000, upWait * 2);
+    gov++; applyGov(); ftAvg = target; ftCheck = performance.now() + 1500; return;
+  }
+  if (calm && gov > 0) { gov--; applyGov(); ftAvg = target; ftCheck = performance.now() + upWait; return; }
   let next = dprNow;
-  if (ftAvg > target * (Q.fps ? 1.06 : 1.15) && dprNow > DPR_MIN) next = Math.max(DPR_MIN, dprNow - .15);   // locked: react once ~1 frame in 4 misses its slot
-  else if (dprNow < DPR_MAX && (Q.fps ? ftAvg < target * 1.03 : ftAvg < 13)) next = Math.min(DPR_MAX, dprNow + .1);
+  if (over && dprNow > DPR_MIN) next = Math.max(DPR_MIN, dprNow - .15);   // locked: react once ~1 frame in 4 misses its slot
+  else if (dprNow < DPR_MAX && calm) next = Math.min(DPR_MAX, dprNow + .1);
   if (next !== dprNow) {
     const down = next < dprNow;
     if (down && performance.now() < ftCheck + 4000) upWait = Math.min(60000, upWait * 2);   // the last step up was too much
@@ -5734,6 +5788,7 @@ function frame(ts = performance.now()) {
   const dt = Math.min(.05, (performance.now() - lastFrame) / 1000);
   if (!document.hidden) adaptResolution(performance.now() - lastFrame);
   if (pendingGfx && !busy && !galleryOn) setGfx(pendingGfx);
+  if (menuQueued && !busy) $('bMenu').click();
   lastFrame = performance.now();
   const now = performance.now();
   const frozen = now < frozenUntil, fdt = now - (frame.prev || now); frame.prev = now;
@@ -5745,7 +5800,9 @@ function frame(ts = performance.now()) {
   }
   const time = clock.getElapsedTime();
   const list = galleryOn ? [gRig, gVictim].filter(Boolean) : allRigs();
+  let morphing = false, mechIdle = false;
   for (const r of list) {
+    if (r._lastT !== r.t || r.fade < 1) morphing = true; else if (r.t > 0) mechIdle = true;
     if (r.t > 0 || r._lastT !== r.t || r.fade < 1) {
       r.apply();
       r.idle?.(time);
@@ -5762,7 +5819,9 @@ function frame(ts = performance.now()) {
     motes.material.uniforms.uTime.value = time;
     updateMistSheets(dt, time);
     // the column of light fades away when the camera steps inside it, instead of fogging the lens
-    const cp = camera.position, k = Math.min(1, Math.max(0, (cp.y + .3) / 26.3));
+    const cw = camera.position, yc = Math.cos(worldYaw), ys = Math.sin(worldYaw);
+    const cp = { x: cw.x * yc - cw.z * ys, y: cw.y, z: cw.x * ys + cw.z * yc };   // camera in the backdrop's own frame
+    const k = Math.min(1, Math.max(0, (cp.y + .3) / 26.3));
     const rAt = 6.2 + (2.2 - 6.2) * k, ax = -1.5 * k, d = Math.hypot(cp.x, cp.z - ax);
     abyss.userData.column.material.uniforms.uStr.value = .045 * Math.min(1, Math.max(0, (d - rAt) / 2.5));
   }
@@ -5782,7 +5841,8 @@ function frame(ts = performance.now()) {
   // a second time into the shadow map on every still frame)
   if (renderer.shadowMap.enabled) {
     const sig = state.board.join() + selected + sun.position.x + sun.position.y + GFX + flipped;
-    if (tweens.size || busy || galleryOn || sig !== frame.sig || list.some(r => r.t > 0 || r.fade < 1 || r._lastT !== r.t)) frame.shHold = 4;
+    if (tweens.size || busy || galleryOn || sig !== frame.sig || morphing) frame.shHold = 4;
+    else if (mechIdle && (frame.shTick = (frame.shTick || 0) + 1) % 6 === 0) frame.shHold = Math.max(frame.shHold || 0, 1);   // idle mechs only sway: 5 Hz is plenty
     frame.sig = sig;
     renderer.shadowMap.autoUpdate = false;
     frame.shOdd = !frame.shOdd;   // phones: while pieces move, the shadow refreshes every other frame (15 Hz) — half the cost, no visible lag
