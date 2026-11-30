@@ -5,7 +5,7 @@ shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
 for f in ['index.html', 'engine.js', 'mechrig.js', 'ai-worker.js']: shutil.copy(f'{SRC}/{f}', f'{OUT}/{f}')
 shutil.copytree(f'{SRC}/models', f'{OUT}/models'); shutil.copytree(f'{SRC}/icons', f'{OUT}/icons')
 os.makedirs(f'{OUT}/assets'); os.makedirs(f'{OUT}/music')
-skip = {'keyart_moon.jpg', 'keyart_ops.jpg', 'keyart_strand.jpg', 'intro_moon.mp4', 'intro_trailer.mp4'}   # editions the app does not ship
+skip = {'keyart_moon.jpg', 'keyart_ops.jpg', 'keyart_strand.jpg', 'intro_moon.mp4'}   # editions the app does not ship
 for f in os.listdir(f'{SRC}/assets'):
     if f not in skip: shutil.copy(f'{SRC}/assets/{f}', f'{OUT}/assets/{f}')
 for f in os.listdir(f'{SRC}/music'):
