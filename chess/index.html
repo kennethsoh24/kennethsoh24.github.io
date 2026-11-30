@@ -1340,7 +1340,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 123</div>
+  <div class="build mono">Build 124</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1584,7 +1584,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '123', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '124', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1617,7 +1617,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=123';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=124';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4585,7 +4585,7 @@ async function gmEnter(sq) {
   GM.fx = { aura, L, t: 0, spark: 0 };
   if (q.t < .99) await morph(q, 1, .8);
   await cut;
-  const h = $('gmHint'); h.textContent = tl({ en: '◀ STICK: MOVE   ·   DRAG SCREEN: CAMERA ▶', zh: '◀ 搖桿：移動   ·   拖曳畫面：鏡頭 ▶', ja: '◀ スティック：移動   ·   画面ドラッグ：カメラ ▶' });
+  const h = $('gmHint'); h.textContent = tl({ en: 'STICK: MOVE · 2 FINGERS: ROTATE · 3 FINGERS: PAN', zh: '搖桿：移動 · 兩指：轉鏡頭 · 三指：平移', ja: 'スティック：移動 · 2本指：回転 · 3本指：平行移動' });
   h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 3200);
 }
 // cut-in: the screen flashes red, a slanted banner of the berserker queen slams across, the title stamps in
@@ -4665,8 +4665,12 @@ function gmUpdate(dt) {
     cp = p.clone().addScaledVector(camF, .55).setY(2.35);
     ct = cp.clone().addScaledVector(camF, 4 * Math.cos(lp)); ct.y += 4 * Math.sin(lp);
   } else {   // orbit behind at the dragged yaw / elevation
-    cp = p.clone().addScaledVector(camF, -3.6 * Math.cos(el)); cp.y = 1.1 + 3.6 * Math.sin(el);
+    cp = p.clone().addScaledVector(camF, -3.6 * Math.cos(el)); cp.y = Math.max(.25, 1.1 + 3.6 * Math.sin(el));
     ct = p.clone().addScaledVector(camF, 1.2).setY(1.1);
+  }
+  if (GM.pan) {   // three-finger pan: slide camera and aim together along the view's right / up
+    const off = camR.clone().multiplyScalar(-GM.pan.x); off.y = GM.pan.y;
+    cp.add(off); ct.add(off);
   }
   const a = 1 - Math.exp(-dt * (GM.dragging ? 14 : 8));
   camera.position.lerp(cp, a); controls.target.lerp(ct, a); camera.lookAt(controls.target);
@@ -4731,24 +4735,35 @@ async function gmEnd() {
     const rel = ok => { if (!held) return; held = false; b.classList.remove('press'); if (ok) { void b.offsetWidth; b.classList.add('pop'); buzz(b.id === 'gmSlash' ? [24, 20, 40] : 30); setTimeout(() => b.classList.remove('pop'), 520); } };
     b.addEventListener('pointerup', () => rel(true)); b.addEventListener('pointerleave', () => rel(false)); b.addEventListener('pointercancel', () => rel(false));
   }
-  // camera: drag anywhere on the screen outside the stick and buttons (one finger can steer while the other moves)
-  let camId = null, last = null;
-  canvas.addEventListener('pointerdown', e => { if (!GM || camId !== null) return; camId = e.pointerId; last = [e.clientX, e.clientY]; GM.dragging = true; try { canvas.setPointerCapture(camId); } catch (er) { /* fine */ } });
+  // camera gestures on the screen (outside the stick and buttons; the stick's finger is not counted):
+  //   two fingers — orbit / look around, a full 360°;  three fingers — pan the view up, down, left, right
+  const touches = new Map();
+  const centroid = () => { let x = 0, y = 0; for (const p of touches.values()) { x += p[0]; y += p[1]; } return [x / touches.size, y / touches.size]; };
+  let lastC = null, lastN = 0;
+  canvas.addEventListener('pointerdown', e => { if (!GM) return; touches.set(e.pointerId, [e.clientX, e.clientY]); try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } lastC = centroid(); lastN = touches.size; GM.dragging = touches.size >= 2; });
   canvas.addEventListener('pointermove', e => {
-    if (!GM || e.pointerId !== camId) return;
-    const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY];
-    const k = 5.2 / Math.max(innerWidth, 320);   // a full-width swipe turns ~300 degrees
-    GM.camYaw -= dx * k;
-    GM.camEl = Math.max(.06, Math.min(1.05, GM.camEl + dy * k * .8));
+    if (!GM || !touches.has(e.pointerId)) return;
+    touches.set(e.pointerId, [e.clientX, e.clientY]);
+    const c = centroid(), n = touches.size;
+    if (n !== lastN) { lastC = c; lastN = n; return; }   // a finger joined or left: re-anchor, no jump
+    const dx = c[0] - lastC[0], dy = c[1] - lastC[1]; lastC = c;
+    const k = 5.2 / Math.max(innerWidth, 320);
+    if (n === 2) { GM.camYaw -= dx * k; GM.camEl = Math.max(-.25, Math.min(1.35, GM.camEl + dy * k * .8)); }
+    else if (n >= 3) {
+      GM.pan ??= new V3();
+      const s2 = 6 / Math.max(innerWidth, 320);
+      GM.pan.x = Math.max(-3, Math.min(3, GM.pan.x + dx * s2));    // left / right: the scene follows the fingers
+      GM.pan.y = Math.max(-1, Math.min(2.5, GM.pan.y + dy * s2));  // up / down
+    }
   });
-  const camUp = e => { if (e.pointerId !== camId) return; camId = null; if (GM) GM.dragging = false; };
+  const camUp = e => { if (!touches.delete(e.pointerId)) return; lastC = touches.size ? centroid() : null; lastN = touches.size; if (GM) GM.dragging = touches.size >= 2; };
   canvas.addEventListener('pointerup', camUp); canvas.addEventListener('pointercancel', camUp);
-  $('gmView').onclick = () => { if (GM) GM.view = GM.view === 3 ? 1 : 3; };
+  $('gmView').onclick = () => { if (GM) { GM.view = GM.view === 3 ? 1 : 3; GM.pan = null; } };
   addEventListener('keydown', e => { if (!GM) return; const k = e.key.toLowerCase(); GM.keys[k] = true;
     if (k === ' ' || k === 'j') { gmSlash(); e.preventDefault(); } if (k === 'enter') gmEnd(); if (k === 'v') GM.view = GM.view === 3 ? 1 : 3; });
   addEventListener('keyup', e => { if (GM) GM.keys[e.key.toLowerCase()] = false; });
 }
-window.__gm = { enter: s => gmEnter(s), cut: () => gmCutIn(), slash: gmSlash, end: gmEnd, move: gmMoveInput, get on() { return !!GM; }, get kills() { return GM ? GM.kills.length : -1; }, get taps() { return gmTaps; }, place(x, z, yaw) { if (GM) { GM.q.root.position.set(x, 0, z); GM.yaw = GM.camYaw = yaw; GM.q.yaw.rotation.y = yaw; } }, look(dYaw, dEl) { if (GM) { GM.camYaw += dYaw; GM.camEl = Math.max(.06, Math.min(1.05, GM.camEl + dEl)); } } };   // test hook
+window.__gm = { enter: s => gmEnter(s), cut: () => gmCutIn(), slash: gmSlash, end: gmEnd, move: gmMoveInput, get on() { return !!GM; }, get kills() { return GM ? GM.kills.length : -1; }, get taps() { return gmTaps; }, get cam() { return GM && { yaw: +GM.camYaw.toFixed(3), el: +GM.camEl.toFixed(3), pan: GM.pan ? [+GM.pan.x.toFixed(2), +GM.pan.y.toFixed(2)] : null }; }, place(x, z, yaw) { if (GM) { GM.q.root.position.set(x, 0, z); GM.yaw = GM.camYaw = yaw; GM.q.yaw.rotation.y = yaw; } }, look(dYaw, dEl) { if (GM) { GM.camYaw += dYaw; GM.camEl = Math.max(.06, Math.min(1.05, GM.camEl + dEl)); } } };   // test hook
 
 /* ---------- playing a move (with transformation) ---------- */
 async function play(m) {
@@ -4854,7 +4869,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=123', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=124', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
