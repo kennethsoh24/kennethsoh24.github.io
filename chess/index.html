@@ -262,6 +262,12 @@
   @keyframes gmFade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes gmOut { to { opacity: 0; transform: scale(1.08); } }
   /* GM mode HUD */
+  #gmHud::before { content: ""; position: absolute; inset: 0; pointer-events: none; border: 3px solid rgba(255,42,31,.85);
+    box-shadow: inset 0 0 40px rgba(255,42,31,.55), inset 0 0 120px rgba(255,20,10,.25); animation: gmFrame 2.4s ease-in-out infinite; }
+  #gmHud::after { content: ""; position: absolute; left: 10px; right: 10px; top: 10px; bottom: 10px; pointer-events: none; background: linear-gradient(#fff,#fff) left top / 46px 3px, linear-gradient(#fff,#fff) left top / 3px 46px, linear-gradient(#fff,#fff) right top / 46px 3px, linear-gradient(#fff,#fff) right top / 3px 46px, linear-gradient(#fff,#fff) left bottom / 46px 3px, linear-gradient(#fff,#fff) left bottom / 3px 46px, linear-gradient(#fff,#fff) right bottom / 46px 3px, linear-gradient(#fff,#fff) right bottom / 3px 46px; background-repeat: no-repeat; opacity: .85; }
+  @keyframes gmFrame { 0%, 100% { opacity: .45; box-shadow: inset 0 0 26px rgba(255,42,31,.4), inset 0 0 80px rgba(255,20,10,.15); }
+    50% { opacity: 1; box-shadow: inset 0 0 60px rgba(255,42,31,.75), inset 0 0 160px rgba(255,20,10,.35); } }
+  @media (prefers-reduced-motion: reduce) { #gmHud::before { animation: none; } }
   #gmHud { position: fixed; inset: 0; z-index: 40; pointer-events: none; font-family: 'Barlow Condensed', sans-serif; }
   #gmHud[hidden] { display: none; }
   body.gm #panel, body.gm #fab, body.gm #hintBtn, body.gm #sideTools, body.gm #miniMap, body.gm header { visibility: hidden !important; }
@@ -1295,7 +1301,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 111</div>
+  <div class="build mono">Build 112</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1536,7 +1542,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '111';
+  var BUILD = window.CF_BUILD = '112';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1549,7 +1555,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=111';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=112';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4470,6 +4476,11 @@ async function gmEnter(sq) {
   document.body.classList.add('gm'); gmEl.hidden = false;
   controls.enabled = false; camFollow = null; camReturning = false;
   const cut = gmCutIn();
+  // red aura: a pulsing additive glow around her, a red light that follows her, sparks while she moves
+  const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff2a1f, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  aura.scale.set(2.6, 3.6, 1); scene.add(aura);
+  const L = LIGHT_POOL[0]; L.visible = true; L.color.setHex(0xff2a1f); L.distance = 5; L.userData.id = (L.userData.id || 0) + 1;
+  GM.fx = { aura, L, t: 0, spark: 0 };
   if (q.t < .99) await morph(q, 1, .8);
   await cut;
 }
@@ -4528,6 +4539,12 @@ function gmUpdate(dt) {
   const a = 1 - Math.exp(-dt * 8);
   camera.position.lerp(cp, a); controls.target.lerp(ct, a); camera.lookAt(controls.target);
   q.root.visible = GM.view !== 1;   // first person: no head in the way
+  if (GM.fx) {
+    const f = GM.fx; f.t += dt; const br = .5 + .5 * Math.sin(f.t * 2.4);
+    f.aura.position.copy(p).setY(1.45); f.aura.material.opacity = .28 + .32 * br + (GM.slashing ? .3 : 0); f.aura.visible = GM.view !== 1;
+    f.L.position.copy(p).setY(1.6); f.L.intensity = 3 + 3 * br + (GM.slashing ? 6 : 0);
+    if (len > .08 && (f.spark += dt) > .05) { f.spark = 0; emitSpark(p.clone().setY(.15 + Math.random() * .4), new V3((Math.random() - .5) * .8, .8 + Math.random(), (Math.random() - .5) * .8), 0xff3020, .5); }
+  }
 }
 async function gmEnd() {
   if (!GM || GM.slashing) return;
@@ -4548,6 +4565,7 @@ async function gmEnd() {
   await tween(.3, kk => { q.root.position.lerpVectors(p0, p1, easeIO(kk)); });
   const king = GM.king, mover = before.turn;
   q.root.visible = true;
+  if (GM.fx) { GM.fx.aura.removeFromParent(); GM.fx.aura.material.dispose(); GM.fx.L.intensity = 0; GM.fx.L.visible = false; }
   GM = null; document.body.classList.remove('gm'); gmEl.hidden = true; controls.enabled = true;
   q.yaw.rotation.y = mover === 'w' ? 0 : PI;
   if (settings.tmode !== 'always') morph(q, 0, .8);
@@ -4682,7 +4700,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=111', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=112', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
