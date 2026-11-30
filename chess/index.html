@@ -1584,7 +1584,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '125', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '126', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1772,7 +1772,13 @@ const envSoft = (() => {
 let composer = null, inkPass = null, gradePass = null, bloomPass = null;
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
-controls.enablePan = false;
+// two fingers (or right-drag / shift-drag on desktop) slide the whole view across the table; pinch still zooms.
+// Panning runs along the board's plane, so up/down moves towards/away from you instead of lifting the camera
+controls.enablePan = true;
+controls.screenSpacePanning = false;
+controls.panSpeed = .9;
+controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+const PAN_LIM = 4.2;   // the view's centre may wander up to the board's edge, never off into the void
 controls.minDistance = 5;
 controls.maxDistance = 30;
 controls.maxPolarAngle = 1.38;
@@ -5679,9 +5685,14 @@ if (!isMobile) $('settings').open = true;
 
 /* ---------- picking ---------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-let downAt = null;
-canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+let downAt = null, multi = false;
+const touching = new Set();
+canvas.addEventListener('pointerdown', e => { touching.add(e.pointerId); if (touching.size > 1) multi = true; downAt = [e.clientX, e.clientY]; });
+const liftTouch = e => { touching.delete(e.pointerId); if (!touching.size) setTimeout(() => { if (!touching.size) multi = false; }, 0); };
+canvas.addEventListener('pointercancel', e => { liftTouch(e); downAt = null; });
 canvas.addEventListener('pointerup', e => {
+  const wasMulti = multi; liftTouch(e);
+  if (wasMulti) { downAt = null; return; }   // two-finger pan / pinch: not a tap
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 7) return;
   downAt = null;
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
@@ -6956,7 +6967,12 @@ function frame(ts = performance.now()) {
     d.scale.setScalar(k);
   }
   if (checkMark.visible) checkMark.material.opacity = .55 + Math.sin(time * 6) * .3;
+  controls.enablePan = !galleryOn && !GM;
   controls.update();
+  if (controls.enabled && !galleryOn && !GM) {   // keep a panned view on the board: shift camera and target together so the angle stays
+    const tg = controls.target, cx = THREE.MathUtils.clamp(tg.x, -PAN_LIM, PAN_LIM) - tg.x, cz = THREE.MathUtils.clamp(tg.z, -PAN_LIM, PAN_LIM) - tg.z;
+    if (cx || cz) { tg.x += cx; tg.z += cz; camera.position.x += cx; camera.position.z += cz; }
+  }
   const off = shakeAmt > .002 ? new V3((Math.random() - .5) * shakeAmt, (Math.random() - .5) * shakeAmt, (Math.random() - .5) * shakeAmt) : null;
   if (off) camera.position.add(off);
   // shadows are redrawn only while something moves (same picture, but the 32 pieces aren't drawn
