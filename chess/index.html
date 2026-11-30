@@ -407,6 +407,29 @@
   .tipCard div { display: flex; gap: 8px; justify-content: flex-end; }
   .tipCard button { all: unset; cursor: pointer; padding: 8px 14px; font-size: 12px; letter-spacing: .12em; border: 1px solid rgba(233,237,242,.5); }
   .tipCard button.ok { background: #e9edf2; color: #07080a; }
+  /* the win: slow-motion letterbox, then huge lettering with rays and confetti */
+  #winFx { position: fixed; inset: 0; z-index: 15; pointer-events: none; display: none; overflow: hidden; }
+  #winFx.slow { display: block; }
+  #winFx.slow::before, #winFx.slow::after { content: ""; position: absolute; left: 0; right: 0; height: 11vh; background: #000; animation: winBars .5s ease-out both; }
+  #winFx.slow::before { top: 0; } #winFx.slow::after { bottom: 0; animation-name: winBars2; }
+  @keyframes winBars { from { transform: translateY(-100%); } } @keyframes winBars2 { from { transform: translateY(100%); } }
+  #winFx.show { display: grid; place-items: center; pointer-events: auto; background: radial-gradient(ellipse at 50% 45%, rgba(255,190,60,.25), rgba(0,0,0,.55) 70%); animation: winIn .4s ease-out both; }
+  #winFx.show.lose { background: radial-gradient(ellipse at 50% 45%, rgba(80,90,110,.25), rgba(0,0,0,.7) 70%); }
+  #winFx.out { animation: winOut .55s ease-in both; }
+  @keyframes winIn { from { opacity: 0; } } @keyframes winOut { to { opacity: 0; } }
+  #winFx .rays { position: absolute; left: 50%; top: 45%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax;
+    background: repeating-conic-gradient(from 0deg, rgba(255,210,90,.28) 0 7deg, transparent 7deg 20deg); animation: winSpin 14s linear infinite; mask: radial-gradient(circle, #000 8%, transparent 46%); -webkit-mask: radial-gradient(circle, #000 8%, transparent 46%); }
+  #winFx.lose .rays, #winFx.lose .conf { display: none; }
+  @keyframes winSpin { to { transform: rotate(360deg); } }
+  #winFx .conf i { position: absolute; top: -20px; border-radius: 2px; animation: winConf linear both; }
+  @keyframes winConf { to { transform: translate(var(--dx), 112vh) rotate(var(--r)); } }
+  #winFx .plate { position: relative; text-align: center; transform: rotate(-6deg); animation: winSlam .6s cubic-bezier(.2,1.7,.35,1) .05s both; }
+  #winFx .plate b { display: block; font: 900 italic clamp(110px, 34vw, 260px)/.82 'Barlow Condensed', 'Noto Sans JP', sans-serif; letter-spacing: -.02em; color: #fff;
+    -webkit-text-stroke: 4px #000; paint-order: stroke fill; text-shadow: 0 0 30px rgba(255,200,80,.85), 10px 10px 0 #ff2a1f, 18px 18px 0 #000; animation: winPulse 1.1s ease-in-out .7s infinite; }
+  #winFx.lose .plate b { color: #c8ced6; text-shadow: 0 0 20px rgba(120,140,170,.5), 8px 8px 0 #000; animation: none; font-size: clamp(90px, 26vw, 200px); }
+  #winFx .plate span { display: inline-block; margin-top: 18px; padding: 8px 18px; background: #fff; color: #07080a; font: 900 italic 22px/1 'Barlow Condensed', 'Noto Sans JP', sans-serif; letter-spacing: .06em; transform: skewX(-12deg); }
+  @keyframes winSlam { 0% { transform: rotate(-6deg) scale(3.2); opacity: 0; } 60% { opacity: 1; } 100% { transform: rotate(-6deg) scale(1); } }
+  @keyframes winPulse { 50% { transform: scale(1.06); text-shadow: 0 0 46px rgba(255,210,90,1), 10px 10px 0 #ff2a1f, 18px 18px 0 #000; } }
   #toast { position: fixed; z-index: 9; left: 0; right: 0; top: 40%; pointer-events: none; display: grid; }
   #toast .bar { grid-area: 1 / 1; background: var(--ink); height: 0; transition: height .18s cubic-bezier(.7,0,.2,1); }
   #toast .txt { grid-area: 1 / 1; align-self: center; justify-self: center; color: var(--white); font-weight: 900; font-stretch: 62%; text-transform: uppercase;
@@ -1378,7 +1401,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 140</div>
+  <div class="build mono">Build 141</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1624,7 +1647,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '140', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '141', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1657,7 +1680,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=140';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=141';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4117,8 +4140,9 @@ syncMusicUI();
 /* ---------- RPG camera: sits behind the acting piece's shoulder ---------- */
 let camFollow = null, camHome = null, camReturning = false;
 var camSideHome = null;   // where the camera rests for the side being played (set by setCameraForSide); var: set before this line runs
+var FINALE = false;   // the game-winning move is playing (slow motion, close camera)
 function camBehind(rig, look, o = {}) {
-  if (settings.cam !== 'cine' || galleryOn) return;
+  if ((settings.cam !== 'cine' && !FINALE) || galleryOn) return;
   // come back to the proper seat for this side, not wherever the camera happened to be (e.g. half way
   // through the turn to Black's side when White's first move starts a follow: the board ended up askew)
   if (!camHome) camHome = camSideHome ? { pos: camSideHome.clone(), target: new V3(0, .3, 0) } : { pos: camera.position.clone(), target: controls.target.clone() };
@@ -4164,7 +4188,7 @@ async function battle(att, vic, dir) {
 }
 async function battleInner(att, vic, dir) {
   const vp = vic.root.position.clone();
-  if (settings.cam === 'cine') camBehind(att, vp, { dist: isMobile ? 4.2 : 3.3, h: 2.2, side: 1.15, k: 6 });
+  if (settings.cam === 'cine' || FINALE) camBehind(att, vp, FINALE ? { dist: isMobile ? 2.6 : 2.1, h: 1.3, side: .8, k: 3.5 } : { dist: isMobile ? 4.2 : 3.3, h: 2.2, side: 1.15, k: 6 });
   else { await camFocus(att.root.position.clone().lerp(vp, .55), isMobile ? 7.5 : 6.3); }
   speedLines(true); await wait(.12); speedLines(false);
   const play = skel(att) && CHOREO[att.type + 'skel'] ? att.type + 'skel' : att.type;
@@ -4332,6 +4356,7 @@ function refreshStatus() {
 }
 
 async function victory(win) {
+  setTimeout(() => showWin(win), 1300);
   const army = allRigs().filter(r => r.team === win);
   army.forEach((r, i) => setTimeout(() => morph(r, 1, .9), i * 70));
   const ks = E.kingSquare(state.board, state.turn === win ? (win === 'w' ? 'b' : 'w') : state.turn);
@@ -4342,6 +4367,28 @@ async function victory(win) {
     const q0 = king.root.quaternion.clone();
     tween(.9, k => king.root.quaternion.copy(q0).premultiply(new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), easeIO(k) * 1.5)));
   }
+}
+
+/* ---------- the win: huge lettering, golden rays, confetti and a fanfare (a quieter LOSE when the AI wins) ---------- */
+const winFx = document.createElement('div'); winFx.id = 'winFx'; document.body.appendChild(winFx);
+function showWin(win) {
+  const vsAI = settings.mode === 'ai-w' || settings.mode === 'ai-b';
+  const lose = vsAI && win !== (settings.mode === 'ai-w' ? 'w' : 'b');
+  const side = t(NAME[win]);
+  const big = lose ? tl({ en: 'LOSE', zh: '敗北', ja: '敗北' }) : tl({ en: 'WIN!', zh: '勝利！', ja: '勝利！' });
+  const sub = lose ? tl({ en: 'The AI takes it — try again', zh: '今次 AI 贏，再嚟過', ja: 'AI の勝ち — もう一度' })
+    : vsAI ? tl({ en: 'You beat the AI!', zh: '你贏咗 AI！', ja: 'AI に勝った！' }) : t('{who} wins', { who: side });
+  let conf = '';
+  if (!lose) for (let i = 0; i < 70; i++) {
+    const c = ['#ff2a1f', '#f2c14e', '#ffffff', '#5fb6ff', '#6ff0b0'][i % 5];
+    conf += `<i style="left:${Math.random() * 100}%;background:${c};animation-delay:${(Math.random() * 1.2).toFixed(2)}s;animation-duration:${(2.2 + Math.random() * 1.8).toFixed(2)}s;--dx:${((Math.random() - .5) * 160).toFixed(0)}px;--r:${(Math.random() * 1080 - 540).toFixed(0)}deg;width:${6 + Math.random() * 8}px;height:${8 + Math.random() * 10}px"></i>`;
+  }
+  winFx.className = 'show' + (lose ? ' lose' : '');
+  winFx.innerHTML = `<div class="rays"></div><div class="conf">${conf}</div><div class="plate"><b>${big}</b><span>${sub}</span></div>`;
+  sfx(lose ? 'lose' : 'fanfare');
+  if (!lose) { shake(.3); try { navigator.vibrate && navigator.vibrate([40, 60, 40, 60, 120]); } catch (e) { /* none */ } }
+  const off = () => { winFx.classList.add('out'); setTimeout(() => { winFx.className = ''; winFx.innerHTML = ''; }, 600); };
+  winFx.onclick = off; setTimeout(() => { if (winFx.classList.contains('show')) off(); }, lose ? 3500 : 5200);
 }
 
 /* ---------- selection ---------- */
@@ -4875,7 +4922,11 @@ async function play(m) {
   const banana = trapsLive() && !m.castle && Math.random() < TL().ban;   // banana peel on the target square
   const san = E.toSAN(state, m);
   const before = state;
-  await animateMove(m);
+  // the winning move: slow motion, the camera in close, letterbox bars and a heartbeat
+  const finale = E.status(E.makeMove(state, m)) === 'checkmate';
+  const sp0 = SPEED;
+  if (finale) { FINALE = true; SPEED = Math.min(SPEED, .42); winFx.className = 'slow'; sfx('heart'); }
+  try { await animateMove(m); } finally { if (finale) { SPEED = sp0; FINALE = false; winFx.classList.remove('slow'); } }
   state = E.makeMove(before, m);
   history.push({ state: before, san, move: m });
   if (trapsLive()) { try { if (!(banana && await trapBanana(m))) await trapAfter(m); } catch (e) { console.warn('trap', e); } }
@@ -5174,6 +5225,12 @@ const SFX = {
   fall() { const t = ac().currentTime; sfxTone('sine', 1100, 140, t, 1.0, .13, .02); },
   squeak() { const t = ac().currentTime; sfxTone('sine', 1500, 2900, t, .12, .12); sfxTone('sine', 2600, 1700, t + .12, .16, .1); sfxNoise(t + .1, .5, .25, 3000, 900, 'bandpass'); },
   beep(i) { const t = ac().currentTime; sfxTone('sine', 2300 + i * 200, 2300 + i * 200, t, .08, .14, .002); },
+  heart() { const t = ac().currentTime; for (let i = 0; i < 3; i++) { sfxTone('sine', 62, 40, t + i * .62, .22, .5, .01); sfxTone('sine', 58, 38, t + i * .62 + .2, .2, .35, .01); } },
+  fanfare() { const t = ac().currentTime;   // a rising major arpeggio into a held chord, with a cymbal swell
+    [523, 659, 784, 1047].forEach((f, i) => { sfxTone('sawtooth', f, f, t + i * .11, .35, .07, .01); sfxTone('triangle', f, f, t + i * .11, .4, .12, .01); });
+    [523, 659, 784, 1047, 1319].forEach(f => { sfxTone('sawtooth', f, f * 1.002, t + .5, 1.8, .05, .05); sfxTone('triangle', f, f, t + .5, 2.0, .09, .05); });
+    sfxTone('sine', 131, 131, t + .5, 1.6, .3, .02); sfxNoise(t + .45, 1.6, .25, 7000, 3000, 'highpass'); sfxTone('sine', 90, 40, t + .5, .5, .5); },
+  lose() { const t = ac().currentTime; [392, 370, 349, 262].forEach((f, i) => sfxTone('triangle', f, f * .98, t + i * .28, .5, .12, .02)); },
   boom() { const t = ac().currentTime; sfxNoise(t, 1.8, 1.0, 1800, 70); sfxTone('sine', 70, 28, t, 1.4, .8, .004); sfxTone('sawtooth', 120, 40, t, .5, .18); sfxNoise(t + .15, 1.2, .3, 5000, 800, 'highpass'); },
 };
 const sfx = (k, ...a) => { if (!soundOn) return; try { SFX[k](...a); } catch (e) { /* audio blocked */ } };
@@ -5249,7 +5306,7 @@ function cutIn(rig) {
 }
 
 async function animateMove(m) {
-  camBehind(rigs[m.from], sqPos(m.to));
+  camBehind(rigs[m.from], sqPos(m.to), FINALE ? { dist: isMobile ? 2.7 : 2.2, h: 1.35, side: .7, k: 3 } : {});
   try { await animateMoveInner(m); } finally { camHomeBack(); }
 }
 async function animateMoveInner(m) {
@@ -5322,7 +5379,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=140', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=141', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
