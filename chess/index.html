@@ -1378,7 +1378,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 139</div>
+  <div class="build mono">Build 140</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1624,7 +1624,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '139', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '140', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1657,7 +1657,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=139';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=140';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -5205,12 +5205,21 @@ function trapDone() {
   if (camHome) camReturning = true; else controls.enabled = true;
 }
 /* one-time tips: shown once per player (remembered), with a quick way to switch the feature off */
+// one at a time: a tip that comes up while another is showing waits until that one is closed
+const tipQueue = []; let tipOpen = false;
 function tipOnce(key, title, body, offLabel, onOff) {
   try { if (localStorage.getItem('cf-tip-' + key)) return; localStorage.setItem('cf-tip-' + key, '1'); } catch (e) { return; }
+  tipQueue.push([title, body, offLabel, onOff]);
+  if (!tipOpen) tipNext();
+}
+function tipNext() {
+  const nx = tipQueue.shift(); if (!nx) { tipOpen = false; return; }
+  tipOpen = true;
+  const [title, body, offLabel, onOff] = nx;
   const c = document.createElement('div'); c.className = 'tipCard mono';
   c.innerHTML = `<b>${title}</b><p>${body}</p><div><button class="ok">${tl({ en: 'Got it', zh: '知道', ja: 'OK' })}</button><button class="off">${offLabel}</button></div>`;
   document.body.appendChild(c); requestAnimationFrame(() => c.classList.add('on'));
-  const close = () => { c.classList.remove('on'); setTimeout(() => c.remove(), 400); };
+  const close = () => { c.classList.remove('on'); setTimeout(() => { c.remove(); setTimeout(tipNext, 350); }, 400); };
   c.querySelector('.ok').onclick = close;
   c.querySelector('.off').onclick = () => { onOff(); close(); };
 }
@@ -5313,7 +5322,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=139', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=140', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -6066,6 +6075,7 @@ setInterval(() => {
   if (!show || selected < 0) clearHint();
   // the advisor never outlives its position: back to the menu, the gallery, a new game, undo… close it
   if (advAbort && (document.body.classList.contains('intro') || galleryOn || gameOver || state !== advAsked)) advAbort();
+  if (advBusy && !advAbort && $('advCard').hidden) advBusy = false;   // never left "busy" with nothing running (every move would be refused)
 }, 250);
 
 // title Config: the in-game settings (and the finish switch) move into a sheet over the menu, and back on close
@@ -6147,7 +6157,8 @@ if (!isMobile) $('settings').open = true;
 
 /* ---------- multi-finger gestures on the board are never piece taps ---------- */
 const boardTouch = new Set(); let boardMulti = false;
-canvas.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || GM || galleryOn) return; boardTouch.add(e.pointerId); if (boardTouch.size > 1) boardMulti = true; });
+canvas.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || GM || galleryOn) return; if (e.isPrimary) { boardTouch.clear(); boardMulti = false; }   // a new first finger: any touch whose lift was lost is over
+  boardTouch.add(e.pointerId); if (boardTouch.size > 1) boardMulti = true; });
 const boardUp = e => { if (!boardTouch.delete(e.pointerId)) return; if (!boardTouch.size) setTimeout(() => { if (!boardTouch.size) boardMulti = false; }, 0); };
 canvas.addEventListener('pointerup', boardUp); canvas.addEventListener('pointercancel', boardUp);
 
@@ -7776,7 +7787,7 @@ refreshStatus();
 frame();
 
 // small hook for automated checks
-window.__chess = { get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
+window.__chess = { tapSq: s => onSquare(s), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
   setT: t => { if (gRig) { gRig.t = t; } }, setGallery: (i, team) => { gIdx = i; gTeam = team; buildGalleryRig(); }, get busy() { return busy; }, pose: p => { if (gRig) setPose(gRig, p); }, dc: { transmit, episode, rollCredits, get txBusy() { return txBusy; } }, get music() { return musicEl && { paused: musicEl.paused, src: musicEl.dataset.src, vol: musicEl.volume }; } };
 </script>
 </body>
