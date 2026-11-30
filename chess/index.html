@@ -1378,7 +1378,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 138</div>
+  <div class="build mono">Build 139</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1624,7 +1624,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '138', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '139', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1657,7 +1657,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=138';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=139';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4407,6 +4407,7 @@ function askPromotion(team) {
 
 async function onSquare(s) {
   if (busy || gameOver || galleryOn || !isHuman(state.turn)) return;
+  if (settings.mode === 'tutor') return;   // the tutorial board is a display: lessons play their moves with Next
   if (gmSecretTap(s)) return;
   if (selected >= 0) {
     const opts = legalCache.filter(m => m.to === s);
@@ -5312,7 +5313,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=138', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=139', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -5848,6 +5849,10 @@ var tut = null;     // { L, k, saved }
 const tutCard = $('tutCard');
 function openLessonPicker() {
   tutCard.hidden = false; tutCard.classList.add('picker');
+  tapCue(null); clearHint(); document.querySelectorAll('.tut-pulse').forEach(e => e.classList.remove('tut-pulse'));
+  // behind the list: a clean starting position, just for show (every lesson sets up its own board)
+  const idle = fn => (busy || tutStepping) ? setTimeout(() => idle(fn), 120) : fn();
+  if (settings.mode === 'tutor') idle(() => { if (settings.mode !== 'tutor' || !tutCard.classList.contains('picker')) return; if (geared) gearUp(); state = E.initialState(); history = []; gameOver = false; deselect(); syncAll(); renderMoves(); refreshStatus(); });
   tutCard.innerHTML = `<div class="th mono"><span>${t('Tutorial')}</span><button class="tx" id="tutX" aria-label="Close">${t('Skip ✕')}</button></div>
     <div class="tlist">${LESSONS.map((l, i) => `<button class="btn" data-l="${i}"><b>${tl({ en: l.name, zh: l.zh, ja: l.ja })}</b></button>`).join('')}</div>`;
   $('tutX').onclick = closeTutorial;
@@ -5926,8 +5931,8 @@ function renderStep() {
     <p class="ts">${say}</p>
     <div class="tb"><button class="btn" id="tutPrev" ${tut.k ? '' : 'disabled'}>${t('Back')}</button><button class="btn" id="tutList">${t('Lessons')}</button>
     <button class="btn primary" id="tutNext">${t(last ? 'Done' : 'Next')}</button></div>`;
-  $('tutX').onclick = closeTutorial; $('tutList').onclick = openLessonPicker;
-  $('tutPrev').onclick = () => { if (busy || !tut.k) return; jumpTo(tut.k - 1); renderStep(); };
+  $('tutX').onclick = () => { if (!tutStepping) closeTutorial(); }; $('tutList').onclick = () => { if (!tutStepping) openLessonPicker(); };
+  $('tutPrev').onclick = () => { if (busy || tutStepping || !tut.k) return; jumpTo(tut.k - 1); renderStep(); };
   $('tutNext').onclick = nextStep;
   document.querySelectorAll('.tut-pulse').forEach(e => e.classList.remove('tut-pulse'));
   if (st.point && $(st.point.slice(1))) $(st.point.slice(1)).classList.add('tut-pulse');
@@ -5939,8 +5944,15 @@ function renderStep() {
   if (st.demo === 'hint') { const k0 = tut.k; setTimeout(() => { if (tut && tut.k === k0 && !busy) hintBtn.onclick(); }, 1100); }
   if (st.demo === 'gear') { const k0 = tut.k; setTimeout(() => { if (tut && tut.k === k0 && !busy && !geared) gearUp(); }, 1100); }
 }
+// one step at a time: a second tap on Next while a step is still playing used to replay that step's move
+// from the position after it (the piece was gone and the lesson froze)
+var tutStepping = false;
 async function nextStep() {
-  if (busy) return;
+  if (busy || tutStepping || !tut) return;
+  tutStepping = true;
+  try { await nextStepInner(); } finally { tutStepping = false; }
+}
+async function nextStepInner() {
   const L = tut.L;
   if (tut.k >= L.steps.length - 1) {   // lesson finished: offer the next one
     const n = (tut.i + 1) % LESSONS.length;
@@ -5959,8 +5971,9 @@ async function nextStep() {
     tutCard.classList.add('wait');
     clearHint();
     if (st.cueBefore) {   // the finger taps the piece, then its target square, then the move plays
-      tapCue(E.sqName(m.from)); await new Promise(r => setTimeout(r, 800)); select(m.from); thud();
+      tapCue(E.sqName(m.from)); await new Promise(r => setTimeout(r, 800)); if (!tut || tut.L !== L) return; select(m.from); thud();
       tapCue(st.cueBefore); await new Promise(r => setTimeout(r, 1000)); tapCue(null);
+      if (!tut || tut.L !== L || tutCard.classList.contains('picker')) return;   // left the lesson meanwhile
     }
     if (st.battle) settings.battle = st.battle;
     await play(m);
@@ -5973,12 +5986,11 @@ async function nextStep() {
 function closeTutorial(silent) {
   tutCard.hidden = true; tapCue(null); clearHint();
   document.querySelectorAll('.tut-pulse').forEach(e => e.classList.remove('tut-pulse'));
-  if (!tut) return;
-  settings.tmode = tut.saved.tmode; settings.battle = tut.saved.battle;
   const wasTutor = settings.mode === 'tutor';
+  if (tut) { settings.tmode = tut.saved.tmode; settings.battle = tut.saved.battle; }
   tut = null;
   try { localStorage.setItem('cf-tut-seen', '1'); } catch (e) { /* storage blocked */ }
-  if (wasTutor && silent !== true) $('bMenu').click();
+  if (wasTutor && silent !== true) $('bMenu').click();   // leaving the tutorial (even from the lesson list) goes back to the menu
 }
 // first real game ever: offer the tutorial once (skippable)
 function offerTutorial() {
@@ -6049,7 +6061,7 @@ hintBtn.onclick = async () => {
   }
 };
 setInterval(() => {
-  const show = !document.body.classList.contains('intro') && !galleryOn && ['ai-w', 'ai-b', 'pvp', 'tutor'].includes(settings.mode) && !gameOver && isHuman(state.turn) && !busy;
+  const show = !document.body.classList.contains('intro') && !galleryOn && (['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || (settings.mode === 'tutor' && tut && tut.L && tut.L.steps[tut.k] && tut.L.steps[tut.k].demo === 'hint')) && !gameOver && isHuman(state.turn) && !busy;
   hintBtn.hidden = !show || !hintOn;
   if (!show || selected < 0) clearHint();
   // the advisor never outlives its position: back to the menu, the gallery, a new game, undo… close it
