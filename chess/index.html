@@ -1340,7 +1340,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 124</div>
+  <div class="build mono">Build 125</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1584,7 +1584,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '124', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '125', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1617,7 +1617,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=124';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=125';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -1777,6 +1777,9 @@ controls.minDistance = 5;
 controls.maxDistance = 30;
 controls.maxPolarAngle = 1.38;
 controls.target.set(0, 0.3, 0);
+// touch on the board: one finger only picks and moves pieces; two fingers orbit (a full 360°) and pinch-zoom;
+// three fingers pan (handled below, OrbitControls ignores three-finger touches). Mouse is unchanged.
+controls.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_ROTATE };
 
 const hemi = new THREE.HemisphereLight(0xffffff, 0x555555, 1.6);
 scene.add(hemi);
@@ -4585,7 +4588,7 @@ async function gmEnter(sq) {
   GM.fx = { aura, L, t: 0, spark: 0 };
   if (q.t < .99) await morph(q, 1, .8);
   await cut;
-  const h = $('gmHint'); h.textContent = tl({ en: 'STICK: MOVE · 2 FINGERS: ROTATE · 3 FINGERS: PAN', zh: '搖桿：移動 · 兩指：轉鏡頭 · 三指：平移', ja: 'スティック：移動 · 2本指：回転 · 3本指：平行移動' });
+  const h = $('gmHint'); h.textContent = tl({ en: '◀ STICK: MOVE   ·   DRAG SCREEN: CAMERA ▶', zh: '◀ 搖桿：移動   ·   拖曳畫面：鏡頭 ▶', ja: '◀ スティック：移動   ·   画面ドラッグ：カメラ ▶' });
   h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 3200);
 }
 // cut-in: the screen flashes red, a slanted banner of the berserker queen slams across, the title stamps in
@@ -4740,7 +4743,7 @@ async function gmEnd() {
   const touches = new Map();
   const centroid = () => { let x = 0, y = 0; for (const p of touches.values()) { x += p[0]; y += p[1]; } return [x / touches.size, y / touches.size]; };
   let lastC = null, lastN = 0;
-  canvas.addEventListener('pointerdown', e => { if (!GM) return; touches.set(e.pointerId, [e.clientX, e.clientY]); try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } lastC = centroid(); lastN = touches.size; GM.dragging = touches.size >= 2; });
+  canvas.addEventListener('pointerdown', e => { if (!GM) return; touches.set(e.pointerId, [e.clientX, e.clientY]); try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } lastC = centroid(); lastN = touches.size; GM.dragging = true; });
   canvas.addEventListener('pointermove', e => {
     if (!GM || !touches.has(e.pointerId)) return;
     touches.set(e.pointerId, [e.clientX, e.clientY]);
@@ -4748,7 +4751,7 @@ async function gmEnd() {
     if (n !== lastN) { lastC = c; lastN = n; return; }   // a finger joined or left: re-anchor, no jump
     const dx = c[0] - lastC[0], dy = c[1] - lastC[1]; lastC = c;
     const k = 5.2 / Math.max(innerWidth, 320);
-    if (n === 2) { GM.camYaw -= dx * k; GM.camEl = Math.max(-.25, Math.min(1.35, GM.camEl + dy * k * .8)); }
+    if (n <= 2) { GM.camYaw -= dx * k; GM.camEl = Math.max(-.25, Math.min(1.35, GM.camEl + dy * k * .8)); }
     else if (n >= 3) {
       GM.pan ??= new V3();
       const s2 = 6 / Math.max(innerWidth, 320);
@@ -4756,7 +4759,7 @@ async function gmEnd() {
       GM.pan.y = Math.max(-1, Math.min(2.5, GM.pan.y + dy * s2));  // up / down
     }
   });
-  const camUp = e => { if (!touches.delete(e.pointerId)) return; lastC = touches.size ? centroid() : null; lastN = touches.size; if (GM) GM.dragging = touches.size >= 2; };
+  const camUp = e => { if (!touches.delete(e.pointerId)) return; lastC = touches.size ? centroid() : null; lastN = touches.size; if (GM) GM.dragging = touches.size > 0; };
   canvas.addEventListener('pointerup', camUp); canvas.addEventListener('pointercancel', camUp);
   $('gmView').onclick = () => { if (GM) { GM.view = GM.view === 3 ? 1 : 3; GM.pan = null; } };
   addEventListener('keydown', e => { if (!GM) return; const k = e.key.toLowerCase(); GM.keys[k] = true;
@@ -4869,7 +4872,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=124', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=125', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -4967,6 +4970,7 @@ var BOARD_SY = null;   // var: resize() runs before this line
 function setCameraForSide(side, animate = true) {
   if (camFollow || camReturning) { camHome = null; camFollow = null; camReturning = false; controls.enabled = true; controls.minDistance = 5; }
   flipped = side === 'b';
+  controls.target.set(0, .3, 0);   // undo any three-finger pan
   if (typeof drawMap === 'function') setTimeout(drawMap, 0);
   const asp = innerWidth / innerHeight, vf = camera.fov * PI / 180;
   const hf = 2 * Math.atan(Math.tan(vf / 2) * asp);
@@ -5687,11 +5691,32 @@ $('tmode').onchange = e => {
 };
 if (!isMobile) $('settings').open = true;
 
+/* ---------- three-finger pan on the board (and no stray piece taps from a multi-finger gesture) ---------- */
+const boardTouch = new Map(); let boardMulti = false, panLast = null;
+const tCentroid = () => { let x = 0, y = 0; for (const p of boardTouch.values()) { x += p[0]; y += p[1]; } return [x / boardTouch.size, y / boardTouch.size]; };
+canvas.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || GM || galleryOn) return; boardTouch.set(e.pointerId, [e.clientX, e.clientY]); if (boardTouch.size > 1) boardMulti = true; panLast = boardTouch.size === 3 ? tCentroid() : null; });
+canvas.addEventListener('pointermove', e => {
+  if (!boardTouch.has(e.pointerId)) return;
+  boardTouch.set(e.pointerId, [e.clientX, e.clientY]);
+  if (boardTouch.size !== 3 || !controls.enabled) return;
+  const c = tCentroid(); if (!panLast) { panLast = c; return; }
+  const dx = c[0] - panLast[0], dy = c[1] - panLast[1]; panLast = c;
+  const k = camera.position.distanceTo(controls.target) * 1.1 / innerHeight;   // the board follows the fingers
+  const right = new V3().setFromMatrixColumn(camera.matrixWorld, 0), up = new V3().setFromMatrixColumn(camera.matrixWorld, 1);
+  const off = right.multiplyScalar(-dx * k).addScaledVector(up, dy * k);
+  const t = controls.target.clone().add(off);
+  t.x = Math.max(-5, Math.min(5, t.x)); t.z = Math.max(-5, Math.min(5, t.z)); t.y = Math.max(-1.5, Math.min(4, t.y));
+  off.copy(t).sub(controls.target); controls.target.add(off); camera.position.add(off);
+});
+const boardUp = e => { if (!boardTouch.delete(e.pointerId)) return; panLast = boardTouch.size === 3 ? tCentroid() : null; if (!boardTouch.size) setTimeout(() => { if (!boardTouch.size) boardMulti = false; }, 0); };
+canvas.addEventListener('pointerup', boardUp); canvas.addEventListener('pointercancel', boardUp);
+
 /* ---------- picking ---------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 let downAt = null;
 canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
 canvas.addEventListener('pointerup', e => {
+  if (boardMulti) { downAt = null; return; }   // fingers lifting after a two/three-finger gesture are not taps
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 7) return;
   downAt = null;
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
