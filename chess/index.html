@@ -284,8 +284,8 @@
   .gmBtns .gmb img { display: block; transition: transform .07s, filter .07s; }
   .gmBtns .gmb .lbl { position: absolute; height: auto !important; pointer-events: none; animation: none !important; filter: drop-shadow(0 2px 4px #000); }
   #gmSlash { margin-bottom: 26px; }
-  #gmSlash .lbl { width: 92px; bottom: -30px; }
-  #gmEnd .lbl { width: 118px; left: 22px; top: 50%; transform: translateY(-50%) !important; }
+  #gmSlash .lbl { width: auto; max-width: 108px; max-height: 38px; bottom: -32px; left: 50%; transform: translateX(-50%) !important; }
+  #gmEnd .lbl { width: auto; max-width: 134px; max-height: 40px; left: 22px; top: 50%; transform: translateY(-50%) !important; }
   .gmBtns .gmb span { position: absolute; font: 400 19px/1 'Bebas Neue', 'Barlow Condensed', sans-serif; letter-spacing: .14em; color: #fff; text-shadow: 0 0 8px #ff2a1f, 0 2px 4px #000; pointer-events: none; }
   #gmSlash img { width: 108px; height: 108px; animation: gmBreath 1.8s ease-in-out infinite; }
   #gmSlash span { bottom: -4px; font-size: 22px; }
@@ -1323,7 +1323,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 114</div>
+  <div class="build mono">Build 115</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1564,7 +1564,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '114';
+  var BUILD = window.CF_BUILD = '115';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1577,7 +1577,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=114';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=115';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -1660,6 +1660,7 @@ function setLang(l) {
   if (typeof finPreview === 'function') finPreview(GFX);
   if (typeof refreshStatus === 'function' && state) { refreshStatus(); }
   if (typeof galleryOn !== 'undefined' && galleryOn && gRig) buildGalleryRig(true);
+  gmLetters();
   if (tut && !tutCard.hidden && !tutCard.classList.contains('picker')) renderStep();
   else if (!tutCard.hidden && tutCard.classList.contains('picker')) openLessonPicker();
 }
@@ -4483,6 +4484,7 @@ gmEl.innerHTML = `<div class="gmTop"><img class="gmLogo" src="assets/gm_txt_bers
   <div class="gmStick" id="gmStick"><i id="gmKnob"></i></div>
   <div class="gmBtns"><button id="gmView">1ST / 3RD</button><button id="gmSlash" class="gmb"><img src="assets/gm_slash.webp" alt=""><img class="lbl" src="assets/gm_txt_slash.webp" alt="SLASH"></button><button id="gmEnd" class="gmb"><img src="assets/gm_end.webp" alt=""><img class="lbl" src="assets/gm_txt_end.webp" alt="END TURN"></button></div>`;
 document.body.appendChild(gmEl);
+gmLetters();
 function gmSecretTap(s) {
   const p = state.board[s], now = performance.now();
   if (!p || p.toUpperCase() !== 'Q' || E.colorOf(p) !== state.turn || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || (TOUR && TOUR.live)) { gmTaps.n = 0; return false; }
@@ -4507,9 +4509,15 @@ async function gmEnter(sq) {
   await cut;
 }
 // cut-in: the screen flashes red, a slanted banner of the berserker queen slams across, the title stamps in
+// localized lettering: EN art is the base file, zh / ja have _zh / _ja variants
+function gmTxt(n) { return `assets/gm_txt_${n}${LANG === 'en' ? '' : '_' + LANG}.webp`; }
+function gmLetters() {
+  const set = (q, n) => { const el = document.querySelector(q); if (el) el.src = gmTxt(n); };
+  set('.gmTop .gmLogo', 'berserker'); set('#gmSlash .lbl', 'slash'); set('#gmEnd .lbl', 'end');
+}
 function gmCutIn() {
   const el = document.createElement('div'); el.id = 'gmCut';
-  el.innerHTML = `<i class="flash"></i><div class="band"><img src="assets/berserker.webp" alt=""></div><img class="ttl" src="assets/gm_txt_berserker.webp" alt="BERSERKER"><span class="sub">${tl({ en: 'Queen // GM mode', zh: '狂戰士后 // GM 模式', ja: 'クイーン // GM モード' })}</span>`;
+  el.innerHTML = `<i class="flash"></i><div class="band"><img src="assets/berserker.webp" alt=""></div><img class="ttl" src="${gmTxt('berserker')}" alt="BERSERKER"><span class="sub">${tl({ en: 'Queen // GM mode', zh: '狂戰士后 // GM 模式', ja: 'クイーン // GM モード' })}</span>`;
   document.body.appendChild(el);
   try { thud(true); setTimeout(() => swishSnd(), 180); setTimeout(() => thud(true), 520); } catch (e) { /* audio */ }
   try { navigator.vibrate && navigator.vibrate([30, 60, 80]); } catch (e) { /* not supported */ }
@@ -4733,7 +4741,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=114', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=115', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
