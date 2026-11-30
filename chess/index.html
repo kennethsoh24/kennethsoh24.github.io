@@ -384,6 +384,21 @@
   #trapBan b { font: 900 italic 34px/1 'Barlow Condensed', 'Noto Sans JP', sans-serif; color: #fff; letter-spacing: .02em; text-shadow: 3px 3px 0 #ff2a1f; white-space: nowrap; }
   #trapBan span { font: 600 12px/1.3 var(--mono); color: #d8dde3; letter-spacing: .08em; }
   #trapBan.k-banana b { text-shadow: 3px 3px 0 #c9a10e; } #trapBan.k-banana i { box-shadow: 0 0 0 3px #f2cf2e, 0 0 18px rgba(242,207,46,.7); }
+  /* trap alert overlay: red flash, a big "!" and the screen edge breathing red, like Berserker mode */
+  #trapFx { position: fixed; inset: 0; z-index: 11; pointer-events: none; opacity: 0; transition: opacity .35s; }
+  #trapFx.on { opacity: 1; }
+  #trapFx::before { content: ""; position: absolute; inset: 0; border: 4px solid rgba(255,42,31,.9); box-shadow: inset 0 0 40px rgba(255,42,31,.6), inset 0 0 140px rgba(255,20,10,.3); animation: gmFrame 1.1s ease-in-out infinite; }
+  #trapFx .flash { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(255,60,30,.15), rgba(160,0,0,.6)); opacity: 0; }
+  #trapFx.hit .flash { animation: trapFlash .6s ease-out both; }
+  @keyframes trapFlash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+  #trapFx .bang { position: absolute; z-index: 2; transform: translate(-50%, -100%); font: 900 120px/1 'Barlow Condensed', sans-serif; color: #ff2a1f; -webkit-text-stroke: 5px #fff; paint-order: stroke fill;
+    text-shadow: 0 0 22px rgba(255,42,31,.9), 6px 6px 0 #000; opacity: 0; }
+  #trapFx.hit .bang { animation: trapBang 1.3s cubic-bezier(.2,1.8,.4,1) both; }
+  @keyframes trapBang { 0% { opacity: 0; transform: translate(-50%, -40%) scale(.2); } 14% { opacity: 1; transform: translate(-50%, -100%) scale(1.25); } 26% { transform: translate(-50%, -100%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -110%) scale(1); } }
+  #trapFx .warn { position: absolute; left: -10%; right: -10%; top: 9%; height: 30px; display: flex; gap: 40px; justify-content: center; align-items: center; transform: rotate(-4deg);
+    background: repeating-linear-gradient(135deg, #ff2a1f 0 18px, #0a0b0d 18px 36px); font: 900 18px/1 var(--mono); letter-spacing: .4em; color: #fff; text-shadow: 0 0 6px #000; opacity: 0; }
+  #trapFx.on .warn { animation: trapWarn .5s steps(2) 4; }
+  @keyframes trapWarn { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
   #toast { position: fixed; z-index: 9; left: 0; right: 0; top: 40%; pointer-events: none; display: grid; }
   #toast .bar { grid-area: 1 / 1; background: var(--ink); height: 0; transition: height .18s cubic-bezier(.7,0,.2,1); }
   #toast .txt { grid-area: 1 / 1; align-self: center; justify-self: center; color: var(--white); font-weight: 900; font-stretch: 62%; text-transform: uppercase;
@@ -1355,7 +1370,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 131</div>
+  <div class="build mono">Build 132</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1452,7 +1467,7 @@
       <label class="field mono">Advisor
         <select id="optAdv"><option value="1">On</option><option value="0">Off</option></select></label>
       <label class="field mono">Traps
-        <select id="optTraps"><option value="0">Off</option><option value="1">On</option></select></label>
+        <select id="optTraps"><option value="0">Off</option><option value="1">Low</option><option value="2">Medium</option><option value="3">High</option></select></label>
       <div class="qhead mono">Graphics quality</div>
       <label class="field mono">Preset
         <select id="qPreset"><option value="ultra">Ultra</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="custom">Custom</option></select></label>
@@ -1601,7 +1616,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '131', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '132', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1634,7 +1649,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=131';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=132';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4415,10 +4430,12 @@ $('stMap').onclick = () => { mapOn = !mapOn; setPref('cf-map', mapOn); drawMap()
 $('optHint').value = hintOn ? '1' : '0'; $('optAdv').value = advShow ? '1' : '0';
 $('optHint').onchange = e => { hintOn = e.target.value === '1'; setPref('cf-hint', hintOn); if (!hintOn) clearHint(); };
 $('optAdv').onchange = e => { advShow = e.target.value === '1'; setPref('cf-advshow', advShow); };
-trapsOn = pref('cf-traps', true);   // (declared with the traps further down; read here, where Config is wired)
-$('optTraps').value = trapsOn ? '1' : '0';
-$('optTraps').onchange = e => { trapsOn = e.target.value === '1'; setPref('cf-traps', trapsOn); if (!trapsOn) mineSq = -1;
-  toast(t('Traps'), 1500, tl(trapsOn ? { en: 'On — expect the unexpected', zh: '開 — 小心意外！', ja: 'オン — 何が起こるかな' } : { en: 'Off', zh: '關', ja: 'オフ' })); };
+// trap level 0 off, 1 low, 2 medium (default), 3 high   (declared with the traps further down; read here, where Config is wired)
+trapLv = (() => { try { const v = localStorage.getItem('cf-trapLv'); if (v !== null) return Math.max(0, Math.min(3, +v || 0)); return localStorage.getItem('cf-traps') === '0' ? 0 : 2; } catch (e) { return 2; } })();
+trapsOn = trapLv > 0;
+$('optTraps').value = String(trapLv);
+$('optTraps').onchange = e => { trapLv = +e.target.value; trapsOn = trapLv > 0; try { localStorage.setItem('cf-trapLv', trapLv); } catch (er) { /* storage blocked */ } if (!trapsOn) mineSq = -1;
+  toast(t('Traps'), 1500, tl([{ en: 'Off', zh: '關', ja: 'オフ' }, { en: 'Low — now and then', zh: '低 — 偶然先有', ja: '低 — たまに' }, { en: 'Medium — expect the unexpected', zh: '中 — 小心意外！', ja: '中 — 何が起こるかな' }, { en: 'High — chaos!', zh: '高 — 大混亂！', ja: '高 — 大混乱！' }][trapLv])); };
 $('stAdv').onclick = () => { advOn = !advOn; setPref('cf-adv2', advOn); $('stAdv').setAttribute('aria-pressed', advOn);
   toast(t('Advisor'), 1300, tl(advOn ? { en: 'On — asks before each move', zh: '開 — 每步行之前畀意見', ja: 'オン — 指す前に助言' } : { en: 'Off', zh: '關', ja: 'オフ' })); };
 $('stAdv').setAttribute('aria-pressed', advOn);
@@ -4815,7 +4832,7 @@ window.__gm = { enter: s => gmEnter(s), cut: () => gmCutIn(), slash: gmSlash, en
 async function play(m) {
   busy = true;
   deselect();
-  const banana = trapsLive() && !m.castle && Math.random() < .08;   // banana peel on the target square
+  const banana = trapsLive() && !m.castle && Math.random() < TL().ban;   // banana peel on the target square
   const san = E.toSAN(state, m);
   const before = state;
   await animateMove(m);
@@ -4831,7 +4848,9 @@ async function play(m) {
 
 /* ---------- accident traps (Config → Traps): a giant hand, a sudden hole, a banana peel, a hidden landmine.
    Kings are never taken, and a trap only fires if the position stays playable (no king left en prise). ---------- */
-var trapsOn, mineSq = -1, trapCool = 2;   // trapsOn is read from storage where Config is wired (that runs first)
+var trapsOn, trapLv, mineSq = -1, trapCool = 2;
+const TRAP_LV = [null, { ev: .08, ban: .04, mine: .12, cool: 6 }, { ev: .16, ban: .08, mine: .25, cool: 4 }, { ev: .3, ban: .15, mine: .45, cool: 2 }];
+const TL = () => TRAP_LV[trapLv] || TRAP_LV[2];   // trapsOn is read from storage where Config is wired (that runs first)
 const trapsLive = () => trapsOn && !GM && !DC && !['tutor', 'idle'].includes(settings.mode);
 const otherSide = c => c === 'w' ? 'b' : 'w';
 const fixCastle = (b, c) => ({ K: !!c.K && b[4] === 'K' && b[7] === 'R', Q: !!c.Q && b[4] === 'K' && b[0] === 'R', k: !!c.k && b[60] === 'k' && b[63] === 'r', q: !!c.q && b[60] === 'k' && b[56] === 'r' });
@@ -4857,9 +4876,9 @@ function dropFx(o) { o.removeFromParent(); o.traverse(x => { if (x.geometry) x.g
 
 async function trapAfter(m) {
   if (m.to === mineSq) { mineSq = -1; await trapMine(m.to); trapCool = 3; return; }
-  if (--trapCool <= 0 && Math.random() < .16) { if (await (Math.random() < .5 ? trapHand() : trapHole())) trapCool = 4; }
+  if (--trapCool <= 0 && Math.random() < TL().ev) { if (await (Math.random() < .5 ? trapHand() : trapHole())) trapCool = TL().cool; }
   // arm a hidden mine now and then, on an empty square in the middle of the board
-  if (mineSq < 0 && history.length >= 4 && Math.random() < .25) {
+  if (mineSq < 0 && history.length >= 4 && Math.random() < TL().mine) {
     const empty = []; for (let i = 16; i < 48; i++) if (!state.board[i]) empty.push(i);
     if (empty.length) mineSq = empty[Math.random() * empty.length | 0];
   }
@@ -4887,9 +4906,11 @@ async function trapBanana(m) {
   const peel = new THREE.Mesh(new THREE.TorusGeometry(.2, .06, 8, 20, PI * 1.1), mat); peel.rotation.x = -PI / 2; g.add(peel);
   for (let k = 0; k < 3; k++) { const f = new THREE.Mesh(new THREE.ConeGeometry(.055, .3, 6), mat); f.position.set(Math.cos(k * 2.1) * .14, .05, Math.sin(k * 2.1) * .14); f.rotation.set(PI / 2.3, k * 2.1, 0); g.add(f); }
   g.position.copy(sqPos(m.to)).setY(.07); g.scale.setScalar(.01); fxGroup.add(g);
+  await trapAlert(sqPos(m.to).lerp(sqPos(path[path.length - 1]), .5), 5);
+  sfx('squeak');
   await tween(.3, k => g.scale.setScalar(Math.max(.01, easeIO(k) * 1.5)));
   trapSay('banana', 'SLIP!', '蕉皮！', 'バナナ！', { en: 'Banana peel — it skids ' + path.length + ' more square' + (path.length > 1 ? 's' : ''), zh: '踩中蕉皮，滑多咗 ' + path.length + ' 格', ja: 'バナナの皮で ' + path.length + ' マス滑った' });
-  try { swishSnd(); } catch (e) { /* audio */ }
+  try { swishSnd(); swishSnd(.25); } catch (e) { /* audio */ }
   // a yellow skid streak along the path
   const a = sqPos(m.to), e2 = sqPos(path[path.length - 1]), d = e2.clone().sub(a), len = d.length();
   const streak = new THREE.Mesh(new THREE.PlaneGeometry(.22, 1).rotateX(-PI / 2).translate(0, 0, .5), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
@@ -4908,6 +4929,7 @@ async function trapBanana(m) {
   rigs[end] = rig; rigs[m.to] = null;
   state = withBoard(state, b); syncLook();
   tween(.8, k => { streak.material.opacity = .8 * (1 - k); g.scale.setScalar(Math.max(.01, 1.5 * (1 - k))); }).then(() => { dropFx(streak); dropFx(g); });
+  trapDone();
   return true;
 }
 // sudden hole: the board cracks, a black pit opens and one piece (never a king) spins down into it
@@ -4916,6 +4938,7 @@ async function trapHole() {
   for (let i = 0; i < 64; i++) { const p = state.board[i]; if (!p || p.toUpperCase() === 'K' || !rigs[i]) continue; const b = state.board.slice(); b[i] = null; const s2 = withBoard(state, b); if (playable(s2)) c.push([i, s2]); }
   if (!c.length) return false;
   const [sq, s2] = c[Math.random() * c.length | 0], at = sqPos(sq);
+  await trapAlert(at, 4.5);
   trapSay('hole', 'HOLE!', '有窿！', '落とし穴！', { en: 'The floor gives way — a piece falls through', zh: '突然有個窿，有隻棋跌咗落去', ja: '床が抜けて駒が落ちた' });
   const g = new THREE.Group();
   const pit = new THREE.Mesh(new THREE.CircleGeometry(.5, 48).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000 }));
@@ -4925,18 +4948,18 @@ async function trapHole() {
   // cracks first
   const crack = new THREE.Mesh(new THREE.RingGeometry(.05, .08, 6, 1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9 }));
   crack.position.copy(at).setY(.04); fxGroup.add(crack);
-  thud(); shake(.08);
+  thud(); shake(.08); sfx('rumble');
   await tween(.35, k => { crack.scale.setScalar(1 + k * 9); crack.material.opacity = .9 * (1 - k); });
   dropFx(crack);
   await tween(.5, k => { g.scale.setScalar(Math.max(.01, easeIO(k))); swirl.rotation.y -= .25; });
   for (let k = 0; k < 24; k++) emitSpark(at.clone().setY(.1), new V3((Math.random() - .5) * 3, 1 + Math.random() * 2, (Math.random() - .5) * 3), 0x8a7a66, .7);
-  const rig = rigs[sq]; rigs[sq] = null; thud(true); shake(.18);
+  const rig = rigs[sq]; rigs[sq] = null; thud(true); shake(.18); sfx('fall');
   const y0 = rig.yaw.rotation.y;
   await tween(1.0, k => { rig.root.position.y = -k * k * 2.6; rig.root.scale.setScalar(PIECE_SCALE * (1 - k * .55)); rig.yaw.rotation.y = y0 + k * k * PI * 4; swirl.rotation.y -= .3; });
   rig.dispose();
   await tween(.4, k => { g.scale.setScalar(Math.max(.01, 1 - k)); swirl.rotation.y -= .3; });
   dropFx(g);
-  state = s2; syncLook();
+  state = s2; syncLook(); trapDone();
   return true;
 }
 // giant hand: an open hand sweeps to the screen's right and three whole rows fly off the board (kings hold on)
@@ -4957,6 +4980,8 @@ async function trapHand() {
   }
   if (!tries.length) return false;
   const T = tries[Math.random() * tries.length | 0];
+  const bandAt = (() => { let v = new V3(), n = 0; for (let i = 0; i < 64; i++) { const L = lineOf(i); if (L >= T.l0 && L <= T.l0 + 2) { v.add(sqPos(i)); n++; } } return v.multiplyScalar(1 / n); })();
+  await trapAlert(bandAt, 9.5);
   trapSay('hand', 'THE HAND!', '巨手！', '巨大な手！', { en: 'One swipe — three rows swept off the board', zh: '一掃就掃走三行棋', ja: 'ひと払いで三列が吹き飛んだ' });
   // band centre and the direction across the band (away from the camera = where the fingers point)
   const sqC = [];
@@ -4985,7 +5010,7 @@ async function trapHand() {
   hand.position.copy(start).setY(3); fxGroup.add(hand);
   const shadowBlob = new THREE.Mesh(new THREE.CircleGeometry(1, 32).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false }));
   shadowBlob.scale.set(1.2, 1, 2.2); shadowBlob.quaternion.copy(hand.quaternion); shadowBlob.position.copy(ctr).setY(.04); fxGroup.add(shadowBlob);
-  try { swishSnd(); } catch (e) { /* audio */ }
+  sfx('whoosh');
   await tween(.6, k => { hand.position.y = 3 * (1 - easeIO(k)); shadowBlob.position.copy(hand.position).addScaledVector(across, .9).setY(.04); shadowBlob.material.opacity = .5 * k; });
   const flying = new Set(), jobs = [];
   await tween(1.6, k => {
@@ -4996,7 +5021,7 @@ async function trapHand() {
       if (flying.has(i)) continue;
       const pos = sqPos(i); if (pos.clone().sub(hand.position).dot(ax) > .2) continue;
       flying.add(i); const rig = rigs[i]; rigs[i] = null; if (!rig) continue;
-      if (flying.size === 1) { thud(true); shake(.35); try { navigator.vibrate && navigator.vibrate(40); } catch (e) { /* none */ } }
+      if (flying.size === 1) { thud(true); sfx('crash'); shake(.4); try { navigator.vibrate && navigator.vibrate(40); } catch (e) { /* none */ } } else if (flying.size % 3 === 0) try { swishSnd(); } catch (e) { /* audio */ }
       const v = ax.clone().multiplyScalar(6 + Math.random() * 3).add(new V3(0, 3 + Math.random() * 2.5, 0)).addScaledVector(across, (Math.random() - .5) * 1.5);
       const p0 = rig.root.position.clone(), spin = new V3(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(), w = 8 + Math.random() * 6;
       for (let n = 0; n < 6; n++) emitSpark(p0.clone().setY(.3), ax.clone().multiplyScalar(2 + Math.random() * 2).add(new V3(0, 1 + Math.random(), 0)), 0xcfd6de, .5);
@@ -5011,32 +5036,36 @@ async function trapHand() {
   await Promise.all(jobs);
   await tween(.4, k => { hand.position.y = easeIO(k) * 4; shadowBlob.material.opacity = .5 * (1 - k); });
   dropFx(hand); dropFx(shadowBlob);
-  state = T.s2; syncLook();
+  state = T.s2; syncLook(); trapDone();
   return true;
 }
 // landmine: flash, shockwave, fireball and smoke; the 3 x 3 block goes up (kings survive the blast)
 async function trapMine(c) {
-  const f0 = E.fileOf(c), r0 = c >> 3, b = state.board.slice(), dead = [];
-  for (let r = r0 - 1; r <= r0 + 1; r++) for (let f = f0 - 1; f <= f0 + 1; f++) {
+  const f0 = E.fileOf(c), r0 = c >> 3, b = state.board.slice(), dead = [], area = [];
+  for (let r = r0 - 1; r <= r0 + 2; r++) for (let f = f0 - 1; f <= f0 + 2; f++) if (r >= 0 && r <= 7 && f >= 0 && f <= 7) area.push(r * 8 + f);   // a 4 x 4 block: 16 squares
+  for (let r = r0 - 1; r <= r0 + 2; r++) for (let f = f0 - 1; f <= f0 + 2; f++) {
     if (r < 0 || r > 7 || f < 0 || f > 7) continue;
     const i = r * 8 + f, p = b[i]; if (!p || p.toUpperCase() === 'K') continue;
     const t2 = b.slice(); t2[i] = null; if (!playable(withBoard(state, t2))) continue;   // a piece whose loss would leave a king en prise is spared
     b[i] = null; dead.push(i);
   }
-  trapSay('mine', 'BOOM!', '地雷！', '地雷！', { en: 'Landmine — ' + dead.length + ' pieces blown up', zh: '九格大爆炸 — 炸死 ' + dead.length + ' 隻棋', ja: '3×3 大爆発 — ' + dead.length + ' 駒が消えた' });
-  const at = sqPos(c), add = (o) => { fxGroup.add(o); return o; };
+  const at = area.reduce((a, i) => a.add(sqPos(i)), new V3()).multiplyScalar(1 / area.length), add = (o) => { fxGroup.add(o); return o; };
+  await trapAlert(at, 7.5);
+  for (let i = 0; i < 3; i++) { sfx('beep', i); await realWait(230 - i * 60); }
+  trapSay('mine', 'BOOM!', '地雷！', '地雷！', { en: 'Landmine — 16 squares, ' + dead.length + ' pieces blown up', zh: '十六格大爆炸 — 炸死 ' + dead.length + ' 隻棋', ja: '4×4 大爆発 — ' + dead.length + ' 駒が消えた' });
+  sfx('boom');
   const A = (color, op = 1) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const flash = add(new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), A(0xfff0c0, 1))); flash.position.copy(at).setY(.4);
   const fire = add(new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), A(0xff6a10, .95))); fire.position.copy(at).setY(.5);
   const column = add(new THREE.Mesh(new THREE.CylinderGeometry(.35, .9, 1, 20, 1, true), A(0xff8a30, .8))); column.position.copy(at); column.scale.y = .01;
   const wave = add(new THREE.Mesh(new THREE.RingGeometry(.85, 1, 64).rotateX(-PI / 2), A(0xffffff, .9))); wave.position.copy(at).setY(.06);
-  const zone = add(new THREE.Mesh(new THREE.PlaneGeometry(3.3, 3.3).rotateX(-PI / 2), A(0xff2a10, .8))); zone.position.copy(at).setY(.05); zone.rotation.y = Math.atan2(fileVec().x, fileVec().z);
-  const scorch = add(new THREE.Mesh(new THREE.CircleGeometry(1.5, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false }))); scorch.position.copy(at).setY(.045);
+  const zone = add(new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4).rotateX(-PI / 2), A(0xff2a10, .8))); zone.position.copy(at).setY(.05); zone.rotation.y = Math.atan2(fileVec().x, fileVec().z);
+  const scorch = add(new THREE.Mesh(new THREE.CircleGeometry(2.1, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false }))); scorch.position.copy(at).setY(.045);
   const smoke = [];
-  for (let k = 0; k < 9; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x6a6460, transparent: true, opacity: 0, depthWrite: false })); sp.position.copy(at).add(new V3((Math.random() - .5) * 1.6, .4, (Math.random() - .5) * 1.6)); sp.userData.v = new V3((Math.random() - .5) * .8, 1.2 + Math.random(), (Math.random() - .5) * .8); fxGroup.add(sp); smoke.push(sp); }
-  shake(.85); thud(true); setTimeout(() => thud(true), 110); setTimeout(() => thud(true), 260); impactFrame(140);
+  for (let k = 0; k < 14; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x6a6460, transparent: true, opacity: 0, depthWrite: false })); sp.position.copy(at).add(new V3((Math.random() - .5) * 2.6, .4, (Math.random() - .5) * 2.6)); sp.userData.v = new V3((Math.random() - .5) * .8, 1.2 + Math.random(), (Math.random() - .5) * .8); fxGroup.add(sp); smoke.push(sp); }
+  shake(1.0); thud(true); setTimeout(() => thud(true), 110); setTimeout(() => thud(true), 260); impactFrame(160);
   try { navigator.vibrate && navigator.vibrate([80, 40, 160]); } catch (e) { /* not supported */ }
-  for (let k = 0; k < 90; k++) emitSpark(at.clone().setY(.3), new V3((Math.random() - .5) * 9, 2 + Math.random() * 7, (Math.random() - .5) * 9), k % 3 ? 0xff7a20 : 0xffe080, 1.1);
+  for (let k = 0; k < 130; k++) emitSpark(at.clone().setY(.3), new V3((Math.random() - .5) * 11, 2 + Math.random() * 7, (Math.random() - .5) * 9), k % 3 ? 0xff7a20 : 0xffe080, 1.1);
   const kills = dead.map(i => { const rig = rigs[i]; rigs[i] = null; if (!rig) return null;
     // blown up and away before they go
     const dv = sqPos(i).sub(at).setY(0), dir = dv.lengthSq() > 1e-6 ? dv.normalize() : new V3(1, 0, 0), p0 = rig.root.position.clone(), sp = new V3(Math.random() - .5, 1, Math.random() - .5).normalize();
@@ -5045,13 +5074,68 @@ async function trapMine(c) {
     flash.scale.setScalar(.3 + k * 2.6); flash.material.opacity = Math.max(0, 1 - k * 2.2);
     fire.scale.setScalar(.4 + easeIO(Math.min(1, k * 1.6)) * 1.5); fire.material.opacity = .95 * (1 - k);
     column.scale.set(1 + k, Math.min(1, k * 2.5) * 5, 1 + k); column.position.y = column.scale.y / 2; column.material.opacity = .8 * (1 - k);
-    wave.scale.setScalar(.3 + easeIO(k) * 4.2); wave.material.opacity = .9 * (1 - k);
+    wave.scale.setScalar(.3 + easeIO(k) * 5.6); wave.material.opacity = .9 * (1 - k);
     zone.material.opacity = .8 * (1 - k) * (k < .2 ? k * 5 : 1); scorch.material.opacity = Math.min(.7, k * 1.4);
     for (const sp of smoke) { sp.position.addScaledVector(sp.userData.v, .016); sp.scale.setScalar(.8 + k * 2.2); sp.material.opacity = .55 * Math.sin(k * PI); }
   }), ...kills]);
   [flash, fire, column, wave, zone, ...smoke].forEach(dropFx);
   tween(2.5, k => { scorch.material.opacity = .7 * (1 - k); }).then(() => dropFx(scorch));
-  state = withBoard(state, b); syncLook();
+  state = withBoard(state, b); syncLook(); trapDone();
+}
+/* trap alert: the "spotted!" sting, a red flash, a big ! over the spot, the screen edge breathing red (as in
+   Berserker mode), warning beeps, and the camera pushing in on where it happens */
+const trapFx = document.createElement('div'); trapFx.id = 'trapFx'; trapFx.innerHTML = '<i class="flash"></i><div class="bang">!</div><div class="warn"><span>WARNING</span><span>WARNING</span><span>WARNING</span></div>'; document.body.appendChild(trapFx);
+function sfxTone(type, f0, f1, t, dur, vol, q) {
+  const a = ac(), o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + (q || .006)); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  o.connect(g).connect(out()); o.start(t); o.stop(t + dur + .05);
+}
+function sfxNoise(t, dur, vol, f0, f1, type = 'lowpass') {
+  const a = ac(), s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = noiseBuf(dur, 1.4); f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  s.connect(f).connect(g).connect(out()); s.start(t);
+}
+const SFX = {
+  alert() { const t = ac().currentTime;   // a bright "spotted!" sting: struck chord, a metallic ring and a low hit
+    sfxTone('triangle', 659, 659, t, .7, .22); sfxTone('sine', 1319, 1319, t, .9, .2); sfxTone('sine', 1976, 1976, t, .8, .12); sfxTone('square', 2637, 2637, t, .18, .04);
+    sfxTone('sine', 140, 50, t, .35, .5); sfxNoise(t, .08, .35, 6000, 3000, 'highpass'); },
+  warn() { const t = ac().currentTime + .05; for (let i = 0; i < 3; i++) { sfxTone('square', i % 2 ? 587 : 784, i % 2 ? 587 : 784, t + i * .2, .15, .07, .004); } },
+  whoosh() { const t = ac().currentTime; sfxNoise(t, .9, .5, 300, 2400, 'bandpass'); sfxTone('sine', 90, 45, t, .9, .25); },
+  crash() { const t = ac().currentTime; sfxNoise(t, .6, .7, 2400, 300); sfxTone('sine', 110, 40, t, .45, .45); },
+  rumble() { const t = ac().currentTime; sfxNoise(t, 1.1, .8, 260, 90); sfxTone('sine', 55, 35, t, 1.1, .35, .1); },
+  fall() { const t = ac().currentTime; sfxTone('sine', 1100, 140, t, 1.0, .13, .02); },
+  squeak() { const t = ac().currentTime; sfxTone('sine', 1500, 2900, t, .12, .12); sfxTone('sine', 2600, 1700, t + .12, .16, .1); sfxNoise(t + .1, .5, .25, 3000, 900, 'bandpass'); },
+  beep(i) { const t = ac().currentTime; sfxTone('sine', 2300 + i * 200, 2300 + i * 200, t, .08, .14, .002); },
+  boom() { const t = ac().currentTime; sfxNoise(t, 1.8, 1.0, 1800, 70); sfxTone('sine', 70, 28, t, 1.4, .8, .004); sfxTone('sawtooth', 120, 40, t, .5, .18); sfxNoise(t + .15, 1.2, .3, 5000, 800, 'highpass'); },
+};
+const sfx = (k, ...a) => { if (!soundOn) return; try { SFX[k](...a); } catch (e) { /* audio blocked */ } };
+const realWait = ms => new Promise(r => setTimeout(r, ms));
+async function trapAlert(at, dist) {
+  sfx('alert');
+  try { navigator.vibrate && navigator.vibrate([25, 40, 70]); } catch (e) { /* none */ }
+  trapFx.classList.remove('hit'); void trapFx.offsetWidth; trapFx.classList.add('on', 'hit');
+  // the ! hangs over the spot
+  const v = at.clone().setY(1.9).project(camera), bang = trapFx.querySelector('.bang');
+  bang.style.left = Math.max(40, Math.min(innerWidth - 40, (v.x * .5 + .5) * innerWidth)) + 'px';
+  bang.style.top = Math.max(250, Math.min(innerHeight * .62, (-v.y * .5 + .5) * innerHeight)) + 'px';   // below the WARNING stripe
+  shake(.18);
+  trapZoom(at, dist);
+  await realWait(650);
+  sfx('warn');
+}
+function trapZoom(at, dist) {
+  if (!camHome) camHome = camSideHome ? { pos: camSideHome.clone(), target: new V3(0, .3, 0) } : { pos: camera.position.clone(), target: controls.target.clone() };
+  camFollow = null; camReturning = false; controls.enabled = false;
+  const p0 = camera.position.clone(), t0 = controls.target.clone();
+  const t1 = at.clone().setY(.35), dir = camHome.pos.clone().sub(camHome.target).normalize();
+  const p1 = t1.clone().addScaledVector(dir, dist); p1.y = Math.max(p1.y, 1.6);
+  return tween(.55, k => { const e = easeIO(k); camera.position.lerpVectors(p0, p1, e); controls.target.lerpVectors(t0, t1, e); });
+}
+function trapDone() {
+  setTimeout(() => trapFx.classList.remove('on', 'hit'), 500);
+  if (camHome) camReturning = true; else controls.enabled = true;
 }
 function syncLook() { if (typeof drawMap === 'function') drawMap(); }
 window.__traps = { hand: () => trapHand(), hole: () => trapHole(), mine: c => trapMine(c), banana: m => trapBanana(m), get mine_() { return mineSq; }, setMine(v) { mineSq = v; }, on(v) { trapsOn = v; } };   // test hook
@@ -5144,7 +5228,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=131', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=132', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
