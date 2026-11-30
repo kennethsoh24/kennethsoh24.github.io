@@ -270,6 +270,8 @@
   @media (prefers-reduced-motion: reduce) { #gmHud::before { animation: none; } }
   #gmHud { position: fixed; inset: 0; z-index: 40; pointer-events: none; font-family: 'Barlow Condensed', sans-serif; }
   #gmHud[hidden] { display: none; }
+  .gmHint { position: absolute; left: 0; right: 0; top: 42%; text-align: center; font: 600 13px var(--mono); letter-spacing: .18em; color: #fff; text-shadow: 0 0 8px #ff2a1f, 0 2px 4px #000; opacity: 0; transition: opacity .5s; }
+  .gmHint.on { opacity: .9; }
   body.gm #panel, body.gm #fab, body.gm #hintBtn, body.gm #sideTools, body.gm #miniMap, body.gm header { visibility: hidden !important; }
   .gmTop { position: absolute; left: 16px; top: 14px; display: flex; gap: 12px; align-items: baseline; color: #f2f2f2; text-shadow: 0 2px 8px #000; }
   .gmTop .gmLogo { height: 40px; width: auto; filter: drop-shadow(0 2px 6px #000); }
@@ -1323,7 +1325,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 116</div>
+  <div class="build mono">Build 117</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1567,7 +1569,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '116', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '117', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1600,7 +1602,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=116';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=117';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4509,6 +4511,7 @@ let GM = null, gmTaps = { sq: -1, n: 0, t: 0 };
 const gmEl = document.createElement('div'); gmEl.id = 'gmHud'; gmEl.hidden = true;
 gmEl.innerHTML = `<div class="gmTop"><img class="gmLogo" src="assets/gm_txt_berserker.webp" alt="BERSERKER"><span id="gmKills">KILLS 0</span></div>
   <div class="gmStick" id="gmStick"><i id="gmKnob"></i></div>
+  <div class="gmHint" id="gmHint"></div>
   <div class="gmBtns"><button id="gmView">1ST / 3RD</button><button id="gmSlash" class="gmb"><img src="assets/gm_slash.webp" alt=""><img class="lbl" src="assets/gm_txt_slash.webp" alt="SLASH"></button><button id="gmEnd" class="gmb"><img src="assets/gm_end.webp" alt=""><img class="lbl" src="assets/gm_txt_end.webp" alt="END TURN"></button></div>`;
 document.body.appendChild(gmEl);
 gmLetters();
@@ -4523,7 +4526,7 @@ function gmSecretTap(s) {
 async function gmEnter(sq) {
   const q = rigs[sq]; if (!q || busy) return;
   deselect(); busy = true;
-  GM = { sq, q, kills: [], king: false, mv: new V3(), yaw: q.yaw.rotation.y, view: 3, keys: {}, slashing: false };
+  GM = { sq, q, kills: [], king: false, mv: new V3(), yaw: q.yaw.rotation.y, camYaw: q.yaw.rotation.y, camEl: .39, view: 3, keys: {}, slashing: false };
   document.body.classList.add('gm'); gmEl.hidden = false;
   controls.enabled = false; camFollow = null; camReturning = false;
   const cut = gmCutIn();
@@ -4534,6 +4537,8 @@ async function gmEnter(sq) {
   GM.fx = { aura, L, t: 0, spark: 0 };
   if (q.t < .99) await morph(q, 1, .8);
   await cut;
+  const h = $('gmHint'); h.textContent = tl({ en: '◀ STICK: MOVE   ·   DRAG SCREEN: CAMERA ▶', zh: '◀ 搖桿：移動   ·   拖曳畫面：鏡頭 ▶', ja: '◀ スティック：移動   ·   画面ドラッグ：カメラ ▶' });
+  h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 3200);
 }
 // cut-in: the screen flashes red, a slanted banner of the berserker queen slams across, the title stamps in
 // localized lettering: EN art is the base file, zh / ja have _zh / _ja variants
@@ -4579,8 +4584,9 @@ function gmUpdate(dt) {
   const q = GM.q, k = GM.keys;
   const kx = (k.d || k.arrowright ? 1 : 0) - (k.a || k.arrowleft ? 1 : 0), kz = (k.s || k.arrowdown ? 1 : 0) - (k.w || k.arrowup ? 1 : 0);
   let ix = GM.mv.x + kx, iz = GM.mv.z + kz;
-  // input is relative to the camera: up = forward
-  const camF = new V3(); camera.getWorldDirection(camF); camF.y = 0; camF.normalize();
+  // the stick only moves her, relative to where the camera looks (up = away from the camera);
+  // the camera itself is turned by dragging anywhere else on the screen, so the two never fight
+  const camF = new V3(Math.sin(GM.camYaw), 0, Math.cos(GM.camYaw));
   const camR = new V3(-camF.z, 0, camF.x);
   const dir = camF.clone().multiplyScalar(-iz).addScaledVector(camR, ix);
   const want = dir.clampLength(0, 1).multiplyScalar(2.4);   // top speed 2.4 squares/s
@@ -4588,13 +4594,21 @@ function gmUpdate(dt) {
   const len = Math.min(1, GM.vel.length() / 2.4);
   if (GM.vel.lengthSq() > 1e-4) {
     const p = q.root.position; p.addScaledVector(GM.vel, dt); p.x = Math.max(-4, Math.min(4, p.x)); p.z = Math.max(-4, Math.min(4, p.z));
-    if (len > .05) { const target = Math.atan2(GM.vel.x, GM.vel.z); GM.yaw += angleTo(GM.yaw, target) * Math.min(1, dt * 7); q.yaw.rotation.y = GM.yaw; }
+    if (len > .05 && GM.view !== 1) { const target = Math.atan2(GM.vel.x, GM.vel.z); GM.yaw += angleTo(GM.yaw, target) * Math.min(1, dt * 7); q.yaw.rotation.y = GM.yaw; }
   }
-  const p = q.root.position, fwd = new V3(Math.sin(GM.yaw), 0, Math.cos(GM.yaw));
+  // first person: she faces wherever you look (so SLASH hits what is in front of you); the stick strafes
+  if (GM.view === 1) { GM.yaw += angleTo(GM.yaw, GM.camYaw) * Math.min(1, dt * 14); q.yaw.rotation.y = GM.yaw; }
+  const p = q.root.position, el = GM.camEl;
   let cp, ct;
-  if (GM.view === 1) { cp = p.clone().addScaledVector(fwd, .55).setY(2.35); ct = p.clone().addScaledVector(fwd, 4).setY(1.2); }
-  else { cp = p.clone().addScaledVector(fwd, -3.4).setY(2.5); ct = p.clone().addScaledVector(fwd, 1.6).setY(1.1); }
-  const a = 1 - Math.exp(-dt * 5);
+  if (GM.view === 1) {
+    const lp = -el * .75;
+    cp = p.clone().addScaledVector(camF, .55).setY(2.35);
+    ct = cp.clone().addScaledVector(camF, 4 * Math.cos(lp)); ct.y += 4 * Math.sin(lp);
+  } else {   // orbit behind at the dragged yaw / elevation
+    cp = p.clone().addScaledVector(camF, -3.6 * Math.cos(el)); cp.y = 1.1 + 3.6 * Math.sin(el);
+    ct = p.clone().addScaledVector(camF, 1.2).setY(1.1);
+  }
+  const a = 1 - Math.exp(-dt * (GM.dragging ? 14 : 8));
   camera.position.lerp(cp, a); controls.target.lerp(ct, a); camera.lookAt(controls.target);
   q.root.visible = GM.view !== 1;   // first person: no head in the way
   if (GM.fx) {
@@ -4657,12 +4671,24 @@ async function gmEnd() {
     const rel = ok => { if (!held) return; held = false; b.classList.remove('press'); if (ok) { void b.offsetWidth; b.classList.add('pop'); buzz(b.id === 'gmSlash' ? [24, 20, 40] : 30); setTimeout(() => b.classList.remove('pop'), 520); } };
     b.addEventListener('pointerup', () => rel(true)); b.addEventListener('pointerleave', () => rel(false)); b.addEventListener('pointercancel', () => rel(false));
   }
+  // camera: drag anywhere on the screen outside the stick and buttons (one finger can steer while the other moves)
+  let camId = null, last = null;
+  canvas.addEventListener('pointerdown', e => { if (!GM || camId !== null) return; camId = e.pointerId; last = [e.clientX, e.clientY]; GM.dragging = true; try { canvas.setPointerCapture(camId); } catch (er) { /* fine */ } });
+  canvas.addEventListener('pointermove', e => {
+    if (!GM || e.pointerId !== camId) return;
+    const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY];
+    const k = 5.2 / Math.max(innerWidth, 320);   // a full-width swipe turns ~300 degrees
+    GM.camYaw -= dx * k;
+    GM.camEl = Math.max(.06, Math.min(1.05, GM.camEl + dy * k * .8));
+  });
+  const camUp = e => { if (e.pointerId !== camId) return; camId = null; if (GM) GM.dragging = false; };
+  canvas.addEventListener('pointerup', camUp); canvas.addEventListener('pointercancel', camUp);
   $('gmView').onclick = () => { if (GM) GM.view = GM.view === 3 ? 1 : 3; };
   addEventListener('keydown', e => { if (!GM) return; const k = e.key.toLowerCase(); GM.keys[k] = true;
     if (k === ' ' || k === 'j') { gmSlash(); e.preventDefault(); } if (k === 'enter') gmEnd(); if (k === 'v') GM.view = GM.view === 3 ? 1 : 3; });
   addEventListener('keyup', e => { if (GM) GM.keys[e.key.toLowerCase()] = false; });
 }
-window.__gm = { enter: s => gmEnter(s), cut: () => gmCutIn(), slash: gmSlash, end: gmEnd, move: gmMoveInput, get on() { return !!GM; }, get kills() { return GM ? GM.kills.length : -1; }, get taps() { return gmTaps; }, place(x, z, yaw) { if (GM) { GM.q.root.position.set(x, 0, z); GM.yaw = yaw; GM.q.yaw.rotation.y = yaw; } } };   // test hook
+window.__gm = { enter: s => gmEnter(s), cut: () => gmCutIn(), slash: gmSlash, end: gmEnd, move: gmMoveInput, get on() { return !!GM; }, get kills() { return GM ? GM.kills.length : -1; }, get taps() { return gmTaps; }, place(x, z, yaw) { if (GM) { GM.q.root.position.set(x, 0, z); GM.yaw = GM.camYaw = yaw; GM.q.yaw.rotation.y = yaw; } }, look(dYaw, dEl) { if (GM) { GM.camYaw += dYaw; GM.camEl = Math.max(.06, Math.min(1.05, GM.camEl + dEl)); } } };   // test hook
 
 /* ---------- playing a move (with transformation) ---------- */
 async function play(m) {
@@ -4768,7 +4794,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=116', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=117', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
