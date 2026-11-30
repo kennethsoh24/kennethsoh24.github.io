@@ -1323,7 +1323,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 115</div>
+  <div class="build mono">Build 116</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1562,22 +1562,45 @@
 } }
 </script>
 <script>
-/* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
+/* Keep the open page on the published build. GitHub Pages lets browsers reuse a page and its files for ~10 min,
+   and phones bring back an old tab (back/forward cache, a restored tab) without loading it again. So the build
+   is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
+   into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '115';
-  try {
-    fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
-      v = (v || '').trim();
-      if (/^\d+$/.test(v) && +v > +BUILD && sessionStorage.getItem('cf-reloaded') !== v) { sessionStorage.setItem('cf-reloaded', v); location.reload(); }
-    }).catch(function () {});
-  } catch (e) { /* offline or blocked */ }
+  var BUILD = window.CF_BUILD = '116', last = 0, toast = null;
+  try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
+  function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
+  function offer(v) {
+    if (toast || !document.body) return;
+    toast = document.createElement('button'); toast.id = 'cfUpdate';
+    var L = 'ja'; try { L = localStorage.getItem('cf-lang2') || 'ja'; } catch (e) { /* storage blocked */ }
+    toast.textContent = L === 'ja' ? '新しいバージョン — タップして更新' : L.indexOf('zh') === 0 ? '有新版本 — 撳一下更新' : 'New version — tap to update';
+    toast.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:9999;padding:9px 16px;border:1px solid rgba(255,255,255,.5);background:rgba(10,12,15,.82);color:#fff;font:600 13px system-ui,sans-serif;letter-spacing:.04em;backdrop-filter:blur(6px);cursor:pointer';
+    toast.onclick = function () { fresh(v); };
+    document.body.appendChild(toast);
+  }
+  function check() {
+    var now = Date.now(); if (now - last < 20000) return; last = now;
+    try {
+      fetch('version.txt?t=' + now, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
+        v = (v || '').trim();
+        if (!/^\d+$/.test(v) || +v <= +BUILD) return;
+        var b = document.body, onTitle = !b || b.classList.contains('intro');
+        if (onTitle && sessionStorage.getItem('cf-reloaded') !== v) { sessionStorage.setItem('cf-reloaded', v); fresh(v); }
+        else offer(v);
+      }).catch(function () {});
+    } catch (e) { /* offline or blocked */ }
+  }
+  check();
+  addEventListener('pageshow', function (e) { if (e.persisted) { last = 0; check(); } });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });
 })();
 </script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=115';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=116';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -2599,13 +2622,17 @@ function loadProgress() {
     ? `Loading models ${String(modelsLoaded).padStart(2, '0')}/${MODEL_TOTAL}`
     : `Ready ${MODEL_TOTAL}/${MODEL_TOTAL} ✓`;
 }
+// bump whenever a .glb in models/ changes, so browsers drop their cached copies (and only then re-download 5 MB)
+const MODEL_V = '115';
 async function loadModels() {
   const loader = new GLTFLoader();
-  const one = async (file, h) => { const g = await loader.loadAsync(`models/${file}.glb`); modelsLoaded++; loadProgress(); return normaliseModel(g, h); };
+  // a failed download is tried again (a phone dropping a request mid-load would otherwise leave that piece missing)
+  const get = async (url, n = 3) => { for (let i = 1; ; i++) { try { return await loader.loadAsync(url); } catch (e) { if (i >= n) throw e; await new Promise(r => setTimeout(r, 600 * i)); } } };
+  const one = async (file, h) => { const g = await get(`models/${file}.glb?v=${MODEL_V}`); modelsLoaded++; loadProgress(); return normaliseModel(g, h); };
   await Promise.all(Object.entries(MODEL_SPEC).map(async ([type, spec]) => {
     try {
       const [chess, robot, lo] = await Promise.all([one(spec.chess, spec.ch), one(spec.robot, spec.rh),
-        loader.loadAsync(`models/${spec.chess}_lo.glb`).catch(() => null)]);
+        get(`models/${spec.chess}_lo.glb?v=${MODEL_V}`, 2).catch(() => null)]);
       // board-distance version of the chess form (~40% of the triangles, same silhouette and textures);
       // the gallery and close-ups keep the full model
       let chessLo = null;
@@ -4741,7 +4768,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=115', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=116', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
