@@ -399,6 +399,14 @@
     background: repeating-linear-gradient(135deg, #ff2a1f 0 18px, #0a0b0d 18px 36px); font: 900 18px/1 var(--mono); letter-spacing: .4em; color: #fff; text-shadow: 0 0 6px #000; opacity: 0; }
   #trapFx.on .warn { animation: trapWarn .5s steps(2) 4; }
   @keyframes trapWarn { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
+  .tipCard { position: fixed; z-index: 14; left: 50%; bottom: 22%; width: min(360px, 90vw); transform: translate(-50%, 30px); opacity: 0; transition: transform .35s cubic-bezier(.2,1.2,.3,1), opacity .3s;
+    background: rgba(10,12,15,.94); border: 1px solid rgba(233,237,242,.35); border-left: 4px solid #ff2a1f; padding: 14px 16px 12px; color: #e9edf2; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+  .tipCard.on { transform: translate(-50%, 0); opacity: 1; }
+  .tipCard b { display: block; font-size: 12px; letter-spacing: .2em; color: #ff6a5a; margin-bottom: 6px; }
+  .tipCard p { margin: 0 0 12px; font: 400 14px/1.5 system-ui, 'Noto Sans JP', sans-serif; letter-spacing: 0; }
+  .tipCard div { display: flex; gap: 8px; justify-content: flex-end; }
+  .tipCard button { all: unset; cursor: pointer; padding: 8px 14px; font-size: 12px; letter-spacing: .12em; border: 1px solid rgba(233,237,242,.5); }
+  .tipCard button.ok { background: #e9edf2; color: #07080a; }
   #toast { position: fixed; z-index: 9; left: 0; right: 0; top: 40%; pointer-events: none; display: grid; }
   #toast .bar { grid-area: 1 / 1; background: var(--ink); height: 0; transition: height .18s cubic-bezier(.7,0,.2,1); }
   #toast .txt { grid-area: 1 / 1; align-self: center; justify-self: center; color: var(--white); font-weight: 900; font-stretch: 62%; text-transform: uppercase;
@@ -1370,7 +1378,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 134</div>
+  <div class="build mono">Build 135</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1616,7 +1624,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '134', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '135', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1649,7 +1657,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=134';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=135';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4430,8 +4438,8 @@ $('stMap').onclick = () => { mapOn = !mapOn; setPref('cf-map', mapOn); drawMap()
 $('optHint').value = hintOn ? '1' : '0'; $('optAdv').value = advShow ? '1' : '0';
 $('optHint').onchange = e => { hintOn = e.target.value === '1'; setPref('cf-hint', hintOn); if (!hintOn) clearHint(); };
 $('optAdv').onchange = e => { advShow = e.target.value === '1'; setPref('cf-advshow', advShow); };
-// trap level 0 off, 1 low, 2 medium (default), 3 high   (declared with the traps further down; read here, where Config is wired)
-trapLv = (() => { try { const v = localStorage.getItem('cf-trapLv'); if (v !== null) return Math.max(0, Math.min(4, +v || 0)); return localStorage.getItem('cf-traps') === '0' ? 0 : 2; } catch (e) { return 2; } })();
+// trap level 0 off, 1 low, 2 medium, 3 high (default), 4 every move   (declared with the traps further down; read here, where Config is wired)
+trapLv = (() => { try { const v = localStorage.getItem('cf-trapLv'); if (v !== null) return Math.max(0, Math.min(4, +v || 0)); return localStorage.getItem('cf-traps') === '0' ? 0 : 3; } catch (e) { return 3; } })();   // default: High
 trapsOn = trapLv > 0;
 $('optTraps').value = String(trapLv);
 $('optTraps').onchange = e => { trapLv = +e.target.value; trapsOn = trapLv > 0; try { localStorage.setItem('cf-trapLv', trapLv); } catch (er) { /* storage blocked */ } if (!trapsOn) mineSq = -1;
@@ -4476,9 +4484,9 @@ async function advise(m) {
   if (advBusy) return false;
   advBusy = true;
   const card = $('advCard'), asked = state, san = E.toSAN(state, m);
-  let aborted = false, resolveFn = null;
+  let aborted = false, resolveFn = null, abortVal = false;
   advAsked = asked;
-  advAbort = () => { aborted = true; skip = true; card.hidden = true; card.onclick = null; advBusy = false; advAbort = null; clearRoutes(); if (resolveFn) resolveFn(false); };
+  advAbort = (v = false) => { aborted = true; abortVal = v; skip = true; card.hidden = true; card.onclick = null; advBusy = false; advAbort = null; clearRoutes(); if (resolveFn) resolveFn(v); };   // v = true: let the move through
   const R = (en, zh, ja) => tl({ en, zh, ja });
   var skip = false;
   const pause = ms => new Promise(r => setTimeout(r, skip ? 0 : ms));
@@ -4486,10 +4494,16 @@ async function advise(m) {
     return new Promise(res => { let i = 0; (function type() { d.textContent = txt.slice(0, i += skip ? txt.length : 2); if (i < txt.length) setTimeout(type, 14); else res(d); })(); }); };
   card.innerHTML = `<div class="ah"><span class="aid">◉ ADVISOR</span><span class="scan"></span></div><div class="alog"></div>`;
   card.hidden = false; card.classList.add('thinking');
+  tipOnce('adv', tl({ en: 'TIP — The Advisor', zh: '提示 — AI 顧問', ja: 'ヒント — アドバイス' }),
+    tl({ en: 'Before your move is played, the Advisor simulates three routes a few moves deep, grades your choice and suggests a better one if there is. Tap ✦ on the right (or Config) to switch it off.',
+         zh: '你行棋之前，顧問會幫你模擬三條路線、睇幾步之後嘅變化，評你呢步好唔好，有更好嘅會建議你。唔需要可以撳右邊 ✦ 掣或者喺設定度關閉。',
+         ja: '指す前に、アドバイスが3つのルートを数手先までシミュレートし、手を評価して、より良い手があれば提案します。右の ✦（または設定）でオフにできます。' }),
+    tl({ en: 'Turn the Advisor off', zh: '關閉顧問', ja: 'アドバイスをオフ' }),
+    () => { advOn = false; setPref('cf-adv2', false); $('stAdv').setAttribute('aria-pressed', false); if (advAbort) advAbort(true); });   // off, and the move goes ahead
   card.onclick = e => { if (!e.target.closest('button')) skip = true; };
   await line('▸ ' + R(`Your move: ${san}. Scanning the position…`, `你揀咗 ${san}，掃描局面中…`, `${san} を選択。局面をスキャン中…`));
   const list = await scoreAll(state, 2);
-  if (aborted) return false;
+  if (aborted) return abortVal;
   if (state !== asked) { advAbort(); return false; }
   const key = x => x.from + '-' + x.to + (x.promo || '');
   const best = list[0], mine = list.find(x => key(x.m) === key(m)) || best;
@@ -4498,14 +4512,14 @@ async function advise(m) {
   for (const x of list) { if (routes.length >= 3) break; if (!routes.some(r => key(r.m) === key(x.m))) routes.push(x); }
   await line('▸ ' + R(`Simulating ${routes.length} routes, three moves deep…`, `模擬 ${routes.length} 條路線，每條睇三步…`, `${routes.length} つのルートを3手先までシミュレート…`));
   const pvs = await pvLines(state, routes.map(r => r.m));
-  if (aborted) return false;
+  if (aborted) return abortVal;
   if (state !== asked) { advAbort(); return false; }
   const ev = v => (v >= 0 ? '+' : '') + (Math.abs(v) > 50000 ? (v > 0 ? 'M' : '-M') : (v / 100).toFixed(1));
   const names = ['A', 'B', 'C'];
   for (let i = 0; i < routes.length; i++) {
     const r = routes[i], pv = pvs[i], col = ROUTE_COL[i], lift = i * .012;
     let s1 = state, txt = `${names[i]}${i === 0 ? ' (' + R('yours', '你嘅', 'あなた') + ')' : ''}: ${E.toSAN(s1, r.m)}`;
-    if (aborted) { clearRoutes(); return false; }
+    if (aborted) { clearRoutes(); return abortVal; }
     await routeArrow(r.m.from, r.m.to, col, lift, false); await pause(120);
     const s2 = E.makeMove(s1, r.m);
     if (pv && pv.reply) { txt += ' → ' + E.toSAN(s2, pv.reply); await routeArrow(pv.reply.from, pv.reply.to, 0xff6b6b, lift, true); await pause(120);
@@ -4515,7 +4529,7 @@ async function advise(m) {
     d.style.color = '#' + col.toString(16).padStart(6, '0');
     await pause(350);
   }
-  if (aborted) { clearRoutes(); return false; }
+  if (aborted) { clearRoutes(); return abortVal; }
   // verdict: the best route stays lit, the rest fade
   const bi = routes.findIndex(r => key(r.m) === key(best.m));
   const groups = markGroup.children.filter(o => o.userData.route);
@@ -5157,7 +5171,26 @@ function trapZoom(at, dist) {
 }
 function trapDone() {
   setTimeout(() => trapFx.classList.remove('on', 'hit'), 500);
+  trapTip();
   if (camHome) camReturning = true; else controls.enabled = true;
+}
+/* one-time tips: shown once per player (remembered), with a quick way to switch the feature off */
+function tipOnce(key, title, body, offLabel, onOff) {
+  try { if (localStorage.getItem('cf-tip-' + key)) return; localStorage.setItem('cf-tip-' + key, '1'); } catch (e) { return; }
+  const c = document.createElement('div'); c.className = 'tipCard mono';
+  c.innerHTML = `<b>${title}</b><p>${body}</p><div><button class="ok">${tl({ en: 'Got it', zh: '知道', ja: 'OK' })}</button><button class="off">${offLabel}</button></div>`;
+  document.body.appendChild(c); requestAnimationFrame(() => c.classList.add('on'));
+  const close = () => { c.classList.remove('on'); setTimeout(() => c.remove(), 400); };
+  c.querySelector('.ok').onclick = close;
+  c.querySelector('.off').onclick = () => { onOff(); close(); };
+}
+function trapTip() {
+  setTimeout(() => tipOnce('traps', tl({ en: 'TIP — Accident traps', zh: '提示 — 意外陷阱', ja: 'ヒント — ハプニング罠' }),
+    tl({ en: 'Traps are on (High): hands, holes, banana peels and mines can strike any move. Lower them or switch them off any time in Config → Traps.',
+         zh: '意外陷阱而家開咗（高）：巨手、窿、蕉皮同地雷隨時會出現。可以隨時喺「設定 → 意外陷阱」調低或者關閉。',
+         ja: 'ハプニング罠はオン（高）：手・穴・バナナ・地雷がいつでも起こります。設定 → ハプニング でいつでも下げたりオフにできます。' }),
+    tl({ en: 'Turn traps off', zh: '關閉陷阱', ja: '罠をオフ' }),
+    () => { trapLv = 0; trapsOn = false; mineSq = -1; try { localStorage.setItem('cf-trapLv', 0); } catch (e) { /* blocked */ } $('optTraps').value = '0'; toast(t('Traps'), 1300, tl({ en: 'Off', zh: '關', ja: 'オフ' })); }), 1200);
 }
 function syncLook() { if (typeof drawMap === 'function') drawMap(); }
 window.__traps = { hand: () => trapHand(), hole: () => trapHole(), mine: c => trapMine(c), banana: m => trapBanana(m), get mine_() { return mineSq; }, setMine(v) { mineSq = v; }, on(v) { trapsOn = v; } };   // test hook
@@ -5250,7 +5283,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=134', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=135', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
