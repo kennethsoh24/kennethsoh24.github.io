@@ -1584,7 +1584,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '124', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '125', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -4960,7 +4960,11 @@ function setCameraForSide(side, animate = true) {
   if (asp < 1) { const fit = fitPortrait(elev, dist); dist = fit.dist; BOARD_SY = fit.sy; resize(); }
   const target = new V3(0, Math.sin(elev) * dist, Math.cos(elev) * dist * (flipped ? -1 : 1));
   camSideHome = target.clone();
-  if (!animate) { camera.position.copy(target); return; }
+  // always look back at the board centre: a follow/battle/GM camera that was cut off (game over mid-capture,
+  // next tournament match, new game) used to leave controls.target on some square and the new game started askew
+  camSaved = null;
+  const look = new V3(0, .3, 0), look0 = controls.target.clone();
+  if (!animate) { camera.position.copy(target); controls.target.copy(look); return; }
   const from = camera.position.clone();
   const a0 = Math.atan2(from.x, from.z), a1 = Math.atan2(target.x, target.z);
   const r0 = Math.hypot(from.x, from.z), r1 = Math.hypot(target.x, target.z);
@@ -4969,6 +4973,7 @@ function setCameraForSide(side, animate = true) {
     if (camFollow || camReturning) return;   // a move's follow camera took over: it returns to camSideHome itself
     const e = easeIO(k), a = a0 + da * e, r = r0 + (r1 - r0) * e;
     camera.position.set(Math.sin(a) * r, from.y + (target.y - from.y) * e, Math.cos(a) * r);
+    controls.target.lerpVectors(look0, look, e);
   });
 }
 
