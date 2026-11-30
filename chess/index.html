@@ -1230,10 +1230,10 @@
   #hintBox { position: fixed; z-index: 6; right: 64px; top: calc(46% - 6px); width: min(260px, 64vw); padding: 10px 12px; display: grid; gap: 4px;
     background: var(--white); color: var(--ink); border: 1px solid var(--ink); font-size: 13px; line-height: 1.35; }
   #hintBox[hidden] { display: none; }
-  /* hint + square labels float over the board: see-through, and taps go straight through to the squares below */
+  /* hint + square labels float over the board; taps go straight through to the squares below. The hint box is solid so nothing behind it bleeds into the text */
   #hintBox, #tag { pointer-events: none !important; }
-  #hintBox { background: rgba(242,242,242,.62); }
-  body.monolith #hintBox { background: rgba(10,12,15,.5) !important; backdrop-filter: blur(1.5px) !important; -webkit-backdrop-filter: blur(1.5px) !important; }
+  #hintBox { background: #f2f2f2; }
+  body.monolith #hintBox { background: #0a0c0f !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   body.monolith #tag { background: rgba(233,237,242,.7); }
   body.strand #tag, body.ops #tag { backdrop-filter: blur(1.5px); }
   /* side tools under Hint: reset view, 2D map, move advisor */
@@ -1248,7 +1248,7 @@
   #miniMap svg { display: block; width: 100%; height: 100%; }
   body.intro #miniMap, body.gallery #miniMap, body.intro #sideTools, body.gallery #sideTools { display: none !important; }
   #advCard { position: fixed; z-index: 30; left: 50%; bottom: max(10px, env(safe-area-inset-bottom));   /* over the control sheet: the board and the routes stay in view */ transform: translateX(-50%); width: min(380px, 92vw); padding: 12px 14px; display: grid; gap: 8px;
-    background: rgba(10,12,15,.92); color: #dfe4ea; border: 1px solid rgba(217,222,228,.25); font-size: 11px; letter-spacing: .04em; }
+    background: #0a0c0f; color: #dfe4ea; border: 1px solid rgba(217,222,228,.25); font-size: 11px; letter-spacing: .04em; }
   #advCard[hidden] { display: none; }
   #advCard .ah { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   #advCard b, #advCard p { text-transform: none; }
@@ -1584,7 +1584,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '123', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '124', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
