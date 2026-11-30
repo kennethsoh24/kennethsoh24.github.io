@@ -285,7 +285,9 @@
   .gmBtns .gmb { padding: 0; background: none; box-shadow: none; transform: none; position: relative; display: grid; place-items: center; }
   .gmBtns .gmb img { display: block; transition: transform .07s, filter .07s; }
   .gmBtns .gmb .lbl { position: absolute; height: auto !important; pointer-events: none; animation: none !important; filter: drop-shadow(0 2px 4px #000); }
-  #gmSlash { margin-bottom: 26px; }
+  #gmSlash { margin-bottom: 26px; min-width: 108px; min-height: 108px; }
+  /* the buttons keep their size (and stay tappable) even if an image has not arrived yet */
+  #gmEnd { min-width: 190px; min-height: 69px; }
   #gmSlash .lbl { width: auto; max-width: 108px; max-height: 38px; bottom: -32px; left: 50%; transform: translateX(-50%) !important; }
   #gmEnd .lbl { width: auto; max-width: 134px; max-height: 40px; left: 22px; top: 50%; transform: translateY(-50%) !important; }
   .gmBtns .gmb span { position: absolute; font: 400 19px/1 'Bebas Neue', 'Barlow Condensed', sans-serif; letter-spacing: .14em; color: #fff; text-shadow: 0 0 8px #ff2a1f, 0 2px 4px #000; pointer-events: none; }
@@ -1338,7 +1340,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 122</div>
+  <div class="build mono">Build 123</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1582,7 +1584,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '122', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '123', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1615,7 +1617,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=122';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=123';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4065,9 +4067,12 @@ syncMusicUI();
 
 /* ---------- RPG camera: sits behind the acting piece's shoulder ---------- */
 let camFollow = null, camHome = null, camReturning = false;
+var camSideHome = null;   // where the camera rests for the side being played (set by setCameraForSide); var: set before this line runs
 function camBehind(rig, look, o = {}) {
   if (settings.cam !== 'cine' || galleryOn) return;
-  if (!camHome) camHome = { pos: camera.position.clone(), target: controls.target.clone() };
+  // come back to the proper seat for this side, not wherever the camera happened to be (e.g. half way
+  // through the turn to Black's side when White's first move starts a follow: the board ended up askew)
+  if (!camHome) camHome = camSideHome ? { pos: camSideHome.clone(), target: new V3(0, .3, 0) } : { pos: camera.position.clone(), target: controls.target.clone() };
   camReturning = false;
   const prevDir = camFollow?.dir;
   camFollow = { rig, look: look ? look.clone() : null, dir: prevDir || null,
@@ -4262,11 +4267,26 @@ async function victory(win) {
 }
 
 /* ---------- selection ---------- */
-let tagSq = -1;
+let tagSq = -1, tagSpot = 0;
+// floating labels never sit on a square you may want to tap: try a few spots, take the first that
+// covers none of the glowing targets (or the one covering the fewest)
+const scrOf = (s, y = 0) => { const v = sqPos(s).setY(y).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; };
+function bestSpot(w, h, cands, pts, keep = -1, pad = 24) {
+  const fit = ([x, y]) => [Math.max(8, Math.min(innerWidth - w - 8, x)), Math.max(56, Math.min(innerHeight - h - 8, y))];
+  const hits = c => { const [x, y] = fit(c); return pts.filter(([px, py]) => px > x - pad && px < x + w + pad && py > y - pad && py < y + h + pad).length; };
+  if (keep >= 0 && keep < cands.length && hits(cands[keep]) === 0) return [keep, fit(cands[keep])];   // no flicker between equal spots
+  let bi = 0, bn = 1e9;
+  cands.forEach((c, i) => { const n = hits(c); if (n < bn) { bn = n; bi = i; } });
+  return [bi, fit(cands[bi])];
+}
 function placeTag() {
-  if (tagSq < 0 || $('tag').hidden) return;
-  const v = sqPos(tagSq).setY(.9).project(camera);
-  $('tag').style.transform = `translate(${(v.x * .5 + .5) * innerWidth + 34}px, ${(-v.y * .5 + .5) * innerHeight - 30}px)`;
+  const el = $('tag');
+  if (tagSq < 0 || el.hidden) return;
+  const [px, py] = scrOf(tagSq, .9), w = el.offsetWidth, h = el.offsetHeight;
+  const pts = legalCache.map(m => scrOf(m.to)).concat([scrOf(tagSq), scrOf(tagSq, .9)]);
+  const cands = [[px + 34, py - 30], [px - 34 - w, py - 30], [px + 34, py + 30], [px - 34 - w, py + 30], [px - w / 2, py - h - 80], [px - w / 2, py + 110]];
+  const [i, [x, y]] = bestSpot(w, h, cands, pts, tagSpot); tagSpot = i;
+  el.style.transform = `translate(${x}px, ${y}px)`;
 }
 function select(s) {
   selected = s;
@@ -4283,7 +4303,7 @@ function select(s) {
     const p = state.board[s];
     const nm = { P: 'Pawn 2', B: 'Bishop 2.0', N: 'Knight', R: 'Rook', Q: 'Queen', K: 'King' }[p.toUpperCase()];
     $('tag').innerHTML = `<b>${t('Sector')} ${E.sqName(s).toUpperCase()}</b><span>${t(E.colorOf(p) === 'w' ? 'White' : 'Black')} // ${t(nm)}</span><span>${t('Moves')} ${String(legalCache.length).padStart(2, '0')}</span>`;
-    tagSq = s; $('tag').hidden = false;
+    tagSq = s; tagSpot = 0; $('tag').hidden = false;
     $('tag').classList.remove('in'); void $('tag').offsetWidth; $('tag').classList.add('in');
   }
   showDots(legalCache);
@@ -4374,7 +4394,7 @@ setInterval(() => {
   $('stAdv').hidden = !advShow || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || (TOUR && TOUR.live);
 }, 300);
 // the advisor: scores every move (in the worker), compares the player's choice with the best and says why
-let advBusy = false;
+let advBusy = false, advAbort = null, advAsked = null;   // advAbort: closes a running/open advisor (left the game, position changed)
 // route arrows on the board: glowing ribbons that grow from square to square
 const ROUTE_COL = [0x5fb6ff, 0x6ff0b0, 0xf2c14e];
 function routeArrow(from, to, color, lift, opp) {
@@ -4393,8 +4413,11 @@ async function advise(m) {
   if (advBusy) return false;
   advBusy = true;
   const card = $('advCard'), asked = state, san = E.toSAN(state, m);
+  let aborted = false, resolveFn = null;
+  advAsked = asked;
+  advAbort = () => { aborted = true; skip = true; card.hidden = true; card.onclick = null; advBusy = false; advAbort = null; clearRoutes(); if (resolveFn) resolveFn(false); };
   const R = (en, zh, ja) => tl({ en, zh, ja });
-  let skip = false;
+  var skip = false;
   const pause = ms => new Promise(r => setTimeout(r, skip ? 0 : ms));
   const line = (txt, cls = '') => { const d = document.createElement('div'); d.className = 'al ' + cls; card.querySelector('.alog').appendChild(d);
     return new Promise(res => { let i = 0; (function type() { d.textContent = txt.slice(0, i += skip ? txt.length : 2); if (i < txt.length) setTimeout(type, 14); else res(d); })(); }); };
@@ -4403,7 +4426,8 @@ async function advise(m) {
   card.onclick = e => { if (!e.target.closest('button')) skip = true; };
   await line('▸ ' + R(`Your move: ${san}. Scanning the position…`, `你揀咗 ${san}，掃描局面中…`, `${san} を選択。局面をスキャン中…`));
   const list = await scoreAll(state, 2);
-  if (state !== asked) { card.hidden = true; advBusy = false; return false; }
+  if (aborted) return false;
+  if (state !== asked) { advAbort(); return false; }
   const key = x => x.from + '-' + x.to + (x.promo || '');
   const best = list[0], mine = list.find(x => key(x.m) === key(m)) || best;
   // the routes: yours, the engine's best, and the next best that differs
@@ -4411,12 +4435,14 @@ async function advise(m) {
   for (const x of list) { if (routes.length >= 3) break; if (!routes.some(r => key(r.m) === key(x.m))) routes.push(x); }
   await line('▸ ' + R(`Simulating ${routes.length} routes, three moves deep…`, `模擬 ${routes.length} 條路線，每條睇三步…`, `${routes.length} つのルートを3手先までシミュレート…`));
   const pvs = await pvLines(state, routes.map(r => r.m));
-  if (state !== asked) { card.hidden = true; advBusy = false; return false; }
+  if (aborted) return false;
+  if (state !== asked) { advAbort(); return false; }
   const ev = v => (v >= 0 ? '+' : '') + (Math.abs(v) > 50000 ? (v > 0 ? 'M' : '-M') : (v / 100).toFixed(1));
   const names = ['A', 'B', 'C'];
   for (let i = 0; i < routes.length; i++) {
     const r = routes[i], pv = pvs[i], col = ROUTE_COL[i], lift = i * .012;
     let s1 = state, txt = `${names[i]}${i === 0 ? ' (' + R('yours', '你嘅', 'あなた') + ')' : ''}: ${E.toSAN(s1, r.m)}`;
+    if (aborted) { clearRoutes(); return false; }
     await routeArrow(r.m.from, r.m.to, col, lift, false); await pause(120);
     const s2 = E.makeMove(s1, r.m);
     if (pv && pv.reply) { txt += ' → ' + E.toSAN(s2, pv.reply); await routeArrow(pv.reply.from, pv.reply.to, 0xff6b6b, lift, true); await pause(120);
@@ -4426,6 +4452,7 @@ async function advise(m) {
     d.style.color = '#' + col.toString(16).padStart(6, '0');
     await pause(350);
   }
+  if (aborted) { clearRoutes(); return false; }
   // verdict: the best route stays lit, the rest fade
   const bi = routes.findIndex(r => key(r.m) === key(best.m));
   const groups = markGroup.children.filter(o => o.userData.route);
@@ -4447,7 +4474,8 @@ async function advise(m) {
   card.insertAdjacentHTML('beforeend', `<div class="ah"><b>${san}</b><span class="tag" style="background:${grade[1]}">${grade[0]}</span></div><p>${why}</p><p class="sug">${sug}</p>
     <div class="ab"><button class="btn" id="advNo">${R('Rethink', '再諗下', '考え直す')}</button><button class="btn" id="advGo">${R('Play mine', '照行我嘅', '自分の手')}</button>${bi > 0 ? `<button class="btn primary" id="advSug">${R('Play ' + E.toSAN(state, best.m), '行 ' + E.toSAN(state, best.m), E.toSAN(state, best.m) + ' を指す')}</button>` : ''}</div>`);
   return new Promise(res => {
-    const done = v => { card.hidden = true; card.onclick = null; advBusy = false; clearRoutes(); res(state === asked ? v : false); };
+    resolveFn = res;
+    const done = v => { card.hidden = true; card.onclick = null; advBusy = false; advAbort = null; clearRoutes(); res(state === asked ? v : false); };
     $('advGo').onclick = () => done(true);
     $('advNo').onclick = () => done(false);
     if ($('advSug')) $('advSug').onclick = () => { deselect(); done(best.m); };
@@ -4528,6 +4556,11 @@ gmEl.innerHTML = `<div class="gmTop"><img class="gmLogo" src="assets/gm_txt_bers
   <div class="gmBtns"><button id="gmView">1ST / 3RD</button><button id="gmSlash" class="gmb"><img src="assets/gm_slash.webp" alt=""><img class="lbl" src="assets/gm_txt_slash.webp" alt="SLASH"></button><button id="gmEnd" class="gmb"><img src="assets/gm_end.webp" alt=""><img class="lbl" src="assets/gm_txt_end.webp" alt="END TURN"></button></div>`;
 document.body.appendChild(gmEl);
 gmLetters();
+// a HUD image that failed to download (a dropped request on mobile data) is fetched again instead of
+// staying a broken icon for the rest of the session
+function gmRetryImg(i) { const n = +(i.dataset.retry || 0); if (n >= 5) return; i.dataset.retry = n + 1; setTimeout(() => { i.src = i.getAttribute('src').split('?')[0] + '?r=' + Date.now(); }, 500 * (n + 1)); }
+gmEl.querySelectorAll('img').forEach(i => i.addEventListener('error', () => gmRetryImg(i)));
+function gmFixImgs() { gmEl.querySelectorAll('img').forEach(i => { if (i.complete && !i.naturalWidth) { i.dataset.retry = 0; gmRetryImg(i); } }); }
 function gmSecretTap(s) {
   const p = state.board[s], now = performance.now();
   if (!p || p.toUpperCase() !== 'Q' || E.colorOf(p) !== state.turn || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || (TOUR && TOUR.live)) { gmTaps.n = 0; return false; }
@@ -4541,7 +4574,7 @@ async function gmEnter(sq) {
   const q = rigs[sq]; if (!q || busy) return;
   deselect(); busy = true;
   GM = { sq, q, kills: [], king: false, mv: new V3(), yaw: q.yaw.rotation.y, camYaw: q.yaw.rotation.y, camEl: .39, view: 3, keys: {}, slashing: false };
-  document.body.classList.add('gm'); gmEl.hidden = false;
+  document.body.classList.add('gm'); gmEl.hidden = false; gmFixImgs();
   controls.enabled = false; camFollow = null; camReturning = false;
   await Promise.race([gmPreload(), wait(.7)]);   // normally already decoded; never hold the player up for long
   const cut = gmCutIn();
@@ -4821,7 +4854,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=122', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=123', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -4926,12 +4959,14 @@ function setCameraForSide(side, animate = true) {
   const elev = ABYSS() ? (asp < 1 ? ELEV_P : .5) : asp < 1 ? 1.0 : .87;   // Monolith sits lower, so the towers rise behind the board
   if (asp < 1) { const fit = fitPortrait(elev, dist); dist = fit.dist; BOARD_SY = fit.sy; resize(); }
   const target = new V3(0, Math.sin(elev) * dist, Math.cos(elev) * dist * (flipped ? -1 : 1));
+  camSideHome = target.clone();
   if (!animate) { camera.position.copy(target); return; }
   const from = camera.position.clone();
   const a0 = Math.atan2(from.x, from.z), a1 = Math.atan2(target.x, target.z);
   const r0 = Math.hypot(from.x, from.z), r1 = Math.hypot(target.x, target.z);
   const da = angleTo(a0, a1);
   return tween(1.1, k => {
+    if (camFollow || camReturning) return;   // a move's follow camera took over: it returns to camSideHome itself
     const e = easeIO(k), a = a0 + da * e, r = r0 + (r1 - r0) * e;
     camera.position.set(Math.sin(a) * r, from.y + (target.y - from.y) * e, Math.cos(a) * r);
   });
@@ -5540,12 +5575,24 @@ hintBtn.onclick = async () => {
   hintArrow.position.copy(a); hintArrow.rotation.y = Math.atan2(d.x, d.z); hintArrow.renderOrder = 3; hintArrow.raycast = () => {}; hintArrow.userData.hint = true;
   markGroup.add(hintArrow);
   hintBox.innerHTML = `<b class="mono">${t('Hint · {san}', { san: E.toSAN(state, m) })}</b><span>${whyMove(state, m)}</span>`;
+  hintBox.style.left = hintBox.style.top = ''; hintBox.style.right = '';
   hintBox.hidden = false;
+  // keep the glowing piece and its target square (and the ribbon between them) clear of the box
+  {
+    const r = hintBox.getBoundingClientRect(), A = scrOf(m.from), B = scrOf(m.to), pts = [A, B];
+    for (let k = 1; k < 6; k++) pts.push([A[0] + (B[0] - A[0]) * k / 6, A[1] + (B[1] - A[1]) * k / 6]);
+    const pTop = $('panel')?.getBoundingClientRect().top || innerHeight;
+    const cands = [[r.left, r.top], [r.left, 64], [r.left, pTop - r.height - 12], [12, r.top], [12, pTop - r.height - 12], [12, 64]];
+    const [, [x, y]] = bestSpot(r.width, r.height, cands, pts);
+    hintBox.style.right = 'auto'; hintBox.style.left = x + 'px'; hintBox.style.top = y + 'px';
+  }
 };
 setInterval(() => {
   const show = !document.body.classList.contains('intro') && !galleryOn && ['ai-w', 'ai-b', 'pvp', 'tutor'].includes(settings.mode) && !gameOver && isHuman(state.turn) && !busy;
   hintBtn.hidden = !show || !hintOn;
   if (!show || selected < 0) clearHint();
+  // the advisor never outlives its position: back to the menu, the gallery, a new game, undo… close it
+  if (advAbort && (document.body.classList.contains('intro') || galleryOn || gameOver || state !== advAsked)) advAbort();
 }, 250);
 
 // title Config: the in-game settings (and the finish switch) move into a sheet over the menu, and back on close
