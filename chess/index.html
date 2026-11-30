@@ -1370,7 +1370,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 133</div>
+  <div class="build mono">Build 134</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1467,7 +1467,7 @@
       <label class="field mono">Advisor
         <select id="optAdv"><option value="1">On</option><option value="0">Off</option></select></label>
       <label class="field mono">Traps
-        <select id="optTraps"><option value="0">Off</option><option value="1">Low</option><option value="2">Medium</option><option value="3">High</option></select></label>
+        <select id="optTraps"><option value="0">Off</option><option value="1">Low</option><option value="2">Medium</option><option value="3">High</option><option value="4">Every move</option></select></label>
       <div class="qhead mono">Graphics quality</div>
       <label class="field mono">Preset
         <select id="qPreset"><option value="ultra">Ultra</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="custom">Custom</option></select></label>
@@ -1616,7 +1616,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '133', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '134', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1649,7 +1649,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=133';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=134';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4431,11 +4431,11 @@ $('optHint').value = hintOn ? '1' : '0'; $('optAdv').value = advShow ? '1' : '0'
 $('optHint').onchange = e => { hintOn = e.target.value === '1'; setPref('cf-hint', hintOn); if (!hintOn) clearHint(); };
 $('optAdv').onchange = e => { advShow = e.target.value === '1'; setPref('cf-advshow', advShow); };
 // trap level 0 off, 1 low, 2 medium (default), 3 high   (declared with the traps further down; read here, where Config is wired)
-trapLv = (() => { try { const v = localStorage.getItem('cf-trapLv'); if (v !== null) return Math.max(0, Math.min(3, +v || 0)); return localStorage.getItem('cf-traps') === '0' ? 0 : 2; } catch (e) { return 2; } })();
+trapLv = (() => { try { const v = localStorage.getItem('cf-trapLv'); if (v !== null) return Math.max(0, Math.min(4, +v || 0)); return localStorage.getItem('cf-traps') === '0' ? 0 : 2; } catch (e) { return 2; } })();
 trapsOn = trapLv > 0;
 $('optTraps').value = String(trapLv);
 $('optTraps').onchange = e => { trapLv = +e.target.value; trapsOn = trapLv > 0; try { localStorage.setItem('cf-trapLv', trapLv); } catch (er) { /* storage blocked */ } if (!trapsOn) mineSq = -1;
-  toast(t('Traps'), 1500, tl([{ en: 'Off', zh: '關', ja: 'オフ' }, { en: 'Low — now and then', zh: '低 — 偶然先有', ja: '低 — たまに' }, { en: 'Medium — expect the unexpected', zh: '中 — 小心意外！', ja: '中 — 何が起こるかな' }, { en: 'High — chaos!', zh: '高 — 大混亂！', ja: '高 — 大混乱！' }][trapLv])); };
+  toast(t('Traps'), 1500, tl([{ en: 'Off', zh: '關', ja: 'オフ' }, { en: 'Low — now and then', zh: '低 — 偶然先有', ja: '低 — たまに' }, { en: 'Medium — expect the unexpected', zh: '中 — 小心意外！', ja: '中 — 何が起こるかな' }, { en: 'High — chaos!', zh: '高 — 大混亂！', ja: '高 — 大混乱！' }, { en: 'Every move — a trap every single move!', zh: '每步都有 — 步步有陷阱！', ja: '毎手 — 毎回ハプニング！' }][trapLv])); };
 $('stAdv').onclick = () => { advOn = !advOn; setPref('cf-adv2', advOn); $('stAdv').setAttribute('aria-pressed', advOn);
   toast(t('Advisor'), 1300, tl(advOn ? { en: 'On — asks before each move', zh: '開 — 每步行之前畀意見', ja: 'オン — 指す前に助言' } : { en: 'Off', zh: '關', ja: 'オフ' })); };
 $('stAdv').setAttribute('aria-pressed', advOn);
@@ -4849,7 +4849,8 @@ async function play(m) {
 /* ---------- accident traps (Config → Traps): a giant hand, a sudden hole, a banana peel, a hidden landmine.
    Kings are never taken, and a trap only fires if the position stays playable (no king left en prise). ---------- */
 var trapsOn, trapLv, mineSq = -1, trapCool = 2;
-const TRAP_LV = [null, { ev: .08, ban: .04, mine: .12, cool: 6 }, { ev: .16, ban: .08, mine: .25, cool: 4 }, { ev: .3, ban: .15, mine: .45, cool: 2 }];
+// ev: hand / hole, boom: a hidden mine goes off by itself, ban: banana peel, mine: chance to bury a mine, cool: quiet moves after a trap
+const TRAP_LV = [null, { ev: .07, boom: .05, ban: .04, mine: .25, cool: 5 }, { ev: .14, boom: .1, ban: .08, mine: .45, cool: 3 }, { ev: .26, boom: .18, ban: .15, mine: .7, cool: 1 }, { ev: 1, boom: 0, ban: .3, mine: 1, cool: 0 }];
 const TL = () => TRAP_LV[trapLv] || TRAP_LV[2];   // trapsOn is read from storage where Config is wired (that runs first)
 const trapsLive = () => trapsOn && !GM && !DC && !['tutor', 'idle'].includes(settings.mode);
 const otherSide = c => c === 'w' ? 'b' : 'w';
@@ -4876,9 +4877,18 @@ function dropFx(o) { o.removeFromParent(); o.traverse(x => { if (x.geometry) x.g
 
 async function trapAfter(m) {
   if (m.to === mineSq) { mineSq = -1; await trapMine(m.to); trapCool = 3; return; }
-  if (--trapCool <= 0 && Math.random() < TL().ev) { if (await (Math.random() < .5 ? trapHand() : trapHole())) trapCool = TL().cool; }
+  const L = TL();
+  if (trapLv === 4) {   // every move: something always happens (the banana already counted if it fired)
+    const kinds = ['hand', 'hole', 'boom', 'boom'].sort(() => Math.random() - .5);
+    for (const k of kinds) if (await (k === 'hand' ? trapHand() : k === 'hole' ? trapHole() : trapBoom())) break;
+  } else if (--trapCool <= 0) {
+    const r = Math.random(); let ok = false;
+    if (r < L.boom) ok = await trapBoom();
+    else if (r < L.boom + L.ev) ok = await (Math.random() < .5 ? trapHand() : trapHole());
+    if (ok) trapCool = L.cool;
+  }
   // arm a hidden mine now and then, on an empty square in the middle of the board
-  if (mineSq < 0 && history.length >= 4 && Math.random() < TL().mine) {
+  if (mineSq < 0 && history.length >= 2 && Math.random() < L.mine) {
     const empty = []; for (let i = 16; i < 48; i++) if (!state.board[i]) empty.push(i);
     if (empty.length) mineSq = empty[Math.random() * empty.length | 0];
   }
@@ -5037,6 +5047,18 @@ async function trapHand() {
   await tween(.4, k => { hand.position.y = easeIO(k) * 4; shadowBlob.material.opacity = .5 * (1 - k); });
   dropFx(hand); dropFx(shadowBlob);
   state = T.s2; syncLook(); trapDone();
+  return true;
+}
+// a buried mine goes off on its own: aimed where a 4 x 4 blast catches the most pieces (at least two)
+async function trapBoom() {
+  let best = [], bn = 1;
+  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
+    let n = 0; for (let rr = r - 1; rr <= r + 2; rr++) for (let ff = f - 1; ff <= f + 2; ff++) { if (rr < 0 || rr > 7 || ff < 0 || ff > 7) continue; const p = state.board[rr * 8 + ff]; if (p && p.toUpperCase() !== 'K') n++; }
+    if (n > bn && n <= 7) { bn = n; best = [r * 8 + f]; } else if (n === bn) best.push(r * 8 + f);
+  }
+  if (!best.length) return false;
+  if (mineSq >= 0 && Math.random() < .5) { const c = mineSq; mineSq = -1; await trapMine(c); return true; }   // the hidden one, if there is one
+  await trapMine(best[Math.random() * best.length | 0]);
   return true;
 }
 // landmine: flash, shockwave, fireball and smoke; the 3 x 3 block goes up (kings survive the blast)
@@ -5228,7 +5250,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=133', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=134', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
