@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,500;0,600;1,600;1,800;1,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,500;0,600;1,600;1,800;1,900&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper: #f2f1ed;
@@ -287,6 +287,16 @@
     background: var(--ink); color: var(--white); display: grid; align-content: space-between; text-align: left; transition: background .2s, color .2s; }
   #fab .t { font-weight: 900; font-stretch: 62%; font-size: 40px; line-height: .82; text-transform: uppercase; }
   #fab .mono { font-size: 9.5px; display: flex; justify-content: space-between; }
+  #fab .gi, #fab .gt { display: none; }
+  /* Monolith: the half pawn / half mech icon over the slanted glass, Bebas label with a red dot */
+  body.monolith #fab { width: 86px !important; height: auto !important; padding: 0 0 6px !important; display: grid; justify-items: center; background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  body.monolith #fab .t, body.monolith #fab .mono { display: none; }
+  body.monolith #fab .gi { display: block; width: 76px; height: 76px; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0,0,0,.6)); transition: filter .3s, transform .2s; }
+  body.monolith #fab .gt { display: block; margin-top: -2px; font: 400 17px/1 'Bebas Neue', sans-serif; letter-spacing: .16em; color: #f4f4f4; text-shadow: 0 2px 6px #000; white-space: nowrap; }
+  body.monolith #fab .gt b { color: #ff2a1f; font-weight: 400; padding: 0 1px; text-shadow: 0 0 6px #ff2a1f; }
+  body.monolith #fab:active .gi { transform: scale(.94); }
+  body.monolith #fab.on .gi { filter: drop-shadow(0 0 8px rgba(255,42,31,.9)) drop-shadow(0 3px 8px rgba(0,0,0,.6)); }
+  body.monolith #fab.on .gt { color: #fff; font-size: 15px; letter-spacing: .06em; margin-right: 6px; }
   #fab:hover { background: #262626; }
   #fab.on { background: var(--white); color: var(--ink); }
   #fab.on .mono span:last-child { animation: blink .8s steps(1) infinite; }
@@ -1247,7 +1257,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 107</div>
+  <div class="build mono">Build 108</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1387,7 +1397,7 @@
 <div id="advCard" class="mono" hidden></div>
 <div id="hintBox" hidden></div>
 <section id="tutCard" hidden aria-live="polite"></section>
-<button id="fab" title="Transform the whole army"><span class="t">Gear<br>Up</span><span class="mono"><span>All units</span><span>→</span></span></button>
+<button id="fab" title="Transform the whole army"><img class="gi" src="assets/gear_icon.webp" alt=""><span class="gt">GEAR<b>•</b>UP</span><span class="t">Gear<br>Up</span><span class="mono"><span>All units</span><span>→</span></span></button>
 
 <p id="gName">Pawn 2</p>
 <figure id="gOrigin" class="origin" hidden>
@@ -1488,7 +1498,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '107';
+  var BUILD = window.CF_BUILD = '108';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1501,7 +1511,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=107';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=108';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4623,7 +4633,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=107', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=108', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -4766,6 +4776,7 @@ $('fab').onclick = gearUp;
 function setFab() {
   $('fab').classList.toggle('on', geared);
   $('fab').querySelector('.t').innerHTML = geared ? 'Stand<br>Down' : 'Gear<br>Up';
+  $('fab').querySelector('.gt').innerHTML = geared ? 'STAND<b>•</b>DOWN' : 'GEAR<b>•</b>UP';
 }
 $('level').onchange = e => { settings.level = +e.target.value; syncLevelUI(); updateTurnUI(); };
 function syncLevelUI() {
