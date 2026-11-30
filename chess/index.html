@@ -1378,7 +1378,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 137</div>
+  <div class="build mono">Build 138</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1624,7 +1624,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '137', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '138', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1657,7 +1657,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=137';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=138';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4271,6 +4271,31 @@ const isHuman = color => isHumanBase(color) && !autoMode();
 const posKey = s => s.board.map(p => p || '.').join('') + s.turn + (s.castle.K ? 'K' : '') + (s.castle.Q ? 'Q' : '') + (s.castle.k ? 'k' : '') + (s.castle.q ? 'q' : '') + s.ep;
 function repeated3() { const k = posKey(state); return history.filter(h => posKey(h.state) === k).length >= 2; }
 function refreshStatus() {
+  // trap rule: a king can be killed by a trap — that side loses at once (both kings: a draw)
+  const wK = E.kingSquare(state.board, 'w') >= 0, bK = E.kingSquare(state.board, 'b') >= 0;
+  if (!wK || !bK) {
+    gameOver = true;
+    const wasTour = TOUR && TOUR.live;
+    if (!wK && !bK) {
+      setStatus(t('Draw — {why}', { why: tl({ en: 'both kings lost to traps', zh: '兩個王都中咗陷阱', ja: '両キングが罠に倒れた' }) }), 'over');
+      toast(t('DRAW'), 3600, tl({ en: 'Double trap KO', zh: '雙王陣亡', ja: 'ダブルKO' }));
+      demoNext();
+      if (wasTour) tourResult(TOUR.color === 'b' ? 'win' : 'loss', true);
+    } else {
+      const win = wK ? 'w' : 'b';
+      setStatus(tl({ en: 'Trap KO — ', zh: '陷阱 KO — ', ja: '罠で KO — ' }) + t('{who} wins', { who: t(NAME[win]) }), 'over');
+      toast(tl({ en: 'TRAP KO!', zh: '陷阱 KO！', ja: '罠で KO！' }), 4200, t('{who} wins', { who: t(NAME[win]) }));
+      victory(win);
+      if (DC) dcEnd(win);
+      demoNext();
+      if (wasTour) tourResult(win === TOUR.color ? 'win' : 'loss');
+      if ((settings.mode === 'ai-w' || settings.mode === 'ai-b') && win === (settings.mode === 'ai-w' ? 'w' : 'b') && !autoUsed)
+        setTimeout(() => awardCard(wasTour && TOUR.champion ? 'mx' : null), wasTour ? 3000 : 3600);
+    }
+    try { updateMarks(); } catch (e) { /* no king to mark */ }
+    updateTurnUI();
+    return;
+  }
   updateMarks();
   const st = E.status(state);
   const who = NAME[state.turn];
@@ -4861,7 +4886,8 @@ async function play(m) {
 }
 
 /* ---------- accident traps (Config → Traps): a giant hand, a sudden hole, a banana peel, a hidden landmine.
-   Kings are never taken, and a trap only fires if the position stays playable (no king left en prise). ---------- */
+   Kings can die too: a king lost to a trap loses the game (both kings: a draw). A trap that kills no king never
+   leaves a king en prise. ---------- */
 var trapsOn, trapLv, mineSq = -1, trapCool = 2;
 // ev: hand / hole, boom: a hidden mine goes off by itself, ban: banana peel, mine: chance to bury a mine, cool: quiet moves after a trap
 const TRAP_LV = [null, { ev: .07, boom: .05, ban: .04, mine: .25, cool: 5 }, { ev: .14, boom: .1, ban: .08, mine: .45, cool: 3 }, { ev: .26, boom: .18, ban: .15, mine: .7, cool: 1 }, { ev: 1, boom: 0, ban: .3, mine: 1, cool: 0 }];
@@ -4871,6 +4897,7 @@ const otherSide = c => c === 'w' ? 'b' : 'w';
 const fixCastle = (b, c) => ({ K: !!c.K && b[4] === 'K' && b[7] === 'R', Q: !!c.Q && b[4] === 'K' && b[0] === 'R', k: !!c.k && b[60] === 'k' && b[63] === 'r', q: !!c.q && b[60] === 'k' && b[56] === 'r' });
 const withBoard = (st, b) => ({ ...st, board: b, castle: fixCastle(b, st.castle), ep: -1 });
 const playable = st => E.kingSquare(st.board, 'w') >= 0 && E.kingSquare(st.board, 'b') >= 0 && !E.inCheck(st, otherSide(st.turn));
+const okAfter = st => E.kingSquare(st.board, 'w') < 0 || E.kingSquare(st.board, 'b') < 0 || !E.inCheck(st, otherSide(st.turn));   // kings can die to traps (the game then ends)
 const TRAP_ICON = {
   hand: '<svg viewBox="0 0 64 64"><path d="M18 36V18a4 4 0 0 1 8 0v12V12a4 4 0 0 1 8 0v18V14a4 4 0 0 1 8 0v18-10a4 4 0 0 1 8 0v20c0 12-8 18-17 18-7 0-11-3-15-9l-8-12a4 4 0 0 1 6-5z" fill="#fff"/><path d="M4 50h12M2 42h10M6 58h14" stroke="#ff2a1f" stroke-width="3" stroke-linecap="round"/></svg>',
   hole: '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="26" ry="11" fill="#000" stroke="#fff" stroke-width="3"/><path d="M14 40c6-5 30-5 36 0M20 40c4-3 20-3 24 0" stroke="#7a7f86" stroke-width="2" fill="none"/><path d="M30 6l4 0-1 18 6-4-8 12-8-12 6 4z" fill="#ff2a1f"/></svg>',
@@ -4956,10 +4983,10 @@ async function trapBanana(m) {
   trapDone();
   return true;
 }
-// sudden hole: the board cracks, a black pit opens and one piece (never a king) spins down into it
+// sudden hole: the board cracks, a black pit opens and one piece (a king too) spins down into it
 async function trapHole() {
   const c = [];
-  for (let i = 0; i < 64; i++) { const p = state.board[i]; if (!p || p.toUpperCase() === 'K' || !rigs[i]) continue; const b = state.board.slice(); b[i] = null; const s2 = withBoard(state, b); if (playable(s2)) c.push([i, s2]); }
+  for (let i = 0; i < 64; i++) { const p = state.board[i]; if (!p || !rigs[i]) continue; const b = state.board.slice(); b[i] = null; const s2 = withBoard(state, b); if (okAfter(s2)) c.push([i, s2]); }
   if (!c.length) return false;
   const [sq, s2] = c[Math.random() * c.length | 0], at = sqPos(sq);
   await trapAlert(at, 4.5);
@@ -4986,7 +5013,7 @@ async function trapHole() {
   state = s2; syncLook(); trapDone();
   return true;
 }
-// giant hand: an open hand sweeps to the screen's right and three whole rows fly off the board (kings hold on)
+// giant hand: an open hand sweeps to the screen's right and three whole rows fly off the board (kings included)
 async function trapHand() {
   // screen-right as seen from where the camera is settling (it may still be swinging back from the move)
   const camAt = (camFollow || camReturning) && camHome ? camHome.pos : camera.position, aim = (camFollow || camReturning) && camHome ? camHome.target : controls.target;
@@ -4998,9 +5025,9 @@ async function trapHand() {
   const tries = [];
   for (let l0 = 1; l0 <= 4; l0++) {
     const b = state.board.slice(), gone = [];
-    for (let i = 0; i < 64; i++) { const L = lineOf(i); if (L < l0 || L > l0 + 2) continue; const p = b[i]; if (p && p.toUpperCase() !== 'K') { gone.push(i); b[i] = null; } }
+    for (let i = 0; i < 64; i++) { const L = lineOf(i); if (L < l0 || L > l0 + 2) continue; const p = b[i]; if (p) { gone.push(i); b[i] = null; } }
     if (gone.length < 2 || gone.length > 10) continue;
-    const s2 = withBoard(state, b); if (playable(s2)) tries.push({ l0, gone, s2 });
+    const s2 = withBoard(state, b); if (okAfter(s2)) tries.push({ l0, gone, s2 });
   }
   if (!tries.length) return false;
   const T = tries[Math.random() * tries.length | 0];
@@ -5067,7 +5094,7 @@ async function trapHand() {
 async function trapBoom() {
   let best = [], bn = 1;
   for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
-    let n = 0; for (let rr = r - 1; rr <= r + 2; rr++) for (let ff = f - 1; ff <= f + 2; ff++) { if (rr < 0 || rr > 7 || ff < 0 || ff > 7) continue; const p = state.board[rr * 8 + ff]; if (p && p.toUpperCase() !== 'K') n++; }
+    let n = 0; for (let rr = r - 1; rr <= r + 2; rr++) for (let ff = f - 1; ff <= f + 2; ff++) { if (rr < 0 || rr > 7 || ff < 0 || ff > 7) continue; const p = state.board[rr * 8 + ff]; if (p) n++; }
     if (n > bn && n <= 7) { bn = n; best = [r * 8 + f]; } else if (n === bn) best.push(r * 8 + f);
   }
   if (!best.length) return false;
@@ -5075,20 +5102,22 @@ async function trapBoom() {
   await trapMine(best[Math.random() * best.length | 0]);
   return true;
 }
-// landmine: flash, shockwave, fireball and smoke; the 3 x 3 block goes up (kings survive the blast)
+// landmine: flash, shockwave, fireball and smoke; the 4 x 4 block goes up, kings included
 async function trapMine(c) {
   const f0 = E.fileOf(c), r0 = c >> 3, b = state.board.slice(), dead = [], area = [];
   for (let r = r0 - 1; r <= r0 + 2; r++) for (let f = f0 - 1; f <= f0 + 2; f++) if (r >= 0 && r <= 7 && f >= 0 && f <= 7) area.push(r * 8 + f);   // a 4 x 4 block: 16 squares
-  for (let r = r0 - 1; r <= r0 + 2; r++) for (let f = f0 - 1; f <= f0 + 2; f++) {
-    if (r < 0 || r > 7 || f < 0 || f > 7) continue;
-    const i = r * 8 + f, p = b[i]; if (!p || p.toUpperCase() === 'K') continue;
-    const t2 = b.slice(); t2[i] = null; if (!playable(withBoard(state, t2))) continue;   // a piece whose loss would leave a king en prise is spared
-    b[i] = null; dead.push(i);
+  for (const i of area) if (b[i]) { b[i] = null; dead.push(i); }
+  // no king died but one is left en prise: spare pieces until it is not (the shield holds)
+  if (!okAfter(withBoard(state, b))) for (const i of dead.slice()) {
+    if (okAfter(withBoard(state, b))) break;
+    const t2 = b.slice(); t2[i] = state.board[i]; if (state.board[i].toUpperCase() === 'K') continue;
+    b[i] = state.board[i]; dead.splice(dead.indexOf(i), 1);
   }
   const at = area.reduce((a, i) => a.add(sqPos(i)), new V3()).multiplyScalar(1 / area.length), add = (o) => { fxGroup.add(o); return o; };
   await trapAlert(at, 7.5);
   for (let i = 0; i < 3; i++) { sfx('beep', i); await realWait(230 - i * 60); }
-  trapSay('mine', 'BOOM!', '地雷！', '地雷！', { en: 'Landmine — 16 squares, ' + dead.length + ' pieces blown up', zh: '十六格大爆炸 — 炸死 ' + dead.length + ' 隻棋', ja: '4×4 大爆発 — ' + dead.length + ' 駒が消えた' });
+  const kingHit = dead.some(i => state.board[i].toUpperCase() === 'K');
+  trapSay('mine', kingHit ? 'KING DOWN!' : 'BOOM!', kingHit ? '炸死國王！' : '地雷！', kingHit ? 'キング撃破！' : '地雷！', { en: 'Landmine — 16 squares, ' + dead.length + ' pieces blown up', zh: '十六格大爆炸 — 炸死 ' + dead.length + ' 隻棋', ja: '4×4 大爆発 — ' + dead.length + ' 駒が消えた' });
   sfx('boom');
   const A = (color, op = 1) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const flash = add(new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), A(0xfff0c0, 1))); flash.position.copy(at).setY(.4);
@@ -5283,7 +5312,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=137', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=138', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
