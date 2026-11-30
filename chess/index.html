@@ -251,8 +251,8 @@
   #gmCut .band { position: absolute; left: -10%; right: -10%; top: 50%; height: min(44vw, 300px); margin-top: calc(min(44vw, 300px) / -2); transform: rotate(-9deg); overflow: hidden;
     border-top: 4px solid #fff; border-bottom: 4px solid #ff2a1f; box-shadow: 0 0 40px rgba(255,42,31,.8); animation: gmBand .45s cubic-bezier(.2,1.2,.3,1) .08s both; background: #000; }
   #gmCut .band img { width: 100%; height: 100%; object-fit: cover; transform: rotate(9deg) scale(1.25); animation: gmPush 1.9s ease-out both; }
-  #gmCut .ttl { position: absolute; left: 0; right: 0; top: calc(50% + min(22vw, 150px) - 6px); text-align: center; font: 900 italic min(13.5vw, 104px)/1 'Barlow Condensed', sans-serif; color: #fff; letter-spacing: .02em;
-    text-shadow: 0 0 18px #ff2a1f, 5px 5px 0 #000; transform: rotate(-9deg); animation: gmStamp .35s cubic-bezier(.2,1.6,.4,1) .4s both; }
+  #gmCut .ttl { position: absolute; left: 50%; width: min(86vw, 640px); margin-left: calc(min(86vw, 640px) / -2); top: calc(50% + min(22vw, 150px) - 30px);
+    filter: drop-shadow(0 0 16px rgba(255,42,31,.8)) drop-shadow(5px 5px 0 #000); transform: rotate(-9deg); animation: gmStamp .35s cubic-bezier(.2,1.6,.4,1) .4s both; }
   #gmCut .sub { position: absolute; left: 0; right: 0; top: calc(50% - min(22vw, 150px) - 40px); text-align: center; font: 600 13px var(--mono); letter-spacing: .3em; color: #ff6a5a; transform: rotate(-9deg); animation: gmFade .3s .55s both; }
   #gmCut.out { animation: gmOut .38s ease-in both; }
   @keyframes gmFlash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: .9; } }
@@ -272,17 +272,22 @@
   #gmHud[hidden] { display: none; }
   body.gm #panel, body.gm #fab, body.gm #hintBtn, body.gm #sideTools, body.gm #miniMap, body.gm header { visibility: hidden !important; }
   .gmTop { position: absolute; left: 16px; top: 14px; display: flex; gap: 12px; align-items: baseline; color: #f2f2f2; text-shadow: 0 2px 8px #000; }
-  .gmTop b { font: 900 italic 30px/1 'Barlow Condensed', sans-serif; letter-spacing: .02em; color: #ff3020; }
-  .gmTop span { font: 800 italic 20px/1 'Barlow Condensed', sans-serif; }
-  .gmStick { position: absolute; left: 24px; bottom: 34px; width: 120px; height: 120px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: rgba(10,12,15,.35); pointer-events: auto; touch-action: none; }
-  .gmStick i { position: absolute; left: 36px; top: 36px; width: 48px; height: 48px; border-radius: 50%; background: rgba(242,242,242,.85); }
+  .gmTop .gmLogo { height: 40px; width: auto; filter: drop-shadow(0 2px 6px #000); }
+  .gmTop span { font: 400 24px/1 'Bebas Neue', sans-serif; letter-spacing: .12em; color: #fff; text-shadow: 0 0 8px rgba(255,42,31,.8), 0 2px 4px #000; }
+  .gmStick { position: absolute; left: 18px; bottom: 30px; width: 150px; height: 150px; pointer-events: auto; touch-action: none; background: url(assets/gm_stick_base.webp) center / contain no-repeat; opacity: .9; }
+  .gmStick i { position: absolute; left: 43px; top: 43px; width: 64px; height: 64px; background: url(assets/gm_stick_knob.webp) center / contain no-repeat; transition: transform .12s ease-out; filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); }
+  .gmStick.held i { transition: none; filter: drop-shadow(0 0 12px rgba(255,42,31,.9)); }
   .gmBtns { position: absolute; right: 16px; bottom: 30px; display: grid; gap: 10px; justify-items: end; pointer-events: auto; }
   .gmBtns button { all: unset; cursor: pointer; padding: 10px 16px; font: 900 italic 20px/1 'Barlow Condensed', sans-serif; color: #07080a; background: #f2f2f2; transform: skewX(-12deg); box-shadow: 4px 4px 0 #000; }
   /* illustrated buttons: breathe while idle, sink + brighten on press, pop + ring on release */
   .gmBtns .gmb { padding: 0; background: none; box-shadow: none; transform: none; position: relative; display: grid; place-items: center; }
   .gmBtns .gmb img { display: block; transition: transform .07s, filter .07s; }
+  .gmBtns .gmb .lbl { position: absolute; height: auto !important; pointer-events: none; animation: none !important; filter: drop-shadow(0 2px 4px #000); }
+  #gmSlash { margin-bottom: 26px; }
+  #gmSlash .lbl { width: 92px; bottom: -30px; }
+  #gmEnd .lbl { width: 118px; left: 22px; top: 50%; transform: translateY(-50%) !important; }
   .gmBtns .gmb span { position: absolute; font: 400 19px/1 'Bebas Neue', 'Barlow Condensed', sans-serif; letter-spacing: .14em; color: #fff; text-shadow: 0 0 8px #ff2a1f, 0 2px 4px #000; pointer-events: none; }
-  #gmSlash img { width: 118px; height: 118px; animation: gmBreath 1.8s ease-in-out infinite; }
+  #gmSlash img { width: 108px; height: 108px; animation: gmBreath 1.8s ease-in-out infinite; }
   #gmSlash span { bottom: -4px; font-size: 22px; }
   #gmEnd img { width: 190px; height: auto; animation: gmBreathSoft 2.6s ease-in-out infinite; }
   #gmEnd span { left: 26px; font-size: 21px; color: #f4f4f4; }
@@ -296,7 +301,7 @@
   .gmb.pop::after { animation: gmRing .5s ease-out both; }
   @keyframes gmPop { 0% { transform: scale(.86); } 55% { transform: scale(1.14); filter: brightness(1.7) drop-shadow(0 0 22px #ff2a1f); } 100% { transform: scale(1); } }
   @keyframes gmRing { 0% { opacity: 1; scale: .6; } 100% { opacity: 0; scale: 1.7; } }
-  .gmBtns #gmView { font-size: 14px; background: rgba(242,242,242,.75); }
+  .gmBtns #gmView { font: 400 16px/1 'Bebas Neue', sans-serif; letter-spacing: .14em; padding: 7px 14px 6px; color: #fff; background: rgba(10,12,15,.6); border: 1px solid rgba(255,90,70,.7); box-shadow: 0 0 10px rgba(255,42,31,.35); }
   .cfgcard { position: relative; width: min(420px, 94vw); max-height: 86vh; overflow-y: auto; overscroll-behavior: contain; }
   /* the card is taller than a phone: Done stays pinned in view, and a close cross sits in the corner */
   .cfgcard .cfgdone { position: sticky; bottom: -1px; width: 100%; margin-top: 12px; z-index: 2; background: #e9edf2; color: #07080a; box-shadow: 0 -14px 18px rgba(10,12,15,.85); }
@@ -1318,7 +1323,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 113</div>
+  <div class="build mono">Build 114</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1559,7 +1564,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '113';
+  var BUILD = window.CF_BUILD = '114';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1572,7 +1577,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=113';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=114';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4474,9 +4479,9 @@ window.__awardCard = awardCard;   // test hook
    ================================================================ */
 let GM = null, gmTaps = { sq: -1, n: 0, t: 0 };
 const gmEl = document.createElement('div'); gmEl.id = 'gmHud'; gmEl.hidden = true;
-gmEl.innerHTML = `<div class="gmTop"><b>BERSERKER</b><span id="gmKills">KILLS 0</span></div>
+gmEl.innerHTML = `<div class="gmTop"><img class="gmLogo" src="assets/gm_txt_berserker.webp" alt="BERSERKER"><span id="gmKills">KILLS 0</span></div>
   <div class="gmStick" id="gmStick"><i id="gmKnob"></i></div>
-  <div class="gmBtns"><button id="gmView">1ST / 3RD</button><button id="gmSlash" class="gmb"><img src="assets/gm_slash.webp" alt=""><span>SLASH</span></button><button id="gmEnd" class="gmb"><img src="assets/gm_end.webp" alt=""><span>END TURN</span></button></div>`;
+  <div class="gmBtns"><button id="gmView">1ST / 3RD</button><button id="gmSlash" class="gmb"><img src="assets/gm_slash.webp" alt=""><img class="lbl" src="assets/gm_txt_slash.webp" alt="SLASH"></button><button id="gmEnd" class="gmb"><img src="assets/gm_end.webp" alt=""><img class="lbl" src="assets/gm_txt_end.webp" alt="END TURN"></button></div>`;
 document.body.appendChild(gmEl);
 function gmSecretTap(s) {
   const p = state.board[s], now = performance.now();
@@ -4504,7 +4509,7 @@ async function gmEnter(sq) {
 // cut-in: the screen flashes red, a slanted banner of the berserker queen slams across, the title stamps in
 function gmCutIn() {
   const el = document.createElement('div'); el.id = 'gmCut';
-  el.innerHTML = `<i class="flash"></i><div class="band"><img src="assets/berserker.webp" alt=""></div><b class="ttl">BERSERKER</b><span class="sub">${tl({ en: 'Queen // GM mode', zh: '狂戰士后 // GM 模式', ja: 'クイーン // GM モード' })}</span>`;
+  el.innerHTML = `<i class="flash"></i><div class="band"><img src="assets/berserker.webp" alt=""></div><img class="ttl" src="assets/gm_txt_berserker.webp" alt="BERSERKER"><span class="sub">${tl({ en: 'Queen // GM mode', zh: '狂戰士后 // GM 模式', ja: 'クイーン // GM モード' })}</span>`;
   document.body.appendChild(el);
   try { thud(true); setTimeout(() => swishSnd(), 180); setTimeout(() => thud(true), 520); } catch (e) { /* audio */ }
   try { navigator.vibrate && navigator.vibrate([30, 60, 80]); } catch (e) { /* not supported */ }
@@ -4543,17 +4548,18 @@ function gmUpdate(dt) {
   const camF = new V3(); camera.getWorldDirection(camF); camF.y = 0; camF.normalize();
   const camR = new V3(-camF.z, 0, camF.x);
   const dir = camF.clone().multiplyScalar(-iz).addScaledVector(camR, ix);
-  const len = Math.min(1, dir.length());
-  if (len > .08) {
-    dir.normalize();
-    const p = q.root.position; p.addScaledVector(dir, 3.4 * len * dt); p.x = Math.max(-4, Math.min(4, p.x)); p.z = Math.max(-4, Math.min(4, p.z));
-    const target = Math.atan2(dir.x, dir.z); GM.yaw += angleTo(GM.yaw, target) * Math.min(1, dt * 14); q.yaw.rotation.y = GM.yaw;
+  const want = dir.clampLength(0, 1).multiplyScalar(2.4);   // top speed 2.4 squares/s
+  GM.vel ??= new V3(); GM.vel.lerp(want, 1 - Math.exp(-dt * (want.lengthSq() > GM.vel.lengthSq() ? 6 : 10)));   // ease in, stop a little quicker
+  const len = Math.min(1, GM.vel.length() / 2.4);
+  if (GM.vel.lengthSq() > 1e-4) {
+    const p = q.root.position; p.addScaledVector(GM.vel, dt); p.x = Math.max(-4, Math.min(4, p.x)); p.z = Math.max(-4, Math.min(4, p.z));
+    if (len > .05) { const target = Math.atan2(GM.vel.x, GM.vel.z); GM.yaw += angleTo(GM.yaw, target) * Math.min(1, dt * 7); q.yaw.rotation.y = GM.yaw; }
   }
   const p = q.root.position, fwd = new V3(Math.sin(GM.yaw), 0, Math.cos(GM.yaw));
   let cp, ct;
   if (GM.view === 1) { cp = p.clone().addScaledVector(fwd, .55).setY(2.35); ct = p.clone().addScaledVector(fwd, 4).setY(1.2); }
   else { cp = p.clone().addScaledVector(fwd, -3.4).setY(2.5); ct = p.clone().addScaledVector(fwd, 1.6).setY(1.1); }
-  const a = 1 - Math.exp(-dt * 8);
+  const a = 1 - Math.exp(-dt * 5);
   camera.position.lerp(cp, a); controls.target.lerp(ct, a); camera.lookAt(controls.target);
   q.root.visible = GM.view !== 1;   // first person: no head in the way
   if (GM.fx) {
@@ -4599,11 +4605,13 @@ async function gmEnd() {
 // controls: virtual stick, buttons, keyboard
 {
   const st = $('gmStick'), kn = $('gmKnob'); let id = null, c = null;
-  st.addEventListener('pointerdown', e => { id = e.pointerId; st.setPointerCapture(id); const r = st.getBoundingClientRect(); c = [r.left + r.width / 2, r.top + r.height / 2]; mv(e); });
-  const mv = e => { if (e.pointerId !== id) return; let x = (e.clientX - c[0]) / 50, z = (e.clientY - c[1]) / 50; const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; }
-    kn.style.transform = `translate(${x * 36}px, ${z * 36}px)`; gmMoveInput(x, z); };
+  st.addEventListener('pointerdown', e => { id = e.pointerId; st.setPointerCapture(id); st.classList.add('held'); const r = st.getBoundingClientRect(); c = [r.left + r.width / 2, r.top + r.height / 2]; mv(e); });
+  // gentle stick: 16% dead zone, then a soft curve (small tilts walk, full tilt runs); knob travel 46 px
+  const mv = e => { if (e.pointerId !== id) return; let x = (e.clientX - c[0]) / 62, z = (e.clientY - c[1]) / 62; let l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; l = 1; }
+    kn.style.transform = `translate(${x * 46}px, ${z * 46}px)`;
+    const m = l < .16 ? 0 : Math.pow((l - .16) / .84, 1.7); gmMoveInput(l ? x / l * m : 0, l ? z / l * m : 0); };
   st.addEventListener('pointermove', mv);
-  const up = e => { if (e.pointerId !== id) return; id = null; kn.style.transform = ''; gmMoveInput(0, 0); };
+  const up = e => { if (e.pointerId !== id) return; id = null; st.classList.remove('held'); kn.style.transform = ''; gmMoveInput(0, 0); };
   st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
   $('gmSlash').onclick = gmSlash; $('gmEnd').onclick = gmEnd;
   // press feel on the illustrated buttons: sink + buzz, release pops with a ring and a heavier buzz
@@ -4725,7 +4733,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=113', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=114', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
