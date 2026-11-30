@@ -1334,7 +1334,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 120</div>
+  <div class="build mono">Build 121</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1578,7 +1578,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '120', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '121', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1611,7 +1611,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=120';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=121';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4529,6 +4529,7 @@ function gmSecretTap(s) {
   if (!p || p.toUpperCase() !== 'Q' || E.colorOf(p) !== state.turn || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || (TOUR && TOUR.live)) { gmTaps.n = 0; return false; }
   if (gmTaps.sq !== s || now - gmTaps.t > 1500) gmTaps = { sq: s, n: 0, t: now };   // each tap within 1.5 s of the last
   gmTaps.t = now;
+  if (gmTaps.n === 0) gmPreload();
   if (++gmTaps.n >= 5) { gmTaps.n = 0; gmEnter(s); return true; }
   return false;
 }
@@ -4538,6 +4539,7 @@ async function gmEnter(sq) {
   GM = { sq, q, kills: [], king: false, mv: new V3(), yaw: q.yaw.rotation.y, camYaw: q.yaw.rotation.y, camEl: .39, view: 3, keys: {}, slashing: false };
   document.body.classList.add('gm'); gmEl.hidden = false;
   controls.enabled = false; camFollow = null; camReturning = false;
+  await Promise.race([gmPreload(), wait(.7)]);   // normally already decoded; never hold the player up for long
   const cut = gmCutIn();
   // red aura: a pulsing additive glow around her, a red light that follows her, sparks while she moves
   const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff2a1f, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
@@ -4552,13 +4554,25 @@ async function gmEnter(sq) {
 // cut-in: the screen flashes red, a slanted banner of the berserker queen slams across, the title stamps in
 // localized lettering: EN art is the base file, zh / ja have _zh / _ja variants
 function gmTxt(n) { return `assets/gm_txt_${n}${LANG === 'en' ? '' : '_' + LANG}.webp`; }
+// the cut-in art is fetched and decoded ahead of time (kept alive here), so the banner and title are
+// ready the instant the secret fires instead of popping in late
+var GM_PRE;   // var, filled lazily: gmLetters() runs (and preloads) before this line
+function gmPreload() {
+  const srcs = ['assets/berserker.webp', gmTxt('berserker'), gmTxt('slash'), gmTxt('end'), 'assets/gm_slash.webp', 'assets/gm_end.webp', 'assets/gm_stick_base.webp', 'assets/gm_stick_knob.webp'];
+  GM_PRE ??= {};
+  return Promise.all(srcs.map(src => {
+    if (!GM_PRE[src]) { const i = new Image(); i.decoding = 'async'; i.src = src; GM_PRE[src] = (i.decode ? i.decode() : new Promise(r => { i.onload = r; })).catch(() => {}).then(() => i); }
+    return GM_PRE[src];
+  }));
+}
 function gmLetters() {
+  if (GM_PRE) gmPreload();   // after a language change: the new lettering too (not at boot, where models need the bandwidth)
   const set = (q, n) => { const el = document.querySelector(q); if (el) el.src = gmTxt(n); };
   set('.gmTop .gmLogo', 'berserker'); set('#gmSlash .lbl', 'slash'); set('#gmEnd .lbl', 'end');
 }
 function gmCutIn() {
   const el = document.createElement('div'); el.id = 'gmCut';
-  el.innerHTML = `<i class="flash"></i><div class="band"><img src="assets/berserker.webp" alt=""></div><img class="ttl" src="${gmTxt('berserker')}" alt="BERSERKER"><span class="sub">${tl({ en: 'Queen // GM mode', zh: '狂戰士后 // GM 模式', ja: 'クイーン // GM モード' })}</span>`;
+  el.innerHTML = `<i class="flash"></i><div class="band"><img src="assets/berserker.webp" alt="" decoding="sync"></div><img class="ttl" src="${gmTxt('berserker')}" alt="BERSERKER" decoding="sync"><span class="sub">${tl({ en: 'Queen // GM mode', zh: '狂戰士后 // GM 模式', ja: 'クイーン // GM モード' })}</span>`;
   document.body.appendChild(el);
   try { thud(true); setTimeout(() => swishSnd(), 180); setTimeout(() => thud(true), 520); } catch (e) { /* audio */ }
   try { navigator.vibrate && navigator.vibrate([30, 60, 80]); } catch (e) { /* not supported */ }
@@ -4803,7 +4817,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=120', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=121', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -7112,6 +7126,7 @@ function rollCredits() {
 }
 
 const modelsReady = loadModels();
+modelsReady.then(() => setTimeout(() => { try { gmPreload(); } catch (e) { /* not ready */ } }, 4000));   // GM cut-in art, in the background
 /* ---------- loading → opening movie (auto) → title ---------- */
 {
   const boot = $('boot'), intro = $('intro'), vid = $('introVid');
