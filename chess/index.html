@@ -1121,7 +1121,7 @@
   #miniMap[hidden] { display: none; }
   #miniMap svg { display: block; width: 100%; height: 100%; }
   body.intro #miniMap, body.gallery #miniMap, body.intro #sideTools, body.gallery #sideTools { display: none !important; }
-  #advCard { position: fixed; z-index: 9; left: 50%; bottom: calc(var(--sheet, 40vh) + 10px); transform: translateX(-50%); width: min(380px, 92vw); padding: 12px 14px; display: grid; gap: 8px;
+  #advCard { position: fixed; z-index: 30; left: 50%; bottom: max(10px, env(safe-area-inset-bottom));   /* over the control sheet: the board and the routes stay in view */ transform: translateX(-50%); width: min(380px, 92vw); padding: 12px 14px; display: grid; gap: 8px;
     background: rgba(10,12,15,.92); color: #dfe4ea; border: 1px solid rgba(217,222,228,.25); font-size: 11px; letter-spacing: .04em; }
   #advCard[hidden] { display: none; }
   #advCard .ah { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -1129,7 +1129,15 @@
   #advCard .ah b { font: 900 22px var(--sans); font-stretch: 70%; letter-spacing: .01em; }
   #advCard .tag { padding: 3px 8px; font-weight: 600; letter-spacing: .12em; color: #07080a; }
   #advCard p { margin: 0; font: 400 13px/1.45 var(--sans); letter-spacing: 0; }
-  #advCard .ab { display: flex; gap: 8px; } #advCard .ab button { flex: 1; padding: 9px 6px; }
+  #advCard .ab { display: flex; gap: 6px; } #advCard .ab button { flex: 1; padding: 9px 4px; font-size: 10.5px; text-transform: none; }
+  #advCard .ab .primary { background: #e9edf2; color: #07080a; }
+  #advCard .aid { font-weight: 600; letter-spacing: .22em; color: #5fb6ff; text-shadow: 0 0 10px rgba(95,182,255,.7); }
+  #advCard .scan { flex: 1; height: 2px; margin-left: 10px; align-self: center; background: linear-gradient(90deg, transparent, #5fb6ff, transparent) 0 0 / 40% 100% no-repeat; opacity: 0; }
+  #advCard.thinking .scan { opacity: 1; animation: advScan 1s linear infinite; }
+  @keyframes advScan { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+  #advCard .alog { display: grid; gap: 3px; font: 500 11px/1.45 var(--mono); letter-spacing: .02em; text-transform: none; max-height: 30vh; overflow-y: auto; }
+  #advCard.thinking { box-shadow: 0 0 0 1px rgba(95,182,255,.35), 0 0 28px rgba(95,182,255,.18); }
+  #advCard .sug { color: #9fe6c2; }
   #hintBox b { font-size: 11px; letter-spacing: .14em; }
   #hintBox .z { color: var(--grey); font-size: 12px; }
   body.monolith #hintBox { background: rgba(10,12,15,.86); border-color: var(--edge); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
@@ -1206,7 +1214,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 104</div>
+  <div class="build mono">Build 105</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1445,7 +1453,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '104';
+  var BUILD = window.CF_BUILD = '105';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1458,7 +1466,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=104';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=105';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4149,7 +4157,7 @@ async function onSquare(s) {
         const promo = await askPromotion(state.turn);
         m = opts.find(o => o.promo === promo);
       }
-      if (advisorOn() && !(await advise(m))) return;   // the advisor rates the move first; "rethink" keeps the selection
+      if (advisorOn()) { const r = await advise(m); if (!r) return; if (r !== true) m = r; }   // the advisor simulates routes first; it may hand back its suggestion
       return play(m);
     }
   }
@@ -4206,39 +4214,82 @@ setInterval(() => {
 }, 300);
 // the advisor: scores every move (in the worker), compares the player's choice with the best and says why
 let advBusy = false;
+// route arrows on the board: glowing ribbons that grow from square to square
+const ROUTE_COL = [0x5fb6ff, 0x6ff0b0, 0xf2c14e];
+function routeArrow(from, to, color, lift, opp) {
+  const a = sqPos(from).setY(.07 + lift), b = sqPos(to).setY(.07 + lift), d = b.clone().sub(a), len = d.length();
+  const g = new THREE.Group(); g.position.copy(a); g.rotation.y = Math.atan2(d.x, d.z); g.userData.route = true;
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: opp ? .55 : .95, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  const bar = new THREE.Mesh(new THREE.PlaneGeometry(opp ? .07 : .12, 1).rotateX(-PI / 2).translate(0, 0, .5), mat);
+  const head = new THREE.Mesh(new THREE.CircleGeometry(.13, 20).rotateX(-PI / 2), mat); head.position.z = len;
+  bar.scale.z = .001; head.scale.setScalar(.01);
+  g.add(bar, head); markGroup.add(g);
+  g.userData.mat = mat;
+  return tween(.32, k => { const e = easeIO(k); bar.scale.z = Math.max(.001, len * e); head.position.z = len * e; head.scale.setScalar(.3 + .7 * e); });
+}
+function clearRoutes() { for (const g of markGroup.children.filter(o => o.userData.route)) { g.removeFromParent(); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); g.userData.mat.dispose(); } }
 async function advise(m) {
   if (advBusy) return false;
   advBusy = true;
   const card = $('advCard'), asked = state, san = E.toSAN(state, m);
-  card.innerHTML = `<div class="ah"><b>${san}</b><span>${tl({ en: 'Thinking…', zh: '分析緊…', ja: '分析中…' })}</span></div>`;
-  card.hidden = false;
+  const R = (en, zh, ja) => tl({ en, zh, ja });
+  let skip = false;
+  const pause = ms => new Promise(r => setTimeout(r, skip ? 0 : ms));
+  const line = (txt, cls = '') => { const d = document.createElement('div'); d.className = 'al ' + cls; card.querySelector('.alog').appendChild(d);
+    return new Promise(res => { let i = 0; (function type() { d.textContent = txt.slice(0, i += skip ? txt.length : 2); if (i < txt.length) setTimeout(type, 14); else res(d); })(); }); };
+  card.innerHTML = `<div class="ah"><span class="aid">◉ ADVISOR</span><span class="scan"></span></div><div class="alog"></div>`;
+  card.hidden = false; card.classList.add('thinking');
+  card.onclick = e => { if (!e.target.closest('button')) skip = true; };
+  await line('▸ ' + R(`Your move: ${san}. Scanning the position…`, `你揀咗 ${san}，掃描局面中…`, `${san} を選択。局面をスキャン中…`));
   const list = await scoreAll(state, 2);
   if (state !== asked) { card.hidden = true; advBusy = false; return false; }
-  const best = list[0], mine = list.find(x => x.m.from === m.from && x.m.to === m.to && x.m.promo === m.promo) || best;
+  const key = x => x.from + '-' + x.to + (x.promo || '');
+  const best = list[0], mine = list.find(x => key(x.m) === key(m)) || best;
+  // the routes: yours, the engine's best, and the next best that differs
+  const routes = [mine];
+  for (const x of list) { if (routes.length >= 3) break; if (!routes.some(r => key(r.m) === key(x.m))) routes.push(x); }
+  await line('▸ ' + R(`Simulating ${routes.length} routes, three moves deep…`, `模擬 ${routes.length} 條路線，每條睇三步…`, `${routes.length} つのルートを3手先までシミュレート…`));
+  const pvs = await pvLines(state, routes.map(r => r.m));
+  if (state !== asked) { card.hidden = true; advBusy = false; return false; }
+  const ev = v => (v >= 0 ? '+' : '') + (Math.abs(v) > 50000 ? (v > 0 ? 'M' : '-M') : (v / 100).toFixed(1));
+  const names = ['A', 'B', 'C'];
+  for (let i = 0; i < routes.length; i++) {
+    const r = routes[i], pv = pvs[i], col = ROUTE_COL[i], lift = i * .012;
+    let s1 = state, txt = `${names[i]}${i === 0 ? ' (' + R('yours', '你嘅', 'あなた') + ')' : ''}: ${E.toSAN(s1, r.m)}`;
+    await routeArrow(r.m.from, r.m.to, col, lift, false); await pause(120);
+    const s2 = E.makeMove(s1, r.m);
+    if (pv && pv.reply) { txt += ' → ' + E.toSAN(s2, pv.reply); await routeArrow(pv.reply.from, pv.reply.to, 0xff6b6b, lift, true); await pause(120);
+      const s3 = E.makeMove(s2, pv.reply);
+      if (pv.follow) { txt += ' → ' + E.toSAN(s3, pv.follow); await routeArrow(pv.follow.from, pv.follow.to, col, lift, true); } }
+    const d = await line(`  ${txt}   ${R('eval', '評分', '評価')} ${ev(r.v)}`);
+    d.style.color = '#' + col.toString(16).padStart(6, '0');
+    await pause(350);
+  }
+  // verdict: the best route stays lit, the rest fade
+  const bi = routes.findIndex(r => key(r.m) === key(best.m));
+  const groups = markGroup.children.filter(o => o.userData.route);
+  let gi = 0; routes.forEach((r, i) => { const n = 1 + (pvs[i] && pvs[i].reply ? 1 : 0) + (pvs[i] && pvs[i].follow ? 1 : 0); for (let k = 0; k < n; k++, gi++) if (i !== bi && groups[gi]) groups[gi].userData.mat.opacity = .12; });
   const loss = best.v - mine.v;
-  const R = (en, zh, ja) => tl({ en, zh, ja });
   const grade = loss <= 15 ? [R('Excellent', '好棋', '好手'), '#7fe0a0'] : loss <= 60 ? [R('Good', '可以', '悪くない'), '#cfe08a'] : loss <= 160 ? [R('Dubious', '有啲問題', '疑問手'), '#f2c14e'] : [R('Mistake', '失誤', '悪手'), '#ff7a6b'];
-  // why: what the opponent's best answer does
   let why = '';
-  const after = E.makeMove(state, m);
+  const after = E.makeMove(state, m), pv0 = pvs[0];
   if (E.status(after) === 'checkmate') why = R('Checkmate!', '將死！', 'チェックメイト！');
-  else if (loss > 60) {
-    const reply = E.scoreMoves(after, 1)[0];
-    if (reply && E.status(E.makeMove(after, reply.m)) === 'checkmate') why = R('This allows checkmate.', '呢步會畀對方將死。', 'これだと詰まされる。');
-    else if (reply && reply.m.captured) why = R(`The opponent can then take your ${TD_NAME[reply.m.captured.toUpperCase()].toLowerCase()} (${E.toSAN(after, reply.m)}).`,
-      `對方之後可以食你嘅${{ P: '兵', N: '馬', B: '象', R: '車', Q: '后', K: '王' }[reply.m.captured.toUpperCase()]}（${E.toSAN(after, reply.m)}）。`,
-      `相手に${{ P: 'ポーン', N: 'ナイト', B: 'ビショップ', R: 'ルーク', Q: 'クイーン', K: 'キング' }[reply.m.captured.toUpperCase()]}を取られる（${E.toSAN(after, reply.m)}）。`);
-    else why = R('It gives away some of your advantage.', '會失去一啲優勢。', '優位を少し失う。');
+  else if (loss > 60 && pv0 && pv0.reply) {
+    if (E.status(E.makeMove(after, pv0.reply)) === 'checkmate') why = R('This allows checkmate.', '呢步會畀對方將死。', 'これだと詰まされる。');
+    else if (pv0.reply.captured) { const c = pv0.reply.captured.toUpperCase(); why = R(`The opponent answers ${E.toSAN(after, pv0.reply)} and wins your ${TD_NAME[c].toLowerCase()}.`, `對方會行 ${E.toSAN(after, pv0.reply)} 食你嘅${{ P: '兵', N: '馬', B: '象', R: '車', Q: '后', K: '王' }[c]}。`, `相手は ${E.toSAN(after, pv0.reply)} で${{ P: 'ポーン', N: 'ナイト', B: 'ビショップ', R: 'ルーク', Q: 'クイーン', K: 'キング' }[c]}を取る。`); }
+    else why = R('Route A gives away some of your advantage.', '路線 A 會失去一啲優勢。', 'ルート A は優位を少し失う。');
   } else if (m.piece.toUpperCase() === 'N' && (E.fileOf(m.to) === 0 || E.fileOf(m.to) === 7) && !m.captured) why = R('A knight on the edge controls fewer squares.', '馬去咗棋盤邊，控制嘅格少咗。', '端のナイトは利きが少ない。');
   else why = whyMove(state, m);
-  const bw = whyMove(state, best.m);
-  const better = loss > 15 && best.m !== mine.m ? `<p>${R('Better:', '更好：', 'より良い手：')} <b>${E.toSAN(state, best.m)}</b>${bw !== why ? ' — ' + bw : ''}</p>` : '';
-  card.innerHTML = `<div class="ah"><b>${san}</b><span class="tag" style="background:${grade[1]}">${grade[0]}</span></div><p>${why}</p>${better}
-    <div class="ab"><button class="btn" id="advNo">${R('Rethink', '再諗下', '考え直す')}</button><button class="btn primary" id="advGo">${R('Play it', '照行', '指す')}</button></div>`;
+  const sug = bi > 0 ? R(`Recommended: route ${names[bi]} — ${E.toSAN(state, best.m)}. ${whyMove(state, best.m)}`, `建議：路線 ${names[bi]} — ${E.toSAN(state, best.m)}。${whyMove(state, best.m)}`, `推奨：ルート ${names[bi]} — ${E.toSAN(state, best.m)}。${whyMove(state, best.m)}`)
+    : R('Your route is the best one I found.', '你揀嗰條路線就係最好嘅。', 'あなたのルートが最善です。');
+  card.classList.remove('thinking');
+  card.insertAdjacentHTML('beforeend', `<div class="ah"><b>${san}</b><span class="tag" style="background:${grade[1]}">${grade[0]}</span></div><p>${why}</p><p class="sug">${sug}</p>
+    <div class="ab"><button class="btn" id="advNo">${R('Rethink', '再諗下', '考え直す')}</button><button class="btn" id="advGo">${R('Play mine', '照行我嘅', '自分の手')}</button>${bi > 0 ? `<button class="btn primary" id="advSug">${R('Play ' + E.toSAN(state, best.m), '行 ' + E.toSAN(state, best.m), E.toSAN(state, best.m) + ' を指す')}</button>` : ''}</div>`);
   return new Promise(res => {
-    const done = ok => { card.hidden = true; advBusy = false; res(ok && state === asked); };
+    const done = v => { card.hidden = true; card.onclick = null; advBusy = false; clearRoutes(); res(state === asked ? v : false); };
     $('advGo').onclick = () => done(true);
     $('advNo').onclick = () => done(false);
+    if ($('advSug')) $('advSug').onclick = () => { deselect(); done(best.m); };
   });
 }
 
@@ -4346,7 +4397,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=104', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=105', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -4354,6 +4405,13 @@ function scoreAll(st, depth) {
   if (!aiWorker) return Promise.resolve(E.scoreMoves(st, depth));
   const id = ++aiSeq;
   return new Promise(res => { aiWait.set(id, l => res(l === undefined ? E.scoreMoves(st, depth) : l)); aiWorker.postMessage({ id, state: st, depth, kind: 'score' }); });
+}
+function pvLines(st, moves) {
+  const local = () => moves.map(mv => { const a = E.makeMove(st, mv), o = { reply: null, follow: null }; if (!['play', 'check'].includes(E.status(a))) return o;
+    const r = E.scoreMoves(a, 2)[0]; if (!r) return o; o.reply = r.m; const b = E.makeMove(a, r.m); if (['play', 'check'].includes(E.status(b))) o.follow = E.bestMove(b, 2, 0); return o; });
+  if (!aiWorker) return Promise.resolve(local());
+  const id = ++aiSeq;
+  return new Promise(res => { aiWait.set(id, l => res(l === undefined ? local() : l)); aiWorker.postMessage({ id, state: st, moves, kind: 'pv' }); });
 }
 function searchMove(st, depth, slack) {
   if (!aiWorker) return Promise.resolve(E.bestMove(st, depth, slack));
