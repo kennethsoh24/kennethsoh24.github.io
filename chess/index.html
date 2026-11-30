@@ -372,6 +372,18 @@
   #fab.on .mono span:last-child { animation: blink .8s steps(1) infinite; }
 
   /* broadcast banner toast */
+  /* accident-trap banner: slanted black plate, icon in a red-ringed disc, big title, small line */
+  #trapBan { position: fixed; z-index: 12; left: 0; top: 24%; display: grid; grid-template-columns: 64px auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center;
+    padding: 10px 26px 10px 16px; background: rgba(8,9,11,.9); border-top: 3px solid #fff; border-bottom: 3px solid #ff2a1f; pointer-events: none;
+    transform: translateX(-110%) skewX(-12deg); transition: transform .32s cubic-bezier(.2,1.3,.3,1); max-width: 92vw; }
+  #trapBan.on { transform: translateX(0) skewX(-12deg); }
+  #trapBan i { grid-row: 1 / 3; width: 60px; height: 60px; border-radius: 50%; background: #16181c; box-shadow: 0 0 0 3px #ff2a1f, 0 0 18px rgba(255,42,31,.7); display: grid; place-items: center; transform: skewX(12deg); }
+  #trapBan i svg { width: 42px; height: 42px; }
+  #trapBan.on i { animation: trapPop .5s .15s cubic-bezier(.2,1.8,.4,1) both; }
+  @keyframes trapPop { from { transform: skewX(12deg) scale(.2) rotate(-40deg); } to { transform: skewX(12deg) scale(1) rotate(0); } }
+  #trapBan b { font: 900 italic 34px/1 'Barlow Condensed', 'Noto Sans JP', sans-serif; color: #fff; letter-spacing: .02em; text-shadow: 3px 3px 0 #ff2a1f; white-space: nowrap; }
+  #trapBan span { font: 600 12px/1.3 var(--mono); color: #d8dde3; letter-spacing: .08em; }
+  #trapBan.k-banana b { text-shadow: 3px 3px 0 #c9a10e; } #trapBan.k-banana i { box-shadow: 0 0 0 3px #f2cf2e, 0 0 18px rgba(242,207,46,.7); }
   #toast { position: fixed; z-index: 9; left: 0; right: 0; top: 40%; pointer-events: none; display: grid; }
   #toast .bar { grid-area: 1 / 1; background: var(--ink); height: 0; transition: height .18s cubic-bezier(.7,0,.2,1); }
   #toast .txt { grid-area: 1 / 1; align-self: center; justify-self: center; color: var(--white); font-weight: 900; font-stretch: 62%; text-transform: uppercase;
@@ -1343,7 +1355,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 130</div>
+  <div class="build mono">Build 131</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1589,7 +1601,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '130', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '131', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1622,7 +1634,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=130';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=131';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4803,14 +4815,13 @@ window.__gm = { enter: s => gmEnter(s), cut: () => gmCutIn(), slash: gmSlash, en
 async function play(m) {
   busy = true;
   deselect();
-  // banana peel: the piece slips and ends up on a different square than the one chosen
-  if (trapsLive() && !m.castle && Math.random() < .08) { const alt = slipMove(state, m); if (alt) { await trapBanana(m.to); m = alt; } }
+  const banana = trapsLive() && !m.castle && Math.random() < .08;   // banana peel on the target square
   const san = E.toSAN(state, m);
   const before = state;
   await animateMove(m);
   state = E.makeMove(before, m);
   history.push({ state: before, san, move: m });
-  if (trapsLive()) { try { await trapAfter(m); } catch (e) { console.warn('trap', e); } }
+  if (trapsLive()) { try { if (!(banana && await trapBanana(m))) await trapAfter(m); } catch (e) { console.warn('trap', e); } }
   renderMoves();
   busy = false;
   refreshStatus();
@@ -4826,7 +4837,21 @@ const otherSide = c => c === 'w' ? 'b' : 'w';
 const fixCastle = (b, c) => ({ K: !!c.K && b[4] === 'K' && b[7] === 'R', Q: !!c.Q && b[4] === 'K' && b[0] === 'R', k: !!c.k && b[60] === 'k' && b[63] === 'r', q: !!c.q && b[60] === 'k' && b[56] === 'r' });
 const withBoard = (st, b) => ({ ...st, board: b, castle: fixCastle(b, st.castle), ep: -1 });
 const playable = st => E.kingSquare(st.board, 'w') >= 0 && E.kingSquare(st.board, 'b') >= 0 && !E.inCheck(st, otherSide(st.turn));
-const trapSay = (en, zh, ja, sub) => toast(tl({ en, zh, ja }), 1800, sub ? tl(sub) : '');
+const TRAP_ICON = {
+  hand: '<svg viewBox="0 0 64 64"><path d="M18 36V18a4 4 0 0 1 8 0v12V12a4 4 0 0 1 8 0v18V14a4 4 0 0 1 8 0v18-10a4 4 0 0 1 8 0v20c0 12-8 18-17 18-7 0-11-3-15-9l-8-12a4 4 0 0 1 6-5z" fill="#fff"/><path d="M4 50h12M2 42h10M6 58h14" stroke="#ff2a1f" stroke-width="3" stroke-linecap="round"/></svg>',
+  hole: '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="26" ry="11" fill="#000" stroke="#fff" stroke-width="3"/><path d="M14 40c6-5 30-5 36 0M20 40c4-3 20-3 24 0" stroke="#7a7f86" stroke-width="2" fill="none"/><path d="M30 6l4 0-1 18 6-4-8 12-8-12 6 4z" fill="#ff2a1f"/></svg>',
+  banana: '<svg viewBox="0 0 64 64"><path d="M10 40c10 10 34 10 46-10-6 20-34 26-48 14z" fill="#f2cf2e" stroke="#fff" stroke-width="2"/><path d="M50 30l6-6M54 34l7-3" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M6 54h40" stroke="#ff2a1f" stroke-width="3" stroke-dasharray="6 5"/></svg>',
+  mine: '<svg viewBox="0 0 64 64"><circle cx="30" cy="38" r="15" fill="#fff"/><path d="M30 17v-6M30 65v-6M9 38H3M57 38h-6M15 23l-4-4M45 53l4 4M15 53l-4 4M45 23l4-4" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M40 26c4-8 10-8 14-14" stroke="#ff2a1f" stroke-width="3" fill="none"/><circle cx="55" cy="10" r="4" fill="#ffb040"/></svg>',
+};
+const trapBan = document.createElement('div'); trapBan.id = 'trapBan'; trapBan.innerHTML = '<i></i><b></b><span></span>'; document.body.appendChild(trapBan);
+let trapBanT = 0;
+function trapSay(kind, en, zh, ja, sub) {
+  trapBan.querySelector('i').innerHTML = TRAP_ICON[kind] || '';
+  trapBan.querySelector('b').textContent = tl({ en, zh, ja });
+  trapBan.querySelector('span').textContent = sub ? tl(sub) : '';
+  trapBan.className = 'k-' + kind; void trapBan.offsetWidth; trapBan.classList.add('on');
+  clearTimeout(trapBanT); trapBanT = setTimeout(() => trapBan.classList.remove('on'), 2300);
+}
 const fileVec = () => sqPos(1).sub(sqPos(0)).normalize();
 function dropFx(o) { o.removeFromParent(); o.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); }); }
 
@@ -4839,101 +4864,157 @@ async function trapAfter(m) {
     if (empty.length) mineSq = empty[Math.random() * empty.length | 0];
   }
 }
-// banana peel
-function slipMove(st, m) {
-  const d = x => Math.hypot(E.fileOf(x.to) - E.fileOf(m.to), (x.to >> 3) - (m.to >> 3));
-  const alts = E.legalMoves(st).filter(x => x.from === m.from && x.to !== m.to && (x.promo || null) === (m.promo || null)).sort((a, b) => d(a) - d(b));
-  if (!alts.length) return null;
-  const near = alts.filter(x => d(x) <= 1.5), pool = near.length ? near : alts.slice(0, 2);
-  return pool[Math.random() * pool.length | 0];
+// banana peel: the piece lands, steps on the peel and skids on in the same direction, up to four squares
+function bananaPath(st, m) {
+  const p = st.board[m.to]; if (!p) return [];
+  const df = Math.sign(E.fileOf(m.to) - E.fileOf(m.from)), dr = Math.sign((m.to >> 3) - (m.from >> 3));
+  if (!df && !dr) return [];
+  const path = []; let f = E.fileOf(m.to), r = m.to >> 3;
+  for (let k = 0; k < 4; k++) {
+    f += df; r += dr;
+    if (f < 0 || f > 7 || r < 0 || r > 7 || st.board[r * 8 + f]) break;
+    if (p.toUpperCase() === 'P' && (r === 0 || r === 7)) break;   // a pawn never skids into promotion
+    path.push(r * 8 + f);
+  }
+  // shorten the skid until the position is still playable
+  while (path.length) { const b = st.board.slice(), end = path[path.length - 1]; b[end] = b[m.to]; b[m.to] = null; if (playable(withBoard(st, b))) break; path.pop(); }
+  return path;
 }
-async function trapBanana(sq) {
-  const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: 0xf2cf2e, roughness: .55, emissive: 0x332800 });
-  const peel = new THREE.Mesh(new THREE.TorusGeometry(.2, .055, 8, 20, PI * 1.1), mat); peel.rotation.x = -PI / 2; g.add(peel);
-  for (let k = 0; k < 3; k++) { const f = new THREE.Mesh(new THREE.ConeGeometry(.05, .26, 6), mat); f.position.set(Math.cos(k * 2.1) * .12, .05, Math.sin(k * 2.1) * .12); f.rotation.set(PI / 2.4, k * 2.1, 0); g.add(f); }
-  g.position.copy(sqPos(sq)).setY(.06); fxGroup.add(g);
-  g.scale.setScalar(.01);
-  await tween(.25, k => g.scale.setScalar(Math.max(.01, easeIO(k) * 1.4)));
-  trapSay('SLIP!', '蕉皮！', 'バナナ！', { en: 'Banana peel — the piece slid off course', zh: '踩中蕉皮，滑咗去第二格', ja: 'バナナの皮で駒が滑った' });
+async function trapBanana(m) {
+  const path = bananaPath(state, m); if (!path.length) return false;
+  const rig = rigs[m.to]; if (!rig) return false;
+  const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: 0xf2cf2e, roughness: .5, emissive: 0x3a2c00 });
+  const peel = new THREE.Mesh(new THREE.TorusGeometry(.2, .06, 8, 20, PI * 1.1), mat); peel.rotation.x = -PI / 2; g.add(peel);
+  for (let k = 0; k < 3; k++) { const f = new THREE.Mesh(new THREE.ConeGeometry(.055, .3, 6), mat); f.position.set(Math.cos(k * 2.1) * .14, .05, Math.sin(k * 2.1) * .14); f.rotation.set(PI / 2.3, k * 2.1, 0); g.add(f); }
+  g.position.copy(sqPos(m.to)).setY(.07); g.scale.setScalar(.01); fxGroup.add(g);
+  await tween(.3, k => g.scale.setScalar(Math.max(.01, easeIO(k) * 1.5)));
+  trapSay('banana', 'SLIP!', '蕉皮！', 'バナナ！', { en: 'Banana peel — it skids ' + path.length + ' more square' + (path.length > 1 ? 's' : ''), zh: '踩中蕉皮，滑多咗 ' + path.length + ' 格', ja: 'バナナの皮で ' + path.length + ' マス滑った' });
   try { swishSnd(); } catch (e) { /* audio */ }
-  await wait(.45);
-  setTimeout(() => tween(.4, k => g.scale.setScalar(Math.max(.01, 1.4 * (1 - k)))).then(() => dropFx(g)), 1200);
+  // a yellow skid streak along the path
+  const a = sqPos(m.to), e2 = sqPos(path[path.length - 1]), d = e2.clone().sub(a), len = d.length();
+  const streak = new THREE.Mesh(new THREE.PlaneGeometry(.22, 1).rotateX(-PI / 2).translate(0, 0, .5), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  streak.position.copy(a).setY(.06); streak.rotation.y = Math.atan2(d.x, d.z); streak.scale.z = .001; fxGroup.add(streak);
+  const y0 = rig.yaw.rotation.y;
+  await tween(.55 + path.length * .18, k => {
+    const e = 1 - Math.pow(1 - k, 2.2);
+    rig.root.position.lerpVectors(a, e2, e); rig.root.position.y = Math.abs(Math.sin(k * PI * 3)) * .08;
+    rig.yaw.rotation.y = y0 + e * PI * 3;   // spinning as it skids
+    streak.scale.z = Math.max(.001, len * e);
+    if (Math.random() < .5) emitSpark(rig.root.position.clone().setY(.08), new V3((Math.random() - .5) * 2, .6 + Math.random(), (Math.random() - .5) * 2), 0xffe066, .4);
+  });
+  thud(); shake(.15);
+  rig.yaw.rotation.y = y0;
+  const b = state.board.slice(), end = path[path.length - 1]; b[end] = b[m.to]; b[m.to] = null;
+  rigs[end] = rig; rigs[m.to] = null;
+  state = withBoard(state, b); syncLook();
+  tween(.8, k => { streak.material.opacity = .8 * (1 - k); g.scale.setScalar(Math.max(.01, 1.5 * (1 - k))); }).then(() => { dropFx(streak); dropFx(g); });
+  return true;
 }
-// sudden hole: one piece (never a king) drops through the board
+// sudden hole: the board cracks, a black pit opens and one piece (never a king) spins down into it
 async function trapHole() {
   const c = [];
   for (let i = 0; i < 64; i++) { const p = state.board[i]; if (!p || p.toUpperCase() === 'K' || !rigs[i]) continue; const b = state.board.slice(); b[i] = null; const s2 = withBoard(state, b); if (playable(s2)) c.push([i, s2]); }
   if (!c.length) return false;
-  const [sq, s2] = c[Math.random() * c.length | 0];
-  trapSay('HOLE!', '有窿！', '落とし穴！', { en: 'A piece fell through the board', zh: '突然有個窿，有隻棋跌咗落去', ja: '駒が穴に落ちた' });
-  const hole = new THREE.Mesh(new THREE.CircleGeometry(.48, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000 }));
-  const rim = new THREE.Mesh(new THREE.RingGeometry(.47, .55, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x3a2a1a, transparent: true, opacity: .8 }));
-  const g = new THREE.Group(); g.add(hole, rim); g.position.copy(sqPos(sq)).setY(.035); g.scale.setScalar(.01); fxGroup.add(g);
-  await tween(.55, k => g.scale.setScalar(Math.max(.01, easeIO(k))));
-  const rig = rigs[sq]; rigs[sq] = null; thud(true); shake(.12);
-  await wait(.25);
-  await tween(.9, k => { rig.root.position.y = -k * k * 2.4; rig.root.scale.setScalar(PIECE_SCALE * (1 - k * .5)); });
+  const [sq, s2] = c[Math.random() * c.length | 0], at = sqPos(sq);
+  trapSay('hole', 'HOLE!', '有窿！', '落とし穴！', { en: 'The floor gives way — a piece falls through', zh: '突然有個窿，有隻棋跌咗落去', ja: '床が抜けて駒が落ちた' });
+  const g = new THREE.Group();
+  const pit = new THREE.Mesh(new THREE.CircleGeometry(.5, 48).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+  const swirl = new THREE.Mesh(new THREE.RingGeometry(.1, .46, 48, 1, 0, PI * 1.6).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x5a2a8a, transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false })); swirl.position.y = .004;
+  const rim = new THREE.Mesh(new THREE.RingGeometry(.48, .62, 48).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x2a1c10, transparent: true, opacity: .9 }));
+  g.add(pit, swirl, rim); g.position.copy(at).setY(.035); g.scale.setScalar(.01); fxGroup.add(g);
+  // cracks first
+  const crack = new THREE.Mesh(new THREE.RingGeometry(.05, .08, 6, 1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9 }));
+  crack.position.copy(at).setY(.04); fxGroup.add(crack);
+  thud(); shake(.08);
+  await tween(.35, k => { crack.scale.setScalar(1 + k * 9); crack.material.opacity = .9 * (1 - k); });
+  dropFx(crack);
+  await tween(.5, k => { g.scale.setScalar(Math.max(.01, easeIO(k))); swirl.rotation.y -= .25; });
+  for (let k = 0; k < 24; k++) emitSpark(at.clone().setY(.1), new V3((Math.random() - .5) * 3, 1 + Math.random() * 2, (Math.random() - .5) * 3), 0x8a7a66, .7);
+  const rig = rigs[sq]; rigs[sq] = null; thud(true); shake(.18);
+  const y0 = rig.yaw.rotation.y;
+  await tween(1.0, k => { rig.root.position.y = -k * k * 2.6; rig.root.scale.setScalar(PIECE_SCALE * (1 - k * .55)); rig.yaw.rotation.y = y0 + k * k * PI * 4; swirl.rotation.y -= .3; });
   rig.dispose();
-  await tween(.3, k => g.scale.setScalar(Math.max(.01, 1 - k)));
+  await tween(.4, k => { g.scale.setScalar(Math.max(.01, 1 - k)); swirl.rotation.y -= .3; });
   dropFx(g);
   state = s2; syncLook();
   return true;
 }
-// giant hand: sweeps along a rank and shoves every piece one square; whatever goes over the edge is gone
+// giant hand: an open hand sweeps to the screen's right and three whole rows fly off the board (kings hold on)
 async function trapHand() {
+  // screen-right as seen from where the camera is settling (it may still be swinging back from the move)
+  const camAt = (camFollow || camReturning) && camHome ? camHome.pos : camera.position, aim = (camFollow || camReturning) && camHome ? camHome.target : controls.target;
+  const look = aim.clone().sub(camAt).setY(0).normalize(), right = look.clone().cross(new V3(0, 1, 0)).normalize();
+  const fx = fileVec(), rx = sqPos(8).sub(sqPos(0)).normalize();
+  const alongFile = Math.abs(right.dot(fx)) >= Math.abs(right.dot(rx));
+  const ax = (alongFile ? fx : rx).clone().multiplyScalar(Math.sign(right.dot(alongFile ? fx : rx)) || 1);
+  const lineOf = alongFile ? (i => i >> 3) : (i => i & 7);
   const tries = [];
-  for (let r = 1; r < 7; r++) for (const d of [1, -1]) {
-    const b = state.board.slice(), row = [];
-    for (let f = 0; f < 8; f++) if (b[r * 8 + f]) row.push(f);
-    if (!row.length || row.length > 5) continue;
-    let ok = true; const moves = [];
-    for (const f of row) { const nf = f + d; if (nf < 0 || nf > 7) { if (b[r * 8 + f].toUpperCase() === 'K') ok = false; moves.push([r * 8 + f, -1]); } else moves.push([r * 8 + f, r * 8 + nf]); }
-    if (!ok) continue;
-    const nb = b.slice(); for (const [from] of moves) nb[from] = null; for (const [from, to] of moves) if (to >= 0) nb[to] = b[from];
-    const s2 = withBoard(state, nb); if (playable(s2)) tries.push({ r, d, moves, s2 });
+  for (let l0 = 1; l0 <= 4; l0++) {
+    const b = state.board.slice(), gone = [];
+    for (let i = 0; i < 64; i++) { const L = lineOf(i); if (L < l0 || L > l0 + 2) continue; const p = b[i]; if (p && p.toUpperCase() !== 'K') { gone.push(i); b[i] = null; } }
+    if (gone.length < 2 || gone.length > 10) continue;
+    const s2 = withBoard(state, b); if (playable(s2)) tries.push({ l0, gone, s2 });
   }
   if (!tries.length) return false;
   const T = tries[Math.random() * tries.length | 0];
-  trapSay('THE HAND!', '巨手！', '巨大な手！', { en: 'A giant hand shoves a row aside', zh: '有隻手推走咗成行棋', ja: '駒が一列押し出された' });
-  // a giant white glove reaching down out of the sky, fingers to the board, palm pushing the row
-  const hand = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: 0xf1eee8, roughness: .5, metalness: .05 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x16181b, roughness: .7 });
-  const palm = new THREE.Mesh(new THREE.BoxGeometry(.42, 1.05, 1.2), mat); palm.position.y = 1.45; hand.add(palm);
-  for (let k = 0; k < 4; k++) { const f = new THREE.Mesh(new THREE.CapsuleGeometry(.12, .62 - Math.abs(k - 1.5) * .1, 4, 10), mat); f.position.set(0, .62, -.44 + k * .29); hand.add(f); }
-  const th = new THREE.Mesh(new THREE.CapsuleGeometry(.13, .5, 4, 10), mat); th.position.set(.18, 1.05, .7); th.rotation.x = .7; hand.add(th);
-  const cuff = new THREE.Mesh(new THREE.CylinderGeometry(.55, .5, .45, 20), mat); cuff.position.y = 2.15; hand.add(cuff);
-  const arm = new THREE.Mesh(new THREE.CylinderGeometry(.42, .5, 9, 16), dark); arm.position.y = 6.8; hand.add(arm);
-  hand.scale.setScalar(1.35);
-  const fv = fileVec().multiplyScalar(T.d), rowC = sqPos(T.r * 8 + 3).add(sqPos(T.r * 8 + 4)).multiplyScalar(.5);
-  const start = rowC.clone().addScaledVector(fv, -6.5), end = rowC.clone().addScaledVector(fv, 6.5);
-  hand.position.copy(start).setY(5); hand.lookAt(hand.position.clone().add(fv)); hand.rotateY(PI / 2 - .55 * T.d * (flipped ? -1 : 1));   // turned toward the camera so the palm reads
-  fxGroup.add(hand);
+  trapSay('hand', 'THE HAND!', '巨手！', '巨大な手！', { en: 'One swipe — three rows swept off the board', zh: '一掃就掃走三行棋', ja: 'ひと払いで三列が吹き飛んだ' });
+  // band centre and the direction across the band (away from the camera = where the fingers point)
+  const sqC = [];
+  for (let i = 0; i < 64; i++) { const L = lineOf(i); if (L >= T.l0 && L <= T.l0 + 2) sqC.push(sqPos(i)); }
+  const ctr = sqC.reduce((a, v) => a.add(v), new V3()).multiplyScalar(1 / sqC.length).setY(0);
+  const fwd = look.clone();
+  const across = (alongFile ? rx : fx).clone(); if (across.dot(fwd) < 0) across.negate();
+  // the hand (as in a real open hand seen from above): palm upright facing the sweep, fingers forward, thumb up, forearm back toward the camera
+  const skin = new THREE.MeshStandardMaterial({ color: 0xf2cbb0, roughness: .55, metalness: 0, emissive: 0x5a3626, emissiveIntensity: .9 });   // a little self-light: the Monolith scene is dark
+  const hand = new THREE.Group();
+  const add = (geo, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, skin); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; hand.add(m); return m; };
+  const palm = add(new THREE.SphereGeometry(1, 24, 16), 0, .55, 0); palm.scale.set(.2, .5, .62);
+  [[.12, .78], [.32, .86], [.52, .82], [.72, .66]].forEach(([y, L], k) => add(new THREE.CapsuleGeometry(.085 - k * .006, L, 6, 12), 0, y + .05, .55 + L / 2, PI / 2 - .08 * k, 0, 0));
+  add(new THREE.CapsuleGeometry(.1, .55, 6, 12), .06, 1.05, .25, PI / 2 - .9, 0, 0);   // thumb, raised
+  const fore = add(new THREE.CapsuleGeometry(.28, 2.6, 8, 16), .02, 1.0, -1.85, PI / 2 + .32, 0, 0);   // forearm rising toward the lens
+  fore.scale.set(.85, 1, 1);
+  hand.scale.set(2.0, 2.5, 1.55);   // taller and chunkier than life so it reads from across the board; the reach stays three rows
+  // orient: local +x = sweep direction, local +z = across (fingers), +y up
+  const X = ax.clone(), Y = new V3(0, 1, 0), Z = across.clone();
+  // a rotation needs a right-handed frame; when (X, Y, Z) is not, rotate to (X, Y, -Z) and mirror local z
+  const rh = X.clone().cross(Y).dot(Z) > 0;
+  hand.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, rh ? Z : Z.clone().negate()));
+  if (!rh) hand.scale.z *= -1;
+  const back = ctr.clone().addScaledVector(across, -.5);   // palm over the near row, fingers reaching across the far two
+  const start = back.clone().addScaledVector(ax, -7), end = back.clone().addScaledVector(ax, 7.5);
+  hand.position.copy(start).setY(3); fxGroup.add(hand);
+  const shadowBlob = new THREE.Mesh(new THREE.CircleGeometry(1, 32).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false }));
+  shadowBlob.scale.set(1.2, 1, 2.2); shadowBlob.quaternion.copy(hand.quaternion); shadowBlob.position.copy(ctr).setY(.04); fxGroup.add(shadowBlob);
   try { swishSnd(); } catch (e) { /* audio */ }
-  await tween(.7, k => { hand.position.y = 5 * (1 - easeIO(k)); });
-  const fired = new Set(), jobs = [], newRigs = rigs.slice();
-  for (const [from] of T.moves) newRigs[from] = null;
-  for (const [from, to] of T.moves) if (to >= 0) newRigs[to] = rigs[from];
-  await tween(2.4, k => {
-    hand.position.lerpVectors(start, end, k); hand.position.y = 0;
-    for (const [from, to] of T.moves) {
-      if (fired.has(from)) continue;
-      const along = sqPos(from).sub(hand.position).dot(fv);
-      if (along > .55) continue;
-      fired.add(from); const rig = rigs[from];
-      if (to >= 0) jobs.push(glide(rig, sqPos(to), { dur: .35 }));
-      else jobs.push(glide(rig, sqPos(from).addScaledVector(fv, 1.6), { dur: .35 }).then(() => tween(.5, q => { rig.root.position.y = -q * q * 3; })).then(() => rig.dispose()));
-      thud();
+  await tween(.6, k => { hand.position.y = 3 * (1 - easeIO(k)); shadowBlob.position.copy(hand.position).addScaledVector(across, .9).setY(.04); shadowBlob.material.opacity = .5 * k; });
+  const flying = new Set(), jobs = [];
+  await tween(1.6, k => {
+    const kk = easeIO(k);
+    hand.position.lerpVectors(start, end, kk); hand.position.y = 0;
+    shadowBlob.position.copy(hand.position).addScaledVector(across, .9).setY(.04);
+    for (const i of T.gone) {
+      if (flying.has(i)) continue;
+      const pos = sqPos(i); if (pos.clone().sub(hand.position).dot(ax) > .2) continue;
+      flying.add(i); const rig = rigs[i]; rigs[i] = null; if (!rig) continue;
+      if (flying.size === 1) { thud(true); shake(.35); try { navigator.vibrate && navigator.vibrate(40); } catch (e) { /* none */ } }
+      const v = ax.clone().multiplyScalar(6 + Math.random() * 3).add(new V3(0, 3 + Math.random() * 2.5, 0)).addScaledVector(across, (Math.random() - .5) * 1.5);
+      const p0 = rig.root.position.clone(), spin = new V3(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(), w = 8 + Math.random() * 6;
+      for (let n = 0; n < 6; n++) emitSpark(p0.clone().setY(.3), ax.clone().multiplyScalar(2 + Math.random() * 2).add(new V3(0, 1 + Math.random(), 0)), 0xcfd6de, .5);
+      jobs.push(tween(1.3, q => {
+        const t = q * 1.3;
+        rig.root.position.copy(p0).addScaledVector(v, t); rig.root.position.y = p0.y + v.y * t - 6 * t * t;
+        rig.root.quaternion.setFromAxisAngle(spin, w * t);
+        if (Math.random() < .3) emitSpark(rig.root.position.clone(), new V3(0, .3, 0), 0xffffff, .3);
+      }).then(() => rig.dispose()));
     }
   });
   await Promise.all(jobs);
-  rigs.splice(0, 64, ...newRigs);
-  await tween(.35, k => { hand.position.y = easeIO(k) * 5; });
-  dropFx(hand);
+  await tween(.4, k => { hand.position.y = easeIO(k) * 4; shadowBlob.material.opacity = .5 * (1 - k); });
+  dropFx(hand); dropFx(shadowBlob);
   state = T.s2; syncLook();
   return true;
 }
-// landmine: the 3 × 3 block around it goes up (kings survive the blast)
+// landmine: flash, shockwave, fireball and smoke; the 3 x 3 block goes up (kings survive the blast)
 async function trapMine(c) {
   const f0 = E.fileOf(c), r0 = c >> 3, b = state.board.slice(), dead = [];
   for (let r = r0 - 1; r <= r0 + 1; r++) for (let f = f0 - 1; f <= f0 + 1; f++) {
@@ -4942,22 +5023,38 @@ async function trapMine(c) {
     const t2 = b.slice(); t2[i] = null; if (!playable(withBoard(state, t2))) continue;   // a piece whose loss would leave a king en prise is spared
     b[i] = null; dead.push(i);
   }
-  trapSay('BOOM!', '地雷！', '地雷！', { en: 'Landmine — ' + dead.length + ' pieces blown up', zh: '九格大爆炸 — 炸死 ' + dead.length + ' 隻棋', ja: '3×3 大爆発 — ' + dead.length + ' 駒が消えた' });
-  const at = sqPos(c);
-  const flash = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffb040, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-  flash.position.copy(at).setY(.4); fxGroup.add(flash);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(.2, 1.65, 4, 1).rotateX(-PI / 2).rotateY(PI / 4), new THREE.MeshBasicMaterial({ color: 0xff3010, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-  ring.position.copy(at).setY(.05); fxGroup.add(ring);
-  shake(.6); thud(true); setTimeout(() => thud(true), 120); impactFrame(110);
-  try { navigator.vibrate && navigator.vibrate([60, 40, 120]); } catch (e) { /* not supported */ }
-  for (let k = 0; k < 46; k++) emitSpark(at.clone().setY(.3), new V3((Math.random() - .5) * 7, 2 + Math.random() * 5, (Math.random() - .5) * 7), k % 3 ? 0xff7a20 : 0xffe080, .9);
-  const kills = dead.map(i => { const rig = rigs[i]; rigs[i] = null; const dv = sqPos(i).sub(at).setY(0); return rig ? die(rig, dv.lengthSq() > 1e-6 ? dv.normalize() : new V3(1, 0, 0)) : null; });
-  await Promise.all([tween(.6, k => { flash.scale.setScalar(.3 + k * 1.9); flash.material.opacity = .9 * (1 - k); ring.material.opacity = .75 * (1 - k); }), ...kills]);
-  dropFx(flash); dropFx(ring);
+  trapSay('mine', 'BOOM!', '地雷！', '地雷！', { en: 'Landmine — ' + dead.length + ' pieces blown up', zh: '九格大爆炸 — 炸死 ' + dead.length + ' 隻棋', ja: '3×3 大爆発 — ' + dead.length + ' 駒が消えた' });
+  const at = sqPos(c), add = (o) => { fxGroup.add(o); return o; };
+  const A = (color, op = 1) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const flash = add(new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), A(0xfff0c0, 1))); flash.position.copy(at).setY(.4);
+  const fire = add(new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), A(0xff6a10, .95))); fire.position.copy(at).setY(.5);
+  const column = add(new THREE.Mesh(new THREE.CylinderGeometry(.35, .9, 1, 20, 1, true), A(0xff8a30, .8))); column.position.copy(at); column.scale.y = .01;
+  const wave = add(new THREE.Mesh(new THREE.RingGeometry(.85, 1, 64).rotateX(-PI / 2), A(0xffffff, .9))); wave.position.copy(at).setY(.06);
+  const zone = add(new THREE.Mesh(new THREE.PlaneGeometry(3.3, 3.3).rotateX(-PI / 2), A(0xff2a10, .8))); zone.position.copy(at).setY(.05); zone.rotation.y = Math.atan2(fileVec().x, fileVec().z);
+  const scorch = add(new THREE.Mesh(new THREE.CircleGeometry(1.5, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false }))); scorch.position.copy(at).setY(.045);
+  const smoke = [];
+  for (let k = 0; k < 9; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x6a6460, transparent: true, opacity: 0, depthWrite: false })); sp.position.copy(at).add(new V3((Math.random() - .5) * 1.6, .4, (Math.random() - .5) * 1.6)); sp.userData.v = new V3((Math.random() - .5) * .8, 1.2 + Math.random(), (Math.random() - .5) * .8); fxGroup.add(sp); smoke.push(sp); }
+  shake(.85); thud(true); setTimeout(() => thud(true), 110); setTimeout(() => thud(true), 260); impactFrame(140);
+  try { navigator.vibrate && navigator.vibrate([80, 40, 160]); } catch (e) { /* not supported */ }
+  for (let k = 0; k < 90; k++) emitSpark(at.clone().setY(.3), new V3((Math.random() - .5) * 9, 2 + Math.random() * 7, (Math.random() - .5) * 9), k % 3 ? 0xff7a20 : 0xffe080, 1.1);
+  const kills = dead.map(i => { const rig = rigs[i]; rigs[i] = null; if (!rig) return null;
+    // blown up and away before they go
+    const dv = sqPos(i).sub(at).setY(0), dir = dv.lengthSq() > 1e-6 ? dv.normalize() : new V3(1, 0, 0), p0 = rig.root.position.clone(), sp = new V3(Math.random() - .5, 1, Math.random() - .5).normalize();
+    return tween(.9, q => { const t = q * .9; rig.root.position.copy(p0).addScaledVector(dir, t * 3).setY(t * 7 - 9 * t * t); rig.root.quaternion.setFromAxisAngle(sp, t * 12); rig.root.scale.setScalar(PIECE_SCALE * (1 - q * .7)); }).then(() => rig.dispose()); });
+  await Promise.all([tween(1.1, k => {
+    flash.scale.setScalar(.3 + k * 2.6); flash.material.opacity = Math.max(0, 1 - k * 2.2);
+    fire.scale.setScalar(.4 + easeIO(Math.min(1, k * 1.6)) * 1.5); fire.material.opacity = .95 * (1 - k);
+    column.scale.set(1 + k, Math.min(1, k * 2.5) * 5, 1 + k); column.position.y = column.scale.y / 2; column.material.opacity = .8 * (1 - k);
+    wave.scale.setScalar(.3 + easeIO(k) * 4.2); wave.material.opacity = .9 * (1 - k);
+    zone.material.opacity = .8 * (1 - k) * (k < .2 ? k * 5 : 1); scorch.material.opacity = Math.min(.7, k * 1.4);
+    for (const sp of smoke) { sp.position.addScaledVector(sp.userData.v, .016); sp.scale.setScalar(.8 + k * 2.2); sp.material.opacity = .55 * Math.sin(k * PI); }
+  }), ...kills]);
+  [flash, fire, column, wave, zone, ...smoke].forEach(dropFx);
+  tween(2.5, k => { scorch.material.opacity = .7 * (1 - k); }).then(() => dropFx(scorch));
   state = withBoard(state, b); syncLook();
 }
 function syncLook() { if (typeof drawMap === 'function') drawMap(); }
-window.__traps = { slip: m => slipMove(state, m), hand: () => trapHand(), hole: () => trapHole(), mine: c => trapMine(c), banana: sq => trapBanana(sq), get mine_() { return mineSq; }, setMine(v) { mineSq = v; }, on(v) { trapsOn = v; } };   // test hook
+window.__traps = { hand: () => trapHand(), hole: () => trapHole(), mine: c => trapMine(c), banana: m => trapBanana(m), get mine_() { return mineSq; }, setMine(v) { mineSq = v; }, on(v) { trapsOn = v; } };   // test hook
 
 /* capture cut-in: the attacker's portrait slashes across the screen */
 const CUT_NAME = { P: 'PAWN 2', B: 'BISHOP 2.0', Q: 'QUEEN', K: 'KING', N: 'KNIGHT', R: 'ROOK' };
@@ -5047,7 +5144,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=130', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=131', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
