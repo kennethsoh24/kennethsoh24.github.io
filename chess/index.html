@@ -426,14 +426,22 @@
   #winFx .ban b { font: 900 italic clamp(64px, 20vw, 120px)/1.05 'Barlow Condensed', 'Noto Sans JP', sans-serif; color: #fff; letter-spacing: .02em; text-shadow: 5px 5px 0 #ff2a1f; white-space: nowrap; }
   #winFx .ban span { margin-top: 6px; font: 600 14px/1.3 var(--mono); color: #d8dde3; letter-spacing: .12em; }
   #winFx.lose .ban { border-bottom-color: #6b7280; } #winFx.lose .ban i { box-shadow: 0 0 0 4px #6b7280; } #winFx.lose .ban b { color: #c8ced6; text-shadow: 5px 5px 0 #000; }
-  #toast { position: fixed; z-index: 9; left: 0; right: 0; top: 40%; pointer-events: none; display: grid; }
-  #toast .bar { grid-area: 1 / 1; background: var(--ink); height: 0; transition: height .18s cubic-bezier(.7,0,.2,1); }
-  #toast .txt { grid-area: 1 / 1; align-self: center; justify-self: center; color: var(--white); font-weight: 900; font-stretch: 62%; text-transform: uppercase;
+  #winBand { z-index: 15 !important; pointer-events: none; }
+  #winBand.show { pointer-events: auto; }
+  #winBand .acts { grid-area: 2 / 1; justify-self: center; display: flex; gap: 10px; margin-top: 14px; opacity: 0; transition: opacity .25s .35s; }
+  #winBand.show .acts { opacity: 1; }
+  #winBand .acts button { all: unset; cursor: pointer; padding: 12px 26px; font: 600 14px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: #eef2f6; background: rgba(7,8,10,.92); border: 1px solid rgba(238,242,246,.45); }
+  #winBand .acts button.primary { background: #eef2f6; color: #07080a; }
+  #winBand .acts button[hidden] { display: none; }
+  #winFx .rp { position: absolute; left: 50%; transform: translateX(-50%); top: calc(11vh + 12px); z-index: 2; font: 700 14px/1 var(--mono); letter-spacing: .35em; color: #fff; padding: 6px 10px; background: #ff2a1f; animation: trapWarn 1s steps(2) infinite; }
+  #toast, #winBand { position: fixed; z-index: 9; left: 0; right: 0; top: 40%; pointer-events: none; display: grid; }
+  #toast .bar, #winBand .bar { grid-area: 1 / 1; background: var(--ink); height: 0; transition: height .18s cubic-bezier(.7,0,.2,1); }
+  #toast .txt, #winBand .txt { grid-area: 1 / 1; align-self: center; justify-self: center; color: var(--white); font-weight: 900; font-stretch: 62%; text-transform: uppercase;
     font-size: clamp(48px, 9vw, 120px); line-height: 1; letter-spacing: .01em; clip-path: inset(50% 0 50% 0); transition: clip-path .22s cubic-bezier(.7,0,.2,1) .06s; white-space: nowrap; }
-  #toast .sub { grid-area: 1 / 1; align-self: end; justify-self: end; margin: 0 20px 8px 0; color: var(--white); opacity: 0; transition: opacity .2s .15s; }
-  #toast.show .bar { height: clamp(80px, 13vw, 150px); }
-  #toast.show .txt { clip-path: inset(0 0 0 0); }
-  #toast.show .sub { opacity: .7; }
+  #toast .sub, #winBand .sub { grid-area: 1 / 1; align-self: end; justify-self: end; margin: 0 20px 8px 0; color: var(--white); opacity: 0; transition: opacity .2s .15s; }
+  #toast.show .bar, #winBand.show .bar { height: clamp(80px, 13vw, 150px); }
+  #toast.show .txt, #winBand.show .txt { clip-path: inset(0 0 0 0); }
+  #toast.show .sub, #winBand.show .sub { opacity: .7; }
 
   /* capture cut-in */
   #cutin { position: fixed; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; visibility: hidden; }
@@ -854,10 +862,10 @@
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* banner: quiet centred line, not a block */
-  body.strand #toast .bar { background: linear-gradient(90deg, transparent, rgba(10,12,13,.55) 30%, rgba(10,12,13,.55) 70%, transparent); }
-  body.strand #toast.show .bar { height: 92px; }
-  body.strand #toast .txt { font-weight: 300; font-stretch: 125%; letter-spacing: .5em; font-size: clamp(22px, 3.4vw, 44px); color: #fff; }
-  body.strand #toast .sub { color: var(--s-amber); }
+  body.strand #toast .bar, body.strand #winBand .bar { background: linear-gradient(90deg, transparent, rgba(10,12,13,.55) 30%, rgba(10,12,13,.55) 70%, transparent); }
+  body.strand #toast.show .bar, body.strand #winBand.show .bar { height: 92px; }
+  body.strand #toast .txt, body.strand #winBand .txt { font-weight: 300; font-stretch: 125%; letter-spacing: .5em; font-size: clamp(22px, 3.4vw, 44px); color: #fff; }
+  body.strand #toast .sub, body.strand #winBand .sub { color: var(--s-amber); }
   /* cut-in: film strip with a warm-graded portrait */
   body.strand #cutin .panel { background: rgba(12,14,15,.82); border-color: var(--s-line); backdrop-filter: blur(6px); }
   body.strand #cutin .panel::after { display: none; }
@@ -982,10 +990,10 @@
   body.ops #fab:hover { background: var(--o3); }
   body.ops #fab.on { background: var(--o); color: var(--od); }
   /* banner: radio-style alert line */
-  body.ops #toast .bar { background: linear-gradient(90deg, transparent, rgba(14,12,9,.8) 25%, rgba(14,12,9,.8) 75%, transparent); border-top: 1px solid var(--o2); border-bottom: 1px solid var(--o2); }
-  body.ops #toast.show .bar { height: 88px; }
-  body.ops #toast .txt { font-family: var(--cond); font-weight: 600; font-stretch: 100%; letter-spacing: .3em; color: var(--o); font-size: clamp(28px, 4vw, 54px); }
-  body.ops #toast .sub { color: var(--ot); }
+  body.ops #toast .bar, body.ops #winBand .bar { background: linear-gradient(90deg, transparent, rgba(14,12,9,.8) 25%, rgba(14,12,9,.8) 75%, transparent); border-top: 1px solid var(--o2); border-bottom: 1px solid var(--o2); }
+  body.ops #toast.show .bar, body.ops #winBand.show .bar { height: 88px; }
+  body.ops #toast .txt, body.ops #winBand .txt { font-family: var(--cond); font-weight: 600; font-stretch: 100%; letter-spacing: .3em; color: var(--o); font-size: clamp(28px, 4vw, 54px); }
+  body.ops #toast .sub, body.ops #winBand .sub { color: var(--ot); }
   /* cut-in: amber monochrome target feed */
   body.ops #cutin .panel { background: linear-gradient(rgba(243,156,50,.08) 1px, transparent 1px) 0 0 / 100% 3px, rgba(14,12,9,.88); border-color: var(--o2); }
   body.ops #cutin .panel::before { background: linear-gradient(90deg, transparent 0 49.8%, var(--o2) 49.8% 50.2%, transparent 50.2%), linear-gradient(0deg, transparent 0 49.6%, var(--o2) 49.6% 50.4%, transparent 50.4%); }
@@ -1134,11 +1142,11 @@
   body.moon #fab .mono { display: none; }
 
   /* banners, cut-in, flash */
-  body.moon #toast .bar { background: linear-gradient(90deg, rgba(3,11,31,0), rgba(3,11,31,.92) 15%, rgba(3,11,31,.92) 85%, rgba(3,11,31,0));
+  body.moon #toast .bar, body.moon #winBand .bar { background: linear-gradient(90deg, rgba(3,11,31,0), rgba(3,11,31,.92) 15%, rgba(3,11,31,.92) 85%, rgba(3,11,31,0));
     border-top: 3px solid var(--cyan); border-bottom: 3px solid var(--cyan); transform: skewY(-4deg); }
-  body.moon #toast:not(.show) .bar { border-color: transparent; }
-  body.moon #toast .txt { font-family: var(--it); font-style: italic; font-stretch: 100%; text-shadow: 4px 4px 0 var(--blue); }
-  body.moon #toast .sub { color: var(--cyan); }
+  body.moon #toast:not(.show) .bar, body.moon #winBand:not(.show) .bar { border-color: transparent; }
+  body.moon #toast .txt, body.moon #winBand .txt { font-family: var(--it); font-style: italic; font-stretch: 100%; text-shadow: 4px 4px 0 var(--blue); }
+  body.moon #toast .sub, body.moon #winBand .sub { color: var(--cyan); }
   body.moon #cutin .panel { background: repeating-linear-gradient(90deg, rgba(79,224,255,.12) 0 3px, transparent 3px 22px), linear-gradient(90deg, var(--navy), var(--deep) 60%, var(--navy));
     border-top: 5px solid var(--cyan); border-bottom: 5px solid var(--cyan); transform: skewY(-7deg); box-shadow: 0 0 60px rgba(79,224,255,.4); }
   body.moon #cutin .panel::before { display: none; }
@@ -1204,10 +1212,10 @@
   body.monolith #fab:hover { background: rgba(30,34,39,.75); }
   body.monolith #fab.on { background: linear-gradient(180deg, #f4f7fb, #c3cad2); color: #07080a; box-shadow: 0 0 40px rgba(220,232,255,.45); }
   /* banners and cut-ins */
-  body.monolith #toast .bar { background: linear-gradient(90deg, rgba(7,8,10,.2), rgba(7,8,10,.92) 20%, rgba(7,8,10,.92) 80%, rgba(7,8,10,.2));
+  body.monolith #toast .bar, body.monolith #winBand .bar { background: linear-gradient(90deg, rgba(7,8,10,.2), rgba(7,8,10,.92) 20%, rgba(7,8,10,.92) 80%, rgba(7,8,10,.2));
     border-top: 1px solid transparent; border-bottom: 1px solid transparent; }
-  body.monolith #toast.show .bar { border-color: var(--edge); }   /* the collapsed banner must not leave a hairline across the screen */
-  body.monolith #toast .txt, body.monolith #toast .sub { color: #eef2f6; text-shadow: 0 0 30px rgba(220,232,255,.55); }
+  body.monolith #toast.show .bar, body.monolith #winBand.show .bar { border-color: var(--edge); }   /* the collapsed banner must not leave a hairline across the screen */
+  body.monolith #toast .txt, body.monolith #toast .sub, body.monolith #winBand .txt, body.monolith #winBand .sub { color: #eef2f6; text-shadow: 0 0 30px rgba(220,232,255,.55); }
   body.monolith #cutin .panel { background: radial-gradient(ellipse 60% 120% at 75% 40%, #2a3036 0%, #0b0d10 60%, #050607 100%); }
   body.monolith #cutin .stripe { background: linear-gradient(90deg, rgba(235,240,245,.0), rgba(235,240,245,.92) 18%, rgba(235,240,245,.92) 70%, rgba(235,240,245,0)); }
   body.monolith #cutin .word { color: #07080a; }
@@ -1397,7 +1405,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 142</div>
+  <div class="build mono">Build 143</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1587,6 +1595,7 @@
 </div>
 
 <div id="toast" aria-live="polite"><div class="bar"></div><div class="txt"></div><div class="sub mono"></div></div>
+<div id="winBand" aria-live="polite"><div class="bar"></div><div class="txt"></div><div class="sub mono"></div><div class="acts"><button class="primary" id="wbRetry">Retry</button><button id="wbMenu">Menu</button></div></div>
 <div id="cutin" aria-hidden="true"><div class="panel"><div class="stripe"></div><img alt=""><div class="word"></div><div class="label mono"></div><div class="label2 mono">CH.02 — Battle feed</div></div></div>
 <div id="flash"></div>
 <div id="tag" class="mono" hidden></div>
@@ -1643,7 +1652,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '142', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '143', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1676,7 +1685,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=142';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=143';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4305,7 +4314,7 @@ function refreshStatus() {
       const win = wK ? 'w' : 'b';
       setStatus(tl({ en: 'Trap KO — ', zh: '陷阱 KO — ', ja: '罠で KO — ' }) + t('{who} wins', { who: t(NAME[win]) }), 'over');
       toast(tl({ en: 'TRAP KO!', zh: '陷阱 KO！', ja: '罠で KO！' }), 4200, t('{who} wins', { who: t(NAME[win]) }));
-      victory(win);
+      victory(win, tl({ en: 'Trap KO', zh: '陷阱 KO', ja: '罠で KO' }));
       if (DC) dcEnd(win);
       demoNext();
       if (wasTour) tourResult(win === TOUR.color ? 'win' : 'loss');
@@ -4325,7 +4334,7 @@ function refreshStatus() {
     setStatus(t('Checkmate — {who} wins', { who: t(NAME[win]) }), 'over');
     toast(t('Checkmate'), 4200, t('{who} wins', { who: t(NAME[win]) }));
     gameOver = true;
-    victory(win);
+    victory(win, t('Checkmate'));
     if (DC) dcEnd(win);
     demoNext();
     const wasTour = TOUR && TOUR.live;
@@ -4351,8 +4360,8 @@ function refreshStatus() {
   updateTurnUI();
 }
 
-async function victory(win) {
-  setTimeout(() => showWin(win), 1300);
+async function victory(win, why) {
+  setTimeout(() => showWin(win, why), 1300);
   const army = allRigs().filter(r => r.team === win);
   army.forEach((r, i) => setTimeout(() => morph(r, 1, .9), i * 70));
   const ks = E.kingSquare(state.board, state.turn === win ? (win === 'w' ? 'b' : 'w') : state.turn);
@@ -4367,22 +4376,43 @@ async function victory(win) {
 
 /* ---------- the win: huge lettering, golden rays, confetti and a fanfare (a quieter LOSE when the AI wins) ---------- */
 const winFx = document.createElement('div'); winFx.id = 'winFx'; document.body.appendChild(winFx);
-function showWin(win) {
-  const vsAI = settings.mode === 'ai-w' || settings.mode === 'ai-b';
-  const lose = vsAI && win !== (settings.mode === 'ai-w' ? 'w' : 'b');
-  const big = lose ? tl({ en: 'LOSE', zh: '敗北', ja: '敗北' }) : tl({ en: 'WIN', zh: '勝利', ja: '勝利' });
-  const sub = lose ? tl({ en: 'The AI takes it — try again', zh: '今次 AI 贏，再嚟過', ja: 'AI の勝ち — もう一度' })
-    : vsAI ? tl({ en: 'You beat the AI', zh: '你贏咗 AI', ja: 'AI に勝った' }) : t('{who} wins', { who: t(NAME[win]) });
-  // a crowned king for a win, a fallen one for a loss
-  const icon = lose ? '<svg viewBox="0 0 64 64"><g transform="rotate(80 32 36)"><path d="M22 52h20l-3-16h-14z" fill="#9aa1aa"/><path d="M20 22l6 6 6-10 6 10 6-6-3 14H23z" fill="#9aa1aa"/></g><path d="M8 58h48" stroke="#ff2a1f" stroke-width="3"/></svg>'
-    : '<svg viewBox="0 0 64 64"><path d="M14 24l9 9 9-16 9 16 9-9-4 22H18z" fill="#fff"/><rect x="17" y="48" width="30" height="6" fill="#fff"/><circle cx="14" cy="22" r="3" fill="#ff2a1f"/><circle cx="32" cy="14" r="3" fill="#ff2a1f"/><circle cx="50" cy="22" r="3" fill="#ff2a1f"/></svg>';
-  winFx.className = 'show' + (lose ? ' lose' : '');
-  winFx.innerHTML = `<div class="ban"><i>${icon}</i><b>${big}</b><span>${sub}</span></div>`;
-  sfx(lose ? 'lose' : 'alert');
-  if (!lose) { shake(.25); try { navigator.vibrate && navigator.vibrate([30, 40, 80]); } catch (e) { /* none */ } }
-  const off = () => { winFx.classList.add('out'); setTimeout(() => { winFx.className = ''; winFx.innerHTML = ''; }, 450); };
-  winFx.onclick = off; setTimeout(() => { if (winFx.classList.contains('show')) off(); }, 4200);
+// the end of a game: an instant replay of the winner's last kill (slow motion, camera in close, letterbox,
+// REPLAY tag), then the result in the same black band as the TRAP KO banner, with Retry / Menu
+async function showWin(win, why) {
+  if (settings.mode === 'demo' || DC) return;   // COM vs COM rolls on to the next match by itself
+  const end = state, hist = history.slice();
+  let h = null;
+  for (let i = hist.length - 1; i >= 0 && !h; i--) { const x = hist[i]; if (x.move && E.colorOf(x.move.piece) === win && (x.move.captured || x.move.enPassant)) h = x; }
+  for (let i = hist.length - 1; i >= 0 && !h; i--) { const x = hist[i]; if (x.move && E.colorOf(x.move.piece) === win) h = x; }
+  if (h) {
+    await realWait(900);
+    if (state !== end) return;   // a new game was started meanwhile
+    busy = true;
+    winFx.className = 'slow'; winFx.innerHTML = '<div class="rp">REPLAY</div>'; sfx('heart');
+    state = h.state; syncAll();
+    await realWait(350);
+    const sp0 = SPEED; FINALE = true; SPEED = .38;
+    try { await animateMove(h.move); } catch (e) { console.warn('replay', e); }
+    SPEED = sp0; FINALE = false;
+    await realWait(800);
+    state = end; syncAll();
+    allRigs().filter(r => r.team === win).forEach((r, i) => setTimeout(() => morph(r, 1, .9), i * 60));   // the winners stand in mech form
+    winFx.className = ''; winFx.innerHTML = '';
+    busy = false;
+  }
+  const band = $('winBand');
+  band.querySelector('.txt').textContent = t('{who} wins', { who: t(NAME[win]) });
+  band.querySelector('.sub').textContent = why || '';
+  $('wbRetry').textContent = t('Retry'); $('wbMenu').textContent = t('← Menu').replace(/^←\s*/, '');
+  $('wbRetry').hidden = !!(TOUR && TOUR.live);
+  band.classList.remove('show'); void band.offsetWidth; band.classList.add('show');
+  sfx('alert');
+  try { navigator.vibrate && navigator.vibrate([30, 40, 80]); } catch (e) { /* none */ }
 }
+function hideWinBand() { $('winBand').classList.remove('show'); }
+$('wbRetry').onclick = () => { hideWinBand(); $('bNew').click(); };
+$('wbMenu').onclick = () => { hideWinBand(); $('bMenu').click(); };
+$('winBand').addEventListener('click', e => { if (!e.target.closest('button')) hideWinBand(); });   // tap the band to look at the board
 
 /* ---------- selection ---------- */
 let tagSq = -1, tagSpot = 0;
@@ -4915,11 +4945,7 @@ async function play(m) {
   const banana = trapsLive() && !m.castle && Math.random() < TL().ban;   // banana peel on the target square
   const san = E.toSAN(state, m);
   const before = state;
-  // the winning move: slow motion, the camera in close, letterbox bars and a heartbeat
-  const finale = E.status(E.makeMove(state, m)) === 'checkmate';
-  const sp0 = SPEED;
-  if (finale) { FINALE = true; SPEED = Math.min(SPEED, .42); winFx.className = 'slow'; sfx('heart'); }
-  try { await animateMove(m); } finally { if (finale) { SPEED = sp0; FINALE = false; winFx.classList.remove('slow'); } }
+  await animateMove(m);
   state = E.makeMove(before, m);
   history.push({ state: before, san, move: m });
   if (trapsLive()) { try { if (!(banana && await trapBanana(m))) await trapAfter(m); } catch (e) { console.warn('trap', e); } }
@@ -5368,7 +5394,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=142', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=143', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -5426,6 +5452,7 @@ function whenIdle(fn) { if (!busy) fn(); else setTimeout(() => whenIdle(fn), 120
 /* ---------- controls ---------- */
 function newGame() {
   if (busy) return;
+  hideWinBand();
   state = E.initialState(); history = []; gameOver = false; autoUsed = autoMode(); mineSq = -1; trapCool = 2;
   deselect(); syncAll(); renderMoves(); refreshStatus();
   setCameraForSide(settings.mode === 'ai-b' ? 'b' : 'w');
@@ -5433,6 +5460,7 @@ function newGame() {
 }
 function undo() {
   if (busy || !history.length) return;
+  hideWinBand();
   if (TOUR && TOUR.live) { toast(tl({ en: 'No undo', zh: '唔可以悔棋', ja: '待ったなし' }), 1400, tl({ en: 'Tournament rules', zh: '錦標賽規則', ja: '大会ルール' })); return; }
   if (DC) dcUndo();
   let n = 1;
@@ -5507,7 +5535,7 @@ $('bResign').onclick = () => {
   gameOver = true;
   setStatus(t('{who} resigns', { who: t(NAME[loser]) }) + ' — ' + t('{who} wins', { who: t(NAME[win]) }), 'over');
   toast(t('Resign'), 2600, t('{who} wins', { who: t(NAME[win]) }));
-  victory(win); updateTurnUI();
+  victory(win, t('Resign')); updateTurnUI();
   if (TOUR && TOUR.live) tourResult('loss');
 };
 $('bUndo').onclick = undo;
@@ -6145,7 +6173,7 @@ $('bMenu').onclick = () => {
   // mid-move (AI thinking, a battle playing): remember the request and go as soon as the move lands,
   // instead of silently ignoring the tap
   if (busy && settings.mode !== 'demo') { menuQueued = true; $('bMenu').classList.add('queued'); return; }
-  menuQueued = false; $('bMenu').classList.remove('queued');
+  menuQueued = false; $('bMenu').classList.remove('queued'); hideWinBand();
   if (TOUR && TOUR.live) { TOUR.live = false; tourSave(); }
   if (tut || !tutCard.hidden) { const t = tut; tut = null; tutCard.hidden = true; if (t) { settings.tmode = t.saved.tmode; settings.battle = t.saved.battle; } }
   if (settings.mode === 'demo') { settings.mode = 'idle'; clearTimeout(demoTimer); controls.autoRotate = false; document.body.classList.remove('demo'); }
