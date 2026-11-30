@@ -225,6 +225,26 @@
   .tourcard .cup { display: block; margin: 4px auto 8px; filter: drop-shadow(0 0 24px rgba(242,193,78,.55)); animation: cupIn 1.2s cubic-bezier(.2,1,.2,1) both; }
   @keyframes cupIn { from { transform: translateY(30px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
   .tourcard .note { font: 500 10px/1.5 var(--mono); opacity: .6; margin: 0 0 12px; }
+  /* collection cards */
+  #cardModal { z-index: 31; }
+  .ccard { --rc: #9aa3ad; position: relative; width: 100%; aspect-ratio: 5 / 7; border-radius: 10px; overflow: hidden; background: #0b0d10;
+    box-shadow: 0 0 0 2px var(--rc), 0 0 22px color-mix(in srgb, var(--rc) 45%, transparent); }
+  .ccard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ccard .cn { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 8px 7px; background: linear-gradient(transparent, rgba(0,0,0,.9) 45%); color: #eef2f6; }
+  .ccard .cn b { display: block; font: 900 15px/1.05 var(--sans); font-stretch: 70%; text-transform: uppercase; letter-spacing: .01em; }
+  .ccard .cn small { font: 500 8.5px var(--mono); letter-spacing: .14em; color: var(--rc); text-transform: uppercase; }
+  .ccard .no { position: absolute; top: 6px; left: 7px; font: 600 9px var(--mono); color: #fff; text-shadow: 0 1px 3px #000; }
+  .ccard.lock img { filter: brightness(0) ; opacity: .55; } .ccard.lock .cn b { color: #4b525a; }
+  .ccard.lock::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font: 900 40px var(--sans); color: #2c3137; }
+  .ccard[data-r="R"] { --rc: #5fb6ff; } .ccard[data-r="E"] { --rc: #b98cff; } .ccard[data-r="L"] { --rc: #f2c14e; } .ccard[data-r="M"] { --rc: #ff6b9a; }
+  .cardgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 12px; }
+  .cardgrid .ccard .cn { padding: 12px 5px 5px; } .cardgrid .ccard .cn b { font-size: 10px; } .cardgrid .ccard .cn small { font-size: 6.5px; }
+  .cardwrap { width: min(400px, 94vw); max-height: 90vh; overflow-y: auto; overscroll-behavior: contain; padding: 16px !important; }
+  .cardwrap h2 { margin: 0; font-weight: 900; font-stretch: 70%; font-size: 28px; text-transform: uppercase; }
+  .reveal { width: min(300px, 76vw); margin: 6px auto 14px; perspective: 900px; }
+  .reveal .ccard { animation: cardFlip 1.1s cubic-bezier(.2,1,.2,1) both; }
+  @keyframes cardFlip { 0% { transform: rotateY(180deg) scale(.6); filter: brightness(3); } 60% { filter: brightness(1.4); } 100% { transform: none; filter: none; } }
+  .reveal .newtag { position: absolute; top: 8px; right: 8px; z-index: 2; padding: 3px 8px; background: var(--rc); color: #07080a; font: 700 10px var(--mono); letter-spacing: .14em; }
   .cfgcard { position: relative; width: min(420px, 94vw); max-height: 86vh; overflow-y: auto; overscroll-behavior: contain; }
   /* the card is taller than a phone: Done stays pinned in view, and a close cross sits in the corner */
   .cfgcard .cfgdone { position: sticky; bottom: -1px; width: 100%; margin-top: 12px; z-index: 2; background: #e9edf2; color: #07080a; box-shadow: 0 -14px 18px rgba(10,12,15,.85); }
@@ -1092,7 +1112,7 @@
     body.monolith .mi { padding: 6px 4px 5px; } body.monolith .mi .t { font-size: 25px; } body.monolith #title .foot { gap: 7px; } body.monolith .opts .btn { padding: 5px 7px; } body.monolith #title .opts { gap: 8px; }
   }
   /* short phone screens: tighter menu so it fits without scrolling */
-  @media (max-width: 760px) and (max-height: 720px) {
+  @media (max-width: 760px) and (max-height: 800px) {
     .wordmark { font-size: 58px; }
     body.monolith .mi { padding: 3px 4px 2px; } body.monolith .mi .t { font-size: 21px; }
     #title .left { gap: 8px; padding-top: 8px; }
@@ -1214,7 +1234,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 105</div>
+  <div class="build mono">Build 106</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1239,7 +1259,8 @@
       <button class="mi" data-mode="pvp"><span class="n">03</span><span class="t">Versus</span><span class="a">→</span></button>
       <button class="mi" data-mode="demo"><span class="n">04</span><span class="t">COM vs COM</span><span class="a">→</span></button>
       <button class="mi" id="tGallery"><span class="n">05</span><span class="t">Gallery</span><span class="a">→</span></button>
-      <button class="mi" id="tConfig"><span class="n">06</span><span class="t">Config</span><span class="a">→</span></button>
+      <button class="mi" id="tCards"><span class="n">06</span><span class="t">Cards</span><span class="a" id="tCardsN">0/20</span></button>
+      <button class="mi" id="tConfig"><span class="n">07</span><span class="t">Config</span><span class="a">→</span></button>
     </nav>
     <div class="foot">
       <div id="finPrev" aria-hidden="true"><img alt=""><img alt=""><span></span></div>
@@ -1453,7 +1474,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '105';
+  var BUILD = window.CF_BUILD = '106';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1466,7 +1487,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=105';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=106';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -1517,8 +1538,8 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 const V3 = THREE.Vector3, PI = Math.PI;
 const $ = id => document.getElementById(id);
 const isMobile = matchMedia('(max-width: 760px)').matches;
-const I18N = { zh: {"Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Single play": "單人對戰", "View": "視角", "Map": "地圖", "Advisor": "顧問", "Tournament": "錦標賽", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "03 — Log": "03 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
-  ja: {"Loading models": "モデル読み込み中", "Every piece transforms": "すべての駒が変形する", "Every piece transforms.": "すべての駒が変形する。", "Pawn 2": "ポーン 2", "Bishop 2.0": "ビショップ 2.0", "King": "キング", "Queen": "クイーン", "Knight": "ナイト", "Rook": "ルーク", "Bishop": "ビショップ", "Pawn": "ポーン", "On air — Channel 01": "オンエア — チャンネル 01", "Gear up": "全軍変形", "On air": "オンエア", "Channel 01": "チャンネル 01", "Tutorial": "チュートリアル", "Play White": "白で対戦", "Play Black": "黒で対戦", "Single play": "ひとりで対戦", "View": "視点", "Map": "マップ", "Advisor": "アドバイス", "Tournament": "トーナメント", "Moves first": "先手", "vs AI": "対 AI", "Versus": "二人対戦", "COM vs COM": "COM 対 COM", "Gallery": "ギャラリー", "Config": "設定", "AI —": "AI —", "Easy": "やさしい", "Normal": "ふつう", "Hard": "むずかしい", "Finish —": "仕上げ —", "Mono": "モノ", "Glow": "グロウ", "Chrome": "クローム", "Metal": "メタル", "Music —": "音楽 —", "On": "オン", "Off": "オフ", "Theme —": "テーマ —", "Moonlit": "月夜", "Language —": "言語 —", "Cast — 4": "キャスト — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "ポーン 2 / ビショップ 2.0 / キング / クイーン", "3D via Higgsfield": "3D 制作：Higgsfield", "♪ Tap anywhere for sound": "♪ タップでサウンド", "← Menu": "← メニュー", "Live": "ライブ", "01 — Players": "01 — プレイヤー", "vs AI": "対 AI", "Black": "黒", "White": "白", "YOU": "あなた", "Your move": "あなたの番", "Undo": "待った", "Flip": "反転", "Cast": "キャスト", "Retry": "やり直し", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "変形", "Every move": "毎手", "On capture": "駒取り時", "Always mech": "常にメカ", "Never": "しない", "Battle": "バトル", "Full": "フル", "Quick": "クイック", "Graphics": "グラフィック", "Cinema": "シネマ", "Anime 2.5D": "アニメ 2.5D", "Anime 2.5D · Fine line": "アニメ 2.5D · 細線", "Monolith": "モノリス", "Monolith · Glow": "モノリス · グロウ", "Monolith · Chrome": "モノリス · クローム", "Monolith · Metal": "モノリス · メタル", "High": "高", "Classic": "クラシック", "Camera": "カメラ", "Cinematic": "シネマティック", "Fixed": "固定", "Music": "音楽", "Theme": "テーマ", "Speed": "速度", "Sound": "効果音", "Language": "言語", "Graphics quality": "画質", "Preset": "プリセット", "Ultra": "最高", "Medium": "中", "Low": "低", "Custom": "カスタム", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "フレームレート", "Max": "最大", "UI blur": "UIぼかし", "FPS meter": "FPS表示", "GPU bench": "GPU ベンチマーク", "Performance record": "パフォーマンス記録", "Shadows": "影", "AO": "AO", "Bloom": "ブルーム", "Fog": "霧", "Particles": "パーティクル", "Reflect": "反射", "Outlines": "輪郭線", "03 — Log": "03 — 棋譜", "Hint": "ヒント", "Gear": "全軍", "Up": "変形", "All units": "全ユニット", "Origin": "原画", "sketch → 3D": "原画 → 3D", "Hand-drawn sketch": "手描きスケッチ", "Higgsfield render": "Higgsfield レンダー", "3D model": "3D モデル", "Rigged mech in game": "ゲーム内のリグ付きメカ", "Close": "閉じる", "Skin": "スキン", "Chess": "駒", "Mech": "メカ", "Transform": "変形", "Attack": "攻撃", "Team": "チーム", "Spin": "回転", "Back": "戻る", "Pawn reached the last rank": "ポーンが最終段に到達", "Promotion": "プロモーション", "CH.02 — Battle feed": "CH.02 — バトル映像", "Skip ›": "スキップ ›", "Press start": "スタート", "Click, tap or press any key — sound on": "クリック・タップ・任意のキーで開始（音声あり）", "Done": "完了", "Checkmate": "チェックメイト", "Check": "チェック", "DRAW": "引き分け", "Game Start": "ゲームスタート", "Next Match": "次の対局", "Demo": "デモ", "Gear Up": "全軍変形", "Stalemate": "ステイルメイト", "50-move rule": "50手ルール", "Insufficient material": "駒不足", "Demo move limit": "デモ手数上限", "Draw — move limit": "引き分け — 手数上限", "Demo — auto play": "デモ — 自動対局", "Player 1": "プレイヤー 1", "Player 2": "プレイヤー 2", "EASY": "やさしい", "NORMAL": "ふつう", "HARD": "むずかしい", "Skip ✕": "スキップ ✕", "Close ✕": "閉じる ✕", "Lessons": "レッスン", "Next": "次へ", "Lesson complete ✓": "レッスン完了 ✓", "Play vs AI": "AI と対戦", "Next lesson": "次のレッスン", "New here? — 新手？": "はじめて？", "Start tutorial": "チュートリアル開始", "Skip": "スキップ", "Tutorial — 教學": "チュートリアル", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "1分チュートリアル：遊び方と、クイーンズ・ギャンビットなどの定跡。", "Moves": "手数", "Sector": "マス", "{who} to move": "{who}の番", "{who} is in check": "{who}がチェック", "{who} is plotting…": "{who}が思考中…", "{who} is thinking…": "{who}が思考中…", "Checkmate — {who} wins": "チェックメイト — {who}の勝ち", "{who} wins": "{who}の勝ち", "Draw — {why}": "引き分け — {why}", "{who} king": "{who}のキング", "Move {n}": "{n} 手目", "Cast {n} / 06 — {team}": "キャスト {n} / 06 — {team}", "{side} plays {san}.": "{side}：{san}。", "Nice. Next up: {name}.": "お見事！次は：{name}。", "Hint · {san}": "ヒント · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"} };
+const I18N = { zh: {"Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Single play": "單人對戰", "View": "視角", "Map": "地圖", "Advisor": "顧問", "Tournament": "錦標賽", "Cards": "收藏卡", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "03 — Log": "03 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
+  ja: {"Loading models": "モデル読み込み中", "Every piece transforms": "すべての駒が変形する", "Every piece transforms.": "すべての駒が変形する。", "Pawn 2": "ポーン 2", "Bishop 2.0": "ビショップ 2.0", "King": "キング", "Queen": "クイーン", "Knight": "ナイト", "Rook": "ルーク", "Bishop": "ビショップ", "Pawn": "ポーン", "On air — Channel 01": "オンエア — チャンネル 01", "Gear up": "全軍変形", "On air": "オンエア", "Channel 01": "チャンネル 01", "Tutorial": "チュートリアル", "Play White": "白で対戦", "Play Black": "黒で対戦", "Single play": "ひとりで対戦", "View": "視点", "Map": "マップ", "Advisor": "アドバイス", "Tournament": "トーナメント", "Cards": "カード", "Moves first": "先手", "vs AI": "対 AI", "Versus": "二人対戦", "COM vs COM": "COM 対 COM", "Gallery": "ギャラリー", "Config": "設定", "AI —": "AI —", "Easy": "やさしい", "Normal": "ふつう", "Hard": "むずかしい", "Finish —": "仕上げ —", "Mono": "モノ", "Glow": "グロウ", "Chrome": "クローム", "Metal": "メタル", "Music —": "音楽 —", "On": "オン", "Off": "オフ", "Theme —": "テーマ —", "Moonlit": "月夜", "Language —": "言語 —", "Cast — 4": "キャスト — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "ポーン 2 / ビショップ 2.0 / キング / クイーン", "3D via Higgsfield": "3D 制作：Higgsfield", "♪ Tap anywhere for sound": "♪ タップでサウンド", "← Menu": "← メニュー", "Live": "ライブ", "01 — Players": "01 — プレイヤー", "vs AI": "対 AI", "Black": "黒", "White": "白", "YOU": "あなた", "Your move": "あなたの番", "Undo": "待った", "Flip": "反転", "Cast": "キャスト", "Retry": "やり直し", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "変形", "Every move": "毎手", "On capture": "駒取り時", "Always mech": "常にメカ", "Never": "しない", "Battle": "バトル", "Full": "フル", "Quick": "クイック", "Graphics": "グラフィック", "Cinema": "シネマ", "Anime 2.5D": "アニメ 2.5D", "Anime 2.5D · Fine line": "アニメ 2.5D · 細線", "Monolith": "モノリス", "Monolith · Glow": "モノリス · グロウ", "Monolith · Chrome": "モノリス · クローム", "Monolith · Metal": "モノリス · メタル", "High": "高", "Classic": "クラシック", "Camera": "カメラ", "Cinematic": "シネマティック", "Fixed": "固定", "Music": "音楽", "Theme": "テーマ", "Speed": "速度", "Sound": "効果音", "Language": "言語", "Graphics quality": "画質", "Preset": "プリセット", "Ultra": "最高", "Medium": "中", "Low": "低", "Custom": "カスタム", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "フレームレート", "Max": "最大", "UI blur": "UIぼかし", "FPS meter": "FPS表示", "GPU bench": "GPU ベンチマーク", "Performance record": "パフォーマンス記録", "Shadows": "影", "AO": "AO", "Bloom": "ブルーム", "Fog": "霧", "Particles": "パーティクル", "Reflect": "反射", "Outlines": "輪郭線", "03 — Log": "03 — 棋譜", "Hint": "ヒント", "Gear": "全軍", "Up": "変形", "All units": "全ユニット", "Origin": "原画", "sketch → 3D": "原画 → 3D", "Hand-drawn sketch": "手描きスケッチ", "Higgsfield render": "Higgsfield レンダー", "3D model": "3D モデル", "Rigged mech in game": "ゲーム内のリグ付きメカ", "Close": "閉じる", "Skin": "スキン", "Chess": "駒", "Mech": "メカ", "Transform": "変形", "Attack": "攻撃", "Team": "チーム", "Spin": "回転", "Back": "戻る", "Pawn reached the last rank": "ポーンが最終段に到達", "Promotion": "プロモーション", "CH.02 — Battle feed": "CH.02 — バトル映像", "Skip ›": "スキップ ›", "Press start": "スタート", "Click, tap or press any key — sound on": "クリック・タップ・任意のキーで開始（音声あり）", "Done": "完了", "Checkmate": "チェックメイト", "Check": "チェック", "DRAW": "引き分け", "Game Start": "ゲームスタート", "Next Match": "次の対局", "Demo": "デモ", "Gear Up": "全軍変形", "Stalemate": "ステイルメイト", "50-move rule": "50手ルール", "Insufficient material": "駒不足", "Demo move limit": "デモ手数上限", "Draw — move limit": "引き分け — 手数上限", "Demo — auto play": "デモ — 自動対局", "Player 1": "プレイヤー 1", "Player 2": "プレイヤー 2", "EASY": "やさしい", "NORMAL": "ふつう", "HARD": "むずかしい", "Skip ✕": "スキップ ✕", "Close ✕": "閉じる ✕", "Lessons": "レッスン", "Next": "次へ", "Lesson complete ✓": "レッスン完了 ✓", "Play vs AI": "AI と対戦", "Next lesson": "次のレッスン", "New here? — 新手？": "はじめて？", "Start tutorial": "チュートリアル開始", "Skip": "スキップ", "Tutorial — 教學": "チュートリアル", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "1分チュートリアル：遊び方と、クイーンズ・ギャンビットなどの定跡。", "Moves": "手数", "Sector": "マス", "{who} to move": "{who}の番", "{who} is in check": "{who}がチェック", "{who} is plotting…": "{who}が思考中…", "{who} is thinking…": "{who}が思考中…", "Checkmate — {who} wins": "チェックメイト — {who}の勝ち", "{who} wins": "{who}の勝ち", "Draw — {why}": "引き分け — {why}", "{who} king": "{who}のキング", "Move {n}": "{n} 手目", "Cast {n} / 06 — {team}": "キャスト {n} / 06 — {team}", "{side} plays {san}.": "{side}：{san}。", "Nice. Next up: {name}.": "お見事！次は：{name}。", "Hint · {san}": "ヒント · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"} };
 // one language at a time: English, Traditional Chinese or Japanese
 let LANG = 'en';
 let LANG_SAVED = null; try { LANG_SAVED = localStorage.getItem('cf-lang2'); } catch (e) { /* storage blocked */ }
@@ -4068,7 +4089,10 @@ function refreshStatus() {
     victory(win);
     if (DC) dcEnd(win);
     demoNext();
-    if (TOUR && TOUR.live) tourResult(win === TOUR.color ? 'win' : 'loss');
+    const wasTour = TOUR && TOUR.live;
+    if (wasTour) tourResult(win === TOUR.color ? 'win' : 'loss');
+    if ((settings.mode === 'ai-w' || settings.mode === 'ai-b') && win === (settings.mode === 'ai-w' ? 'w' : 'b'))
+      setTimeout(() => awardCard(wasTour && TOUR.champion ? 'mx' : null), wasTour ? 3000 : 3600);
   } else if (st === 'stalemate' || st === 'fifty' || st === 'insufficient') {
     const why = { stalemate: 'Stalemate', fifty: '50-move rule', insufficient: 'Insufficient material' }[st];
     gameOver = true;
@@ -4293,6 +4317,67 @@ async function advise(m) {
   });
 }
 
+/* ---------- collection cards: one card for every win against the AI, 20 in all ---------- */
+const CARD_PIECES = [['P', 'Pawn 2', '兵 2', 'ポーン 2'], ['N', 'Knight', '馬', 'ナイト'], ['B', 'Bishop 2.0', '象 2.0', 'ビショップ 2.0'], ['R', 'Rook', '車', 'ルーク'], ['Q', 'Queen', '后', 'クイーン'], ['K', 'King', '王', 'キング']];
+const CARDS = [
+  ...CARD_PIECES.map(([t, en, zh, ja]) => ({ id: 'u' + t, r: 'C', img: `assets/cut_${t}.webp`, en, zh, ja })),
+  ...CARD_PIECES.map(([t, en, zh, ja]) => ({ id: 'n' + t, r: 'R', img: `assets/cutc_${t}.webp`, en: 'Neon ' + en, zh: '霓虹 ' + zh, ja: 'ネオン ' + ja })),
+  { id: 'f1', r: 'E', img: 'assets/finish_monolith.webp', en: 'Finish · Mono', zh: '外觀 · 黑白', ja: '仕上げ · モノ' },
+  { id: 'f2', r: 'E', img: 'assets/finish_monolithglow.webp', en: 'Finish · Glow', zh: '外觀 · 發光', ja: '仕上げ · グロウ' },
+  { id: 'f3', r: 'E', img: 'assets/finish_monolithchrome.webp', en: 'Finish · Chrome', zh: '外觀 · 鏡面', ja: '仕上げ · クローム' },
+  { id: 'f4', r: 'E', img: 'assets/finish_monolithmetal.webp', en: 'Finish · Metal', zh: '外觀 · 金屬', ja: '仕上げ · メタル' },
+  { id: 'sP', r: 'L', img: 'assets/sketch_P.webp', en: 'Origin · Pawn 2', zh: '原稿 · 兵 2', ja: '原画 · ポーン 2' },
+  { id: 'sB', r: 'L', img: 'assets/sketch_B.webp', en: 'Origin · Bishop 2.0', zh: '原稿 · 象 2.0', ja: '原画 · ビショップ 2.0' },
+  { id: 'sK', r: 'L', img: 'assets/sketch_KQ.webp', en: 'Origin · King & Queen', zh: '原稿 · 王與后', ja: '原画 · キング＆クイーン' },
+  { id: 'mx', r: 'M', img: 'assets/keyart_monolith.jpg', en: 'The Monolith', zh: '巨石', ja: 'モノリス' },
+];
+const RARITY = { C: ['Common', '普通', 'コモン'], R: ['Rare', '稀有', 'レア'], E: ['Epic', '史詩', 'エピック'], L: ['Legendary', '傳說', 'レジェンド'], M: ['Mythic', '神話', 'ミシック'] };
+let myCards = []; try { myCards = JSON.parse(localStorage.getItem('cf-cards') || '[]'); } catch (e) { myCards = []; }
+const saveCards = () => { try { localStorage.setItem('cf-cards', JSON.stringify(myCards)); } catch (e) { /* storage blocked */ } $('tCardsN').textContent = myCards.length + '/20'; };
+saveCards();
+function cardHTML(c, owned, extra = '') {
+  const i = CARDS.indexOf(c) + 1, rn = RARITY[c.r];
+  return `<div class="ccard ${owned ? '' : 'lock'}" data-r="${c.r}" data-id="${c.id}">${extra}<img src="${c.img}" alt="" loading="lazy"><span class="no">${String(i).padStart(2, '0')}</span>
+    <div class="cn"><small>${tl({ en: rn[0], zh: rn[1], ja: rn[2] })}</small><b>${owned ? tl(c) : '???'}</b></div></div>`;
+}
+const cardModal = document.createElement('div'); cardModal.className = 'modal'; cardModal.id = 'cardModal'; cardModal.hidden = true; document.body.appendChild(cardModal);
+// a win draws a card you do not own yet (rarer ones are less likely; a harder AI improves the odds)
+function awardCard(forceId) {
+  const left = CARDS.filter(c => !myCards.includes(c.id));
+  if (!left.length) return null;
+  let c = forceId && left.find(x => x.id === forceId);
+  if (!c) {
+    const hard = settings.level >= 3 || (TOUR && TOUR.round >= 3);
+    const W = { C: 50, R: hard ? 32 : 26, E: hard ? 18 : 12, L: hard ? 9 : 5, M: forceId ? 0 : 1 };
+    const pool = left.filter(x => W[x.r] > 0), tot = pool.reduce((a, x) => a + W[x.r], 0);
+    let r = Math.random() * tot; c = pool.find(x => (r -= W[x.r]) < 0) || pool[0];
+  }
+  myCards.push(c.id); saveCards();
+  cardModal.innerHTML = `<div class="card cardwrap"><div class="tsub mono" style="text-align:center;letter-spacing:.2em">${tl({ en: 'Victory reward', zh: '勝利獎勵', ja: '勝利報酬' })}</div>
+    <div class="reveal">${cardHTML(c, true, `<span class="newtag">NEW</span>`)}</div>
+    <p class="mono" style="text-align:center;margin:0 0 12px;letter-spacing:.12em">${tl({ en: 'Collection', zh: '收藏', ja: 'コレクション' })} ${myCards.length} / 20${myCards.length === 20 ? ' — ' + tl({ en: 'complete!', zh: '集齊！', ja: 'コンプリート！' }) : ''}</p>
+    <div class="tb" style="display:flex;gap:8px"><button class="btn" id="cardAll" style="flex:1;padding:10px">${tl({ en: 'View all', zh: '睇全部', ja: '一覧' })}</button><button class="btn" id="cardOk" style="flex:1;padding:10px;background:#e9edf2;color:#07080a">OK</button></div></div>`;
+  cardModal.hidden = false;
+  try { clank(); } catch (e) { /* audio */ }
+  $('cardOk').onclick = () => { cardModal.hidden = true; };
+  $('cardAll').onclick = showCollection;
+  return c;
+}
+function showCollection() {
+  cardModal.innerHTML = `<div class="card cardwrap"><h2>${tl({ en: 'Cards', zh: '收藏卡', ja: 'カード' })}</h2><div class="tsub mono">${myCards.length} / 20 · ${tl({ en: 'win a game against the AI to earn a card', zh: '贏 AI 一局就得一張', ja: 'AI に勝つと1枚もらえる' })}</div>
+    <div class="cardgrid">${CARDS.map(c => cardHTML(c, myCards.includes(c.id))).join('')}</div>
+    <button class="btn" id="cardClose" style="width:100%;padding:10px">${t('Close')}</button></div>`;
+  cardModal.hidden = false;
+  $('cardClose').onclick = () => { cardModal.hidden = true; };
+  cardModal.querySelectorAll('.cardgrid .ccard:not(.lock)').forEach(el => el.onclick = () => {
+    const c = CARDS.find(x => x.id === el.dataset.id);
+    cardModal.innerHTML = `<div class="card cardwrap"><div class="reveal">${cardHTML(c, true)}</div><button class="btn" id="cardBack" style="width:100%;padding:10px">${t('Back')}</button></div>`;
+    $('cardBack').onclick = showCollection;
+  });
+}
+$('tCards').onclick = showCollection;
+window.__awardCard = awardCard;   // test hook
+
 /* ---------- playing a move (with transformation) ---------- */
 async function play(m) {
   busy = true;
@@ -4397,7 +4482,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=105', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=106', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
