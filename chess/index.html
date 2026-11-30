@@ -1230,10 +1230,10 @@
   #hintBox { position: fixed; z-index: 6; right: 64px; top: calc(46% - 6px); width: min(260px, 64vw); padding: 10px 12px; display: grid; gap: 4px;
     background: var(--white); color: var(--ink); border: 1px solid var(--ink); font-size: 13px; line-height: 1.35; }
   #hintBox[hidden] { display: none; }
-  /* hint + square labels float over the board: see-through, and taps go straight through to the squares below */
+  /* hint + square labels float over the board; taps go straight through to the squares below. The hint box is solid so nothing behind it bleeds into the text */
   #hintBox, #tag { pointer-events: none !important; }
-  #hintBox { background: rgba(242,242,242,.62); }
-  body.monolith #hintBox { background: rgba(10,12,15,.5) !important; backdrop-filter: blur(1.5px) !important; -webkit-backdrop-filter: blur(1.5px) !important; }
+  #hintBox { background: #f2f2f2; }
+  body.monolith #hintBox { background: #0a0c0f !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   body.monolith #tag { background: rgba(233,237,242,.7); }
   body.strand #tag, body.ops #tag { backdrop-filter: blur(1.5px); }
   /* side tools under Hint: reset view, 2D map, move advisor */
@@ -1248,7 +1248,7 @@
   #miniMap svg { display: block; width: 100%; height: 100%; }
   body.intro #miniMap, body.gallery #miniMap, body.intro #sideTools, body.gallery #sideTools { display: none !important; }
   #advCard { position: fixed; z-index: 30; left: 50%; bottom: max(10px, env(safe-area-inset-bottom));   /* over the control sheet: the board and the routes stay in view */ transform: translateX(-50%); width: min(380px, 92vw); padding: 12px 14px; display: grid; gap: 8px;
-    background: rgba(10,12,15,.92); color: #dfe4ea; border: 1px solid rgba(217,222,228,.25); font-size: 11px; letter-spacing: .04em; }
+    background: #0a0c0f; color: #dfe4ea; border: 1px solid rgba(217,222,228,.25); font-size: 11px; letter-spacing: .04em; }
   #advCard[hidden] { display: none; }
   #advCard .ah { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   #advCard b, #advCard p { text-transform: none; }
@@ -1584,7 +1584,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '123', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '126', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1772,7 +1772,13 @@ const envSoft = (() => {
 let composer = null, inkPass = null, gradePass = null, bloomPass = null;
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
-controls.enablePan = false;
+// two fingers (or right-drag / shift-drag on desktop) slide the whole view across the table; pinch still zooms.
+// Panning runs along the board's plane, so up/down moves towards/away from you instead of lifting the camera
+controls.enablePan = true;
+controls.screenSpacePanning = false;
+controls.panSpeed = .9;
+controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+const PAN_LIM = 4.2;   // the view's centre may wander up to the board's edge, never off into the void
 controls.minDistance = 5;
 controls.maxDistance = 30;
 controls.maxPolarAngle = 1.38;
@@ -4960,7 +4966,11 @@ function setCameraForSide(side, animate = true) {
   if (asp < 1) { const fit = fitPortrait(elev, dist); dist = fit.dist; BOARD_SY = fit.sy; resize(); }
   const target = new V3(0, Math.sin(elev) * dist, Math.cos(elev) * dist * (flipped ? -1 : 1));
   camSideHome = target.clone();
-  if (!animate) { camera.position.copy(target); return; }
+  // always look back at the board centre: a follow/battle/GM camera that was cut off (game over mid-capture,
+  // next tournament match, new game) used to leave controls.target on some square and the new game started askew
+  camSaved = null;
+  const look = new V3(0, .3, 0), look0 = controls.target.clone();
+  if (!animate) { camera.position.copy(target); controls.target.copy(look); return; }
   const from = camera.position.clone();
   const a0 = Math.atan2(from.x, from.z), a1 = Math.atan2(target.x, target.z);
   const r0 = Math.hypot(from.x, from.z), r1 = Math.hypot(target.x, target.z);
@@ -4969,6 +4979,7 @@ function setCameraForSide(side, animate = true) {
     if (camFollow || camReturning) return;   // a move's follow camera took over: it returns to camSideHome itself
     const e = easeIO(k), a = a0 + da * e, r = r0 + (r1 - r0) * e;
     camera.position.set(Math.sin(a) * r, from.y + (target.y - from.y) * e, Math.cos(a) * r);
+    controls.target.lerpVectors(look0, look, e);
   });
 }
 
@@ -5674,9 +5685,14 @@ if (!isMobile) $('settings').open = true;
 
 /* ---------- picking ---------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-let downAt = null;
-canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+let downAt = null, multi = false;
+const touching = new Set();
+canvas.addEventListener('pointerdown', e => { touching.add(e.pointerId); if (touching.size > 1) multi = true; downAt = [e.clientX, e.clientY]; });
+const liftTouch = e => { touching.delete(e.pointerId); if (!touching.size) setTimeout(() => { if (!touching.size) multi = false; }, 0); };
+canvas.addEventListener('pointercancel', e => { liftTouch(e); downAt = null; });
 canvas.addEventListener('pointerup', e => {
+  const wasMulti = multi; liftTouch(e);
+  if (wasMulti) { downAt = null; return; }   // two-finger pan / pinch: not a tap
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 7) return;
   downAt = null;
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
@@ -6951,7 +6967,12 @@ function frame(ts = performance.now()) {
     d.scale.setScalar(k);
   }
   if (checkMark.visible) checkMark.material.opacity = .55 + Math.sin(time * 6) * .3;
+  controls.enablePan = !galleryOn && !GM;
   controls.update();
+  if (controls.enabled && !galleryOn && !GM) {   // keep a panned view on the board: shift camera and target together so the angle stays
+    const tg = controls.target, cx = THREE.MathUtils.clamp(tg.x, -PAN_LIM, PAN_LIM) - tg.x, cz = THREE.MathUtils.clamp(tg.z, -PAN_LIM, PAN_LIM) - tg.z;
+    if (cx || cz) { tg.x += cx; tg.z += cz; camera.position.x += cx; camera.position.z += cz; }
+  }
   const off = shakeAmt > .002 ? new V3((Math.random() - .5) * shakeAmt, (Math.random() - .5) * shakeAmt, (Math.random() - .5) * shakeAmt) : null;
   if (off) camera.position.add(off);
   // shadows are redrawn only while something moves (same picture, but the 32 pieces aren't drawn
