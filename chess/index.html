@@ -294,7 +294,15 @@
   body.monolith #fab .gi { display: block; width: 76px; height: 76px; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0,0,0,.6)); transition: filter .3s, transform .2s; }
   body.monolith #fab .gt { display: block; margin-top: -2px; font: 400 17px/1 'Bebas Neue', sans-serif; letter-spacing: .16em; color: #f4f4f4; text-shadow: 0 2px 6px #000; white-space: nowrap; }
   body.monolith #fab .gt b { color: #ff2a1f; font-weight: 400; padding: 0 1px; text-shadow: 0 0 6px #ff2a1f; }
-  body.monolith #fab:active .gi { transform: scale(.94); }
+  /* breathing: the icon swells softly and the red eye-glow pulses, inviting the tap */
+  body.monolith #fab .gi { animation: gearBreath 2.8s ease-in-out infinite; }
+  body.monolith #fab .gt b { animation: gearDot 2.8s ease-in-out infinite; }
+  @keyframes gearBreath { 0%, 100% { transform: scale(1); filter: drop-shadow(0 3px 8px rgba(0,0,0,.6)) drop-shadow(0 0 0 rgba(255,42,31,0)); }
+    50% { transform: scale(1.06); filter: drop-shadow(0 3px 8px rgba(0,0,0,.6)) drop-shadow(0 0 10px rgba(255,42,31,.55)); } }
+  @keyframes gearDot { 0%, 100% { opacity: .55; text-shadow: 0 0 3px #ff2a1f; } 50% { opacity: 1; text-shadow: 0 0 10px #ff2a1f; } }
+  body.monolith #fab.on .gi { animation-duration: 1.6s; }
+  @media (prefers-reduced-motion: reduce) { body.monolith #fab .gi, body.monolith #fab .gt b { animation: none; } }
+  body.monolith #fab:active .gi { transform: scale(.94); animation-play-state: paused; }
   body.monolith #fab.on .gi { filter: drop-shadow(0 0 8px rgba(255,42,31,.9)) drop-shadow(0 3px 8px rgba(0,0,0,.6)); }
   body.monolith #fab.on .gt { color: #fff; font-size: 15px; letter-spacing: .06em; margin-right: 6px; }
   #fab:hover { background: #262626; }
@@ -1257,7 +1265,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 108</div>
+  <div class="build mono">Build 109</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1498,7 +1506,7 @@
 <script>
 /* GitHub Pages lets browsers keep a page for ~10 min: if this copy is older than the published build, reload once */
 (function () {
-  var BUILD = window.CF_BUILD = '108';
+  var BUILD = window.CF_BUILD = '109';
   try {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
@@ -1511,7 +1519,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=108';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=109';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4633,7 +4641,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=108', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=109', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
