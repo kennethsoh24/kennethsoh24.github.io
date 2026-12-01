@@ -399,7 +399,7 @@
     background: repeating-linear-gradient(135deg, #ff2a1f 0 18px, #0a0b0d 18px 36px); font: 900 18px/1 var(--mono); letter-spacing: .4em; color: #fff; text-shadow: 0 0 6px #000; opacity: 0; }
   #trapFx.on .warn { animation: trapWarn .5s steps(2) 4; }
   @keyframes trapWarn { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
-  .tipCard { position: fixed; z-index: 14; left: 50%; bottom: 22%; width: min(360px, 90vw); transform: translate(-50%, 30px); opacity: 0; transition: transform .35s cubic-bezier(.2,1.2,.3,1), opacity .3s;
+  .tipCard { position: fixed; z-index: 40; left: 50%; bottom: 22%; width: min(360px, 90vw); transform: translate(-50%, 30px); opacity: 0; transition: transform .35s cubic-bezier(.2,1.2,.3,1), opacity .3s;
     background: rgba(10,12,15,.94); border: 1px solid rgba(233,237,242,.35); border-left: 4px solid #ff2a1f; padding: 14px 16px 12px; color: #e9edf2; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
   .tipCard.on { transform: translate(-50%, 0); opacity: 1; }
   .tipCard b { display: block; font-size: 12px; letter-spacing: .2em; color: #ff6a5a; margin-bottom: 6px; }
@@ -1405,7 +1405,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 146</div>
+  <div class="build mono">Build 147</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1652,7 +1652,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '146', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '147', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1685,7 +1685,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=146';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=147';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4384,11 +4384,13 @@ async function skipReplay(how = 'skip') {
   if (!replayOn) return;
   replayCut = how;
   const snd = soundOn; soundOn = false;
-  for (let i = 0; i < 800 && replayOn; i++) {
+  const t0 = performance.now();
+  while (replayOn && performance.now() - t0 < 8000) {
     for (const tw of [...tweens]) { tweens.delete(tw); try { tw.fn(1); } catch (e) { /* finished early */ } tw.res(); }
     await new Promise(r => setTimeout(r, 0));
   }
   soundOn = snd;
+  hideWinBand();
 }
 async function showWin(win, why) {
   if (settings.mode === 'demo' || DC) return;   // COM vs COM rolls on to the next match by itself
@@ -4432,7 +4434,13 @@ async function showWin(win, why) {
   sfx('alert');
   try { navigator.vibrate && navigator.vibrate([30, 40, 80]); } catch (e) { /* none */ }
 }
-function hideWinBand() { $('winBand').classList.remove('show'); }
+function hideWinBand() {
+  $('winBand').classList.remove('show');
+  // and every end-of-game / trap banner still on its timer, so none flashes up over the next game
+  clearTimeout(toastTimer); $('toast').classList.remove('show');
+  if (typeof trapBan !== 'undefined') { clearTimeout(trapBanT); trapBan.classList.remove('on'); }
+  if (typeof trapFx !== 'undefined') trapFx.classList.remove('on', 'hit');
+}
 $('wbRetry').onclick = () => { hideWinBand(); $('bNew').click(); };
 winFx.addEventListener('click', () => { if (replayOn) skipReplay('skip'); });   // tap during the replay: straight to the result
 $('wbMenu').onclick = () => { hideWinBand(); $('bMenu').click(); };
@@ -4613,13 +4621,14 @@ async function advise(m) {
   const line = (txt, cls = '') => { const d = document.createElement('div'); d.className = 'al ' + cls; card.querySelector('.alog').appendChild(d);
     return new Promise(res => { let i = 0; (function type() { d.textContent = txt.slice(0, i += skip ? txt.length : 2); if (i < txt.length) setTimeout(type, 14); else res(d); })(); }); };
   card.innerHTML = `<div class="ah"><span class="aid">◉ ADVISOR</span><span class="scan"></span></div><div class="alog"></div>`;
-  card.hidden = false; card.classList.add('thinking');
-  tipOnce('adv', tl({ en: 'TIP — The Advisor', zh: '提示 — AI 顧問', ja: 'ヒント — アドバイス' }),
+  await tipOnce('adv', tl({ en: 'TIP — The Advisor', zh: '提示 — AI 顧問', ja: 'ヒント — アドバイス' }),
     tl({ en: 'Before your move is played, the Advisor simulates three routes a few moves deep, grades your choice and suggests a better one if there is. Tap ✦ on the right (or Config) to switch it off.',
          zh: '你行棋之前，顧問會幫你模擬三條路線、睇幾步之後嘅變化，評你呢步好唔好，有更好嘅會建議你。唔需要可以撳右邊 ✦ 掣或者喺設定度關閉。',
          ja: '指す前に、アドバイスが3つのルートを数手先までシミュレートし、手を評価して、より良い手があれば提案します。右の ✦（または設定）でオフにできます。' }),
     tl({ en: 'Turn the Advisor off', zh: '關閉顧問', ja: 'アドバイスをオフ' }),
     () => { advOn = false; setPref('cf-adv2', false); $('stAdv').setAttribute('aria-pressed', false); if (advAbort) advAbort(true); });   // off, and the move goes ahead
+  if (aborted) return abortVal;   // turned off from the tip: the move goes ahead
+  card.hidden = false; card.classList.add('thinking');
   card.onclick = e => { if (!e.target.closest('button')) skip = true; };
   await line('▸ ' + R(`Your move: ${san}. Scanning the position…`, `你揀咗 ${san}，掃描局面中…`, `${san} を選択。局面をスキャン中…`));
   const list = await scoreAll(state, 2);
@@ -5008,6 +5017,7 @@ const TRAP_ICON = {
 const trapBan = document.createElement('div'); trapBan.id = 'trapBan'; trapBan.innerHTML = '<i></i><b></b><span></span>'; document.body.appendChild(trapBan);
 let trapBanT = 0;
 function trapSay(kind, en, zh, ja, sub) {
+  if (typeof replayCut !== 'undefined' && replayCut === 'cancel') return;   // a replay being cancelled shows nothing
   trapBan.querySelector('i').innerHTML = TRAP_ICON[kind] || '';
   trapBan.querySelector('b').textContent = tl({ en, zh, ja });
   trapBan.querySelector('span').textContent = sub ? tl(sub) : '';
@@ -5288,8 +5298,9 @@ const SFX = {
   boom() { const t = ac().currentTime; sfxNoise(t, 1.8, 1.0, 1800, 70); sfxTone('sine', 70, 28, t, 1.4, .8, .004); sfxTone('sawtooth', 120, 40, t, .5, .18); sfxNoise(t + .15, 1.2, .3, 5000, 800, 'highpass'); },
 };
 const sfx = (k, ...a) => { if (!soundOn) return; try { SFX[k](...a); } catch (e) { /* audio blocked */ } };
-const realWait = ms => new Promise(r => setTimeout(r, ms));
+const realWait = ms => new Promise(r => setTimeout(r, (typeof replayCut !== 'undefined' && replayCut) ? 0 : ms));   // a skipped replay does not wait
 async function trapAlert(at, dist) {
+  if (typeof replayCut !== 'undefined' && replayCut === 'cancel') return;
   sfx('alert');
   try { navigator.vibrate && navigator.vibrate([25, 40, 70]); } catch (e) { /* none */ }
   trapFx.classList.remove('hit'); void trapFx.offsetWidth; trapFx.classList.add('on', 'hit');
@@ -5320,18 +5331,17 @@ function trapDone() {
 // one at a time: a tip that comes up while another is showing waits until that one is closed
 const tipQueue = []; let tipOpen = false;
 function tipOnce(key, title, body, offLabel, onOff) {
-  try { if (localStorage.getItem('cf-tip-' + key)) return; localStorage.setItem('cf-tip-' + key, '1'); } catch (e) { return; }
-  tipQueue.push([title, body, offLabel, onOff]);
-  if (!tipOpen) tipNext();
+  try { if (localStorage.getItem('cf-tip-' + key)) return Promise.resolve(); localStorage.setItem('cf-tip-' + key, '1'); } catch (e) { return Promise.resolve(); }
+  return new Promise(done => { tipQueue.push([title, body, offLabel, onOff, done]); if (!tipOpen) tipNext(); });
 }
 function tipNext() {
   const nx = tipQueue.shift(); if (!nx) { tipOpen = false; return; }
   tipOpen = true;
-  const [title, body, offLabel, onOff] = nx;
+  const [title, body, offLabel, onOff, done] = nx;
   const c = document.createElement('div'); c.className = 'tipCard mono';
   c.innerHTML = `<b>${title}</b><p>${body}</p><div><button class="ok">${tl({ en: 'Got it', zh: '知道', ja: 'OK' })}</button><button class="off">${offLabel}</button></div>`;
   document.body.appendChild(c); requestAnimationFrame(() => c.classList.add('on'));
-  const close = () => { c.classList.remove('on'); setTimeout(() => { c.remove(); setTimeout(tipNext, 350); }, 400); };
+  const close = () => { c.classList.remove('on'); if (done) done(); setTimeout(() => { c.remove(); setTimeout(tipNext, 350); }, 400); };
   c.querySelector('.ok').onclick = close;
   c.querySelector('.off').onclick = () => { onOff(); close(); };
 }
@@ -5434,7 +5444,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=146', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=147', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
