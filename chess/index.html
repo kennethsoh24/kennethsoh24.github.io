@@ -1417,7 +1417,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 149</div>
+  <div class="build mono">Build 150</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1664,7 +1664,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '149', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '150', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1697,7 +1697,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=149';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=150';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4331,7 +4331,7 @@ function refreshStatus() {
       demoNext();
       if (wasTour) tourResult(win === TOUR.color ? 'win' : 'loss');
       if ((settings.mode === 'ai-w' || settings.mode === 'ai-b') && win === (settings.mode === 'ai-w' ? 'w' : 'b') && !autoUsed)
-        setTimeout(() => awardCard(wasTour && TOUR.champion ? 'mx' : null), wasTour ? 3000 : 3600);
+        pendingCard = wasTour && TOUR.champion ? 'mx' : null; pendingCardOn = true;   // handed out once the replay and the result are done
     }
     try { updateMarks(); } catch (e) { /* no king to mark */ }
     updateTurnUI();
@@ -4352,7 +4352,7 @@ function refreshStatus() {
     const wasTour = TOUR && TOUR.live;
     if (wasTour) tourResult(win === TOUR.color ? 'win' : 'loss');
     if ((settings.mode === 'ai-w' || settings.mode === 'ai-b') && win === (settings.mode === 'ai-w' ? 'w' : 'b') && !autoUsed)   // a card is earned by playing
-      setTimeout(() => awardCard(wasTour && TOUR.champion ? 'mx' : null), wasTour ? 3000 : 3600);
+      pendingCard = wasTour && TOUR.champion ? 'mx' : null; pendingCardOn = true;   // handed out once the replay and the result are done
   } else if (st === 'stalemate' || st === 'fifty' || st === 'insufficient' || repeated3()) {
     const why = { stalemate: 'Stalemate', fifty: '50-move rule', insufficient: 'Insufficient material' }[st] || 'Threefold repetition';
     gameOver = true;
@@ -4391,7 +4391,13 @@ const winFx = document.createElement('div'); winFx.id = 'winFx'; document.body.a
 // the end of a game: an instant replay of the winner's last kill (slow motion, camera in close, letterbox,
 // REPLAY tag), then the result in the same black band as the TRAP KO banner, with Retry / Menu
 // the replay can always be cut short: a tap skips to the result; Retry / Menu / Undo cancel it and go
-var replayOn = false, replayCut = null;   // replayCut: null, 'skip' (show the result) or 'cancel' (the player moved on)
+var replayOn = false, replayCut = null;
+var pendingCard = null, pendingCardOn = false;   // a collection card waiting for the end-of-game replay to finish
+function givePendingCard(delay = 900) {
+  if (!pendingCardOn) return;
+  const id = pendingCard; pendingCardOn = false; pendingCard = null;
+  setTimeout(() => awardCard(id), delay);
+}   // replayCut: null, 'skip' (show the result) or 'cancel' (the player moved on)
 async function skipReplay(how = 'skip') {
   if (!replayOn) return;
   replayCut = how;
@@ -4414,7 +4420,7 @@ async function showWin(win, why) {
   if (ko) h = { trap: ko };
   if (h) {
     await realWait(900);
-    if (state !== end || document.body.classList.contains('intro')) return;   // a new game / the menu meanwhile
+    if (state !== end || document.body.classList.contains('intro')) { givePendingCard(600); return; }   // a new game / the menu meanwhile
     busy = true; replayOn = true; replayCut = null;
     winFx.className = 'slow'; winFx.innerHTML = '<div class="rp">REPLAY</div>'; sfx('heart');
     state = h.trap ? h.trap.before : h.state; syncAll();
@@ -4434,15 +4440,16 @@ async function showWin(win, why) {
     allRigs().filter(r => r.team === win).forEach((r, i) => setTimeout(() => morph(r, 1, .9), i * 60));   // the winners stand in mech form
     winFx.className = ''; winFx.innerHTML = '';
     busy = false; replayOn = false;
-    if (replayCut === 'cancel') return;   // Retry / Menu / Undo was pressed: no result band over what comes next
+    if (replayCut === 'cancel') { givePendingCard(600); return; }   // Retry / Menu / Undo was pressed: no result band, the card still comes
   }
-  if (state !== end || document.body.classList.contains('intro')) return;
+  if (state !== end || document.body.classList.contains('intro')) { givePendingCard(600); return; }
   const band = $('winBand');
   band.querySelector('.txt').textContent = t('{who} wins', { who: t(NAME[win]) });
   band.querySelector('.sub').textContent = why || '';
   $('wbRetry').textContent = t('Retry'); $('wbMenu').textContent = t('← Menu').replace(/^←\s*/, '');
   $('wbRetry').hidden = !!(TOUR && TOUR.live);
   band.classList.remove('show'); void band.offsetWidth; band.classList.add('show');
+  givePendingCard(1400);   // the card comes after the replay and the result
   sfx('alert');
   try { navigator.vibrate && navigator.vibrate([30, 40, 80]); } catch (e) { /* none */ }
 }
@@ -5517,7 +5524,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=149', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=150', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
