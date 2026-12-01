@@ -273,6 +273,18 @@
   .gmHint { position: absolute; left: 0; right: 0; top: 42%; text-align: center; font: 600 13px var(--mono); letter-spacing: .18em; color: #fff; text-shadow: 0 0 8px #ff2a1f, 0 2px 4px #000; opacity: 0; transition: opacity .5s; }
   .gmHint.on { opacity: .9; }
   body.gm #panel, body.gm #fab, body.gm #hintBtn, body.gm #sideTools, body.gm #miniMap, body.gm header { visibility: hidden !important; }
+  /* Berserker time limit: a beating heart and the seconds left; red and shaking at the end */
+  #gmTimer { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; color: #fff; pointer-events: none;
+    font: 900 italic 44px/1 'Barlow Condensed', sans-serif; text-shadow: 0 0 14px rgba(255,42,31,.8), 3px 3px 0 #000; }
+  #gmTimer i { font-style: normal; color: #ff2a1f; font-size: 34px; display: inline-block; }
+  #gmTimer.beat i { animation: gmBeat .28s ease-out; }
+  @keyframes gmBeat { 0% { transform: scale(1.5); } 100% { transform: scale(1); } }
+  #gmTimer.hurry b { color: #ff2a1f; animation: gmHurry .5s steps(2) infinite; }
+  @keyframes gmHurry { 50% { opacity: .45; } }
+  #gmHud.beat::before { animation: none; opacity: 1; box-shadow: inset 0 0 90px rgba(255,42,31,.95), inset 0 0 220px rgba(255,20,10,.5); transition: none; }
+  #gmBoom { position: fixed; inset: 0; z-index: 46; pointer-events: none; background: #fff; opacity: 0; }
+  #gmBoom.go { animation: gmBoomF 1.2s ease-out both; }
+  @keyframes gmBoomF { 0% { opacity: 0; } 8% { opacity: 1; background: #fff; } 30% { opacity: .85; background: #ff2a1f; } 100% { opacity: 0; background: #400; } }
   .gmTop { position: absolute; left: 16px; top: 14px; display: flex; gap: 12px; align-items: baseline; color: #f2f2f2; text-shadow: 0 2px 8px #000; }
   .gmTop .gmLogo { height: 40px; width: auto; filter: drop-shadow(0 2px 6px #000); }
   .gmTop span { font: 400 24px/1 'Bebas Neue', sans-serif; letter-spacing: .12em; color: #fff; text-shadow: 0 0 8px rgba(255,42,31,.8), 0 2px 4px #000; }
@@ -1405,7 +1417,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 148</div>
+  <div class="build mono">Build 149</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1652,7 +1664,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '148', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '149', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1685,7 +1697,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=148';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=149';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4756,7 +4768,7 @@ window.__awardCard = awardCard;   // test hook
    ================================================================ */
 let GM = null, gmTaps = { sq: -1, n: 0, t: 0 };
 const gmEl = document.createElement('div'); gmEl.id = 'gmHud'; gmEl.hidden = true;
-gmEl.innerHTML = `<div class="gmTop"><img class="gmLogo" src="assets/gm_txt_berserker.webp" alt="BERSERKER"><span id="gmKills">KILLS 0</span></div>
+gmEl.innerHTML = `<div class="gmTop"><img class="gmLogo" src="assets/gm_txt_berserker.webp" alt="BERSERKER"><span id="gmKills">KILLS 0</span></div><div id="gmTimer"><i>♥</i><b>20.0</b></div>
   <div class="gmStick" id="gmStick"><i id="gmKnob"></i></div>
   <div class="gmHint" id="gmHint"></div>
   <div class="gmBtns"><button id="gmView">1ST / 3RD</button><button id="gmSlash" class="gmb"><img src="assets/gm_slash.webp" alt=""><img class="lbl" src="assets/gm_txt_slash.webp" alt="SLASH"></button><button id="gmEnd" class="gmb"><img src="assets/gm_end.webp" alt=""><img class="lbl" src="assets/gm_txt_end.webp" alt="END TURN"></button></div>`;
@@ -4780,7 +4792,7 @@ async function gmEnter(sq) {
   const q = rigs[sq]; if (!q || busy) return;
   deselect(); busy = true;
   GM = { sq, q, kills: [], king: false, mv: new V3(), yaw: q.yaw.rotation.y, camYaw: q.yaw.rotation.y, camEl: .39, view: 3, keys: {}, slashing: false };
-  document.body.classList.add('gm'); gmEl.hidden = false; gmFixImgs();
+  document.body.classList.add('gm'); gmEl.hidden = false; gmFixImgs(); $('gmTimer').querySelector('b').textContent = '20.0'; $('gmTimer').classList.remove('hurry');
   controls.enabled = false; camFollow = null; camReturning = false;
   await Promise.race([gmPreload(), wait(.7)]);   // normally already decoded; never hold the player up for long
   const cut = gmCutIn();
@@ -4791,6 +4803,7 @@ async function gmEnter(sq) {
   GM.fx = { aura, L, t: 0, spark: 0 };
   if (q.t < .99) await morph(q, 1, .8);
   await cut;
+  if (GM) { GM.t0 = performance.now(); GM.limit = +(window.__gmLimit || 20); GM.nextBeat = 0; }   // 20 seconds of rampage
   const h = $('gmHint'); h.textContent = tl({ en: '◀ STICK: MOVE   ·   DRAG SCREEN: CAMERA ▶', zh: '◀ 搖桿：移動   ·   拖曳畫面：鏡頭 ▶', ja: '◀ スティック：移動   ·   画面ドラッグ：カメラ ▶' });
   h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 3200);
 }
@@ -4824,7 +4837,7 @@ function gmCutIn() {
 }
 function gmMoveInput(x, z) { if (GM) GM.mv.set(x, 0, z); }
 async function gmSlash() {
-  if (!GM || GM.slashing) return;
+  if (!GM || GM.slashing || GM.boom) return;
   const q = GM.q; GM.slashing = true;
   const fwd = new V3(Math.sin(GM.yaw), 0, Math.cos(GM.yaw)), p = q.root.position;
   swishSnd();
@@ -4845,8 +4858,62 @@ async function gmSlash() {
   $('gmKills').textContent = 'KILLS ' + GM.kills.length;
   await wait(.28); if (GM) GM.slashing = false;
 }
+function gmClock() {
+  if (!GM || !GM.t0 || GM.boom) return;
+  const left = Math.max(0, GM.limit - (performance.now() - GM.t0) / 1000), el = $('gmTimer');
+  el.querySelector('b').textContent = left.toFixed(1);
+  el.classList.toggle('hurry', left < 5);
+  // the heart races as time runs out: one beat a second at first, three a second at the end
+  const now = performance.now();
+  if (now >= GM.nextBeat) {
+    const gap = 300 + 700 * (left / GM.limit);
+    GM.nextBeat = now + gap;
+    sfx('beat', left < 5 ? 1 : .65);
+    el.classList.remove('beat'); void el.offsetWidth; el.classList.add('beat');
+    gmEl.classList.add('beat'); setTimeout(() => gmEl.classList.remove('beat'), 120);
+    if (left < 8) try { navigator.vibrate && navigator.vibrate(left < 4 ? [25, 60, 25] : 20); } catch (e) { /* none */ }
+  }
+  if (left <= 0) gmSelfDestruct();
+}
+// time is up: the overdriven heart bursts — the queen goes up in a red blast that takes enemies near her with her
+async function gmSelfDestruct() {
+  if (!GM || GM.boom) return;
+  GM.boom = true; GM.mv.set(0, 0, 0); GM.keys = {};
+  const q = GM.q, at = q.root.position.clone();
+  $('gmTimer').querySelector('b').textContent = '0.0';
+  while (GM.slashing) await wait(.05);
+  // flatline build-up: the heart hammers, she shakes and glows white-hot
+  for (let i = 0; i < 4; i++) { sfx('beat', 1.2); shake(.1 + i * .06); pulseLight(at.clone().setY(1.2), 0xff2a1f, 6 + i * 4, 4, .18); await wait(.16 - i * .025); }
+  sfx('flat');
+  await tween(.7, k => { q.root.position.x = at.x + (Math.random() - .5) * .12 * k; q.root.position.z = at.z + (Math.random() - .5) * .12 * k; if (GM && GM.fx) GM.fx.L.intensity = 6 + 30 * k; });
+  // burst
+  let fl = $('gmBoom'); if (!fl) { fl = document.createElement('div'); fl.id = 'gmBoom'; document.body.appendChild(fl); }
+  fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+  sfx('boom'); shake(1.1); hitStop(120); impactFrame(160);
+  try { navigator.vibrate && navigator.vibrate([120, 40, 200]); } catch (e) { /* none */ }
+  const A = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), A(0xff3020, 1)); ball.position.copy(at).setY(1); fxGroup.add(ball);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.85, 1, 64).rotateX(-PI / 2), A(0xffffff, .9)); ring.position.copy(at).setY(.06); fxGroup.add(ring);
+  for (let k = 0; k < 120; k++) emitSpark(at.clone().setY(1), new V3((Math.random() - .5) * 10, Math.random() * 8, (Math.random() - .5) * 10), k % 2 ? 0xff2a1f : 0xffd0c0, 1.1);
+  // she is gone, and so is every enemy within the blast
+  for (let s = 0; s < 64; s++) {
+    const r = rigs[s]; if (!r || r === q || r.team === q.team) continue;
+    const d = r.root.position.clone().sub(at).setY(0);
+    if (d.length() < 1.6) { rigs[s] = null; GM.kills.push(s); if (state.board[s] && state.board[s].toUpperCase() === 'K') GM.king = true; die(r, d.lengthSq() ? d.normalize() : new V3(1, 0, 0)); }
+  }
+  $('gmKills').textContent = 'KILLS ' + GM.kills.length;
+  q.root.visible = true;
+  tween(.5, k => q.root.scale.setScalar(PIECE_SCALE * (1 - k)));
+  await tween(1.0, k => { ball.scale.setScalar(.4 + k * 3.2); ball.material.opacity = 1 - k; ring.scale.setScalar(.3 + k * 4.5); ring.material.opacity = .9 * (1 - k); });
+  [ball, ring].forEach(o => { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); });
+  GM.dead = true;
+  await wait(.4);
+  gmEnd(true);
+}
 function gmUpdate(dt) {
   if (!GM) return;
+  gmClock();
+  if (GM.boom) return;
   const q = GM.q, k = GM.keys;
   const kx = (k.d || k.arrowright ? 1 : 0) - (k.a || k.arrowleft ? 1 : 0), kz = (k.s || k.arrowdown ? 1 : 0) - (k.w || k.arrowup ? 1 : 0);
   let ix = GM.mv.x + kx, iz = GM.mv.z + kz;
@@ -4888,8 +4955,8 @@ function gmUpdate(dt) {
     if (len > .08 && (f.spark += dt) > .05) { f.spark = 0; emitSpark(p.clone().setY(.15 + Math.random() * .4), new V3((Math.random() - .5) * .8, .8 + Math.random(), (Math.random() - .5) * .8), 0xff3020, .5); }
   }
 }
-async function gmEnd() {
-  if (!GM || GM.slashing) return;
+async function gmEnd(fromBlast) {
+  if (!GM || GM.slashing || (GM.boom && fromBlast !== true)) return;
   const q = GM.q, from = GM.sq, before = state, p = q.root.position;
   // settle on the nearest square that is free (or the queen's own)
   let to = from, best = 1e9;
@@ -4899,18 +4966,23 @@ async function gmEnd() {
   }
   const b = before.board.slice(), castle = { ...before.castle };
   for (const s of GM.kills) { b[s] = null; if (s === 0) castle.Q = false; if (s === 7) castle.K = false; if (s === 56) castle.q = false; if (s === 63) castle.k = false; }
-  const piece = b[from]; b[from] = null; b[to] = piece;
+  const piece = b[from]; b[from] = null;
+  const dead = GM.dead;   // she blew herself up: no queen comes back to the board
+  if (!dead) b[to] = piece;
   state = { board: b, turn: before.turn === 'w' ? 'b' : 'w', castle, ep: -1, half: GM.kills.length ? 0 : before.half + 1, history: before.history };
-  history.push({ state: before, san: 'Q⚔' + E.sqName(to) + (GM.kills.length ? '×' + GM.kills.length : ''), move: { from, to, piece } });
-  rigs[from] = null; rigs[to] = q;
-  const p0 = p.clone(), p1 = sqPos(to);
-  await tween(.3, kk => { q.root.position.lerpVectors(p0, p1, easeIO(kk)); });
+  history.push({ state: before, san: dead ? 'Q✹' + (GM.kills.length ? '×' + GM.kills.length : '') : 'Q⚔' + E.sqName(to) + (GM.kills.length ? '×' + GM.kills.length : ''), move: { from, to: dead ? from : to, piece } });
+  rigs[from] = null;
+  if (dead) q.dispose();
+  else {
+    rigs[to] = q;
+    const p0 = p.clone(), p1 = sqPos(to);
+    await tween(.3, kk => { q.root.position.lerpVectors(p0, p1, easeIO(kk)); });
+  }
   const king = GM.king, mover = before.turn;
-  q.root.visible = true;
+  if (!dead) q.root.visible = true;
   if (GM.fx) { GM.fx.aura.removeFromParent(); GM.fx.aura.material.dispose(); GM.fx.L.intensity = 0; GM.fx.L.visible = false; }
   GM = null; document.body.classList.remove('gm'); gmEl.hidden = true; controls.enabled = true;
-  q.yaw.rotation.y = mover === 'w' ? 0 : PI;
-  if (settings.tmode !== 'always') morph(q, 0, .8);
+  if (!dead) { q.yaw.rotation.y = mover === 'w' ? 0 : PI; if (settings.tmode !== 'always') morph(q, 0, .8); }
   setCameraForSide(flipped ? 'b' : 'w');
   busy = false; renderMoves();
   if (king) {   // the enemy king fell: game over
@@ -5292,6 +5364,8 @@ const SFX = {
   fall() { const t = ac().currentTime; sfxTone('sine', 1100, 140, t, 1.0, .13, .02); },
   squeak() { const t = ac().currentTime; sfxTone('sine', 1500, 2900, t, .12, .12); sfxTone('sine', 2600, 1700, t + .12, .16, .1); sfxNoise(t + .1, .5, .25, 3000, 900, 'bandpass'); },
   beep(i) { const t = ac().currentTime; sfxTone('sine', 2300 + i * 200, 2300 + i * 200, t, .08, .14, .002); },
+  beat(v = .7) { const t = ac().currentTime; sfxTone('sine', 64, 40, t, .2, .55 * v, .008); sfxTone('sine', 58, 36, t + .17, .18, .38 * v, .008); },
+  flat() { const t = ac().currentTime; sfxTone('sine', 1046, 1046, t, .9, .09, .01); },
   heart() { const t = ac().currentTime; for (let i = 0; i < 3; i++) { sfxTone('sine', 62, 40, t + i * .62, .22, .5, .01); sfxTone('sine', 58, 38, t + i * .62 + .2, .2, .35, .01); } },
   lose() { const t = ac().currentTime; [392, 370, 349, 262].forEach((f, i) => sfxTone('triangle', f, f * .98, t + i * .28, .5, .12, .02)); },
   boom() { const t = ac().currentTime; sfxNoise(t, 1.8, 1.0, 1800, 70); sfxTone('sine', 70, 28, t, 1.4, .8, .004); sfxTone('sawtooth', 120, 40, t, .5, .18); sfxNoise(t + .15, 1.2, .3, 5000, 800, 'highpass'); },
@@ -5443,7 +5517,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=148', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=149', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
