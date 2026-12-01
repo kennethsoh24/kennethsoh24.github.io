@@ -1417,7 +1417,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 151</div>
+  <div class="build mono">Build 152</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1664,7 +1664,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '151', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '152', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1697,7 +1697,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=151';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=152';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4418,6 +4418,7 @@ async function showWin(win, why) {
   for (let i = hist.length - 1; i >= 0 && !h; i--) { const x = hist[i]; if (x.move && E.colorOf(x.move.piece) === win && (x.move.captured || x.move.enPassant)) h = x; }
   for (let i = hist.length - 1; i >= 0 && !h; i--) { const x = hist[i]; if (x.move && E.colorOf(x.move.piece) === win) h = x; }
   if (ko) h = { trap: ko };
+  if (h && !h.trap && h.san && /^Q[⚔✹]/.test(h.san)) h = null;   // a Berserker turn is not replayed
   if (h) {
     await realWait(900);
     if (state !== end || document.body.classList.contains('intro')) { givePendingCard(600); return; }   // a new game / the menu meanwhile
@@ -4775,7 +4776,7 @@ window.__awardCard = awardCard;   // test hook
    ================================================================ */
 let GM = null, gmTaps = { sq: -1, n: 0, t: 0 };
 const gmEl = document.createElement('div'); gmEl.id = 'gmHud'; gmEl.hidden = true;
-gmEl.innerHTML = `<div class="gmTop"><img class="gmLogo" src="assets/gm_txt_berserker.webp" alt="BERSERKER"><span id="gmKills">KILLS 0</span></div><div id="gmTimer"><i>♥</i><b>10.0</b></div>
+gmEl.innerHTML = `<div class="gmTop"><img class="gmLogo" src="assets/gm_txt_berserker.webp" alt="BERSERKER"><span id="gmKills">KILLS 0</span></div><div id="gmTimer"><i>♥</i><b>5.0</b></div>
   <div class="gmStick" id="gmStick"><i id="gmKnob"></i></div>
   <div class="gmHint" id="gmHint"></div>
   <div class="gmBtns"><button id="gmView">1ST / 3RD</button><button id="gmSlash" class="gmb"><img src="assets/gm_slash.webp" alt=""><img class="lbl" src="assets/gm_txt_slash.webp" alt="SLASH"></button><button id="gmEnd" class="gmb"><img src="assets/gm_end.webp" alt=""><img class="lbl" src="assets/gm_txt_end.webp" alt="END TURN"></button></div>`;
@@ -4799,7 +4800,7 @@ async function gmEnter(sq) {
   const q = rigs[sq]; if (!q || busy) return;
   deselect(); busy = true;
   GM = { sq, q, kills: [], king: false, mv: new V3(), yaw: q.yaw.rotation.y, camYaw: q.yaw.rotation.y, camEl: .39, view: 3, keys: {}, slashing: false };
-  document.body.classList.add('gm'); gmEl.hidden = false; gmFixImgs(); $('gmTimer').querySelector('b').textContent = '10.0'; $('gmTimer').classList.remove('hurry');
+  document.body.classList.add('gm'); gmEl.hidden = false; gmFixImgs(); $('gmTimer').querySelector('b').textContent = '5.0'; $('gmTimer').classList.remove('hurry');
   controls.enabled = false; camFollow = null; camReturning = false;
   await Promise.race([gmPreload(), wait(.7)]);   // normally already decoded; never hold the player up for long
   const cut = gmCutIn();
@@ -4810,7 +4811,7 @@ async function gmEnter(sq) {
   GM.fx = { aura, L, t: 0, spark: 0 };
   if (q.t < .99) await morph(q, 1, .8);
   await cut;
-  if (GM) { GM.t0 = performance.now(); GM.limit = +(window.__gmLimit || 10); GM.nextBeat = 0; }   // 10 seconds of rampage
+  if (GM) { GM.t0 = performance.now(); GM.limit = +(window.__gmLimit || 5); GM.nextBeat = 0; }   // 5 seconds of rampage
   const h = $('gmHint'); h.textContent = tl({ en: '◀ STICK: MOVE   ·   DRAG SCREEN: CAMERA ▶', zh: '◀ 搖桿：移動   ·   拖曳畫面：鏡頭 ▶', ja: '◀ スティック：移動   ·   画面ドラッグ：カメラ ▶' });
   h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 3200);
 }
@@ -4869,52 +4870,157 @@ function gmClock() {
   if (!GM || !GM.t0 || GM.boom) return;
   const left = Math.max(0, GM.limit - (performance.now() - GM.t0) / 1000), el = $('gmTimer');
   el.querySelector('b').textContent = left.toFixed(1);
-  el.classList.toggle('hurry', left < 3);
+  el.classList.toggle('hurry', left < 2);
   // the heart races as time runs out: one beat a second at first, three a second at the end
   const now = performance.now();
   if (now >= GM.nextBeat) {
     const gap = 300 + 700 * (left / GM.limit);
     GM.nextBeat = now + gap;
-    sfx('beat', left < 3 ? 1 : .65);
+    sfx('beat', left < 2 ? 1 : .65);
     el.classList.remove('beat'); void el.offsetWidth; el.classList.add('beat');
     gmEl.classList.add('beat'); setTimeout(() => gmEl.classList.remove('beat'), 120);
-    if (left < 5) try { navigator.vibrate && navigator.vibrate(left < 2.5 ? [25, 60, 25] : 20); } catch (e) { /* none */ }
+    if (left < 3) try { navigator.vibrate && navigator.vibrate(left < 1.5 ? [25, 60, 25] : 20); } catch (e) { /* none */ }
   }
   if (left <= 0) gmSelfDestruct();
 }
 // time is up: the overdriven heart bursts — the queen goes up in a red blast that takes enemies near her with her
+// her body, frozen as it stands and split into shards (as in the Overheat heart): each triangle joins the shard
+// of its nearest random seed; the shards loosen with glowing seams, then burst outward spinning and fall away
+const SHARD_VS = `
+  uniform float uChar, uBurst, uTime;
+  attribute vec3 aCell; attribute vec4 aRand;
+  varying vec3 vN; varying vec3 vW; varying float vR;
+  vec3 rot(vec3 v, vec3 ax, float a){ return v*cos(a) + cross(ax, v)*sin(a) + ax*dot(ax, v)*(1.0-cos(a)); }
+  void main(){
+    vec3 p = position, n = normal, ctr = uCtr;
+    float loose = uChar * uChar;
+    p += normalize(aCell - ctr + 1e-4) * 0.05 * loose;
+    p += aRand.xyz * 0.016 * loose * sin(uTime * 55.0 + aRand.w * 40.0);
+    if (uBurst > 0.0) {
+      float tb = uBurst;
+      vec3 ax = normalize(aRand.xyz + vec3(1e-3));
+      float ang = (0.6 + aRand.w * 2.4) * tb * 3.0;
+      vec3 local = rot(p - aCell, ax, ang); n = rot(n, ax, ang);
+      vec3 dir = normalize(aCell - ctr + aRand.xyz * 0.5 + vec3(0.0, 0.35, 0.0));
+      float speed = 1.6 + 2.6 * fract(aRand.w * 7.13);
+      vec3 c = aCell + dir * speed * (1.0 - exp(-tb * 1.6)) / 1.6 * 2.6 + vec3(0.0, -1.6, 0.0) * tb * tb;
+      c.y = max(c.y, 0.02);
+      p = c + local * (1.0 - smoothstep(1.4, 3.2, tb));
+    }
+    vN = n; vW = p; vR = aRand.w;
+    gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+  }`;
+const SHARD_FS = `
+  uniform float uChar, uBurst, uTime;
+  varying vec3 vN; varying vec3 vW; varying float vR;
+  void main(){
+    vec3 n = normalize(vN);
+    vec3 L = normalize(vec3(-0.5, 0.8, 0.4));
+    float d = max(dot(n, L), 0.0), rim = pow(1.0 - abs(n.y), 2.0);
+    vec3 col = vec3(0.07, 0.075, 0.085) * (0.35 + d) + vec3(0.55, 0.6, 0.7) * rim * 0.25;
+    // the seams glow: gold flecks flicker in and grow as she overheats, white-hot at the burst
+    float fl = 0.5 + 0.5 * sin(uTime * 30.0 + vR * 60.0);
+    col += vec3(1.0, 0.55, 0.12) * uChar * (0.25 + 0.75 * fl) * (0.4 + vR);
+    col += vec3(1.0, 0.85, 0.6) * 2.5 * exp(-uBurst * 3.0) * step(0.001, uBurst);
+    if (!gl_FrontFacing) col = vec3(0.05, 0.012, 0.01) + vec3(0.9, 0.25, 0.05) * exp(-uBurst * 1.2) * 0.8;
+    gl_FragColor = vec4(col, 1.0);
+  }`;
+// a skinned vertex in world space (bones the weights point at but the skeleton lacks are skipped)
+const _sm = new THREE.Matrix4(), _sv = new V3(), _sa = new V3();
+function skinPos(o, i, v) {
+  const sk = o.skeleton, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight;
+  if (!sk || !si || !sw) { v.applyMatrix4(o.matrixWorld); return; }
+  _sv.copy(v).applyMatrix4(o.bindMatrix); _sa.set(0, 0, 0); let wsum = 0;
+  for (let k = 0; k < 4; k++) {
+    const w = sw.getComponent(i, k); if (!w) continue;
+    const b = sk.bones[si.getComponent(i, k)]; if (!b) continue;
+    _sm.multiplyMatrices(b.matrixWorld, sk.boneInverses[si.getComponent(i, k)]);
+    _sa.addScaledVector(_sv.clone().applyMatrix4(_sm), w); wsum += w;
+  }
+  if (wsum > 0) v.copy(_sa.multiplyScalar(1 / wsum)); else v.applyMatrix4(o.matrixWorld);
+}
+function shatterRig(rig) {
+  const parts = [];
+  rig.root.updateMatrixWorld(true);
+  const v = new V3();
+  (rig.robot || rig.root).traverse(o => {
+    if (!o.isMesh || !o.visible || o.userData.ol || !o.geometry || !o.geometry.attributes.position) return;
+    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    const pa = g.attributes.position;
+    for (let i = 0; i < pa.count; i++) {
+      v.fromBufferAttribute(pa, i);
+      if (o.isSkinnedMesh) skinPos(o, i, v); else v.applyMatrix4(o.matrixWorld);
+      pa.setXYZ(i, v.x, v.y, v.z);
+    }
+    parts.push(pa.array);
+  });
+  let n = 0; parts.forEach(a => n += a.length);
+  const pos = new Float32Array(n); let off = 0; parts.forEach(a => { pos.set(a, off); off += a.length; });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.computeVertexNormals();
+  const nTri = pos.length / 9, seeds = [];
+  for (let i = 0; i < 80; i++) { const k = Math.floor(Math.random() * (pos.length / 3)) * 3; seeds.push([pos[k], pos[k + 1], pos[k + 2]]); }
+  const rnd = seeds.map(() => { const a = new V3().randomDirection(); return [a.x, a.y, a.z, Math.random()]; });
+  const cell = new Float32Array(pos.length), rand = new Float32Array(nTri * 12);
+  for (let t = 0; t < nTri; t++) {
+    const o = t * 9, cx = (pos[o] + pos[o + 3] + pos[o + 6]) / 3, cy = (pos[o + 1] + pos[o + 4] + pos[o + 7]) / 3, cz = (pos[o + 2] + pos[o + 5] + pos[o + 8]) / 3;
+    let best = 0, bd = 1e9;
+    for (let k = 0; k < seeds.length; k++) { const dx = cx - seeds[k][0], dy = cy - seeds[k][1], dz = cz - seeds[k][2], d = dx * dx + dy * dy + dz * dz; if (d < bd) { bd = d; best = k; } }
+    for (let q = 0; q < 3; q++) { cell.set(seeds[best], o + q * 3); rand.set(rnd[best], t * 12 + q * 4); }
+  }
+  g.setAttribute('aCell', new THREE.BufferAttribute(cell, 3)); g.setAttribute('aRand', new THREE.BufferAttribute(rand, 4));
+  const ctr = rig.root.position.clone().setY(1.0);
+  const U = { uChar: { value: 0 }, uBurst: { value: 0 }, uTime: { value: 0 } };
+  const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'const vec3 uCtr = vec3(' + ctr.x.toFixed(3) + ',' + ctr.y.toFixed(3) + ',' + ctr.z.toFixed(3) + ');' + SHARD_VS, fragmentShader: SHARD_FS, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.raycast = () => {};
+  // golden dust thrown out with the shards
+  const DN = isMobile ? 500 : 1100, dp = new Float32Array(DN * 3), dv = new Float32Array(DN * 4);
+  for (let i = 0; i < DN; i++) { const k = Math.floor(Math.random() * (pos.length / 3)) * 3; dp.set([pos[k], pos[k + 1], pos[k + 2]], i * 3);
+    const d = new V3(pos[k] - ctr.x, pos[k + 1] - ctr.y + .3, pos[k + 2] - ctr.z).normalize().multiplyScalar(1.5 + Math.random() * 4.5).add(new V3().randomDirection().multiplyScalar(1.2)); dv.set([d.x, d.y, d.z, Math.random()], i * 4); }
+  const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); dg.setAttribute('vel', new THREE.BufferAttribute(dv, 4));
+  const dm = new THREE.ShaderMaterial({ uniforms: { uBurst: U.uBurst, uPix: { value: renderer.getPixelRatio() } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `uniform float uBurst, uPix; attribute vec4 vel; varying float vA; varying float vK;
+      void main(){ float t = uBurst; vec3 p = position + vel.xyz * (1.0 - exp(-t * 1.8)) / 1.8 + vec3(0.0, -1.2, 0.0) * t * t; p.y = max(p.y, 0.02);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0); vK = vel.w; vA = step(0.0001, t) * exp(-t * (0.5 + vel.w));
+        gl_PointSize = uPix * mix(2.0, 7.0, vel.w) * (6.0 / -mv.z); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying float vA; varying float vK; void main(){ float d = length(gl_PointCoord - 0.5);
+      vec3 c = mix(vec3(1.0, 0.82, 0.42), vec3(1.0, 0.3, 0.06), step(0.55, vK)); gl_FragColor = vec4(c * 1.6, smoothstep(0.5, 0.0, d) * vA); }` });
+  const dust = new THREE.Points(dg, dm); dust.frustumCulled = false;
+  const grp = new THREE.Group(); grp.add(mesh, dust);
+  return { grp, U, dispose() { grp.removeFromParent(); g.dispose(); mat.dispose(); dg.dispose(); dm.dispose(); } };
+}
 async function gmSelfDestruct() {
   if (!GM || GM.boom) return;
   GM.boom = true; GM.mv.set(0, 0, 0); GM.keys = {};
   const q = GM.q, at = q.root.position.clone();
   $('gmTimer').querySelector('b').textContent = '0.0';
   while (GM.slashing) await wait(.05);
-  // flatline build-up: the heart hammers, she shakes and glows white-hot
-  for (let i = 0; i < 4; i++) { sfx('beat', 1.2); shake(.1 + i * .06); pulseLight(at.clone().setY(1.2), 0xff2a1f, 6 + i * 4, 4, .18); await wait(.16 - i * .025); }
-  sfx('flat');
-  await tween(.7, k => { q.root.position.x = at.x + (Math.random() - .5) * .12 * k; q.root.position.z = at.z + (Math.random() - .5) * .12 * k; if (GM && GM.fx) GM.fx.L.intensity = 6 + 30 * k; });
+  q.root.visible = true;
+  // her body turns to shards; the seams start to glow and crackle as the heart hammers
+  let sh = null;
+  try { sh = shatterRig(q); fxGroup.add(sh.grp); q.root.visible = false; } catch (e) { console.warn("shatter", e); }
+  const t0 = performance.now();
+  const crackleT = setInterval(() => sfx('crackle'), 70);
+  for (let i = 0; i < 4; i++) { sfx('beat', 1.2); shake(.08 + i * .05); pulseLight(at.clone().setY(1.2), 0xff6a20, 6 + i * 4, 4, .18); await wait(.16 - i * .025); }
+  await tween(.9, k => { if (sh) { sh.U.uChar.value = k; sh.U.uTime.value = (performance.now() - t0) / 1000; } if (GM && GM.fx) GM.fx.L.intensity = 6 + 30 * k; });
+  clearInterval(crackleT);
   // burst
   let fl = $('gmBoom'); if (!fl) { fl = document.createElement('div'); fl.id = 'gmBoom'; document.body.appendChild(fl); }
   fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
-  sfx('boom'); shake(1.1); hitStop(120); impactFrame(160);
+  sfx('shatter'); shake(1.0); hitStop(110); impactFrame(150);
   try { navigator.vibrate && navigator.vibrate([120, 40, 200]); } catch (e) { /* none */ }
-  const A = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), A(0xff3020, 1)); ball.position.copy(at).setY(1); fxGroup.add(ball);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(.85, 1, 64).rotateX(-PI / 2), A(0xffffff, .9)); ring.position.copy(at).setY(.06); fxGroup.add(ring);
-  for (let k = 0; k < 120; k++) emitSpark(at.clone().setY(1), new V3((Math.random() - .5) * 10, Math.random() * 8, (Math.random() - .5) * 10), k % 2 ? 0xff2a1f : 0xffd0c0, 1.1);
-  // she is gone, and so is every enemy within the blast
+  // every enemy within the blast goes down with her
   for (let s = 0; s < 64; s++) {
     const r = rigs[s]; if (!r || r === q || r.team === q.team) continue;
     const d = r.root.position.clone().sub(at).setY(0);
     if (d.length() < 1.6) { rigs[s] = null; GM.kills.push(s); if (state.board[s] && state.board[s].toUpperCase() === 'K') GM.king = true; die(r, d.lengthSq() ? d.normalize() : new V3(1, 0, 0)); }
   }
   $('gmKills').textContent = 'KILLS ' + GM.kills.length;
-  q.root.visible = true;
-  tween(.5, k => q.root.scale.setScalar(PIECE_SCALE * (1 - k)));
-  await tween(1.0, k => { ball.scale.setScalar(.4 + k * 3.2); ball.material.opacity = 1 - k; ring.scale.setScalar(.3 + k * 4.5); ring.material.opacity = .9 * (1 - k); });
-  [ball, ring].forEach(o => { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); });
+  if (!sh) { q.root.visible = true; tween(.5, k => q.root.scale.setScalar(PIECE_SCALE * (1 - k))); }
+  const tb0 = performance.now();
+  await tween(2.4, k => { if (sh) { const tb = (performance.now() - tb0) / 1000 * Math.max(.4, Math.min(1.5, SPEED / 1.6)); sh.U.uBurst.value = Math.max(.001, tb); sh.U.uChar.value = 1; sh.U.uTime.value = (performance.now() - t0) / 1000; } if (GM && GM.fx) GM.fx.L.intensity = 36 * (1 - k); });
+  if (sh) sh.dispose();
   GM.dead = true;
-  await wait(.4);
+  await wait(.3);
   gmEnd(true);
 }
 function gmUpdate(dt) {
@@ -4992,9 +5098,13 @@ async function gmEnd(fromBlast) {
   if (!dead) { q.yaw.rotation.y = mover === 'w' ? 0 : PI; if (settings.tmode !== 'always') morph(q, 0, .8); }
   setCameraForSide(flipped ? 'b' : 'w');
   busy = false; renderMoves();
-  if (king) {   // the enemy king fell: game over
+  if (king) {   // the enemy king fell: game over, with the result band (and a card when it is a win against the AI)
     gameOver = true;
-    setStatus(t('Checkmate — {who} wins', { who: t(NAME[mover]) }), 'over'); toast('BERSERK', 3000, t('{who} wins', { who: t(NAME[mover]) }));
+    setStatus('BERSERK — ' + t('{who} wins', { who: t(NAME[mover]) }), 'over'); toast('BERSERK', 3000, t('{who} wins', { who: t(NAME[mover]) }));
+    const wasTour = TOUR && TOUR.live;
+    if (wasTour) tourResult(mover === TOUR.color ? 'win' : 'loss');
+    if ((settings.mode === 'ai-w' || settings.mode === 'ai-b') && mover === (settings.mode === 'ai-w' ? 'w' : 'b') && !autoUsed) { pendingCard = wasTour && TOUR.champion ? 'mx' : null; pendingCardOn = true; }
+    victory(mover, 'BERSERK');
     updateTurnUI(); return;
   }
   refreshStatus();
@@ -5048,7 +5158,7 @@ async function gmEnd(fromBlast) {
     if (k === ' ' || k === 'j') { gmSlash(); e.preventDefault(); } if (k === 'enter') gmEnd(); if (k === 'v') GM.view = GM.view === 3 ? 1 : 3; });
   addEventListener('keyup', e => { if (GM) GM.keys[e.key.toLowerCase()] = false; });
 }
-window.__gm = { enter: s => gmEnter(s), cut: () => gmCutIn(), slash: gmSlash, end: gmEnd, move: gmMoveInput, get on() { return !!GM; }, get kills() { return GM ? GM.kills.length : -1; }, get taps() { return gmTaps; }, get cam() { return GM && { yaw: +GM.camYaw.toFixed(3), el: +GM.camEl.toFixed(3), pan: GM.pan ? [+GM.pan.x.toFixed(2), +GM.pan.y.toFixed(2)] : null }; }, place(x, z, yaw) { if (GM) { GM.q.root.position.set(x, 0, z); GM.yaw = GM.camYaw = yaw; GM.q.yaw.rotation.y = yaw; } }, look(dYaw, dEl) { if (GM) { GM.camYaw += dYaw; GM.camEl = Math.max(.06, Math.min(1.05, GM.camEl + dEl)); } } };   // test hook
+window.__gm = { shatterAt: s => { const sh = shatterRig(rigs[s]); fxGroup.add(sh.grp); rigs[s].root.visible = false; return (window.__sh = sh), true; }, enter: s => gmEnter(s), cut: () => gmCutIn(), slash: gmSlash, end: gmEnd, move: gmMoveInput, get on() { return !!GM; }, get kills() { return GM ? GM.kills.length : -1; }, get taps() { return gmTaps; }, get cam() { return GM && { yaw: +GM.camYaw.toFixed(3), el: +GM.camEl.toFixed(3), pan: GM.pan ? [+GM.pan.x.toFixed(2), +GM.pan.y.toFixed(2)] : null }; }, place(x, z, yaw) { if (GM) { GM.q.root.position.set(x, 0, z); GM.yaw = GM.camYaw = yaw; GM.q.yaw.rotation.y = yaw; } }, look(dYaw, dEl) { if (GM) { GM.camYaw += dYaw; GM.camEl = Math.max(.06, Math.min(1.05, GM.camEl + dEl)); } } };   // test hook
 
 /* ---------- playing a move (with transformation) ---------- */
 async function play(m) {
@@ -5373,6 +5483,11 @@ const SFX = {
   beep(i) { const t = ac().currentTime; sfxTone('sine', 2300 + i * 200, 2300 + i * 200, t, .08, .14, .002); },
   beat(v = .7) { const t = ac().currentTime; sfxTone('sine', 64, 40, t, .2, .55 * v, .008); sfxTone('sine', 58, 36, t + .17, .18, .38 * v, .008); },
   flat() { const t = ac().currentTime; sfxTone('sine', 1046, 1046, t, .9, .09, .01); },
+  crackle() { const t = ac().currentTime + Math.random() * .03; sfxNoise(t, .04 + Math.random() * .05, .12 + Math.random() * .12, 2000 + Math.random() * 2500, 6000, 'highpass'); },
+  shatter() { const t = ac().currentTime;   // the burst: a deep drop, a roar of debris, porcelain shards tinkling down, then the monitor flatlines
+    sfxTone('sine', 110, 24, t, 2.0, .9, .01); sfxNoise(t, 2.4, .7, 5000, 200);
+    for (let i = 0; i < 26; i++) { const tt = t + .25 + Math.random() * 2.2, f = 1800 + Math.random() * 3800; sfxTone('triangle', f, f, tt, .25 + Math.random() * .5, .03 + Math.random() * .05, .003); }
+    sfxTone('sine', 880, 880, t + 1.0, 3.0, .06, .05); },
   heart() { const t = ac().currentTime; for (let i = 0; i < 3; i++) { sfxTone('sine', 62, 40, t + i * .62, .22, .5, .01); sfxTone('sine', 58, 38, t + i * .62 + .2, .2, .35, .01); } },
   lose() { const t = ac().currentTime; [392, 370, 349, 262].forEach((f, i) => sfxTone('triangle', f, f * .98, t + i * .28, .5, .12, .02)); },
   boom() { const t = ac().currentTime; sfxNoise(t, 1.8, 1.0, 1800, 70); sfxTone('sine', 70, 28, t, 1.4, .8, .004); sfxTone('sawtooth', 120, 40, t, .5, .18); sfxNoise(t + .15, 1.2, .3, 5000, 800, 'highpass'); },
@@ -5524,7 +5639,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=151', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=152', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
