@@ -1405,7 +1405,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 147</div>
+  <div class="build mono">Build 148</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1652,7 +1652,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '147', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '148', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1685,7 +1685,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=147';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=148';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -5030,13 +5030,15 @@ function dropFx(o) { o.removeFromParent(); o.traverse(x => { if (x.geometry) x.g
 async function trapAfter(m) {
   if (m.to === mineSq) { mineSq = -1; await trapMine(m.to); trapCool = 3; return; }
   const L = TL();
+  // a trap is sprung by the piece that just moved: it lands on the mover's side, never somewhere across the board
+  const v = m.to;
   if (trapLv === 4) {   // every move: something always happens (the banana already counted if it fired)
     const kinds = ['hand', 'hole', 'boom', 'boom'].sort(() => Math.random() - .5);
-    for (const k of kinds) if (await (k === 'hand' ? trapHand() : k === 'hole' ? trapHole() : trapBoom())) break;
+    for (const k of kinds) if (await (k === 'hand' ? trapHand({ sq: v }) : k === 'hole' ? trapHole(v) : trapBoom(v))) break;
   } else if (--trapCool <= 0) {
     const r = Math.random(); let ok = false;
-    if (r < L.boom) ok = await trapBoom();
-    else if (r < L.boom + L.ev) ok = await (Math.random() < .5 ? trapHand() : trapHole());
+    if (r < L.boom) ok = await trapBoom(v);
+    else if (r < L.boom + L.ev) ok = await (Math.random() < .5 ? trapHand({ sq: v }) : trapHole(v));
     if (ok) trapCool = L.cool;
   }
   // arm a hidden mine now and then, on an empty square in the middle of the board
@@ -5100,9 +5102,9 @@ async function trapHole(force) {
   for (let i = 0; i < 64; i++) { const p = state.board[i]; if (!p || !rigs[i]) continue; const b = state.board.slice(); b[i] = null; const s2 = withBoard(state, b); if (okAfter(s2)) c.push([i, s2]); }
   if (!c.length) return false;
   const pick = force != null ? c.find(x => x[0] === force) : null;
-  if (force != null && !pick) return false;
+  if (force != null && !pick) return false;   // the hole opens under the piece that moved (or not at all)
   const [sq, s2] = pick || c[Math.random() * c.length | 0], at = sqPos(sq);
-  if (force == null) noteKO('hole', sq, s2);
+  if (!REPLAY_FOCUS_ON) noteKO('hole', sq, s2);
   await trapAlert(at, 4.5);
   trapSay('hole', 'HOLE!', '有窿！', '落とし穴！', { en: 'The floor gives way — a piece falls through', zh: '突然有個窿，有隻棋跌咗落去', ja: '床が抜けて駒が落ちた' });
   const g = new THREE.Group();
@@ -5141,11 +5143,11 @@ async function trapHand(force) {
     const b = state.board.slice(), gone = [];
     for (let i = 0; i < 64; i++) { const L = lineOf(i); if (L < l0 || L > l0 + 2) continue; const p = b[i]; if (p) { gone.push(i); b[i] = null; } }
     if (gone.length < 2 || gone.length > 10) continue;
-    const s2 = withBoard(state, b); if (okAfter(s2) && (!force || force.l0 === l0)) tries.push({ l0, gone, s2 });
+    const s2 = withBoard(state, b); if (okAfter(s2) && (!force || (force.l0 != null ? force.l0 === l0 : lineOf(force.sq) >= l0 && lineOf(force.sq) <= l0 + 2))) tries.push({ l0, gone, s2 });   // the sweep takes in the piece that moved
   }
   if (!tries.length) return false;
   const T = tries[Math.random() * tries.length | 0];
-  if (!force) noteKO('hand', { l0: T.l0 }, T.s2);
+  if (!REPLAY_FOCUS_ON) noteKO('hand', { l0: T.l0 }, T.s2);
   const bandAt = (() => { let v = new V3(), n = 0; for (let i = 0; i < 64; i++) { const L = lineOf(i); if (L >= T.l0 && L <= T.l0 + 2) { v.add(sqPos(i)); n++; } } return v.multiplyScalar(1 / n); })();
   await trapAlert(bandAt, 9.5);
   trapSay('hand', 'THE HAND!', '巨手！', '巨大な手！', { en: 'One swipe — three rows swept off the board', zh: '一掃就掃走三行棋', ja: 'ひと払いで三列が吹き飛んだ' });
@@ -5206,15 +5208,12 @@ async function trapHand(force) {
   return true;
 }
 // a buried mine goes off on its own: aimed where a 4 x 4 blast catches the most pieces (at least two)
-async function trapBoom() {
-  let best = [], bn = 1;
-  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
-    let n = 0; for (let rr = r - 1; rr <= r + 2; rr++) for (let ff = f - 1; ff <= f + 2; ff++) { if (rr < 0 || rr > 7 || ff < 0 || ff > 7) continue; const p = state.board[rr * 8 + ff]; if (p) n++; }
-    if (n > bn && n <= 7) { bn = n; best = [r * 8 + f]; } else if (n === bn) best.push(r * 8 + f);
-  }
-  if (!best.length) return false;
-  if (mineSq >= 0 && Math.random() < .5) { const c = mineSq; mineSq = -1; await trapMine(c); return true; }   // the hidden one, if there is one
-  await trapMine(best[Math.random() * best.length | 0]);
+// a mine goes off under the piece that just moved: the 4 x 4 blast always takes in its square
+async function trapBoom(v) {
+  const vr = v >> 3, vf = v & 7, cs = [];
+  for (let r = vr - 2; r <= vr + 1; r++) for (let f = vf - 2; f <= vf + 1; f++) if (r >= 0 && r <= 7 && f >= 0 && f <= 7) cs.push(r * 8 + f);
+  if (!cs.length) return false;
+  await trapMine(cs[Math.random() * cs.length | 0]);
   return true;
 }
 // landmine: flash, shockwave, fireball and smoke; the 4 x 4 block goes up, kings included
@@ -5444,7 +5443,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=147', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=148', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
