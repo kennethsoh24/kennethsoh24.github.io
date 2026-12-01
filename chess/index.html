@@ -1417,7 +1417,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 153</div>
+  <div class="build mono">Build 154</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1664,7 +1664,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '153', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '154', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1697,7 +1697,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=153';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=154';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4391,7 +4391,7 @@ const winFx = document.createElement('div'); winFx.id = 'winFx'; document.body.a
 // the end of a game: an instant replay of the winner's last kill (slow motion, camera in close, letterbox,
 // REPLAY tag), then the result in the same black band as the TRAP KO banner, with Retry / Menu
 // the replay can always be cut short: a tap skips to the result; Retry / Menu / Undo cancel it and go
-var replayOn = false, replayCut = null;
+var replayOn = false, replayCut = null, gmKO = null;   // gmKO: the Berserker kill that ended the game
 var pendingCard = null, pendingCardOn = false;   // a collection card waiting for the end-of-game replay to finish
 function givePendingCard(delay = 900) {
   if (!pendingCardOn) return;
@@ -4418,13 +4418,16 @@ async function showWin(win, why) {
   for (let i = hist.length - 1; i >= 0 && !h; i--) { const x = hist[i]; if (x.move && E.colorOf(x.move.piece) === win && (x.move.captured || x.move.enPassant)) h = x; }
   for (let i = hist.length - 1; i >= 0 && !h; i--) { const x = hist[i]; if (x.move && E.colorOf(x.move.piece) === win) h = x; }
   if (ko) h = { trap: ko };
-  if (h && !h.trap && h.san && /^Q[⚔✹]/.test(h.san)) h = null;   // a Berserker turn is not replayed
+  if (gmKO && hist.length && /^Q[⚔✹]/.test(hist[hist.length - 1].san || '')) h = { gm: gmKO };   // the game ended on a Berserker kill: replay that
+  if (h && !h.trap && h.san && /^Q[⚔✹]/.test(h.san)) h = gmKO && hist.length && hist[hist.length - 1] === h ? { gm: gmKO } : null;   // the Berserker final kill, else no replay
   if (h) {
     await realWait(900);
     if (state !== end || document.body.classList.contains('intro')) { givePendingCard(600); return; }   // a new game / the menu meanwhile
     busy = true; replayOn = true; replayCut = null;
     winFx.className = 'slow'; winFx.innerHTML = '<div class="rp">REPLAY</div>'; sfx('heart');
-    state = h.trap ? h.trap.before : h.state; syncAll();
+    if (h.gm) { const b = h.gm.before.board.slice(); h.gm.prior.forEach(s => { b[s] = null; }); state = { ...h.gm.before, board: b }; }
+    else state = h.trap ? h.trap.before : h.state;
+    syncAll();
     if (!replayCut) await realWait(350);
     const sp0 = SPEED; FINALE = true; SPEED = replayCut ? 40 : (h.trap ? .45 : .38);
     try {
@@ -4432,7 +4435,8 @@ async function showWin(win, why) {
         REPLAY_FOCUS = h.trap.king; REPLAY_FOCUS_ON = true;
         const k = h.trap;
         await (k.kind === 'hole' ? trapHole(k.arg) : k.kind === 'hand' ? trapHand(k.arg) : trapMine(k.arg));
-      } else await animateMove(h.move);
+      } else if (h.gm) await gmReplay(h.gm);
+      else await animateMove(h.move);
     } catch (e) { console.warn('replay', e); }
     REPLAY_FOCUS = -1; REPLAY_FOCUS_ON = false;
     SPEED = sp0; FINALE = false;
@@ -4854,16 +4858,20 @@ async function gmSlash() {
     .then(() => bonePose(q, { torso: [.25, -.7, 0], armN: [-.6, 0, .2], foreN: [-.1, 0, 0], armP: [-.9, 0, .2] }, .1, easeOut))
     .then(() => bonePose(q, {}, .25));
   // everything in front within reach is cut down
+  const prior = GM.kills.slice(), pos0 = p.clone(), yaw0 = GM.yaw, hits = [];
   for (let s = 0; s < 64; s++) {
     const r = rigs[s]; if (!r || r === q || r.team === q.team) continue;
     const d = r.root.position.clone().sub(p).setY(0), dist = d.length();
     if (dist < 1.45 && (dist < .7 || d.normalize().dot(fwd) > .25)) {
+      hits.push(s);
       rigs[s] = null; GM.kills.push(s); if (state.board[s] && state.board[s].toUpperCase() === 'K') GM.king = true;
       hitStop(60); shakeAmt = .18; pulseLight(r.root.position.clone().setY(1), 0xff3020, 8, 4, .3);
       die(r, d.lengthSq() ? d : fwd);
     }
   }
   $('gmKills').textContent = 'KILLS ' + GM.kills.length;
+  const kSq = hits.find(s => state.board[s] && state.board[s].toUpperCase() === 'K');
+  if (kSq != null) GM.koRec = { kind: 'slash', before: state, from: GM.sq, prior, pos: pos0, yaw: yaw0, hits, king: kSq };   // the final kill, for the replay
   await wait(.28); if (GM) GM.slashing = false;
 }
 function gmClock() {
@@ -4988,6 +4996,37 @@ function shatterRig(rig) {
   const grp = new THREE.Group(); grp.add(mesh, dust);
   return { grp, U, dispose() { grp.removeFromParent(); g.dispose(); mat.dispose(); dg.dispose(); dm.dispose(); } };
 }
+// the replay of the Berserker kill that took the king: she stands where she struck, the camera behind her shoulder
+async function gmReplay(r) {
+  const q = rigs[r.from]; if (!q) return;
+  q.root.position.copy(r.pos); q.yaw.rotation.y = r.yaw;
+  await morph(q, 1, .15);
+  const kingRig = rigs[r.king];
+  camBehind(q, sqPos(r.king), { dist: isMobile ? 2.8 : 2.3, h: 1.4, side: .8, k: 4 });
+  pulseLight(r.pos.clone().setY(1.4), 0xff2a1f, 8, 4, .6);
+  await wait(.6);
+  try {
+    if (r.kind === 'slash') {
+      const fwd = new V3(Math.sin(r.yaw), 0, Math.cos(r.yaw)), p = r.pos;
+      swishSnd();
+      slash(p.clone().addScaledVector(fwd, .9).setY(1.1), -r.yaw, 2.4);
+      await bonePose(q, { torso: [.2, .6, 0], armN: [-1.4, 0, -.5], foreN: [-.3, 0, 0], armP: [-.5, 0, .6] }, .08, easeOut);
+      bonePose(q, { torso: [.25, -.7, 0], armN: [-.6, 0, .2], foreN: [-.1, 0, 0], armP: [-.9, 0, .2] }, .1, easeOut).then(() => bonePose(q, {}, .25));
+      hitStop(90); shake(.3); impactFrame(120);
+      await Promise.all(r.hits.map(s => { const v = rigs[s]; rigs[s] = null; if (!v) return null; pulseLight(v.root.position.clone().setY(1), 0xff3020, 8, 4, .3); const d = v.root.position.clone().sub(p).setY(0); return die(v, d.lengthSq() ? d.normalize() : fwd); }));
+    } else {
+      const sh = shatterRig(q); fxGroup.add(sh.grp); q.root.visible = false;
+      const t0 = performance.now();
+      await tween(.7, k => { sh.U.uChar.value = k; sh.U.uTime.value = (performance.now() - t0) / 1000; });
+      sfx('shatter'); shake(.9); impactFrame(150);
+      const kills = r.hits.map(s => { const v = rigs[s]; rigs[s] = null; if (!v) return null; const d = v.root.position.clone().sub(r.pos).setY(0); return die(v, d.lengthSq() ? d.normalize() : new V3(1, 0, 0)); });
+      let tb = 0;
+      await Promise.all([tween(2.0, k => { tb = k * 2.0; sh.U.uBurst.value = Math.max(.001, tb); sh.U.uTime.value = (performance.now() - t0) / 1000; }), ...kills]);
+      sh.dispose();
+    }
+  } finally { camHomeBack(); }
+  await wait(.4);
+}
 async function gmSelfDestruct() {
   if (!GM || GM.boom) return;
   GM.boom = true; GM.mv.set(0, 0, 0); GM.keys = {};
@@ -5009,12 +5048,14 @@ async function gmSelfDestruct() {
   sfx('shatter'); shake(1.0); hitStop(110); impactFrame(150);
   try { navigator.vibrate && navigator.vibrate([120, 40, 200]); } catch (e) { /* none */ }
   // every enemy within the blast goes down with her
+  const bPrior = GM.kills.slice(), bHits = [];
   for (let s = 0; s < 64; s++) {
     const r = rigs[s]; if (!r || r === q || r.team === q.team) continue;
     const d = r.root.position.clone().sub(at).setY(0);
-    if (d.length() < 1.6) { rigs[s] = null; GM.kills.push(s); if (state.board[s] && state.board[s].toUpperCase() === 'K') GM.king = true; die(r, d.lengthSq() ? d.normalize() : new V3(1, 0, 0)); }
+    if (d.length() < 1.6) { bHits.push(s); rigs[s] = null; GM.kills.push(s); if (state.board[s] && state.board[s].toUpperCase() === 'K') GM.king = true; die(r, d.lengthSq() ? d.normalize() : new V3(1, 0, 0)); }
   }
   $('gmKills').textContent = 'KILLS ' + GM.kills.length;
+  { const kSq = bHits.find(s => state.board[s] && state.board[s].toUpperCase() === 'K'); if (kSq != null) GM.koRec = { kind: 'blast', before: state, from: GM.sq, prior: bPrior, pos: at.clone(), yaw: GM.yaw, hits: bHits, king: kSq }; }
   if (!sh) { q.root.visible = true; tween(.5, k => q.root.scale.setScalar(PIECE_SCALE * (1 - k))); }
   const tb0 = performance.now();
   await tween(2.4, k => { if (sh) { const tb = (performance.now() - tb0) / 1000 * Math.max(.4, Math.min(1.5, SPEED / 1.6)); sh.U.uBurst.value = Math.max(.001, tb); sh.U.uChar.value = 1; sh.U.uTime.value = (performance.now() - t0) / 1000; } if (GM && GM.fx) GM.fx.L.intensity = 36 * (1 - k); });
@@ -5091,7 +5132,7 @@ async function gmEnd(fromBlast) {
     const p0 = p.clone(), p1 = sqPos(to);
     await tween(.3, kk => { q.root.position.lerpVectors(p0, p1, easeIO(kk)); });
   }
-  const king = GM.king, mover = before.turn;
+  const king = GM.king, mover = before.turn, koRec = GM.koRec;
   if (!dead) q.root.visible = true;
   if (GM.fx) { GM.fx.aura.removeFromParent(); GM.fx.aura.material.dispose(); GM.fx.L.intensity = 0; GM.fx.L.visible = false; }
   GM = null; document.body.classList.remove('gm'); gmEl.hidden = true; controls.enabled = true;
@@ -5099,6 +5140,7 @@ async function gmEnd(fromBlast) {
   setCameraForSide(flipped ? 'b' : 'w');
   busy = false; renderMoves();
   if (king) {   // the enemy king fell: game over, with the result band (and a card when it is a win against the AI)
+    gmKO = koRec;
     gameOver = true;
     setStatus('BERSERK — ' + t('{who} wins', { who: t(NAME[mover]) }), 'over'); toast('BERSERK', 3000, t('{who} wins', { who: t(NAME[mover]) }));
     const wasTour = TOUR && TOUR.live;
@@ -5639,7 +5681,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=153', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=154', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -5698,7 +5740,7 @@ function whenIdle(fn) { if (!busy) fn(); else setTimeout(() => whenIdle(fn), 120
 function newGame() {
   if (busy) return;
   hideWinBand();
-  state = E.initialState(); history = []; gameOver = false; autoUsed = autoMode(); mineSq = -1; trapCool = 2; trapKO = null;
+  state = E.initialState(); history = []; gameOver = false; autoUsed = autoMode(); mineSq = -1; trapCool = 2; trapKO = null; gmKO = null;
   deselect(); syncAll(); renderMoves(); refreshStatus();
   setCameraForSide(settings.mode === 'ai-b' ? 'b' : 'w');
   if (!isHuman(state.turn)) setTimeout(aiTurn, 500);
