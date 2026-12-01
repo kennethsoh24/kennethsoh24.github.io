@@ -1417,7 +1417,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 150</div>
+  <div class="build mono">Build 151</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1664,7 +1664,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '150', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '151', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1697,7 +1697,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=150';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=151';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4775,7 +4775,7 @@ window.__awardCard = awardCard;   // test hook
    ================================================================ */
 let GM = null, gmTaps = { sq: -1, n: 0, t: 0 };
 const gmEl = document.createElement('div'); gmEl.id = 'gmHud'; gmEl.hidden = true;
-gmEl.innerHTML = `<div class="gmTop"><img class="gmLogo" src="assets/gm_txt_berserker.webp" alt="BERSERKER"><span id="gmKills">KILLS 0</span></div><div id="gmTimer"><i>♥</i><b>20.0</b></div>
+gmEl.innerHTML = `<div class="gmTop"><img class="gmLogo" src="assets/gm_txt_berserker.webp" alt="BERSERKER"><span id="gmKills">KILLS 0</span></div><div id="gmTimer"><i>♥</i><b>10.0</b></div>
   <div class="gmStick" id="gmStick"><i id="gmKnob"></i></div>
   <div class="gmHint" id="gmHint"></div>
   <div class="gmBtns"><button id="gmView">1ST / 3RD</button><button id="gmSlash" class="gmb"><img src="assets/gm_slash.webp" alt=""><img class="lbl" src="assets/gm_txt_slash.webp" alt="SLASH"></button><button id="gmEnd" class="gmb"><img src="assets/gm_end.webp" alt=""><img class="lbl" src="assets/gm_txt_end.webp" alt="END TURN"></button></div>`;
@@ -4799,7 +4799,7 @@ async function gmEnter(sq) {
   const q = rigs[sq]; if (!q || busy) return;
   deselect(); busy = true;
   GM = { sq, q, kills: [], king: false, mv: new V3(), yaw: q.yaw.rotation.y, camYaw: q.yaw.rotation.y, camEl: .39, view: 3, keys: {}, slashing: false };
-  document.body.classList.add('gm'); gmEl.hidden = false; gmFixImgs(); $('gmTimer').querySelector('b').textContent = '20.0'; $('gmTimer').classList.remove('hurry');
+  document.body.classList.add('gm'); gmEl.hidden = false; gmFixImgs(); $('gmTimer').querySelector('b').textContent = '10.0'; $('gmTimer').classList.remove('hurry');
   controls.enabled = false; camFollow = null; camReturning = false;
   await Promise.race([gmPreload(), wait(.7)]);   // normally already decoded; never hold the player up for long
   const cut = gmCutIn();
@@ -4810,7 +4810,7 @@ async function gmEnter(sq) {
   GM.fx = { aura, L, t: 0, spark: 0 };
   if (q.t < .99) await morph(q, 1, .8);
   await cut;
-  if (GM) { GM.t0 = performance.now(); GM.limit = +(window.__gmLimit || 20); GM.nextBeat = 0; }   // 20 seconds of rampage
+  if (GM) { GM.t0 = performance.now(); GM.limit = +(window.__gmLimit || 10); GM.nextBeat = 0; }   // 10 seconds of rampage
   const h = $('gmHint'); h.textContent = tl({ en: '◀ STICK: MOVE   ·   DRAG SCREEN: CAMERA ▶', zh: '◀ 搖桿：移動   ·   拖曳畫面：鏡頭 ▶', ja: '◀ スティック：移動   ·   画面ドラッグ：カメラ ▶' });
   h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 3200);
 }
@@ -4869,16 +4869,16 @@ function gmClock() {
   if (!GM || !GM.t0 || GM.boom) return;
   const left = Math.max(0, GM.limit - (performance.now() - GM.t0) / 1000), el = $('gmTimer');
   el.querySelector('b').textContent = left.toFixed(1);
-  el.classList.toggle('hurry', left < 5);
+  el.classList.toggle('hurry', left < 3);
   // the heart races as time runs out: one beat a second at first, three a second at the end
   const now = performance.now();
   if (now >= GM.nextBeat) {
     const gap = 300 + 700 * (left / GM.limit);
     GM.nextBeat = now + gap;
-    sfx('beat', left < 5 ? 1 : .65);
+    sfx('beat', left < 3 ? 1 : .65);
     el.classList.remove('beat'); void el.offsetWidth; el.classList.add('beat');
     gmEl.classList.add('beat'); setTimeout(() => gmEl.classList.remove('beat'), 120);
-    if (left < 8) try { navigator.vibrate && navigator.vibrate(left < 4 ? [25, 60, 25] : 20); } catch (e) { /* none */ }
+    if (left < 5) try { navigator.vibrate && navigator.vibrate(left < 2.5 ? [25, 60, 25] : 20); } catch (e) { /* none */ }
   }
   if (left <= 0) gmSelfDestruct();
 }
@@ -5524,7 +5524,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=150', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=151', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
