@@ -409,7 +409,7 @@
   .tipCard button.ok { background: #e9edf2; color: #07080a; }
   /* the win: slow-motion letterbox, then huge lettering with rays and confetti */
   #winFx { position: fixed; inset: 0; z-index: 15; pointer-events: none; display: none; overflow: hidden; }
-  #winFx.slow { display: block; }
+  #winFx.slow { display: block; pointer-events: auto; }   /* a tap skips the replay */
   #winFx.slow::before, #winFx.slow::after { content: ""; position: absolute; left: 0; right: 0; height: 11vh; background: #000; animation: winBars .5s ease-out both; }
   #winFx.slow::before { top: 0; } #winFx.slow::after { bottom: 0; animation-name: winBars2; }
   @keyframes winBars { from { transform: translateY(-100%); } } @keyframes winBars2 { from { transform: translateY(100%); } }
@@ -1405,7 +1405,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 143</div>
+  <div class="build mono">Build 144</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1652,7 +1652,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '143', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '144', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1685,7 +1685,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=143';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=144';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4378,6 +4378,18 @@ async function victory(win, why) {
 const winFx = document.createElement('div'); winFx.id = 'winFx'; document.body.appendChild(winFx);
 // the end of a game: an instant replay of the winner's last kill (slow motion, camera in close, letterbox,
 // REPLAY tag), then the result in the same black band as the TRAP KO banner, with Retry / Menu
+// the replay can always be cut short: a tap skips to the result; Retry / Menu / Undo cancel it and go
+var replayOn = false, replayCut = null;   // replayCut: null, 'skip' (show the result) or 'cancel' (the player moved on)
+async function skipReplay(how = 'skip') {
+  if (!replayOn) return;
+  replayCut = how;
+  const snd = soundOn; soundOn = false;
+  for (let i = 0; i < 800 && replayOn; i++) {
+    for (const tw of [...tweens]) { tweens.delete(tw); try { tw.fn(1); } catch (e) { /* finished early */ } tw.res(); }
+    await new Promise(r => setTimeout(r, 0));
+  }
+  soundOn = snd;
+}
 async function showWin(win, why) {
   if (settings.mode === 'demo' || DC) return;   // COM vs COM rolls on to the next match by itself
   const end = state, hist = history.slice();
@@ -4386,20 +4398,22 @@ async function showWin(win, why) {
   for (let i = hist.length - 1; i >= 0 && !h; i--) { const x = hist[i]; if (x.move && E.colorOf(x.move.piece) === win) h = x; }
   if (h) {
     await realWait(900);
-    if (state !== end) return;   // a new game was started meanwhile
-    busy = true;
+    if (state !== end || document.body.classList.contains('intro')) return;   // a new game / the menu meanwhile
+    busy = true; replayOn = true; replayCut = null;
     winFx.className = 'slow'; winFx.innerHTML = '<div class="rp">REPLAY</div>'; sfx('heart');
     state = h.state; syncAll();
-    await realWait(350);
-    const sp0 = SPEED; FINALE = true; SPEED = .38;
+    if (!replayCut) await realWait(350);
+    const sp0 = SPEED; FINALE = true; SPEED = replayCut ? 40 : .38;
     try { await animateMove(h.move); } catch (e) { console.warn('replay', e); }
     SPEED = sp0; FINALE = false;
-    await realWait(800);
+    if (!replayCut) await realWait(800);
     state = end; syncAll();
     allRigs().filter(r => r.team === win).forEach((r, i) => setTimeout(() => morph(r, 1, .9), i * 60));   // the winners stand in mech form
     winFx.className = ''; winFx.innerHTML = '';
-    busy = false;
+    busy = false; replayOn = false;
+    if (replayCut === 'cancel') return;   // Retry / Menu / Undo was pressed: no result band over what comes next
   }
+  if (state !== end || document.body.classList.contains('intro')) return;
   const band = $('winBand');
   band.querySelector('.txt').textContent = t('{who} wins', { who: t(NAME[win]) });
   band.querySelector('.sub').textContent = why || '';
@@ -4411,6 +4425,7 @@ async function showWin(win, why) {
 }
 function hideWinBand() { $('winBand').classList.remove('show'); }
 $('wbRetry').onclick = () => { hideWinBand(); $('bNew').click(); };
+winFx.addEventListener('click', () => { if (replayOn) skipReplay('skip'); });   // tap during the replay: straight to the result
 $('wbMenu').onclick = () => { hideWinBand(); $('bMenu').click(); };
 $('winBand').addEventListener('click', e => { if (!e.target.closest('button')) hideWinBand(); });   // tap the band to look at the board
 
@@ -5394,7 +5409,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=143', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=144', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -5527,7 +5542,7 @@ async function gearUp() {
   if (geared) toast(t('Gear Up'), 1500, t('All units'));
 }
 
-$('bNew').onclick = newGame;
+$('bNew').onclick = async () => { if (replayOn) await skipReplay('cancel'); newGame(); };
 $('bResign').onclick = () => {
   if (busy || gameOver || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || !history.length) return;
   const loser = settings.mode === 'pvp' ? state.turn : settings.mode === 'ai-w' ? 'w' : 'b', win = loser === 'w' ? 'b' : 'w';
@@ -5538,7 +5553,7 @@ $('bResign').onclick = () => {
   victory(win, t('Resign')); updateTurnUI();
   if (TOUR && TOUR.live) tourResult('loss');
 };
-$('bUndo').onclick = undo;
+$('bUndo').onclick = async () => { if (replayOn) await skipReplay('cancel'); undo(); };
 $('bFlip').onclick = () => setCameraForSide(flipped ? 'w' : 'b');
 $('fab').onclick = gearUp;
 // touch feel for the transform button: sink + buzz on press, pop + ring + click on release
@@ -6170,6 +6185,7 @@ $('cfgX').onclick = $('cfgClose').onclick = cfgModal.onclick = e => {
 $('tGallery').onclick = () => { document.body.classList.remove('intro'); $('title').classList.add('hide'); openGallery(true); };
 let menuQueued = false;
 $('bMenu').onclick = () => {
+  if (replayOn) { skipReplay('cancel').then(() => $('bMenu').click()); return; }   // the end-of-game replay never holds the menu up
   // mid-move (AI thinking, a battle playing): remember the request and go as soon as the move lands,
   // instead of silently ignoring the tap
   if (busy && settings.mode !== 'demo') { menuQueued = true; $('bMenu').classList.add('queued'); return; }
