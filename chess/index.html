@@ -1327,6 +1327,20 @@
   #advCard { position: fixed; z-index: 30; left: 50%; bottom: max(10px, env(safe-area-inset-bottom));   /* over the control sheet: the board and the routes stay in view */ transform: translateX(-50%); width: min(380px, 92vw); padding: 12px 14px; display: grid; gap: 8px;
     background: rgba(10,12,15,.92); color: #dfe4ea; border: 1px solid rgba(217,222,228,.25); font-size: 11px; letter-spacing: .04em; }
   #advCard[hidden] { display: none; }
+  #advCard { max-height: 82vh; overflow-y: auto; overscroll-behavior: contain; }
+  #advCard .advAsk { all: unset; cursor: pointer; justify-self: start; padding: 6px 10px; font: 600 11px/1 var(--sans); letter-spacing: .04em; color: #5fb6ff; border: 1px solid rgba(95,182,255,.45); }
+  #advCard .advChat { display: grid; gap: 8px; border-top: 1px solid rgba(217,222,228,.18); padding-top: 8px; }
+  #advCard .advChat[hidden] { display: none; }
+  #advCard .advChat .log { display: grid; gap: 6px; max-height: 34vh; overflow-y: auto; }
+  #advCard .advChat .msg { padding: 7px 9px; font: 400 12.5px/1.45 var(--sans); letter-spacing: 0; text-transform: none; }
+  #advCard .advChat .msg p { margin: 0 0 4px; font-size: 12.5px; } #advCard .advChat .msg p:last-child { margin: 0; }
+  #advCard .advChat .msg.ai { background: rgba(95,182,255,.1); border-left: 2px solid #5fb6ff; }
+  #advCard .advChat .msg.me { background: rgba(233,237,242,.1); justify-self: end; max-width: 85%; }
+  #advCard .advChat .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  #advCard .advChat .chips button { all: unset; cursor: pointer; padding: 5px 8px; font: 500 11px/1.2 var(--sans); letter-spacing: 0; text-transform: none; border: 1px solid rgba(217,222,228,.3); }
+  #advCard .advChat form { display: flex; gap: 6px; }
+  #advCard .advChat input { flex: 1; min-width: 0; padding: 8px; background: rgba(0,0,0,.4); color: #fff; border: 1px solid rgba(217,222,228,.3); font: 400 13px var(--sans); }
+  #advCard .advChat form button { all: unset; cursor: pointer; padding: 8px 12px; background: #e9edf2; color: #07080a; font: 600 12px var(--sans); }
   #advCard .ah { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   #advCard b, #advCard p { text-transform: none; }
   #advCard .ah b { font: 900 22px var(--sans); font-stretch: 70%; letter-spacing: .01em; }
@@ -1442,7 +1456,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 159</div>
+  <div class="build mono">Build 160</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1690,7 +1704,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '159', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '160', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1723,7 +1737,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=159';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=160';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4744,6 +4758,7 @@ async function advise(m) {
     : R('Your route is the best one I found.', '你揀嗰條路線就係最好嘅。', 'あなたのルートが最善です。');
   card.classList.remove('thinking');
   card.insertAdjacentHTML('beforeend', `<div class="ah"><b>${san}</b><span class="tag" style="background:${grade[1]}">${grade[0]}</span></div><p>${why}</p><p class="sug">${sug}</p>
+    <button class="advAsk" id="advAsk">💬 ${R('Ask the Advisor why', '問顧問點解', 'アドバイスに理由を聞く')}</button>
     <div class="ab"><button class="btn" id="advNo">${R('Rethink', '再諗下', '考え直す')}</button><button class="btn" id="advGo">${R('Play mine', '照行我嘅', '自分の手')}</button>${bi > 0 ? `<button class="btn primary" id="advSug">${R('Play ' + E.toSAN(state, best.m), '行 ' + E.toSAN(state, best.m), E.toSAN(state, best.m) + ' を指す')}</button>` : ''}</div>`);
   return new Promise(res => {
     resolveFn = res;
@@ -4751,6 +4766,7 @@ async function advise(m) {
     $('advGo').onclick = () => done(true);
     $('advNo').onclick = () => done(false);
     if ($('advSug')) $('advSug').onclick = () => { deselect(); done(best.m); };
+    $('advAsk').onclick = e => { e.stopPropagation(); openAdvChat(card, { st: asked, mine: m, best: best.m, bestSan: E.toSAN(asked, best.m), list, loss }); };
   });
 }
 
@@ -5731,7 +5747,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=159', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=160', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -6444,6 +6460,141 @@ $('tTutorial').onclick = () => { document.body.classList.remove('intro'); $('tit
 const hintBtn = $('hintBtn'), hintBox = $('hintBox');
 let hintArrow = null;
 const PNAME = { P: 'pawn', N: 'knight', B: 'bishop', R: 'rook', Q: 'queen', K: 'king' };
+/* ---------- the Advisor chat: an offline coach. No network: every answer is built from the engine's own analysis
+   (a few moves deep), described in plain words, with quick questions and a free-text box matched by keywords ---------- */
+const CN = { zh: { P: '兵', N: '馬', B: '象', R: '車', Q: '后', K: '王' }, ja: { P: 'ポーン', N: 'ナイト', B: 'ビショップ', R: 'ルーク', Q: 'クイーン', K: 'キング' }, en: { P: 'pawn', N: 'knight', B: 'bishop', R: 'rook', Q: 'queen', K: 'king' } };
+const VAL = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
+const pn = p => (CN[LANG] || CN.en)[p.toUpperCase()];
+const side = c => tl(c === 'w' ? { en: 'White', zh: '白方', ja: '白' } : { en: 'Black', zh: '黑方', ja: '黒' });
+function matOf(board, c) { let n = 0; for (const p of board) if (p && E.colorOf(p) === c) n += VAL[p.toUpperCase()]; return n; }
+function bestLine(st, n) {
+  const out = []; let s2 = st;
+  for (let i = 0; i < n; i++) { if (!['play', 'check'].includes(E.status(s2))) break; const m = E.bestMove(s2, 2, 0); if (!m) break; out.push({ s: s2, m }); s2 = E.makeMove(s2, m); }
+  return { plies: out, end: s2 };
+}
+// what a move does, in words: capture, check, promotion, then what the piece threatens from its new square
+function plyWords(s0, m) {
+  const a = E.makeMove(s0, m), me = s0.turn, them = me === 'w' ? 'b' : 'w', parts = [];
+  const nm = pn(m.piece), to = E.sqName(m.to);
+  let t0 = tl({ en: `${side(me)} plays ${E.toSAN(s0, m)} (${nm} to ${to})`, zh: `${side(me)}行 ${E.toSAN(s0, m)}（${nm}去 ${to}）`, ja: `${side(me)}：${E.toSAN(s0, m)}（${nm}を ${to} へ）` });
+  if (m.captured) parts.push(tl({ en: `takes the ${pn(m.captured)}`, zh: `食咗對方嘅${pn(m.captured)}`, ja: `${pn(m.captured)}を取る` }));
+  if (m.castle) parts.push(tl({ en: 'castles: king to safety, rook into play', zh: '易位：王躲去安全位，車出嚟參戰', ja: 'キャスリング：キングを安全に、ルークを活用' }));
+  if (m.promo) parts.push(tl({ en: 'promotes to a queen', zh: '兵升變做后', ja: 'クイーンに昇格' }));
+  const st2 = E.status(a);
+  if (st2 === 'checkmate') parts.push(tl({ en: 'checkmate!', zh: '將死！', ja: 'チェックメイト！' }));
+  else if (E.inCheck(a)) parts.push(tl({ en: 'check — the king must respond', zh: '將軍，對方一定要應付', ja: 'チェック、相手は対応が必要' }));
+  // threats from the new square
+  const asMe = { ...a, turn: me }, hits = E.legalMoves(asMe).filter(x => x.from === m.to && x.captured && x.captured.toUpperCase() !== 'K');
+  const juicy = hits.filter(x => !E.attacked(a.board, x.to, them) || VAL[x.captured.toUpperCase()] > VAL[m.piece.toUpperCase()]);
+  if (juicy.length >= 2) parts.push(tl({ en: `a fork: it attacks ${juicy.map(x => pn(x.captured)).join(' and ')} at once`, zh: `「雙重攻擊」：同時威脅對方嘅${juicy.map(x => pn(x.captured)).join('同')}`, ja: `両取り：${juicy.map(x => pn(x.captured)).join('と')}を同時に狙う` }));
+  else if (juicy.length === 1) parts.push(tl({ en: `it now threatens the ${pn(juicy[0].captured)}`, zh: `跟住威脅住對方嘅${pn(juicy[0].captured)}`, ja: `次に${pn(juicy[0].captured)}を狙う` }));
+  // is the moved piece itself hanging?
+  if (E.attacked(a.board, m.to, them) && !E.attacked(a.board, m.to, me) && m.piece.toUpperCase() !== 'K')
+    parts.push(tl({ en: `but the ${nm} can be taken for free there`, zh: `不過${nm}喺嗰度冇保護，對方可以白食`, ja: `ただし${nm}は守りがなく、ただで取られる` }));
+  return t0 + (parts.length ? tl({ en: ' — ', zh: '：', ja: '：' }) + parts.join(tl({ en: '; ', zh: '；', ja: '、' })) : '') + tl({ en: '.', zh: '。', ja: '。' });
+}
+function lineText(st, first, n = 5) {
+  const a = E.makeMove(st, first), rest = bestLine(a, n - 1);
+  const rows = [plyWords(st, first), ...rest.plies.map(x => plyWords(x.s, x.m))];
+  return { rows, end: rest.end, plies: [{ s: st, m: first }, ...rest.plies] };
+}
+function balanceAlong(st, plies, me) {
+  const them = me === 'w' ? 'b' : 'w', b = [matOf(st.board, me) - matOf(st.board, them)];
+  for (const x of plies) { const a = E.makeMove(x.s, x.m); b.push(matOf(a.board, me) - matOf(a.board, them)); }
+  return b;
+}
+const COACH_Q = [
+  ['best', { en: 'Why is the suggested move better?', zh: '點解建議嗰步好啲？', ja: 'なぜ推奨手が良い？' }],
+  ['mine', { en: 'What is wrong with my move?', zh: '我嗰步有咩問題？', ja: '自分の手の問題は？' }],
+  ['line', { en: 'Walk me through the line, move by move', zh: '逐步解釋條路線', ja: '手順を一手ずつ説明して' }],
+  ['sac', { en: 'Why give up / trade a piece (even the queen)?', zh: '點解要送子／換后？', ja: 'なぜ駒を捨てる・交換する？' }],
+  ['other', { en: 'Any other good moves?', zh: '仲有咩好方法？', ja: '他に良い手は？' }],
+  ['eval', { en: 'What do the scores mean?', zh: '評分點睇？', ja: '評価値の意味は？' }],
+  ['tips', { en: 'Beginner tips', zh: '初學原則', ja: '初心者のコツ' }],
+];
+function coachAnswer(kind, c) {
+  const me = c.st.turn, R = (en, zh, ja) => tl({ en, zh, ja });
+  if (kind === 'best') {
+    const L = lineText(c.st, c.best, 3);
+    return [R(`The engine picks ${c.bestSan}. Here is why:`, `引擎揀 ${c.bestSan}，原因：`, `エンジンの推奨は ${c.bestSan}。理由：`), whyMove(c.st, c.best), ...L.rows];
+  }
+  if (kind === 'mine') {
+    if (c.loss <= 15) return [R('Nothing wrong — your move is as good as the engine\'s choice.', '冇問題，你呢步同引擎揀嘅一樣好。', '問題なし。エンジンの選択と同じくらい良い手です。')];
+    const L = lineText(c.st, c.mine, 3), bal = balanceAlong(c.st, L.plies, me);
+    const lost = bal[0] - Math.min(...bal.slice(1));
+    const out = [R(`After your ${E.toSAN(c.st, c.mine)}, the best answer goes like this:`, `你行 ${E.toSAN(c.st, c.mine)} 之後，對方最好會咁應：`, `${E.toSAN(c.st, c.mine)} の後、相手の最善の応手は：`), ...L.rows];
+    if (lost >= 1) out.push(R(`You would end up about ${lost} point${lost > 1 ? 's' : ''} of material down (a pawn = 1, knight/bishop = 3, rook = 5, queen = 9).`, `咁行落去你會蝕大約 ${lost} 分子力（兵 1、馬象 3、車 5、后 9）。`, `この手順だと駒得で約 ${lost} 点損します（ポーン1・ナイト/ビショップ3・ルーク5・クイーン9）。`));
+    else out.push(R('No material is lost, but your pieces end up less active than with the suggested move.', '雖然冇蝕子，但你啲棋冇建議嗰步咁活躍。', '駒損はないが、推奨手より駒の働きが悪くなります。'));
+    return out;
+  }
+  if (kind === 'line') {
+    const L = lineText(c.st, c.best, 5);
+    return [R(`The suggested line (${c.bestSan}), a few moves ahead — the screen only shows three, so here is more:`, `建議路線（${c.bestSan}）再睇多幾步——畫面只畫三步，呢度講埋之後：`, `推奨手順（${c.bestSan}）をもう少し先まで——画面は3手だけなので続きも：`), ...L.rows.map((r, i) => `${i + 1}. ${r}`)];
+  }
+  if (kind === 'sac') {
+    const L = lineText(c.st, c.best, 5), bal = balanceAlong(c.st, L.plies, me), them = me === 'w' ? 'b' : 'w';
+    const myQ0 = c.st.board.filter(p => p === (me === 'w' ? 'Q' : 'q')).length, thQ0 = c.st.board.filter(p => p === (me === 'w' ? 'q' : 'Q')).length;
+    const myQ1 = L.end.board.filter(p => p === (me === 'w' ? 'Q' : 'q')).length, thQ1 = L.end.board.filter(p => p === (me === 'w' ? 'q' : 'Q')).length;
+    const out = [];
+    if (myQ1 < myQ0 && thQ1 < thQ0) out.push(R('This is a queen TRADE, not a gift: both queens come off. Trading is good when you are ahead (fewer pieces = easier to win), when their queen was the dangerous attacker, or when your king is the one under fire.',
+      '呢個係「換后」，唔係送后：兩邊嘅后都會冇咗。當你領先（子少咗更易贏）、對方隻后係最危險嘅攻擊手、或者你自己個王被攻擊緊嘅時候，換后係好事。',
+      'これはクイーンの「交換」で、ただ捨てているのではありません。リードしている時、相手のクイーンが危険な攻め駒の時、自分のキングが攻められている時は交換が有利です。'));
+    const dip = Math.min(...bal.slice(1)) - bal[0], endD = bal[bal.length - 1] - bal[0];
+    if (dip <= -2 && endD >= dip + 2) out.push(R(`In this line you give up about ${-dip} point${-dip > 1 ? 's' : ''} first and win it back ${endD >= 0 ? '(and more) ' : ''}a few moves later — a sacrifice pays when it buys a mate, a fork, or wins more material back.`,
+      `呢條路線入面你會先送大約 ${-dip} 分，之後幾步再贏返${endD >= 0 ? '（甚至更多）' : ''}。犧牲值得嘅時候，係因為佢換到將死、雙重攻擊，或者之後贏返更多子。`,
+      `この手順ではまず約 ${-dip} 点を捨て、数手後に取り返します${endD >= 0 ? '（それ以上も）' : ''}。犠牲が成立するのは、詰み・両取り・より多くの駒得につながる時です。`));
+    if (!out.length) out.push(R('In the suggested line nothing is given away for free. When the engine does give up a piece, it is because it sees (a few moves deeper) a mate, a double attack, or winning more back. Ask "Walk me through the line" to see every move.',
+      '建議路線入面冇白白送子。引擎肯送子，通常係因為佢睇到之後幾步有將死、雙重攻擊或者可以贏返更多。撳「逐步解釋條路線」可以睇晒每一步。',
+      '推奨手順では駒をただで渡していません。エンジンが駒を捨てる時は、数手先に詰み・両取り・より大きな駒得を見ているからです。「手順を一手ずつ説明して」で全手順を確認できます。'));
+    out.push(R('Material balance along the line (you minus them): ' + bal.map(v => (v > 0 ? '+' : '') + v).join(' → '), '沿住路線嘅子力差（你減對方）：' + bal.map(v => (v > 0 ? '+' : '') + v).join(' → '), '手順に沿った駒の損得（自分−相手）：' + bal.map(v => (v > 0 ? '+' : '') + v).join(' → ')));
+    return out;
+  }
+  if (kind === 'other') {
+    const top = c.list.slice(0, 3);
+    return [R('The best few moves the engine found:', '引擎搵到最好嘅幾步：', 'エンジンが見つけた上位の手：'), ...top.map((x, i) => `${i + 1}. ${E.toSAN(c.st, x.m)} — ${whyMove(c.st, x.m)} (${(x.v / 100 >= 0 ? '+' : '') + (x.v / 100).toFixed(1)})`)];
+  }
+  if (kind === 'eval') return [R('Scores are from your side, in pawns: +1.0 means you are about one pawn better, +3.0 about a knight better, negative means the opponent is better. "M" means a forced mate. The difference between your move and the best one is what decides Excellent / Good / Dubious / Mistake.',
+    '評分係由你嘅角度計，單位係「兵」：+1.0 即係你領先大約一隻兵，+3.0 大約一隻馬，負數即係對方好啲，「M」係有強制將死。你呢步同最好嗰步嘅差距，就決定「好棋／可以／有啲問題／失誤」。',
+    '評価値は自分側から見た「ポーン単位」です：+1.0 で約ポーン1つ分有利、+3.0 でナイト1つ分、マイナスは相手が有利、「M」は詰み。自分の手と最善手の差で「好手／悪くない／疑問手／悪手」が決まります。')];
+  return [R('Beginner principles:', '初學幾個原則：', '初心者の基本：'),
+    R('1) Control the centre (e4, d4, e5, d5) with pawns early.', '1）開局用兵佔中心（e4、d4、e5、d5）。', '1）序盤はポーンで中央（e4・d4・e5・d5）を取る。'),
+    R('2) Bring knights and bishops out before moving the queen.', '2）先出馬同象，唔好太早出后。', '2）クイーンより先にナイトとビショップを展開。'),
+    R('3) Castle early to keep your king safe.', '3）早啲易位保護王。', '3）早めにキャスリングしてキングを守る。'),
+    R('4) Before every move, check: is any of my pieces attacked and undefended? Can I take something for free?', '4）每步之前睇清楚：我有冇棋被攻擊又冇保護？我有冇得白食對方？', '4）毎手、守られていない自分の駒が狙われていないか、ただで取れる駒がないか確認。'),
+    R('5) Trade pieces when you are ahead; avoid trades when you are behind.', '5）領先就換子，落後就避免換子。', '5）リードしたら交換、劣勢なら交換を避ける。')];
+}
+function coachRoute(text) {
+  const q = (text || '').toLowerCase();
+  if (/后|queen|クイーン|送|犧牲|sacri|捨|換|trade|交換/.test(q)) return 'sac';
+  if (/評分|分數|score|eval|評価|\+|點數/.test(q)) return 'eval';
+  if (/其他|另外|別|other|altern|better|他に|更好/.test(q)) return 'other';
+  if (/路線|step|line|手順|逐步|幾步|三步|看不|睇唔/.test(q)) return 'line';
+  if (/我|my |mine|自分|錯|wrong|問題|bad/.test(q)) return 'mine';
+  if (/原則|初學|tips|beginner|初心|基本|點學/.test(q)) return 'tips';
+  if (/點解|why|なぜ|建議|suggest|推奨|好/.test(q)) return 'best';
+  return null;
+}
+function openAdvChat(card, ctx) {
+  let ch = card.querySelector('.advChat');
+  if (ch) { ch.hidden = !ch.hidden; return; }
+  ch = document.createElement('div'); ch.className = 'advChat';
+  ch.innerHTML = `<div class="log"></div><div class="chips">${COACH_Q.map(([k, l]) => `<button data-k="${k}">${tl(l)}</button>`).join('')}</div>
+    <form class="ask"><input type="text" placeholder="${tl({ en: 'Ask anything, e.g. why trade queens?', zh: '自由發問，例如：點解要換后？', ja: '自由に質問：例「なぜクイーン交換？」' })}"><button>${tl({ en: 'Ask', zh: '問', ja: '質問' })}</button></form>`;
+  const log = ch.querySelector('.log');
+  const say = (who, lines) => { const d = document.createElement('div'); d.className = 'msg ' + who; d.innerHTML = lines.map(l => `<p>${l}</p>`).join(''); log.appendChild(d); d.scrollIntoView({ block: 'nearest' }); card.scrollTop = card.scrollHeight; };
+  const ask = (kind, label) => { say('me', [label]); let a; try { a = coachAnswer(kind, ctx); } catch (e) { a = [tl({ en: 'Sorry, I could not analyse that.', zh: '唔好意思，分析唔到。', ja: 'すみません、分析できませんでした。' })]; } setTimeout(() => say('ai', a), 250); };
+  ch.querySelectorAll('.chips button').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); ask(b.dataset.k, b.textContent); });
+  ch.querySelector('form').onsubmit = e => {
+    e.preventDefault(); e.stopPropagation();
+    const inp = ch.querySelector('input'), txt = inp.value.trim(); if (!txt) return; inp.value = '';
+    const k = coachRoute(txt);
+    if (k) ask(k, txt);
+    else { say('me', [txt]); setTimeout(() => say('ai', [tl({ en: 'I am an offline coach and can answer these:', zh: '我係離線教練，識答以下問題：', ja: 'オフラインのコーチなので、次の質問に答えられます：' }), ...COACH_Q.map(([, l]) => '• ' + tl(l))]), 250); }
+  };
+  ch.addEventListener('click', e => e.stopPropagation());
+  card.querySelector('.ab').before(ch);
+  say('ai', [tl({ en: 'Hi! Tap a question, or type your own (offline — no internet needed).', zh: '你好！撳下面嘅問題，或者自己打字問（離線，唔使上網）。', ja: 'こんにちは！下の質問をタップするか、自由に入力してください（オフライン対応）。' })]);
+}
 function whyMove(s, m) {
   const after = E.makeMove(s, m), pc = m.piece.toUpperCase();
   const R = (en, zh, ja) => tl({ en, zh, ja });
