@@ -1344,6 +1344,31 @@
   #hintBox b { font-size: 11px; letter-spacing: .14em; }
   #hintBox .z { color: var(--grey); font-size: 12px; }
   body.monolith #hintBox { background: rgba(10,12,15,.86); border-color: var(--edge); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  /* phones: the tutorial uses the whole screen — no game sheet, the lesson card sits at the bottom, the board above it */
+  #panelFold { display: none; }
+  /* short / narrow phones: the map and the side tools shrink so the board stays clear */
+  @media (max-width: 760px) and (max-height: 720px), (max-width: 370px) {
+    #miniMap { width: 86px; height: 86px; top: 68px; opacity: .85; }
+    #sideTools button { width: 40px; padding: 5px 0 4px; font-size: 7px; }
+    #sideTools button i { font-size: 14px; }
+    #hintBtn { transform: scale(.85); transform-origin: 100% 50%; }
+    #fab { transform: scale(.8); transform-origin: 100% 0; }
+  }
+  @media (max-width: 760px) {
+    body.tutor #panel { display: none !important; }
+    body.tutor #tutCard.picker { top: 76px; bottom: auto; max-height: calc(100vh - 100px); }
+    body.tutor #tutCard:not(.picker) { top: auto; bottom: max(8px, env(safe-area-inset-bottom)); max-height: 48vh; overflow-y: auto; animation: none; }
+    body.tutor #tutCard:not(.picker) .tmove { font-size: 30px; }
+    body.tutor #tutCard .tdiag svg { width: 84px; height: 84px; }
+    body.tutor #sideTools { top: auto; bottom: calc(48vh + 20px); }
+    /* the game sheet folds: a grip on top; folded it keeps the players and the status line */
+    #panelFold { display: block; all: unset; position: sticky; top: -8px; z-index: 2; display: flex; justify-content: center; width: 100%; height: 18px; margin: -8px 0 2px; cursor: pointer; }
+    #panelFold i { width: 46px; height: 5px; border-radius: 3px; background: rgba(238,242,246,.45); margin-top: 6px; position: relative; }
+    #panelFold i::after { content: "︿"; position: absolute; left: 50%; top: 4px; transform: translateX(-50%) rotate(180deg); font: 400 10px/1 sans-serif; color: rgba(238,242,246,.6); }
+    #panel.folded #panelFold i::after { transform: translateX(-50%); }
+    #panel.folded > section:not(:first-of-type) { display: none; }
+    #panel.folded { max-height: none !important; overflow: hidden; }
+  }
   #tutCard { position: fixed; z-index: 7; left: 50%; top: 76px; transform: translateX(-50%); width: min(520px, 94vw); padding: 12px 14px 12px;
     background: var(--white); color: var(--ink); border: 1px solid var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); animation: rise .35s cubic-bezier(.2,1,.2,1) both; }
   #tutCard[hidden] { display: none; }
@@ -1417,7 +1442,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 155</div>
+  <div class="build mono">Build 156</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1466,6 +1491,7 @@
 <div id="hudtop" class="mono"><span class="live" id="liveLabel">Live</span><span class="tcode" id="mcount">Move 001</span></div>
 
 <aside id="panel">
+  <button id="panelFold" aria-label="Show more / less"><i></i></button>
   <section>
     <div class="sec mono"><span>01 — Players</span><span id="modeLabel">Versus</span></div>
     <div class="players">
@@ -1664,7 +1690,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '155', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '156', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1697,7 +1723,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=155';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=156';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -5697,7 +5723,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=155', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=156', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -5782,7 +5808,8 @@ const ELEV_P = +(new URLSearchParams(location.search).get('elev') || .5);   // p
 // sheet, whatever the screen height (short screens with a button bar used to lose the near ranks under the sheet)
 function fitPortrait(elev, dist0) {
   const w = innerWidth, h = innerHeight, sgn = flipped ? -1 : 1;
-  const pr = $('panel')?.getBoundingClientRect();
+  const tc = $('tutCard'), tutor = document.body.classList.contains('tutor') && tc && !tc.hidden && !tc.classList.contains('picker') && w <= 760;
+  const pr = (tutor ? tc : $('panel'))?.getBoundingClientRect();
   const bottom = (pr && pr.top > h * .3 && pr.top < h ? pr.top : h * .62) - 10, top = 62;
   const cam = new THREE.PerspectiveCamera(w < h ? 58 : 36, w / h, .1, 300);
   const near = new V3(0, 0, 4.75 * sgn), far = new V3(0, 1.55, -4.6 * sgn);
@@ -5795,6 +5822,12 @@ function fitPortrait(elev, dist0) {
   return { dist, sy: 0 };
 }
 var BOARD_SY = null;   // var: resize() runs before this line
+// the board re-fits when what sits under it changes (panel folded / unfolded, a lesson card)
+let refitT = 0;
+function refitBoard(animate = true) {
+  clearTimeout(refitT);
+  refitT = setTimeout(() => { if (busy || camFollow || camReturning || galleryOn || document.body.classList.contains('intro') || typeof GM !== 'undefined' && GM) return; setCameraForSide(flipped ? 'b' : 'w', animate); }, 60);
+}
 function setCameraForSide(side, animate = true) {
   if (camFollow || camReturning) { camHome = null; camFollow = null; camReturning = false; controls.enabled = true; controls.minDistance = 5; }
   flipped = side === 'b';
@@ -5966,6 +5999,7 @@ function startGame(mode) {
   settings.mode = mode;
   document.body.classList.remove('intro');
   document.body.classList.toggle('demo', mode === 'demo');
+  document.body.classList.toggle('tutor', mode === 'tutor');
   $('title').classList.add('hide');
   geared = settings.tmode === 'always'; setFab();
   controls.autoRotate = false;
@@ -6329,6 +6363,7 @@ function renderStep() {
   if (geared && st.demo !== 'gear' && !busy) gearUp();   // a demo army goes back to chess pieces after its step
   if (st.demo === 'hint') { const k0 = tut.k; setTimeout(() => { if (tut && tut.k === k0 && !busy) hintBtn.onclick(); }, 1100); }
   if (st.demo === 'gear') { const k0 = tut.k; setTimeout(() => { if (tut && tut.k === k0 && !busy && !geared) gearUp(); }, 1100); }
+  { const hh = Math.round(tutCard.getBoundingClientRect().top / 24); if (hh !== tutCard._fitH) { tutCard._fitH = hh; refitBoard(false); } }   // re-fit only when the card's height really changed
 }
 // one step at a time: a second tap on Next while a step is still playing used to replay that step's move
 // from the position after it (the piece was gone and the lesson froze)
@@ -8165,8 +8200,19 @@ refreshStatus();
 frame();
 
 // small hook for automated checks
+window.__refit = () => refitBoard(true);
 window.__chess = { tapSq: s => onSquare(s), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
   setT: t => { if (gRig) { gRig.t = t; } }, setGallery: (i, team) => { gIdx = i; gTeam = team; buildGalleryRig(); }, get busy() { return busy; }, pose: p => { if (gRig) setPose(gRig, p); }, dc: { transmit, episode, rollCredits, get txBusy() { return txBusy; } }, get music() { return musicEl && { paused: musicEl.paused, src: musicEl.dataset.src, vol: musicEl.volume }; } };
+</script>
+<script>
+/* the bottom sheet folds away: players and status stay, the tools / finishes / config / log tuck in */
+(function () {
+  var p = document.getElementById('panel'), b = document.getElementById('panelFold');
+  var min = false; try { min = localStorage.getItem('cf-panelMin') === '1'; } catch (e) { /* storage */ }
+  function set(v) { min = v; p.classList.toggle('folded', v); try { localStorage.setItem('cf-panelMin', v ? '1' : '0'); } catch (e) { /* storage */ } if (window.__refit) window.__refit(); }
+  b.onclick = function () { set(!min); };
+  p.classList.toggle('folded', min);
+})();
 </script>
 </body>
 </html>
