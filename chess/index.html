@@ -1442,7 +1442,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 156</div>
+  <div class="build mono">Build 157</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1690,7 +1690,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '156', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '157', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1723,7 +1723,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=156';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=157';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -5723,7 +5723,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=156', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=157', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -6341,19 +6341,22 @@ function moveDiagram(m) {
       <circle cx="${tx + h}" cy="${ty + h}" r="3" fill="#07080a"/></svg>
     <div class="tdw"><span class="tg">${TD_GLYPH[m.piece] || ''}</span> ${t(TD_NAME[P] || '')}<br><b>${name(m.from)} → ${name(m.to)}</b>${m.captured ? ' ×' : ''}</div></div>`;
 }
-function renderStep() {
+// pre = { san, move, side }: the step's card is shown BEFORE its move plays (text first, then the animation)
+function renderStep(pre) {
   const L = tut.L, st = L.steps[tut.k], last = tut.k === L.steps.length - 1;
   tutCard.hidden = false; tutCard.classList.remove('picker');
+  const lastMv = pre || (history.length ? { san: history[history.length - 1].san, move: history[history.length - 1].move, side: history.length % 2 ? 'White' : 'Black' } : null);
   let say = st.say ? tl({ en: st.say, zh: st.zh, ja: st.ja }) : '';
-  if (!say && st.san) say = t('{side} plays {san}.', { side: t(history.length % 2 ? 'White' : 'Black'), san: history[history.length - 1].san });
+  if (!say && st.san && lastMv) say = t('{side} plays {san}.', { side: t(lastMv.side), san: lastMv.san });
   tutCard.innerHTML = `<div class="th mono"><span>${tl({ en: L.name, zh: L.zh, ja: L.ja })} · ${tut.k + 1}/${L.steps.length}</span><button class="tx" id="tutX">${t('Skip ✕')}</button></div>
-    ${st.san ? `<div class="tmrow"><div class="tmove">${history[history.length - 1].san}</div>${moveDiagram(history[history.length - 1].move)}</div>` : ''}
+    ${st.san && lastMv ? `<div class="tmrow"><div class="tmove">${lastMv.san}</div>${moveDiagram(lastMv.move)}</div>` : ''}
     <p class="ts">${say}</p>
     <div class="tb"><button class="btn" id="tutPrev" ${tut.k ? '' : 'disabled'}>${t('Back')}</button><button class="btn" id="tutList">${t('Lessons')}</button>
     <button class="btn primary" id="tutNext">${t(last ? 'Done' : 'Next')}</button></div>`;
   $('tutX').onclick = () => { if (!tutStepping) closeTutorial(); }; $('tutList').onclick = () => { if (!tutStepping) openLessonPicker(); };
   $('tutPrev').onclick = () => { if (busy || tutStepping || !tut.k) return; jumpTo(tut.k - 1); renderStep(); };
   $('tutNext').onclick = nextStep;
+  if (pre) { tutCard.classList.add('wait'); return; }   // the move is about to play: no cues / demos yet
   document.querySelectorAll('.tut-pulse').forEach(e => e.classList.remove('tut-pulse'));
   if (st.point && $(st.point.slice(1))) $(st.point.slice(1)).classList.add('tut-pulse');
   tapCue(st.cue);
@@ -6389,8 +6392,12 @@ async function nextStepInner() {
   if (st.fen) { state = fenState(st.fen); history = []; gameOver = false; deselect(); syncAll(); renderMoves(); refreshStatus(); if (!st.san) { tut.k++; renderStep(); return; } }
   if (st.san) {
     const m = E.legalMoves(state).find(m => E.toSAN(state, m).replace(/[+#]/g, '') === st.san);
-    tutCard.classList.add('wait');
     clearHint();
+    // the card for this step comes up first, then the move (and its animation) plays under it
+    tut.k++; renderStep({ san: E.toSAN(state, m), move: m, side: state.turn === 'w' ? 'White' : 'Black' });
+    tut.k--;
+    await new Promise(r => setTimeout(r, 900));
+    if (!tut || tut.L !== L || tutCard.classList.contains('picker')) return;
     if (st.cueBefore) {   // the finger taps the piece, then its target square, then the move plays
       tapCue(E.sqName(m.from)); await new Promise(r => setTimeout(r, 800)); if (!tut || tut.L !== L) return; select(m.from); thud();
       tapCue(st.cueBefore); await new Promise(r => setTimeout(r, 1000)); tapCue(null);
