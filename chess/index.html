@@ -1331,6 +1331,11 @@
   #advCard .advAsk { all: unset; cursor: pointer; justify-self: start; padding: 6px 10px; font: 600 11px/1 var(--sans); letter-spacing: .04em; color: #5fb6ff; border: 1px solid rgba(95,182,255,.45); }
   #advCard .advChat { display: grid; gap: 8px; border-top: 1px solid rgba(217,222,228,.18); padding-top: 8px; }
   #advCard .advChat[hidden] { display: none; }
+  /* keyboard up: just the conversation and the box */
+  #advCard.kb > :not(.advChat) { display: none; }
+  #advCard.kb .advChat { border-top: 0; padding-top: 0; }
+  #advCard.kb .advChat .chips { display: none; }
+  #advCard.kb .advChat .log { max-height: none; flex: 1; }
   #advCard .advChat .log { display: grid; gap: 6px; max-height: 34vh; overflow-y: auto; }
   #advCard .advChat .msg { padding: 7px 9px; font: 400 12.5px/1.45 var(--sans); letter-spacing: 0; text-transform: none; }
   #advCard .advChat .msg p { margin: 0 0 4px; font-size: 12.5px; } #advCard .advChat .msg p:last-child { margin: 0; }
@@ -1456,7 +1461,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 160</div>
+  <div class="build mono">Build 161</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1704,7 +1709,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '160', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '161', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1737,7 +1742,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=160';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=161';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -5747,7 +5752,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=160', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=161', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -6592,6 +6597,18 @@ function openAdvChat(card, ctx) {
     else { say('me', [txt]); setTimeout(() => say('ai', [tl({ en: 'I am an offline coach and can answer these:', zh: '我係離線教練，識答以下問題：', ja: 'オフラインのコーチなので、次の質問に答えられます：' }), ...COACH_Q.map(([, l]) => '• ' + tl(l))]), 250); }
   };
   ch.addEventListener('click', e => e.stopPropagation());
+  // the on-screen keyboard: the card rides up above it, quick questions tuck away, the box stays in sight
+  const inp = ch.querySelector('input'), vv = window.visualViewport;
+  const fit = () => {
+    if (!vv || document.activeElement !== inp) { card.classList.remove('kb'); card.style.bottom = ''; card.style.maxHeight = ''; return; }
+    const kbH = Math.max(0, innerHeight - vv.height - vv.offsetTop);
+    card.classList.add('kb');   // typing: whatever the browser does with the keyboard, show just the chat
+    card.style.bottom = (kbH + 8) + 'px'; card.style.maxHeight = (vv.height - 16) + 'px';
+    inp.scrollIntoView({ block: 'end' });
+  };
+  inp.addEventListener('focus', () => setTimeout(fit, 60));
+  inp.addEventListener('blur', () => setTimeout(fit, 60));
+  if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
   card.querySelector('.ab').before(ch);
   say('ai', [tl({ en: 'Hi! Tap a question, or type your own (offline — no internet needed).', zh: '你好！撳下面嘅問題，或者自己打字問（離線，唔使上網）。', ja: 'こんにちは！下の質問をタップするか、自由に入力してください（オフライン対応）。' })]);
 }
