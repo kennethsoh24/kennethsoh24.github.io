@@ -1442,7 +1442,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 157</div>
+  <div class="build mono">Build 158</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1690,7 +1690,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '157', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '158', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1723,7 +1723,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=157';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=158';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -4439,7 +4439,7 @@ async function skipReplay(how = 'skip') {
   hideWinBand();
 }
 async function showWin(win, why) {
-  if (settings.mode === 'demo' || DC) return;   // COM vs COM rolls on to the next match by itself
+  if (settings.mode === 'demo' || settings.mode === 'tutor' || DC) return;   // COM vs COM rolls on by itself; a lesson's mate is part of the lesson
   const end = state, hist = history.slice();
   const ko = trapKO && E.kingSquare(end.board, win === 'w' ? 'b' : 'w') < 0 ? trapKO : null;   // lost to a trap: replay the trap
   let h = null;
@@ -4488,7 +4488,7 @@ async function showWin(win, why) {
 }
 // a draw gets the same black band, with Retry / Menu
 function showDraw(why) {
-  if (settings.mode === 'demo' || DC) return;
+  if (settings.mode === 'demo' || settings.mode === 'tutor' || DC) return;
   const end = state;
   setTimeout(() => {
     if (state !== end || !gameOver || document.body.classList.contains('intro')) return;
@@ -5723,7 +5723,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=157', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=158', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
