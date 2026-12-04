@@ -53,7 +53,41 @@ function facade(variant) {
     }
   });
 }
-export function buildCity(scene) {
+// High dynamic range skyline lighting for the interceptor's polished metal surfaces.
+function cityReflections(renderer) {
+  const w = 128,
+    h = 64,
+    data = new Float32Array(w * h * 4);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const u = x / w,
+        v = y / h;
+      const strip = (center, width) =>
+        Math.max(0, 1 - Math.abs(u - center) / width);
+      const band = (center, width) =>
+        Math.max(0, 1 - Math.abs(v - center) / width);
+      const key = strip(0.22, 0.13) * band(0.62, 0.24) * 5.5;
+      const rim = strip(0.71, 0.16) * band(0.57, 0.21) * 4.8;
+      const roof = band(0.865, 0.09) * 1.8;
+      const horizon = band(0.48, 0.1) * (0.5 + 0.5 * Math.sin(x * 0.62)) ** 7;
+      const k = (x + y * w) * 4;
+      data[k] = 0.065 + key * 0.9 + rim * 0.91 + roof * 0.7 + horizon * 0.95;
+      data[k + 1] =
+        0.078 + key * 0.96 + rim * 0.41 + roof * 0.77 + horizon * 0.66;
+      data[k + 2] = 0.13 + key + rim * 1.3 + roof * 1.18 + horizon * 1.43;
+      data[k + 3] = 1;
+    }
+  const source = new T.DataTexture(data, w, h, T.RGBAFormat, T.FloatType);
+  source.mapping = T.EquirectangularReflectionMapping;
+  source.needsUpdate = true;
+  const pmrem = new T.PMREMGenerator(renderer),
+    env = pmrem.fromEquirectangular(source);
+  source.dispose();
+  pmrem.dispose();
+  return env.texture;
+}
+export function buildCity(scene, renderer) {
+  scene.environment = cityReflections(renderer);
   scene.background = new T.Color(0x15394b);
   scene.fog = new T.FogExp2(0x315c70, 0.0054);
   scene.add(new T.HemisphereLight(0xc5faff, 0x928fa8, 1.48));

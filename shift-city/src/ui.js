@@ -1,11 +1,11 @@
-import { spawn, gates, missions, projectMap } from "./map.js";
+import { spawn, missions, projectMap } from "./map.js";
 const $ = (id) => document.getElementById(id),
   dialog = $("sheet"),
   body = $("modal-body");
 const presets = [
-  ["#ffc12b", "的士黃"],
+  ["#444051", "暗夜鈦黑"],
   ["#d1dfeb", "月光銀"],
-  ["#ee6f98", "霓虹粉"],
+  ["#73568e", "深空紫"],
 ];
 let saved = {};
 try {
@@ -13,7 +13,7 @@ try {
 } catch {}
 const settings = {
   color: presets.some(([c]) => c === saved.color) ? saved.color : presets[0][0],
-  form: saved.form === "mech" ? "mech" : "car",
+  form: saved.form === "car" ? "car" : "mech",
   sound: saved.sound === true,
   best: { ...saved.best },
 };
@@ -35,15 +35,6 @@ let game,
   menuVersion = 0;
 const ico = (name) =>
   '<svg aria-hidden="true"><use href="#' + name + '"/></svg>';
-function safe(t) {
-  return String(t).replace(
-    /[&<>"']/g,
-    (s) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        s
-      ],
-  );
-}
 function toast(msg) {
   $("toast").textContent = msg;
   $("toast").classList.add("show");
@@ -76,6 +67,7 @@ function tone(type) {
     shift: [110, 470, 0.28],
     jump: [180, 520, 0.18],
     bump: [100, 34, 0.14],
+    stomp: [122, 29, 0.26],
     tap: [420, 610, 0.065],
   }[type] || [400, 600, 0.08];
   o.type = type === "shift" ? "sawtooth" : "sine";
@@ -177,7 +169,7 @@ function controls() {
     "controls",
     "CONTROLS",
     "操作指南",
-    "<p>電腦用鍵盤操作，觸控裝置用畫面下方按鈕。</p>" +
+    "<p>電腦用鍵盤操作，觸控裝置用畫面下方按鈕。機械人步行或跳落行人身上可以踩踏。</p>" +
       [
         ["前進 / 後退", "W / S　或　↑ / ↓"],
         ["向左 / 向右轉", "A / D　或　← / →"],
@@ -269,7 +261,7 @@ async function garage() {
     "garage",
     "UNIT HANGAR",
     "變形機庫",
-    '<div class="garage-image"></div><small class="garage-tag">V-07 // VOLT</small><div class="paint-row"><strong>裝甲顏色</strong><div class="swatches">' +
+    '<div class="garage-image"></div><small class="garage-tag">VX-09 // VANTA</small><div class="paint-row"><strong>裝甲顏色</strong><div class="swatches">' +
       presets
         .map(
           ([c, l]) =>
@@ -320,7 +312,7 @@ async function garage() {
             '">還原</button></div>',
         )
         .join("") +
-      '<input id="file" type="file" accept=".glb,model/gltf-binary" hidden><a class="ref-link" href="public/art/volt-reference.jpg" download>下載 Tripo 角色參考圖 ↧</a></div>',
+      '<input id="file" type="file" accept=".glb,model/gltf-binary" hidden><a class="ref-link" href="public/art/vanta-reference.jpg" download>下載人形參考圖 ↧</a>　<a class="ref-link" href="public/art/interceptor-reference.jpg" download>下載車形參考圖 ↧</a></div>',
   );
   const rev = menuVersion;
   const { storedModel } = await import("./imports.js");

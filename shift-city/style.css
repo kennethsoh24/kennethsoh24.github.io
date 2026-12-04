@@ -198,7 +198,7 @@ footer i,
   z-index: -1;
 }
 .hero-image {
-  background: #163132 url(public/art/hero.webp) center 47% / cover no-repeat;
+  background: #163132 url(public/art/vanta.webp) center 47% / cover no-repeat;
 }
 .hero-shade {
   background:
@@ -490,13 +490,13 @@ footer i,
   --tile: #edb5e9;
 }
 .tile-mission .tile-graphic {
-  background-image: url(public/art/panel-1.webp);
+  background-image: url(public/art/intercept.webp);
 }
 .tile-garage {
   --tile: #ffdc64;
 }
 .tile-garage .tile-graphic {
-  background-image: url(public/art/panel-2.webp);
+  background-image: url(public/art/vanta-detail.webp);
 }
 .tile:hover {
   border-color: var(--tile);
@@ -666,7 +666,7 @@ kbd {
 }
 .garage-image {
   height: 130px;
-  background: url(public/art/panel-2.webp) center/cover;
+  background: url(public/art/vanta-detail.webp) center/cover;
   margin-bottom: 17px;
   border: 1px solid var(--edge);
 }
@@ -1269,4 +1269,18 @@ body.playing footer {
 }
 #world canvas:active {
   cursor: grabbing;
+}
+#incident {
+  position: absolute;
+  top: 69px;
+  right: var(--gutter);
+  padding: 5px 10px;
+  background: #121b20e6;
+  border-right: 2px solid #ef8c73;
+  color: #ebc7bb;
+  font-size: 12px;
+}
+#incident b {
+  font: 16px var(--display);
+  margin-left: 5px;
 }

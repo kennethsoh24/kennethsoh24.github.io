@@ -1,5 +1,6 @@
 import * as T from "../public/vendor/three.module.min.js";
 import { buildCity } from "./city.js";
+import { Pedestrians } from "./people.js";
 import { makeRig } from "./rig.js";
 import { gates, missions, spawn, canMove, projectMap } from "./map.js";
 import { disposeModel, parseModel, storedModel } from "./imports.js";
@@ -26,7 +27,9 @@ export class Game {
     this.host = host;
     this.scene = new T.Scene();
     this.camera = new T.PerspectiveCamera(60, 1, 0.12, 650);
-    this.city = buildCity(this.scene);
+    this.city = buildCity(this.scene, renderer);
+    this.pedestrians = new Pedestrians(this.scene);
+    this.impact = 0;
     this.unit = new T.Group();
     this.scene.add(this.unit);
     this.rig = makeRig(settings.color);
@@ -152,6 +155,8 @@ export class Game {
     });
     this.blend = this.state.form === "mech" ? 1 : 0;
     this.mission = mission;
+    this.pedestrians.reset();
+    this.impact = 0;
     this.index = 0;
     this.elapsed = 0;
     this.jump = 0;
@@ -167,7 +172,7 @@ export class Game {
     this.paused = false;
     this.keys.clear();
     this.resize();
-    this.orbit = 0.2;
+    this.orbit = this.state.form === "mech" ? Math.PI * 0.72 : 0.2;
     this.angleView = this.state.angle + this.orbit;
     this.updateView(1, true);
     this.hud();
@@ -252,6 +257,9 @@ export class Game {
       (mech ? 2.65 : 2.2 * Math.min(1, Math.abs(s.speed) / 4)) *
       (s.speed < -0.2 ? -1 : 1) *
       dt;
+    const previousX = s.x,
+      previousZ = s.z,
+      wasAirborne = this.jump > 0;
     const x = s.x - Math.sin(s.angle) * s.speed * dt,
       z = s.z - Math.cos(s.angle) * s.speed * dt;
     if (canMove(x, z)) {
@@ -267,6 +275,21 @@ export class Game {
     this.blend = toward(this.blend, mech ? 1 : 0, dt * 1.5);
     this.phase += Math.abs(s.speed) * dt * 0.9;
     this.city.update(dt);
+    this.pedestrians.update(dt);
+    const landing = wasAirborne && this.jump === 0 && mech && this.blend > 0.8;
+    const hits = this.pedestrians.contact(previousX, previousZ, s, {
+      landing,
+      mech,
+      grounded:
+        this.jump <= 0.04 && (mech ? this.blend > 0.8 : this.blend < 0.2),
+    });
+    this.impact = Math.max(0, this.impact - dt * 4);
+    if (hits) {
+      this.events.tone(mech ? "stomp" : "bump");
+      this.impact = 1;
+      this.events.toast(mech ? "踩踏命中 · 行人死亡" : "碰撞 · 行人死亡");
+    }
+    this.pedestrians.render();
     this.penalty = Math.max(0, this.penalty - dt);
     if (this.penalty === 0 && this.jump < 1 && Math.abs(s.speed) > 3) {
       for (const car of this.city.traffic) {
@@ -353,6 +376,8 @@ export class Game {
       1.35 + f * 1.6 + this.jump * 0.75,
       s.z - cs * (2.9 - f),
     );
+    if (this.impact > 0)
+      this.camera.position.y += Math.sin(this.impact * 24) * this.impact * 0.1;
     this.camera.lookAt(this.aim);
     const fov = 61 + this.zoom * 6;
     if (Math.abs(this.camera.fov - fov) > 0.05) {
@@ -371,6 +396,8 @@ export class Game {
       mech = s.form === "mech";
     $("speed").textContent = Math.round(Math.abs(s.speed) * 3.6);
     $("form-name").textContent = mech ? "MECH / 機械人" : "DRIVE / 載具";
+    $("incident").hidden = this.pedestrians.count === 0;
+    $("incident-count").textContent = this.pedestrians.count;
     $("energy").style.width = s.energy + "%";
     $("ability").textContent = mech ? "跳躍" : "加速";
     $("district").textContent =
