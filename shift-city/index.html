@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-HK">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b1113" />
+    <meta
+      name="description"
+      content="喺新九龍嘅霓虹街頭駕駛狂派截擊車，變形成機械人，探索城市同挑戰任務。"
+    />
+    <title>SHIFT CITY — 新九龍</title>
+    <link rel="icon" href="public/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="preload"
+      href="public/fonts/BarlowCondensed-BlackItalic.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+  </head>
+  <body>
+    <svg class="sprite" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="logo" viewBox="0 0 46 38">
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M12 3h32l-6 8H18l-3 4h21l-15 20H0l6-8h12l3-4H0z"
+          />
+        </symbol>
+        <symbol id="sound" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14" />
+        </symbol>
+        <symbol id="mute" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6" />
+        </symbol>
+        <symbol id="expand" viewBox="0 0 24 24">
+          <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path d="M3 12h17m-7-7 7 7-7 7" />
+        </symbol>
+        <symbol id="up" viewBox="0 0 24 24">
+          <path d="M5 19 19 5M6 5h13v13" />
+        </symbol>
+        <symbol id="pin" viewBox="0 0 24 24">
+          <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" />
+          <circle cx="12" cy="10" r="2" />
+        </symbol>
+        <symbol id="pad" viewBox="0 0 24 24">
+          <path
+            d="M6 7h12c2 0 3 2 4 9 1 4-2 5-5 1l-2-2H9l-2 2c-3 4-6 3-5-1 1-7 2-9 4-9Z"
+          />
+          <path d="M5 11h5m-2.5-2.5v5m8-3h.1m3 2h.1" />
+        </symbol>
+        <symbol id="map" viewBox="0 0 24 24">
+          <path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zm7-3v17m6-14v17" />
+        </symbol>
+        <symbol id="flag" viewBox="0 0 24 24">
+          <path d="M4 22V4c5-5 10 5 16 0v11c-6 5-11-5-16 0" />
+        </symbol>
+        <symbol id="bolt" viewBox="0 0 24 24">
+          <path d="M14 2 4 14h7l-1 8 10-13h-7z" />
+        </symbol>
+        <symbol id="close" viewBox="0 0 24 24">
+          <path d="m5 5 14 14M19 5 5 19" />
+        </symbol>
+        <symbol id="pause" viewBox="0 0 24 24">
+          <path d="M8 4v16m8-16v16" stroke-width="4" />
+        </symbol>
+        <symbol id="aim" viewBox="0 0 24 24">
+          <path d="M8 3H3v5m13-5h5v5m0 8v5h-5m-8 0H3v-5" />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="clock" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 6v6l4 2" />
+        </symbol>
+      </defs>
+    </svg>
+    <header class="topbar">
+      <a class="brand" href="#lobby" aria-label="Shift City 遊戲大廳"
+        ><svg><use href="#logo" /></svg
+        ><span>SHIFT<span class="brand-line">CITY</span></span></a
+      >
+      <div class="nav-rule"></div>
+      <nav aria-label="遊戲選單">
+        <button class="nav-item selected" data-action="lobby">遊戲大廳</button
+        ><button class="nav-item" data-action="missions">任務中心</button
+        ><button class="nav-item" data-action="garage">變形機庫</button>
+      </nav>
+      <div class="tools">
+        <span class="online"><i></i><span id="live-label">系統就緒</span></span
+        ><button class="icon" id="audio" aria-label="開啟聲音" title="開啟聲音">
+          <svg><use href="#mute" /></svg></button
+        ><button
+          class="icon"
+          id="fullscreen"
+          aria-label="全螢幕"
+          title="全螢幕"
+        >
+          <svg><use href="#expand" /></svg>
+        </button>
+      </div>
+    </header>
+    <main id="lobby">
+      <section class="hero" aria-labelledby="title">
+        <div class="hero-image"></div>
+        <div class="hero-shade"></div>
+        <div class="hero-content">
+          <div class="kicker"><b></b> OPEN WORLD <i>//</i> 開放世界</div>
+          <h1 id="title">
+            SHIFT<span
+              >CITY<span class="speedslashes" aria-hidden="true"
+                ><i></i><i></i><i></i></span
+            ></span>
+          </h1>
+          <div class="hero-sub"><span></span>變形都市</div>
+          <p>化身狂派變形金剛，穿梭新九龍嘅霓虹街頭。</p>
+          <div class="hero-actions">
+            <button class="primary" data-action="start">
+              <svg><use href="#pad" /></svg>進入城市<svg class="action-arrow">
+                <use href="#arrow" />
+              </svg></button
+            ><button class="secondary" data-action="controls">
+              操作指南<svg><use href="#up" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="hero-loc">
+          <svg><use href="#pin" /></svg><span>NEO KOWLOON</span><b>/</b>新九龍
+        </div>
+        <div class="unit-label">
+          <i></i>
+          <div>
+            <small>DECEPTICON UNIT</small
+            ><strong>VX-09 <em>//</em> VANTA</strong>
+          </div>
+        </div>
+      </section>
+      <section class="deck">
+        <div class="section-title">
+          <div class="stripe-mark"></div>
+          <h2>行動中心</h2>
+          <span>COMMAND CENTER</span>
+          <div class="line"></div>
+          <div class="stripes"></div>
+        </div>
+        <div class="tiles">
+          <button class="tile tile-map" data-action="map">
+            <div class="tile-graphic"></div>
+            <div class="tile-content">
+              <span class="tile-en"
+                ><svg><use href="#map" /></svg> DISTRICT MAP</span
+              ><strong>城市地圖</strong>
+            </div>
+            <span class="tile-arrow"
+              ><svg><use href="#up" /></svg
+            ></span>
+          </button>
+          <button class="tile tile-mission" data-action="missions">
+            <div class="tile-graphic"></div>
+            <div class="tile-content">
+              <span class="tile-en"
+                ><svg><use href="#flag" /></svg> MISSIONS</span
+              ><strong>任務中心</strong>
+            </div>
+            <span class="tile-arrow"
+              ><svg><use href="#up" /></svg
+            ></span>
+          </button>
+          <button class="tile tile-garage" data-action="garage">
+            <div class="tile-graphic"></div>
+            <div class="tile-content">
+              <span class="tile-en"
+                ><svg><use href="#bolt" /></svg> GARAGE</span
+              ><strong>變形機庫</strong>
+            </div>
+            <span class="tile-arrow"
+              ><svg><use href="#up" /></svg
+            ></span>
+          </button>
+        </div>
+      </section>
+    </main>
+    <section id="play" hidden aria-label="遊戲世界">
+      <div id="world"></div>
+      <div class="game-top">
+        <div class="game-loc">
+          <small>NEO KOWLOON</small
+          ><strong
+            ><svg><use href="#pin" /></svg
+            ><span id="district">霓虹大道</span></strong
+          >
+        </div>
+        <button class="ingame-button" data-action="pause" aria-label="暫停遊戲">
+          <svg><use href="#pause" /></svg>
+        </button>
+      </div>
+      <div id="objective">
+        <small id="mission-type"></small><strong id="mission-text"></strong
+        ><span id="mission-meta"></span>
+      </div>
+      <button id="mini-button" data-action="map" aria-label="打開城市地圖">
+        <canvas id="mini" width="190" height="154"></canvas
+        ><span><i></i>地區導航 <kbd>M</kbd></span>
+      </button>
+      <div id="incident" hidden>行人死亡 <b id="incident-count">0</b></div>
+      <div id="telemetry">
+        <small id="form-name"></small>
+        <div><b id="speed">0</b><span>KM/H</span></div>
+        <i><u id="energy"></u></i>
+      </div>
+      <div id="key-strip">
+        <span><kbd>W A S D</kbd> 移動</span><span><kbd>F</kbd> 變形</span
+        ><span><kbd>SPACE</kbd> 技能</span>
+      </div>
+      <div class="touch drive-pad">
+        <button data-key="ArrowUp" aria-label="前進">▲</button>
+        <div>
+          <button data-key="ArrowLeft" aria-label="向左">◀</button
+          ><button data-key="ArrowDown" aria-label="後退">▼</button
+          ><button data-key="ArrowRight" aria-label="向右">▶</button>
+        </div>
+      </div>
+      <div class="touch act-pad">
+        <button data-key="Space" id="ability">加速</button
+        ><button data-key="KeyF">變形</button>
+      </div>
+    </section>
+    <footer>
+      <div><i></i> <span id="save-status">本機存檔</span></div>
+      <span>SHIFT CITY <b>//</b> BROWSER EDITION</span>
+      <div>BUILD 0.1</div>
+    </footer>
+    <dialog id="sheet">
+      <div class="modal-head">
+        <div>
+          <small id="modal-code"></small>
+          <h2 id="modal-title"></h2>
+        </div>
+        <button id="dismiss" class="icon" aria-label="關閉">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <div id="modal-body"></div>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="src/ui.js"></script>
+  </body>
+</html>
