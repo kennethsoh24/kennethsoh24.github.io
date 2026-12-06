@@ -1461,7 +1461,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 162</div>
+  <div class="build mono">Build 163</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1709,7 +1709,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '162', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '163', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1742,7 +1742,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=162';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=163';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -1859,6 +1859,16 @@ const ANIME = () => GFX === 'anime' || GFX === 'animefine';
 const FINE = () => GFX === 'animefine';   // same cel render, fine black linework
 const HIGH = () => GFX === 'high' || GFX === 'cinema' || GFX.startsWith('monolith');
 const GLOW = () => GFX === 'monolithglow';
+// Glow variants under review (?glowv=1..5): body = black armour value, fill/sheen = how much the black is lifted,
+// rough = black gloss, glow = neon strength, core = how white-hot the neon core runs, rim = cold edge light
+const GLOWV = +(new URLSearchParams(location.search).get('glowv') || 0);
+const GV = [null,
+  { body: .03,  fill: .2, sheen: .35, rough: .14, glow: 4.6, core: .25, rim: 1.0 },   // 1 Piano neon
+  { body: .012, fill: 0,  sheen: .12, rough: .2,  glow: 6.0, core: .3,  rim: .7 },    // 2 Void
+  { body: .025, fill: .1, sheen: .6,  rough: .07, glow: 4.2, core: .2,  rim: 1.0, env: 5 },   // 3 Obsidian mirror
+  { body: .03,  fill: .15, sheen: .3, rough: .14, glow: 7.5, core: .6,  rim: .9 },    // 4 Hot neon
+  { body: .02,  fill: .1, sheen: .1,  rough: .7,  glow: 5.0, core: .3,  rim: 1.6 },   // 5 Matte black, cold edges
+][GLOWV] || null;
 const CHROME = () => GFX === 'monolithchrome';
 const METAL = () => GFX === 'monolithmetal';   // Monolith with plain polished metal pieces: silver White, black-steel Black, no pattern
 const MIRROR = () => CHROME() || METAL();
@@ -2650,6 +2660,7 @@ function transformMat(pt, U) {
     : new THREE.MeshToonMaterial({ map, gradientMap: ANIME() ? animeGrad : grad });
   if (HIGH() && pt.normalMap) m.normalScale.set(.8, .8);
   if (CHROME()) { m.clearcoat = .8; m.clearcoatRoughness = .06; m.envMapIntensity = 6; }
+  if (GLOW() && GV) { m.clearcoat = GV.rough < .3 ? .9 : .1; m.clearcoatRoughness = GV.rough < .3 ? .05 : .5; if (GV.env) m.envMapIntensity = GV.env; }
   if (METAL()) { m.clearcoat = 1; m.clearcoatRoughness = .06; m.envMapIntensity = 2.2; if (pt.normalMap) m.normalScale.set(.6, .6); }   // the trim reflects strongly (see the shader below)
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U, { uLift: PIECE_LIFT });
@@ -2685,12 +2696,14 @@ function transformMat(pt, U) {
             vec3 body = uInvert > 0.5 ? ` + (GFX.startsWith('monolith') ? `( uAccent.b > uAccent.r ? vec3( 0.93 - 0.32 * smoothstep( 0.0, 0.5, L ) ) : vec3( mix( 1.0 - L * 0.8, ( 1.0 - L ) * 0.38, smoothstep( 0.35, 0.6, L ) ) ) ) /* White: clean white; Black (from a white-painted model): stays black */` : `vec3( mix( 1.0 - L * 0.8, ( 1.0 - L ) * 0.38, smoothstep( 0.35, 0.6, L ) ) )`) + ` : vec3( L * 0.9 );
             vec3 trim = ` + (CHROME() ? `( uAccent.b > uAccent.r ? vec3( 0.55, 0.74, 1.0 ) : vec3( 1.0, 0.8, 0.36 ) ) * mix( 0.8, 1.1, mx );   // chrome trim tint` : `uAccent * clamp( 0.3 + mx * 1.05, 0.0, 1.25 );`) + `
             ` + (CHROME() ? `if ( uAccent.r > uAccent.b ) body = vec3( 0.03 );   // Chrome Black: deep piano black under the gold
+            ` : '') + (GLOW() && GV ? `if ( uAccent.r > uAccent.b ) body = vec3( ${GV.body.toFixed(3)} );   // Glow Black: true black under the neon
             ` : '') + `o = mix( body, trim, w ); tfAcc = w;
           }` + (METAL() ? `
           if ( !red ) { o = uAccent.b > uAccent.r ? vec3( 0.8 ) : vec3( 0.045 ); tfAcc = 0.0; }` : '') + `
           diffuseColor.rgb *= pow( o, vec3( 2.2 ) );
         #endif`)
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>' + (METAL() ? `
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>' + (GLOW() && GV ? `
+        if ( uAccent.r > uAccent.b ) { roughnessFactor = mix( ${GV.rough.toFixed(2)}, 0.2, tfAcc ); metalnessFactor = mix( 0.1, 0.6, tfAcc ); }` : '') + (METAL() ? `
         metalnessFactor = uAccent.b > uAccent.r ? 0.25 : 0.55; roughnessFactor = uAccent.b > uAccent.r ? 0.28 : 0.18;   // white stays white, black stays black, both polished` : '') + (CHROME() ? `
         metalnessFactor = mix( metalnessFactor * 0.15, 1.0, tfAcc );
         roughnessFactor = mix( uAccent.r > uAccent.b ? 0.14 : 0.3, 0.07, tfAcc );   // Black: piano-black lacquer; White: pearl lacquer` : ''))
@@ -2700,15 +2713,16 @@ function transformMat(pt, U) {
           float pr = 1.0 - max( dot( normalize( vViewPosition ), normal ), 0.0 );
           float pDark = 1.0 - smoothstep( 0.02, 0.25, dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) );   // 1 on black armour
           totalEmissiveRadiance += diffuseColor.rgb * uLift * ( 0.55 + 0.45 * max( normal.y, 0.0 ) ) * mix( 0.4, 1.0, pDark )   // soft fill from above (less on white: no blow-out in close-ups)
-            + vec3( 0.13, 0.14, 0.16 ) * uLift * pDark * ( 0.5 + 0.5 * max( normal.y, 0.0 ) ) * ` + (CHROME() ? '0.2' : '1.0') + `   // black reads as deep graphite (Chrome: true piano black, its gloss shapes it)
-            + vec3( 0.5, 0.54, 0.62 ) * uLift * pDark * pow( max( normal.y, 0.0 ), 6.0 ) * ` + (CHROME() ? '0.35' : '1.0') + `            // a glossy sheen on top surfaces
-            + vec3( 0.75, 0.82, 0.95 ) * uLift * ( 0.5 + 2.2 * pDark ) * smoothstep( 0.35, 0.95, pr );   // cold rim, strongest on black
+            + vec3( 0.13, 0.14, 0.16 ) * uLift * pDark * ( 0.5 + 0.5 * max( normal.y, 0.0 ) ) * ` + (CHROME() ? '0.2' : GLOW() && GV ? GV.fill.toFixed(2) : '1.0') + `   // black reads as deep graphite (Chrome: true piano black, its gloss shapes it)
+            + vec3( 0.5, 0.54, 0.62 ) * uLift * pDark * pow( max( normal.y, 0.0 ), 6.0 ) * ` + (CHROME() ? '0.35' : GLOW() && GV ? GV.sheen.toFixed(2) : '1.0') + `            // a glossy sheen on top surfaces
+            + vec3( 0.75, 0.82, 0.95 ) * uLift * ( 0.5 + 2.2 * pDark ) * smoothstep( 0.35, 0.95, pr ) * ` + (GLOW() && GV ? GV.rim.toFixed(2) : '1.0') + `;   // cold rim, strongest on black
         }
         totalEmissiveRadiance += tfHot * ( tfEdge * 4.0 + tfSeam * 2.2 );` + (GLOW() ? `
         // Monolith Glow: the original gold / blue trim burns like neon (HDR, so the bloom picks it up)
         // blue carries far less light than gold at the same value: White's trim burns hotter and slightly whiter
         vec3 glowC = uAccent.b > uAccent.r ? pow( mix( uAccent, vec3( 0.55, 0.75, 1.0 ), 0.3 ), vec3( 2.2 ) ) * 2.1 : pow( uAccent, vec3( 2.2 ) );
-        totalEmissiveRadiance += glowC * tfAcc * 3.6 * uVis;` : '') + (ANIME() ? `
+        ` + (GV ? `glowC *= 1.0 + ${GV.core.toFixed(2)} * 1.5;   // hotter neon, same hue (gold stays gold)
+        ` : '') + `totalEmissiveRadiance += glowC * tfAcc * ${GV ? GV.glow.toFixed(2) : '3.6'} * uVis;` : '') + (ANIME() ? `
         // anime rim light: a crisp white band where the surface turns away from the camera
         float animeRim = 1.0 - max( dot( normalize( vViewPosition ), normal ), 0.0 );
         totalEmissiveRadiance += vec3( 0.55 ) * step( 0.68, animeRim ) * diffuseColor.rgb;` : ''));
@@ -2716,7 +2730,7 @@ function transformMat(pt, U) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
       gl_FragColor = clamp( mix( gl_FragColor, vec4( 0.0 ), vec4( notEqual( gl_FragColor, gl_FragColor ) ) ), 0.0, 64.0 );`);
   };
-  m.customProgramCacheKey = () => (HIGH() ? 'tf-phys' : ANIME() ? 'tf-anime' : 'tf-toon') + (GLOW() ? '-glow' : '') + (CHROME() ? '-chrome' : METAL() ? '-metal' : GFX.startsWith('monolith') ? '-mono' : '');
+  m.customProgramCacheKey = () => (HIGH() ? 'tf-phys' : ANIME() ? 'tf-anime' : 'tf-toon') + (GLOW() ? '-glow' + GLOWV : '') + (CHROME() ? '-chrome' : METAL() ? '-metal' : GFX.startsWith('monolith') ? '-mono' : '');
   return m;
 }
 function transformOutlineMat(U, th) {
@@ -5769,7 +5783,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=162', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=163', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
