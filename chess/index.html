@@ -5032,7 +5032,7 @@ const skinName = k => k ? tl({ en: SKIN_LIST[k].n, zh: SKIN_ZH[k], ja: SKIN_JA[k
 const skinOpen = k => !k || (OWN && OWN.s.includes(k)) || new URLSearchParams(location.search).has('skin');   // bought in the Shop
 function buildSkinUI() {
   const sel = $('optSkin'); if (!sel) return;
-  sel.innerHTML = SKIN_LIST.map((_, k) => `<option value="${k}"${skinOpen(k) ? '' : ' disabled'}>${skinOpen(k) ? '' : '🔒 '}${skinName(k)}${skinOpen(k) ? '' : ` (🪙 ${SKIN_PRICE[k].toLocaleString('en-US')})`}</option>`).join('');
+  sel.innerHTML = SKIN_LIST.map((_, k) => `<option value="${k}"${skinOpen(k) ? '' : ' disabled'}>${skinOpen(k) ? '' : '🔒 '}${skinName(k)}${skinOpen(k) ? '' : ` (🪙 ${((SKIN_PRICE || [])[k] || 0).toLocaleString('en-US')})`}</option>`).join('');
   sel.value = String(SKIN_ID);
 }
 function setSkin(k) {
@@ -5045,7 +5045,7 @@ function setSkin(k) {
 function buildBoardUI() {
   const sel = $('optBoard'); if (!sel) return;
   const op = k => !k || (OWN && OWN.b.includes(k));
-  sel.innerHTML = BOARD_THEMES.map((T, k) => `<option value="${k}"${op(k) ? '' : ' disabled'}>${op(k) ? '' : '🔒 '}${tl(T)}${op(k) ? '' : ` (🪙 ${BOARD_PRICE[k].toLocaleString('en-US')})`}</option>`).join(''); sel.value = String(BOARD_ID);
+  sel.innerHTML = BOARD_THEMES.map((T, k) => `<option value="${k}"${op(k) ? '' : ' disabled'}>${op(k) ? '' : '🔒 '}${tl(T)}${op(k) ? '' : ` (🪙 ${((BOARD_PRICE || [])[k] || 0).toLocaleString('en-US')})`}</option>`).join(''); sel.value = String(BOARD_ID);
 }
 setTimeout(() => { buildBoardUI(); applyBoardTheme(BOARD_ID); $('optBoard').onchange = e => { BOARD_ID = +e.target.value; try { localStorage.setItem('cf-board', BOARD_ID); } catch (er) { /* storage */ } applyBoardTheme(BOARD_ID); toast(tl({ en: 'Board', zh: '棋盤', ja: '盤' }), 1300, tl(BOARD_THEMES[BOARD_ID])); }; }, 0);
 setTimeout(() => { buildSkinUI(); $('optSkin').onchange = e => { if (busy) { e.target.value = SKIN_ID; return; } setSkin(+e.target.value); }; }, 0);
