@@ -415,7 +415,7 @@
     background: rgba(10,12,15,.94); border: 1px solid rgba(233,237,242,.35); border-left: 4px solid #ff2a1f; padding: 14px 16px 12px; color: #e9edf2; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
   .tipCard.on { transform: translate(-50%, 0); opacity: 1; }
   .tipCard b { display: block; font-size: 12px; letter-spacing: .2em; color: #ff6a5a; margin-bottom: 6px; }
-  .tipCard p { margin: 0 0 12px; font: 400 14px/1.5 system-ui, 'Noto Sans JP', sans-serif; letter-spacing: 0; }
+  .tipCard p { text-transform: none; margin: 0 0 12px; font: 400 14px/1.5 system-ui, 'Noto Sans JP', sans-serif; letter-spacing: 0; }
   .tipCard div { display: flex; gap: 8px; justify-content: flex-end; }
   .tipCard button { all: unset; cursor: pointer; padding: 8px 14px; font-size: 12px; letter-spacing: .12em; border: 1px solid rgba(233,237,242,.5); }
   .tipCard button.ok { background: #e9edf2; color: #07080a; }
@@ -1388,6 +1388,18 @@
     #panel.folded > section:not(:first-of-type) { display: none; }
     #panel.folded { max-height: none !important; overflow: hidden; }
   }
+  #tLevel.lv6 .btn { padding-left: 6px; padding-right: 6px; font-size: 9.5px; letter-spacing: .04em; }
+  .opts.rating { justify-content: flex-start; opacity: .75; font-size: 10px; letter-spacing: .12em; }
+  #reviewCard { position: fixed; z-index: 31; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(400px, 94vw); max-height: 52vh; overflow-y: auto;
+    padding: 12px 14px; display: grid; gap: 8px; background: rgba(10,12,15,.94); color: #dfe4ea; border: 1px solid rgba(217,222,228,.25); border-left: 4px solid #5fb6ff; font-size: 11px; letter-spacing: .04em; }
+  #reviewCard[hidden] { display: none; }
+  #reviewCard .rh { display: flex; gap: 8px; align-items: baseline; } #reviewCard .rh b { letter-spacing: .25em; color: #5fb6ff; } #reviewCard .rp { flex: 1; opacity: .8; }
+  #reviewCard .rx { all: unset; cursor: pointer; padding: 0 4px; font-size: 14px; }
+  #reviewCard .rm { display: flex; gap: 8px; align-items: center; } #reviewCard .rm b { font: 900 24px var(--sans); text-transform: none; } #reviewCard .rn { opacity: .6; font-size: 14px; }
+  #reviewCard .rg { padding: 3px 8px; color: #07080a; font-weight: 700; letter-spacing: .1em; }
+  #reviewCard p { margin: 0; font: 400 13px/1.45 var(--sans); letter-spacing: 0; text-transform: none; }
+  #reviewCard .rk { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; } #reviewCard .rk button { all: unset; cursor: pointer; padding: 3px 7px; border: 1px solid; font-size: 11px; text-transform: none; }
+  #reviewCard .rb { display: flex; gap: 6px; } #reviewCard .rb button { all: unset; cursor: pointer; flex: 1; text-align: center; padding: 9px 0; border: 1px solid rgba(217,222,228,.35); font-size: 14px; }
   #tutCard { position: fixed; z-index: 7; left: 50%; top: 76px; transform: translateX(-50%); width: min(520px, 94vw); padding: 12px 14px 12px;
     background: var(--white); color: var(--ink); border: 1px solid var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); animation: rise .35s cubic-bezier(.2,1,.2,1) both; }
   #tutCard[hidden] { display: none; }
@@ -1461,7 +1473,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 163</div>
+  <div class="build mono">Build 164</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1479,6 +1491,7 @@
     <div class="tagline mono"><b></b><span class="not-dc">Every piece transforms.</span><span class="dc-only dc-cut">Director's Cut</span></div>
     <div class="dc-only dc-quote mono" id="dcQuote">“A pawn is a king that has not yet remembered.”</div>
     <nav aria-label="Main menu">
+      <button class="mi" id="tContinue" hidden><span class="n">▶</span><span class="t">Continue</span><span class="a" id="tContinueN"></span></button>
       <button class="mi" id="tTutorial"><span class="n">00</span><span class="t">Tutorial</span><span class="a">→</span></button>
       <button class="mi" id="tSingle"><span class="n">01</span><span class="t">Single play</span><span class="a">→</span></button>
       <div class="sidepick" id="sidePick" hidden><button class="sp-back" id="spBack" aria-label="Back">←</button><button class="sp sp-w" data-mode="ai-w"><b><span aria-hidden="true">♔ </span><span>White</span></b><small>Moves first</small></button><button class="sp sp-b" data-mode="ai-b"><b><span aria-hidden="true">♚ </span><span>Black</span></b><small>vs AI</small></button></div>
@@ -1491,7 +1504,8 @@
     </nav>
     <div class="foot">
       <div id="finPrev" aria-hidden="true"><img alt=""><img alt=""><span></span></div>
-      <div class="opts mono"><span>AI —</span><span id="tLevel" style="display:flex"><button class="btn" data-l="1">Easy</button><button class="btn" data-l="2" aria-pressed="true" style="margin-left:-1px">Normal</button><button class="btn" data-l="3" style="margin-left:-1px">Hard</button></span></div>
+      <div class="opts mono"><span>AI —</span><span id="tLevel" class="lv6" style="display:flex"></span></div>
+      <div class="opts mono rating"><span id="tRating"></span></div>
       <div class="opts mono finish-row"><span>Finish —</span><span style="display:flex" class="finish"><button class="btn" data-gfx="monolith">Mono</button><button class="btn" data-gfx="monolithglow" style="margin-left:-1px">Glow</button><button class="btn" data-gfx="monolithchrome" style="margin-left:-1px">Chrome</button><button class="btn" data-gfx="monolithmetal" style="margin-left:-1px">Metal</button></span></div>
       <div class="opts mono"><span>Music —</span><span style="display:flex"><button class="btn" data-music="1">On</button><button class="btn" data-music="0" style="margin-left:-1px">Off</button></span></div>
       <div class="opts mono"><span>Theme —</span><span style="display:flex"><button class="btn" data-theme="mono">Mono</button><button class="btn" data-theme="moon" style="margin-left:-1px">Moonlit</button></span></div>
@@ -1537,7 +1551,7 @@
       <label class="field mono">Language
         <select id="lang"><option value="en">English</option><option value="zh">繁體中文</option><option value="ja">日本語</option></select></label>
       <label class="field mono">AI
-        <select id="level"><option value="1">Easy</option><option value="2" selected>Normal</option><option value="3">Hard</option></select></label>
+        <select id="level"></select></label>
       <label class="field mono">Morph
         <select id="tmode"><option value="move" selected>Every move</option><option value="capture">On capture</option><option value="always">Always mech</option><option value="never">Never</option></select></label>
       <label class="field mono">Battle
@@ -1652,7 +1666,8 @@
 </div>
 
 <div id="toast" aria-live="polite"><div class="bar"></div><div class="txt"></div><div class="sub mono"></div></div>
-<div id="winBand" aria-live="polite"><div class="bar"></div><div class="txt"></div><div class="sub mono"></div><div class="acts"><button class="primary" id="wbRetry">Retry</button><button id="wbMenu">Menu</button></div></div>
+<div id="winBand" aria-live="polite"><div class="bar"></div><div class="txt"></div><div class="sub mono"></div><div class="acts"><button class="primary" id="wbRetry">Retry</button><button id="wbReview">Review</button><button id="wbMenu">Menu</button></div></div>
+<div id="reviewCard" class="mono" hidden></div>
 <div id="cutin" aria-hidden="true"><div class="panel"><div class="stripe"></div><img alt=""><div class="word"></div><div class="label mono"></div><div class="label2 mono">CH.02 — Battle feed</div></div></div>
 <div id="flash"></div>
 <div id="tag" class="mono" hidden></div>
@@ -1709,7 +1724,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '163', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '164', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1742,7 +1757,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=163';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=164';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -1793,8 +1808,8 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 const V3 = THREE.Vector3, PI = Math.PI;
 const $ = id => document.getElementById(id);
 const isMobile = matchMedia('(max-width: 760px)').matches;
-const I18N = { zh: {"Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Single play": "單人對戰", "Resign": "認輸", "Threefold repetition": "三次重複局面", "{who} resigns": "{who}認輸", "View": "視角", "Map": "地圖", "Advisor": "顧問", "Auto": "自動", "Traps": "意外陷阱", "Tournament": "錦標賽", "Cards": "收藏卡", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "03 — Log": "03 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
-  ja: {"Loading models": "モデル読み込み中", "Every piece transforms": "すべての駒が変形する", "Every piece transforms.": "すべての駒が変形する。", "Pawn 2": "ポーン 2", "Bishop 2.0": "ビショップ 2.0", "King": "キング", "Queen": "クイーン", "Knight": "ナイト", "Rook": "ルーク", "Bishop": "ビショップ", "Pawn": "ポーン", "On air — Channel 01": "オンエア — チャンネル 01", "Gear up": "全軍変形", "On air": "オンエア", "Channel 01": "チャンネル 01", "Tutorial": "チュートリアル", "Play White": "白で対戦", "Play Black": "黒で対戦", "Single play": "ひとりで対戦", "Resign": "投了", "Threefold repetition": "千日手（3回同一局面）", "{who} resigns": "{who}が投了", "View": "視点", "Map": "マップ", "Advisor": "アドバイス", "Auto": "オート", "Traps": "ハプニング", "Tournament": "トーナメント", "Cards": "カード", "Moves first": "先手", "vs AI": "対 AI", "Versus": "二人対戦", "COM vs COM": "COM 対 COM", "Gallery": "ギャラリー", "Config": "設定", "AI —": "AI —", "Easy": "やさしい", "Normal": "ふつう", "Hard": "むずかしい", "Finish —": "仕上げ —", "Mono": "モノ", "Glow": "グロウ", "Chrome": "クローム", "Metal": "メタル", "Music —": "音楽 —", "On": "オン", "Off": "オフ", "Theme —": "テーマ —", "Moonlit": "月夜", "Language —": "言語 —", "Cast — 4": "キャスト — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "ポーン 2 / ビショップ 2.0 / キング / クイーン", "3D via Higgsfield": "3D 制作：Higgsfield", "♪ Tap anywhere for sound": "♪ タップでサウンド", "← Menu": "← メニュー", "Live": "ライブ", "01 — Players": "01 — プレイヤー", "vs AI": "対 AI", "Black": "黒", "White": "白", "YOU": "あなた", "Your move": "あなたの番", "Undo": "待った", "Flip": "反転", "Cast": "キャスト", "Retry": "やり直し", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "変形", "Every move": "毎手", "On capture": "駒取り時", "Always mech": "常にメカ", "Never": "しない", "Battle": "バトル", "Full": "フル", "Quick": "クイック", "Graphics": "グラフィック", "Cinema": "シネマ", "Anime 2.5D": "アニメ 2.5D", "Anime 2.5D · Fine line": "アニメ 2.5D · 細線", "Monolith": "モノリス", "Monolith · Glow": "モノリス · グロウ", "Monolith · Chrome": "モノリス · クローム", "Monolith · Metal": "モノリス · メタル", "High": "高", "Classic": "クラシック", "Camera": "カメラ", "Cinematic": "シネマティック", "Fixed": "固定", "Music": "音楽", "Theme": "テーマ", "Speed": "速度", "Sound": "効果音", "Language": "言語", "Graphics quality": "画質", "Preset": "プリセット", "Ultra": "最高", "Medium": "中", "Low": "低", "Custom": "カスタム", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "フレームレート", "Max": "最大", "UI blur": "UIぼかし", "FPS meter": "FPS表示", "GPU bench": "GPU ベンチマーク", "Performance record": "パフォーマンス記録", "Shadows": "影", "AO": "AO", "Bloom": "ブルーム", "Fog": "霧", "Particles": "パーティクル", "Reflect": "反射", "Outlines": "輪郭線", "03 — Log": "03 — 棋譜", "Hint": "ヒント", "Gear": "全軍", "Up": "変形", "All units": "全ユニット", "Origin": "原画", "sketch → 3D": "原画 → 3D", "Hand-drawn sketch": "手描きスケッチ", "Higgsfield render": "Higgsfield レンダー", "3D model": "3D モデル", "Rigged mech in game": "ゲーム内のリグ付きメカ", "Close": "閉じる", "Skin": "スキン", "Chess": "駒", "Mech": "メカ", "Transform": "変形", "Attack": "攻撃", "Team": "チーム", "Spin": "回転", "Back": "戻る", "Pawn reached the last rank": "ポーンが最終段に到達", "Promotion": "プロモーション", "CH.02 — Battle feed": "CH.02 — バトル映像", "Skip ›": "スキップ ›", "Press start": "スタート", "Click, tap or press any key — sound on": "クリック・タップ・任意のキーで開始（音声あり）", "Done": "完了", "Checkmate": "チェックメイト", "Check": "チェック", "DRAW": "引き分け", "Game Start": "ゲームスタート", "Next Match": "次の対局", "Demo": "デモ", "Gear Up": "全軍変形", "Stalemate": "ステイルメイト", "50-move rule": "50手ルール", "Insufficient material": "駒不足", "Demo move limit": "デモ手数上限", "Draw — move limit": "引き分け — 手数上限", "Demo — auto play": "デモ — 自動対局", "Player 1": "プレイヤー 1", "Player 2": "プレイヤー 2", "EASY": "やさしい", "NORMAL": "ふつう", "HARD": "むずかしい", "Skip ✕": "スキップ ✕", "Close ✕": "閉じる ✕", "Lessons": "レッスン", "Next": "次へ", "Lesson complete ✓": "レッスン完了 ✓", "Play vs AI": "AI と対戦", "Next lesson": "次のレッスン", "New here? — 新手？": "はじめて？", "Start tutorial": "チュートリアル開始", "Skip": "スキップ", "Tutorial — 教學": "チュートリアル", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "1分チュートリアル：遊び方と、クイーンズ・ギャンビットなどの定跡。", "Moves": "手数", "Sector": "マス", "{who} to move": "{who}の番", "{who} is in check": "{who}がチェック", "{who} is plotting…": "{who}が思考中…", "{who} is thinking…": "{who}が思考中…", "Checkmate — {who} wins": "チェックメイト — {who}の勝ち", "{who} wins": "{who}の勝ち", "Draw — {why}": "引き分け — {why}", "{who} king": "{who}のキング", "Move {n}": "{n} 手目", "Cast {n} / 06 — {team}": "キャスト {n} / 06 — {team}", "{side} plays {san}.": "{side}：{san}。", "Nice. Next up: {name}.": "お見事！次は：{name}。", "Hint · {san}": "ヒント · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"} };
+const I18N = { zh: {"Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Single play": "單人對戰", "Resign": "認輸", "Threefold repetition": "三次重複局面", "{who} resigns": "{who}認輸", "View": "視角", "Map": "地圖", "Advisor": "顧問", "Continue": "繼續上一局", "Auto": "自動", "Traps": "意外陷阱", "Tournament": "錦標賽", "Cards": "收藏卡", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "03 — Log": "03 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
+  ja: {"Loading models": "モデル読み込み中", "Every piece transforms": "すべての駒が変形する", "Every piece transforms.": "すべての駒が変形する。", "Pawn 2": "ポーン 2", "Bishop 2.0": "ビショップ 2.0", "King": "キング", "Queen": "クイーン", "Knight": "ナイト", "Rook": "ルーク", "Bishop": "ビショップ", "Pawn": "ポーン", "On air — Channel 01": "オンエア — チャンネル 01", "Gear up": "全軍変形", "On air": "オンエア", "Channel 01": "チャンネル 01", "Tutorial": "チュートリアル", "Play White": "白で対戦", "Play Black": "黒で対戦", "Single play": "ひとりで対戦", "Resign": "投了", "Threefold repetition": "千日手（3回同一局面）", "{who} resigns": "{who}が投了", "View": "視点", "Map": "マップ", "Advisor": "アドバイス", "Continue": "続きから", "Auto": "オート", "Traps": "ハプニング", "Tournament": "トーナメント", "Cards": "カード", "Moves first": "先手", "vs AI": "対 AI", "Versus": "二人対戦", "COM vs COM": "COM 対 COM", "Gallery": "ギャラリー", "Config": "設定", "AI —": "AI —", "Easy": "やさしい", "Normal": "ふつう", "Hard": "むずかしい", "Finish —": "仕上げ —", "Mono": "モノ", "Glow": "グロウ", "Chrome": "クローム", "Metal": "メタル", "Music —": "音楽 —", "On": "オン", "Off": "オフ", "Theme —": "テーマ —", "Moonlit": "月夜", "Language —": "言語 —", "Cast — 4": "キャスト — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "ポーン 2 / ビショップ 2.0 / キング / クイーン", "3D via Higgsfield": "3D 制作：Higgsfield", "♪ Tap anywhere for sound": "♪ タップでサウンド", "← Menu": "← メニュー", "Live": "ライブ", "01 — Players": "01 — プレイヤー", "vs AI": "対 AI", "Black": "黒", "White": "白", "YOU": "あなた", "Your move": "あなたの番", "Undo": "待った", "Flip": "反転", "Cast": "キャスト", "Retry": "やり直し", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "変形", "Every move": "毎手", "On capture": "駒取り時", "Always mech": "常にメカ", "Never": "しない", "Battle": "バトル", "Full": "フル", "Quick": "クイック", "Graphics": "グラフィック", "Cinema": "シネマ", "Anime 2.5D": "アニメ 2.5D", "Anime 2.5D · Fine line": "アニメ 2.5D · 細線", "Monolith": "モノリス", "Monolith · Glow": "モノリス · グロウ", "Monolith · Chrome": "モノリス · クローム", "Monolith · Metal": "モノリス · メタル", "High": "高", "Classic": "クラシック", "Camera": "カメラ", "Cinematic": "シネマティック", "Fixed": "固定", "Music": "音楽", "Theme": "テーマ", "Speed": "速度", "Sound": "効果音", "Language": "言語", "Graphics quality": "画質", "Preset": "プリセット", "Ultra": "最高", "Medium": "中", "Low": "低", "Custom": "カスタム", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "フレームレート", "Max": "最大", "UI blur": "UIぼかし", "FPS meter": "FPS表示", "GPU bench": "GPU ベンチマーク", "Performance record": "パフォーマンス記録", "Shadows": "影", "AO": "AO", "Bloom": "ブルーム", "Fog": "霧", "Particles": "パーティクル", "Reflect": "反射", "Outlines": "輪郭線", "03 — Log": "03 — 棋譜", "Hint": "ヒント", "Gear": "全軍", "Up": "変形", "All units": "全ユニット", "Origin": "原画", "sketch → 3D": "原画 → 3D", "Hand-drawn sketch": "手描きスケッチ", "Higgsfield render": "Higgsfield レンダー", "3D model": "3D モデル", "Rigged mech in game": "ゲーム内のリグ付きメカ", "Close": "閉じる", "Skin": "スキン", "Chess": "駒", "Mech": "メカ", "Transform": "変形", "Attack": "攻撃", "Team": "チーム", "Spin": "回転", "Back": "戻る", "Pawn reached the last rank": "ポーンが最終段に到達", "Promotion": "プロモーション", "CH.02 — Battle feed": "CH.02 — バトル映像", "Skip ›": "スキップ ›", "Press start": "スタート", "Click, tap or press any key — sound on": "クリック・タップ・任意のキーで開始（音声あり）", "Done": "完了", "Checkmate": "チェックメイト", "Check": "チェック", "DRAW": "引き分け", "Game Start": "ゲームスタート", "Next Match": "次の対局", "Demo": "デモ", "Gear Up": "全軍変形", "Stalemate": "ステイルメイト", "50-move rule": "50手ルール", "Insufficient material": "駒不足", "Demo move limit": "デモ手数上限", "Draw — move limit": "引き分け — 手数上限", "Demo — auto play": "デモ — 自動対局", "Player 1": "プレイヤー 1", "Player 2": "プレイヤー 2", "EASY": "やさしい", "NORMAL": "ふつう", "HARD": "むずかしい", "Skip ✕": "スキップ ✕", "Close ✕": "閉じる ✕", "Lessons": "レッスン", "Next": "次へ", "Lesson complete ✓": "レッスン完了 ✓", "Play vs AI": "AI と対戦", "Next lesson": "次のレッスン", "New here? — 新手？": "はじめて？", "Start tutorial": "チュートリアル開始", "Skip": "スキップ", "Tutorial — 教學": "チュートリアル", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "1分チュートリアル：遊び方と、クイーンズ・ギャンビットなどの定跡。", "Moves": "手数", "Sector": "マス", "{who} to move": "{who}の番", "{who} is in check": "{who}がチェック", "{who} is plotting…": "{who}が思考中…", "{who} is thinking…": "{who}が思考中…", "Checkmate — {who} wins": "チェックメイト — {who}の勝ち", "{who} wins": "{who}の勝ち", "Draw — {why}": "引き分け — {why}", "{who} king": "{who}のキング", "Move {n}": "{n} 手目", "Cast {n} / 06 — {team}": "キャスト {n} / 06 — {team}", "{side} plays {san}.": "{side}：{san}。", "Nice. Next up: {name}.": "お見事！次は：{name}。", "Hint · {san}": "ヒント · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"} };
 // one language at a time: English, Traditional Chinese or Japanese
 let LANG = 'en';
 let LANG_SAVED = null; try { LANG_SAVED = localStorage.getItem('cf-lang2'); } catch (e) { /* storage blocked */ }
@@ -1826,6 +1841,8 @@ function setLang(l) {
   if (typeof refreshStatus === 'function' && state) { refreshStatus(); }
   if (typeof galleryOn !== 'undefined' && galleryOn && gRig) buildGalleryRig(true);
   gmLetters();
+  if (typeof buildLevelUI === 'function') buildLevelUI();
+  if (typeof showRating === 'function') showRating();
   if (tut && !tutCard.hidden && !tutCard.classList.contains('picker')) renderStep();
   else if (!tutCard.hidden && tutCard.classList.contains('picker')) openLessonPicker();
 }
@@ -1861,7 +1878,7 @@ const HIGH = () => GFX === 'high' || GFX === 'cinema' || GFX.startsWith('monolit
 const GLOW = () => GFX === 'monolithglow';
 // Glow variants under review (?glowv=1..5): body = black armour value, fill/sheen = how much the black is lifted,
 // rough = black gloss, glow = neon strength, core = how white-hot the neon core runs, rim = cold edge light
-const GLOWV = +(new URLSearchParams(location.search).get('glowv') || 0);
+const GLOWV = +(new URLSearchParams(location.search).get('glowv') || 1);   // 1 Piano neon is the Glow finish (others kept for comparison)
 const GV = [null,
   { body: .03,  fill: .2, sheen: .35, rough: .14, glow: 4.6, core: .25, rim: 1.0 },   // 1 Piano neon
   { body: .012, fill: 0,  sheen: .12, rough: .2,  glow: 6.0, core: .3,  rim: .7 },    // 2 Void
@@ -4317,11 +4334,11 @@ function updateTurnUI() {
   document.documentElement.style.setProperty('--turn', state.turn === 'w' ? 'var(--cyan)' : 'var(--gold)');
   $('pW').classList.toggle('active', state.turn === 'w' && !gameOver);
   $('pB').classList.toggle('active', state.turn === 'b' && !gameOver);
-  const lvl = t(['', 'EASY', 'NORMAL', 'HARD'][settings.level]);
+  const lvl = lvName(settings.level).toUpperCase();
   const who = c => settings.mode === 'pvp' ? '' : settings.mode === 'demo' ? `COM ${c === 'w' ? 1 : 2} · ${lvl}` : (isHumanBase(c) ? t('YOU') + (autoMode() ? ' · AUTO' : '') : TOUR && TOUR.live ? `${tourEntrant(tourMyPair().find(x => x !== ME)).name} · ${tl(TOUR_ROUNDS[TOUR.round])}` : `AI · ${lvl}`);
   $('nW').innerHTML = `${t('White')}<small>${who('w') || t('Player 1')}</small>`;
   $('nB').innerHTML = `${t('Black')}<small>${who('b') || t('Player 2')}</small>`;
-  $('modeLabel').textContent = TOUR && TOUR.live ? 'Fantasia Cup' : t({ 'ai-w': 'vs AI', 'ai-b': 'vs AI', pvp: 'Versus', demo: 'COM vs COM', tutor: 'Tutorial', idle: '—' }[settings.mode] || '—');
+  $('modeLabel').textContent = practiceOn() ? tl({ en: 'Practice', zh: '練習', ja: '練習' }) : TOUR && TOUR.live ? 'Fantasia Cup' : t({ 'ai-w': 'vs AI', 'ai-b': 'vs AI', pvp: 'Versus', demo: 'COM vs COM', tutor: 'Tutorial', idle: '—' }[settings.mode] || '—');
   $('liveLabel').textContent = t(settings.mode === 'demo' ? 'Demo — auto play' : 'Live');
   $('mcount').textContent = t('Move {n}', { n: String(Math.floor(history.length / 2) + 1).padStart(3, '0') });
   // captured material, worked out from what is missing from the board
@@ -4336,6 +4353,71 @@ function updateTurnUI() {
   $('aW').textContent = d > 0 ? '+' + d : '';
   $('aB').textContent = d < 0 ? '+' + -d : '';
   if (typeof tut !== 'undefined' && tut && tut.L && tut.L.steps.some(x => x.fen)) { $('cW').textContent = $('cB').textContent = $('aW').textContent = $('aB').textContent = ''; }   // piece lessons: set-up positions, nothing was captured
+}
+/* ---------- game review: every move graded by the engine, an accuracy score per side, step through the game ---------- */
+let REV = null;
+const GRADES = [   // [max loss in centipawns, en, zh, ja, colour]
+  [8, 'Best', '最佳', '最善', '#6ff0b0'], [30, 'Excellent', '好棋', '好手', '#7fe0a0'], [70, 'Good', '可以', '悪くない', '#cfe08a'],
+  [140, 'Inaccuracy', '不準確', '疑問手', '#f2c14e'], [300, 'Mistake', '失誤', '悪手', '#ff9a5b'], [1e9, 'Blunder', '大失誤', '大悪手', '#ff5b5b'],
+];
+const gradeOf = loss => GRADES.find(g => loss <= g[0]);
+async function openReview() {
+  if (!history.length || REV) return;
+  const end = state, hist = history.slice(), card = $('reviewCard');
+  REV = { end, hist, i: hist.length - 1, rows: [], acc: { w: [], b: [] } };
+  card.hidden = false;
+  card.innerHTML = `<div class="rh"><b>${tl({ en: 'GAME REVIEW', zh: '覆盤', ja: '振り返り' })}</b><span class="rp"></span><button class="rx" id="revX">✕</button></div>`;
+  $('revX').onclick = closeReview;
+  // the engine looks at every move (a couple of plies deep)
+  for (let i = 0; i < hist.length; i++) {
+    if (!REV) return;
+    card.querySelector('.rp').textContent = tl({ en: 'Analysing', zh: '分析中', ja: '分析中' }) + ` ${i + 1}/${hist.length}`;
+    const h = hist[i], m = h.move, st = h.state;
+    let row = { san: h.san, color: st.turn, m, skip: true };
+    if (m && m.piece && /^[a-h1-8NBRQKO]/.test(h.san) && !/[⚔✹]/.test(h.san)) {
+      const list = await scoreAll(st, 2);
+      const key = x => x.from + '-' + x.to + (x.promo || '');
+      const mine = list.find(x => key(x.m) === key(m)), best = list[0];
+      if (mine && best) {
+        const loss = Math.max(0, Math.min(1500, best.v - mine.v));
+        row = { san: h.san, color: st.turn, m, best: best.m, bestSan: E.toSAN(st, best.m), loss, grade: gradeOf(loss), st, skip: false };
+        REV.acc[st.turn].push(Math.max(0, 100 * Math.exp(-loss / 260)));
+      }
+    }
+    REV.rows.push(row);
+  }
+  if (!REV) return;
+  const av = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : '—';
+  REV.accTxt = `${t('White')} ${av(REV.acc.w)}%  ·  ${t('Black')} ${av(REV.acc.b)}%`;
+  showReviewAt(REV.i);
+}
+function showReviewAt(i) {
+  if (!REV) return;
+  REV.i = Math.max(0, Math.min(REV.rows.length - 1, i));
+  const r = REV.rows[REV.i], card = $('reviewCard'), moveNo = Math.floor(REV.i / 2) + 1;
+  // the board: the position after this move, with the move (and the engine's better choice) drawn on it
+  state = REV.i + 1 < REV.hist.length ? REV.hist[REV.i + 1].state : REV.end;
+  syncAll(); clearRoutes();
+  if (r.m) routeArrow(r.m.from, r.m.to, r.grade && r.loss > 70 ? 0xff6b6b : 0x5fb6ff, 0, false);
+  if (!r.skip && r.loss > 30) routeArrow(r.best.from, r.best.to, 0x6ff0b0, .012, true);
+  const g = r.grade;
+  const bad = REV.rows.map((x, k) => [x, k]).filter(([x]) => !x.skip && x.loss > 140);
+  card.innerHTML = `<div class="rh"><b>${tl({ en: 'GAME REVIEW', zh: '覆盤', ja: '振り返り' })}</b><span class="rp">${tl({ en: 'Accuracy', zh: '準確度', ja: '正確度' })}: ${REV.accTxt}</span><button class="rx" id="revX">✕</button></div>
+    <div class="rm"><span class="rn">${moveNo}${r.color === 'w' ? '.' : '…'}</span><b>${r.san}</b>${g ? `<span class="rg" style="background:${g[4]}">${tl({ en: g[1], zh: g[2], ja: g[3] })}</span>` : ''}</div>
+    <p>${r.skip ? tl({ en: 'Special move (Berserker / trap): not graded.', zh: '特殊招式（狂戰士／陷阱），唔評分。', ja: '特殊な手（バーサーカー／罠）：評価なし。' })
+      : r.loss <= 8 ? tl({ en: 'The engine agrees: this was the best move.', zh: '引擎同意：呢步就係最好嘅一步。', ja: 'エンジンも同意：最善手でした。' }) + ' ' + whyMove(r.st, r.m)
+      : tl({ en: `Better was ${r.bestSan} (${(r.loss / 100).toFixed(1)} pawns better). `, zh: `更好嘅係 ${r.bestSan}（好大約 ${(r.loss / 100).toFixed(1)} 隻兵）。`, ja: `より良い手は ${r.bestSan}（約 ${(r.loss / 100).toFixed(1)} ポーン分良い）。` }) + whyMove(r.st, r.best)}</p>
+    ${bad.length ? `<div class="rk">${tl({ en: 'Key moments', zh: '關鍵失誤', ja: '分岐点' })}: ${bad.map(([x, k]) => `<button data-k="${k}" style="border-color:${x.grade[4]}">${Math.floor(k / 2) + 1}${x.color === 'w' ? '.' : '…'}${x.san}</button>`).join('')}</div>` : ''}
+    <div class="rb"><button id="revFirst">⏮</button><button id="revPrev">◀</button><button id="revNext">▶</button><button id="revLast">⏭</button></div>`;
+  $('revX').onclick = closeReview;
+  $('revFirst').onclick = () => showReviewAt(0); $('revPrev').onclick = () => showReviewAt(REV.i - 1);
+  $('revNext').onclick = () => showReviewAt(REV.i + 1); $('revLast').onclick = () => showReviewAt(REV.rows.length - 1);
+  card.querySelectorAll('.rk button').forEach(b => b.onclick = () => showReviewAt(+b.dataset.k));
+}
+function closeReview() {
+  if (!REV) return;
+  state = REV.end; REV = null; clearRoutes(); syncAll();
+  $('reviewCard').hidden = true;
 }
 function renderMoves() {
   movesEl.innerHTML = '';
@@ -4391,10 +4473,10 @@ function refreshStatus() {
       demoNext();
       if (wasTour) tourResult(win === TOUR.color ? 'win' : 'loss');
       if ((settings.mode === 'ai-w' || settings.mode === 'ai-b') && win === (settings.mode === 'ai-w' ? 'w' : 'b') && !autoUsed)
-        pendingCard = wasTour && TOUR.champion ? 'mx' : null; pendingCardOn = true;   // handed out once the replay and the result are done
+        { pendingCard = wasTour && TOUR.champion ? 'mx' : null; pendingCardOn = true; }   // handed out once the replay and the result are done
     }
     try { updateMarks(); } catch (e) { /* no king to mark */ }
-    updateTurnUI();
+    updateTurnUI(); saveGame();
     return;
   }
   updateMarks();
@@ -4412,7 +4494,7 @@ function refreshStatus() {
     const wasTour = TOUR && TOUR.live;
     if (wasTour) tourResult(win === TOUR.color ? 'win' : 'loss');
     if ((settings.mode === 'ai-w' || settings.mode === 'ai-b') && win === (settings.mode === 'ai-w' ? 'w' : 'b') && !autoUsed)   // a card is earned by playing
-      pendingCard = wasTour && TOUR.champion ? 'mx' : null; pendingCardOn = true;   // handed out once the replay and the result are done
+      { pendingCard = wasTour && TOUR.champion ? 'mx' : null; pendingCardOn = true; }   // handed out once the replay and the result are done
   } else if (st === 'stalemate' || st === 'fifty' || st === 'insufficient' || repeated3()) {
     const why = { stalemate: 'Stalemate', fifty: '50-move rule', insufficient: 'Insufficient material' }[st] || 'Threefold repetition';
     gameOver = true;
@@ -4431,9 +4513,32 @@ function refreshStatus() {
     if (st === 'check') { toast(t('Check'), 1400, t('{who} king', { who: W })); if (DC) dcCheck(state.turn); }
   }
   updateTurnUI();
+  saveGame();
 }
 
+/* ---------- rating: an Elo-style score against the AI levels, with a win / loss / draw record ---------- */
+var lastRate = null, PRACTICE = false;
+var practiceOn = () => PRACTICE && (settings.mode === 'ai-w' || settings.mode === 'ai-b');
+function rateGame(score) {   // 1 win, .5 draw, 0 loss for the player
+  lastRate = null;
+  if (!(settings.mode === 'ai-w' || settings.mode === 'ai-b') || (TOUR && TOUR.live) || autoUsed || PRACTICE || !history.length) return;
+  let r = 800, rec = { w: 0, l: 0, d: 0 };
+  try { r = +localStorage.getItem('cf-rating') || 800; rec = JSON.parse(localStorage.getItem('cf-record') || '{"w":0,"l":0,"d":0}'); } catch (e) { /* storage */ }
+  const exp = 1 / (1 + Math.pow(10, (LV().elo - r) / 400)), n = rec.w + rec.l + rec.d, K = n < 10 ? 48 : 32;
+  const d = Math.round(K * (score - exp)); r = Math.max(100, r + d);
+  rec[score === 1 ? 'w' : score === 0 ? 'l' : 'd']++;
+  try { localStorage.setItem('cf-rating', r); localStorage.setItem('cf-record', JSON.stringify(rec)); } catch (e) { /* storage */ }
+  lastRate = { r, d }; showRating();
+}
+function showRating() {
+  let r = 800, rec = { w: 0, l: 0, d: 0 };
+  try { r = +localStorage.getItem('cf-rating') || 800; rec = JSON.parse(localStorage.getItem('cf-record') || '{"w":0,"l":0,"d":0}'); } catch (e) { /* storage */ }
+  const el = $('tRating'); if (!el) return;
+  el.textContent = tl({ en: `Rating ${r} · ${rec.w}W ${rec.l}L ${rec.d}D`, zh: `棋力 ${r} · ${rec.w}勝 ${rec.l}負 ${rec.d}和`, ja: `レート ${r} · ${rec.w}勝 ${rec.l}敗 ${rec.d}分` });
+}
+var rateTxt = () => lastRate ? '  ·  ' + tl({ en: 'Rating', zh: '棋力', ja: 'レート' }) + ` ${lastRate.r} (${lastRate.d >= 0 ? '+' : ''}${lastRate.d})` : '';
 async function victory(win, why) {
+  if (settings.mode === 'ai-w' || settings.mode === 'ai-b') rateGame(win === (settings.mode === 'ai-w' ? 'w' : 'b') ? 1 : 0);
   setTimeout(() => showWin(win, why), 1300);
   const army = allRigs().filter(r => r.team === win);
   army.forEach((r, i) => setTimeout(() => morph(r, 1, .9), i * 70));
@@ -4511,9 +4616,9 @@ async function showWin(win, why) {
   if (state !== end || document.body.classList.contains('intro')) { givePendingCard(600); return; }
   const band = $('winBand');
   band.querySelector('.txt').textContent = t('{who} wins', { who: t(NAME[win]) });
-  band.querySelector('.sub').textContent = why || '';
+  band.querySelector('.sub').textContent = (why || '') + rateTxt();
   $('wbRetry').textContent = t('Retry'); $('wbMenu').textContent = t('← Menu').replace(/^←\s*/, '');
-  $('wbRetry').hidden = !!(TOUR && TOUR.live);
+  $('wbRetry').hidden = !!(TOUR && TOUR.live); $('wbReview').textContent = tl({ en: 'Review', zh: '覆盤', ja: '振り返り' }); $('wbReview').hidden = history.length < 2;
   band.classList.remove('show'); void band.offsetWidth; band.classList.add('show');
   givePendingCard(1400);   // the card comes after the replay and the result
   sfx('alert');
@@ -4521,15 +4626,16 @@ async function showWin(win, why) {
 }
 // a draw gets the same black band, with Retry / Menu
 function showDraw(why) {
+  rateGame(.5);
   if (settings.mode === 'demo' || settings.mode === 'tutor' || DC) return;
   const end = state;
   setTimeout(() => {
     if (state !== end || !gameOver || document.body.classList.contains('intro')) return;
     const band = $('winBand');
     band.querySelector('.txt').textContent = t('DRAW');
-    band.querySelector('.sub').textContent = why || '';
+    band.querySelector('.sub').textContent = (why || '') + rateTxt();
     $('wbRetry').textContent = t('Retry'); $('wbMenu').textContent = t('← Menu').replace(/^←\s*/, '');
-    $('wbRetry').hidden = !!(TOUR && TOUR.live);
+    $('wbRetry').hidden = !!(TOUR && TOUR.live); $('wbReview').textContent = tl({ en: 'Review', zh: '覆盤', ja: '振り返り' }); $('wbReview').hidden = history.length < 2;
     band.classList.remove('show'); void band.offsetWidth; band.classList.add('show');
   }, 2600);
 }
@@ -4541,6 +4647,7 @@ function hideWinBand() {
   if (typeof trapFx !== 'undefined') trapFx.classList.remove('on', 'hit');
 }
 $('wbRetry').onclick = () => { hideWinBand(); $('bNew').click(); };
+$('wbReview').onclick = () => { hideWinBand(); openReview(); };
 winFx.addEventListener('click', () => { if (replayOn) skipReplay('skip'); });   // tap during the replay: straight to the result
 $('wbMenu').onclick = () => { hideWinBand(); $('bMenu').click(); };
 $('winBand').addEventListener('click', e => { if (!e.target.closest('button')) hideWinBand(); });   // tap the band to look at the board
@@ -4618,6 +4725,7 @@ async function onSquare(s) {
         const promo = await askPromotion(state.turn);
         m = opts.find(o => o.promo === promo);
       }
+      if (practiceOn() && !advisorOn()) { const ok = await practiceGuard(m); if (!ok) return; }
       if (advisorOn()) { const r = await advise(m); if (!r) return; if (r !== true) m = r; }   // the advisor simulates routes first; it may hand back its suggestion
       return play(m);
     }
@@ -4819,7 +4927,7 @@ function awardCard(forceId) {
   if (!left.length) return null;
   let c = forceId && left.find(x => x.id === forceId);
   if (!c) {
-    const hard = settings.level >= 3 || (TOUR && TOUR.round >= 3);
+    const hard = settings.level >= 4 || (TOUR && TOUR.round >= 3);
     const W = { C: 50, R: hard ? 32 : 26, E: hard ? 18 : 12, L: hard ? 9 : 5, M: forceId ? 0 : 1 };
     const pool = left.filter(x => W[x.r] > 0), tot = pool.reduce((a, x) => a + W[x.r], 0);
     let r = Math.random() * tot; c = pool.find(x => (r -= W[x.r]) < 0) || pool[0];
@@ -5304,7 +5412,7 @@ var trapsOn, trapLv, mineSq = -1, trapCool = 2;
 // ev: hand / hole, boom: a hidden mine goes off by itself, ban: banana peel, mine: chance to bury a mine, cool: quiet moves after a trap
 const TRAP_LV = [null, { ev: .07, boom: .05, ban: .04, mine: .25, cool: 5 }, { ev: .14, boom: .1, ban: .08, mine: .45, cool: 3 }, { ev: .26, boom: .18, ban: .15, mine: .7, cool: 1 }, { ev: 1, boom: 0, ban: .3, mine: 1, cool: 0 }];
 const TL = () => TRAP_LV[trapLv] || TRAP_LV[2];   // trapsOn is read from storage where Config is wired (that runs first)
-const trapsLive = () => trapsOn && !GM && !DC && !['tutor', 'idle'].includes(settings.mode);
+const trapsLive = () => trapsOn && !GM && !DC && !PRACTICE && !['tutor', 'idle'].includes(settings.mode);
 const otherSide = c => c === 'w' ? 'b' : 'w';
 const fixCastle = (b, c) => ({ K: !!c.K && b[4] === 'K' && b[7] === 'R', Q: !!c.Q && b[4] === 'K' && b[0] === 'R', k: !!c.k && b[60] === 'k' && b[63] === 'r', q: !!c.q && b[60] === 'k' && b[56] === 'r' });
 const withBoard = (st, b) => ({ ...st, board: b, castle: fixCastle(b, st.castle), ep: -1 });
@@ -5783,7 +5891,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=163', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=164', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
@@ -5815,9 +5923,10 @@ async function aiTurn() {
   await new Promise(r => setTimeout(r, 30));
   const mine = isHumanBase(state.turn);   // AUTO playing the player's own side: a solid engine, never the tournament opponent's
   const demo = settings.mode === 'demo', tAI = TOUR && TOUR.live && !mine ? tourAI() : null;
-  const depth = tAI ? tAI.depth : mine ? Math.max(2, settings.level) : settings.level;
+  const L = practiceOn() ? LEVELS[0] : LV();
+  const depth = tAI ? tAI.depth : mine ? Math.max(2, L.depth) : L.depth;
   const asked = state;
-  const m = await searchMove(state, depth, tAI ? tAI.slack : mine ? 6 : depth === 1 ? 90 : demo ? 14 : 6);   // a little looser in demo so games differ
+  const m = await searchMove(state, depth, tAI ? tAI.slack : mine ? 6 : demo ? 14 : L.slack);   // a little looser in demo so games differ
   if (state !== asked) { busy = false; return; }   // the game changed while thinking (undo / new game)
   if (demo) await new Promise(r => setTimeout(r, 450 / SPEED));
   busy = false;
@@ -5839,10 +5948,51 @@ function demoNext() {
 function whenIdle(fn) { if (!busy) fn(); else setTimeout(() => whenIdle(fn), 120); }
 
 /* ---------- controls ---------- */
+/* ---------- guided practice (after the tutorial): the gentlest AI, no traps, and a coach that stops
+   an obvious blunder before it is played ---------- */
+function startPractice() {
+  closeTutorial(true); PRACTICE = true; startGame.practice = true; startGame('ai-w');
+  setTimeout(() => toast(tl({ en: 'Practice', zh: '練習對局', ja: '練習対局' }), 2200, tl({ en: 'Gentle AI · blunders are pointed out', zh: '溫和 AI · 會提醒你嘅失誤', ja: 'やさしい AI · ミスを教えてくれる' })), 600);
+}
+async function practiceGuard(m) {
+  const list = await scoreAll(state, 2), key = x => x.from + '-' + x.to + (x.promo || '');
+  const mine = list.find(x => key(x.m) === key(m)), best = list[0];
+  if (!mine || !best || best.v - mine.v < 180) return true;   // fine, or only a small slip
+  const after = E.makeMove(state, m), them = state.turn === 'w' ? 'b' : 'w';
+  const reply = E.scoreMoves(after, 1)[0];
+  const why = reply && reply.m.captured ? tl({ en: `the opponent can answer ${E.toSAN(after, reply.m)} and take your ${pn(reply.m.captured)}`, zh: `對方可以行 ${E.toSAN(after, reply.m)} 食你嘅${pn(reply.m.captured)}`, ja: `相手は ${E.toSAN(after, reply.m)} で${pn(reply.m.captured)}を取れる` })
+    : tl({ en: 'it gives the opponent a strong reply', zh: '對方會有好強嘅還擊', ja: '相手に強い反撃を許す' });
+  return new Promise(res => {
+    const c = document.createElement('div'); c.className = 'tipCard mono on';
+    c.innerHTML = `<b>${tl({ en: 'COACH — WAIT!', zh: '教練 — 等等！', ja: 'コーチ — ちょっと待って！' })}</b><p>${tl({ en: `${E.toSAN(state, m)} looks risky: ${why}. A safer idea: ${E.toSAN(state, best.m)} — ${whyMove(state, best.m)}`, zh: `${E.toSAN(state, m)} 有危險：${why}。安全啲嘅做法：${E.toSAN(state, best.m)} — ${whyMove(state, best.m)}`, ja: `${E.toSAN(state, m)} は危険：${why}。より安全な手：${E.toSAN(state, best.m)} — ${whyMove(state, best.m)}` })}</p>
+      <div><button class="ok">${tl({ en: 'Rethink', zh: '再諗下', ja: '考え直す' })}</button><button class="off">${tl({ en: 'Play it anyway', zh: '照行', ja: 'このまま指す' })}</button></div>`;
+    document.body.appendChild(c);
+    const done = v => { c.remove(); res(v); };
+    c.querySelector('.ok').onclick = () => { deselect(); done(false); };
+    c.querySelector('.off').onclick = () => done(true);
+  });
+}
+/* ---------- save & resume: the game in progress is kept after every move; the title offers to continue it ---------- */
+var RESUME = null;
+function saveGame() {
+  try {
+    if (!['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || (TOUR && TOUR.live) || DC || PRACTICE) return;
+    if (gameOver) { localStorage.removeItem('cf-save'); return; }
+    if (!history.length) return;   // a fresh board never replaces a saved game until a move is made
+    localStorage.setItem('cf-save', JSON.stringify({ mode: settings.mode, level: settings.level, state, history, t: Date.now() }));
+  } catch (e) { /* storage full or blocked */ }
+}
+function savedGame() { try { const v = JSON.parse(localStorage.getItem('cf-save') || 'null'); return v && v.state && v.state.board ? v : null; } catch (e) { return null; } }
+function syncContinue() {
+  const sv = savedGame(), b = $('tContinue'); if (!b) return;
+  b.hidden = !sv;
+  if (sv) $('tContinueN').textContent = `${t({ 'ai-w': 'vs AI', 'ai-b': 'vs AI', pvp: 'Versus' }[sv.mode] || '')} · ${t('Move {n}', { n: Math.floor(sv.history.length / 2) + 1 })}`;
+}
 function newGame() {
   if (busy) return;
-  hideWinBand();
+  hideWinBand(); if (REV) { REV = null; $('reviewCard').hidden = true; clearRoutes(); }
   state = E.initialState(); history = []; gameOver = false; autoUsed = autoMode(); mineSq = -1; trapCool = 2; trapKO = null; gmKO = null;
+  if (RESUME) { const sv = RESUME; RESUME = null; state = sv.state; history = sv.history; if (sv.level) { settings.level = sv.level; syncLevelUI(); } }
   deselect(); syncAll(); renderMoves(); refreshStatus();
   setCameraForSide(settings.mode === 'ai-b' ? 'b' : 'w');
   if (!isHuman(state.turn)) setTimeout(aiTurn, 500);
@@ -5952,12 +6102,32 @@ function setFab() {
   $('fab').querySelector('.t').innerHTML = geared ? 'Stand<br>Down' : 'Gear<br>Up';
   $('fab').querySelector('.gt').innerHTML = geared ? 'STAND<b>•</b>DOWN' : 'GEAR<b>•</b>UP';
 }
+// six AI levels: search depth and how loosely it picks among near-best moves; rating = the level's strength
+const LEVELS = [
+  { depth: 1, slack: 260, elo: 500, en: 'Novice', zh: '入門', ja: '入門' },
+  { depth: 1, slack: 90,  elo: 750, en: 'Easy',   zh: '易',   ja: 'やさしい' },
+  { depth: 2, slack: 6,   elo: 1000, en: 'Normal', zh: '普通', ja: 'ふつう' },
+  { depth: 3, slack: 6,   elo: 1300, en: 'Hard',   zh: '難',   ja: 'むずかしい' },
+  { depth: 3, slack: 0,   elo: 1550, en: 'Expert', zh: '專家', ja: 'エキスパート' },
+  { depth: 4, slack: 0,   elo: 1800, en: 'Master', zh: '大師', ja: 'マスター' },
+];
+const LV = () => LEVELS[Math.max(1, Math.min(6, settings.level)) - 1];
+const lvName = l => tl(LEVELS[Math.max(1, Math.min(6, l)) - 1]);
+try { const v = +localStorage.getItem('cf-level6'); if (v >= 1 && v <= 6) settings.level = v; else if (settings.level === 2) settings.level = 3; } catch (e) { settings.level = 3; }
+function buildLevelUI() {
+  $('tLevel').innerHTML = LEVELS.map((L, i) => `<button class="btn" data-l="${i + 1}"${i ? ' style="margin-left:-1px"' : ''}>${tl(L)}</button>`).join('');
+  $('level').innerHTML = LEVELS.map((L, i) => `<option value="${i + 1}">${tl(L)}</option>`).join('');
+  document.querySelectorAll('#tLevel button').forEach(b => b.onclick = () => { settings.level = +b.dataset.l; syncLevelUI(); });
+  syncLevelUI();
+}
 $('level').onchange = e => { settings.level = +e.target.value; syncLevelUI(); updateTurnUI(); };
 function syncLevelUI() {
+  try { localStorage.setItem('cf-level6', settings.level); } catch (e) { /* storage blocked */ }
   $('level').value = settings.level;
   document.querySelectorAll('#tLevel button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.l === settings.level));
 }
-document.querySelectorAll('#tLevel button').forEach(b => b.onclick = () => { settings.level = +b.dataset.l; syncLevelUI(); });
+buildLevelUI(); showRating(); syncContinue();
+$('tContinue').onclick = () => { const sv = savedGame(); if (!sv) return syncContinue(); if (TOUR) TOUR.live = false; RESUME = sv; startGame(sv.mode); };
 // title screen
 const staticCv = $('static'), sctx = staticCv.getContext('2d');
 function tvStatic(ms = 320) {
@@ -6009,6 +6179,7 @@ setInterval(() => {
   }
 }, 3500);
 function replayTitle() {
+  if (typeof syncContinue === "function") syncContinue();
   document.querySelectorAll('#title .mi, #title .wordmark, #title .moonlogo, #title .left').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
 }
 document.querySelectorAll('#title .mi').forEach(m => m.addEventListener('pointerenter', () => {
@@ -6054,6 +6225,7 @@ setInterval(() => {
   $('tcode').textContent = `REC ${pad(e / 3600 | 0)}:${pad(e / 60 % 60 | 0)}:${pad(e % 60 | 0)}:${pad(e * 30 % 30 | 0)}`;
 }, 100);
 function startGame(mode) {
+  if (!startGame.practice) PRACTICE = false; startGame.practice = false;
   tvStatic();
   clearTimeout(demoTimer);
   settings.mode = mode;
@@ -6334,7 +6506,8 @@ function openLessonPicker() {
   const idle = fn => (busy || tutStepping) ? setTimeout(() => idle(fn), 120) : fn();
   if (settings.mode === 'tutor') idle(() => { if (settings.mode !== 'tutor' || !tutCard.classList.contains('picker')) return; if (geared) gearUp(); state = E.initialState(); history = []; gameOver = false; deselect(); syncAll(); renderMoves(); refreshStatus(); });
   tutCard.innerHTML = `<div class="th mono"><span>${t('Tutorial')}</span><button class="tx" id="tutX" aria-label="Close">${t('Skip ✕')}</button></div>
-    <div class="tlist">${LESSONS.map((l, i) => `<button class="btn" data-l="${i}"><b>${tl({ en: l.name, zh: l.zh, ja: l.ja })}</b></button>`).join('')}</div>`;
+    <div class="tlist">${LESSONS.map((l, i) => `<button class="btn" data-l="${i}"><b>${tl({ en: l.name, zh: l.zh, ja: l.ja })}</b></button>`).join('')}<button class="btn primary" id="tutPractice"><b>▶ ${tl({ en: 'Practice game (guided)', zh: '練習對局（有指導）', ja: '練習対局（ガイド付き）' })}</b></button></div>`;
+  $('tutPractice').onclick = () => startPractice();
   $('tutX').onclick = closeTutorial;
   tutCard.querySelectorAll('[data-l]').forEach(b => b.onclick = () => startLesson(+b.dataset.l));
 }
@@ -6442,10 +6615,10 @@ async function nextStepInner() {
     const n = (tut.i + 1) % LESSONS.length;
     tutCard.innerHTML = `<div class="th mono"><span>${t('Lesson complete ✓')}</span><button class="tx" id="tutX">${t('Close ✕')}</button></div>
       <p class="ts">${t('Nice. Next up: {name}.', { name: '<b>' + tl({ en: LESSONS[n].name, zh: LESSONS[n].zh, ja: LESSONS[n].ja }) + '</b>' })}</p>
-      <div class="tb"><button class="btn" id="tutList">${t('Lessons')}</button><button class="btn" id="tutPlay">${t('Play vs AI')}</button><button class="btn primary" id="tutNextL">${t('Next lesson')}</button></div>`;
+      <div class="tb"><button class="btn" id="tutList">${t('Lessons')}</button><button class="btn" id="tutPlay">${tl({ en: 'Practice game', zh: '練習對局', ja: '練習対局' })}</button><button class="btn primary" id="tutNextL">${t('Next lesson')}</button></div>`;
     $('tutX').onclick = closeTutorial; $('tutList').onclick = openLessonPicker;
     $('tutNextL').onclick = () => startLesson(n);
-    $('tutPlay').onclick = () => { closeTutorial(true); startGame('ai-w'); };
+    $('tutPlay').onclick = () => startPractice();
     return;
   }
   const st = L.steps[tut.k + 1];
@@ -6672,7 +6845,7 @@ hintBtn.onclick = async () => {
   if (busy || gameOver || !isHuman(state.turn)) return;
   clearHint();
   const asked = state, my = ++hintSeq;
-  const m = await searchMove(state, Math.max(2, settings.level), 0);
+  const m = await searchMove(state, Math.max(2, LV().depth), 0);
   if (!m || state !== asked || my !== hintSeq) return;   // a newer tap or a move made meanwhile wins
   clearHint();
   select(m.from);
@@ -6726,7 +6899,7 @@ $('bMenu').onclick = () => {
   // mid-move (AI thinking, a battle playing): remember the request and go as soon as the move lands,
   // instead of silently ignoring the tap
   if (busy && settings.mode !== 'demo') { menuQueued = true; $('bMenu').classList.add('queued'); return; }
-  menuQueued = false; $('bMenu').classList.remove('queued'); hideWinBand();
+  menuQueued = false; $('bMenu').classList.remove('queued'); hideWinBand(); closeReview();
   if (TOUR && TOUR.live) { TOUR.live = false; tourSave(); }
   if (tut || !tutCard.hidden) { const t = tut; tut = null; tutCard.hidden = true; if (t) { settings.tmode = t.saved.tmode; settings.battle = t.saved.battle; } }
   if (settings.mode === 'demo') { settings.mode = 'idle'; clearTimeout(demoTimer); controls.autoRotate = false; document.body.classList.remove('demo'); }
