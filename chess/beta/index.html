@@ -305,6 +305,60 @@
   @keyframes bossHit { 0%, 40% { background: rgba(255,255,255,.7); transform: translateX(-3px); } 70% { transform: translateX(3px); } }
   #bossBar .dmg { position: absolute; right: 0; top: -6px; font: 900 22px var(--sans); color: #ff3b2f; text-shadow: 0 2px 6px #000; animation: dmgUp 1.2s ease-out forwards; }
   @keyframes dmgUp { from { transform: translateY(6px) scale(1.4); opacity: 1; } to { transform: translateY(-26px); opacity: 0; } }
+  /* RPG duel HUD */
+  body.duel #panel, body.duel #fab, body.duel #hintBtn, body.duel #sideTools, body.duel #miniMap, body.duel header, body.duel #bossBar, body.duel #powerBar, body.duel #toast, body.duel #langSw { visibility: hidden !important; }
+  #duHud { position: fixed; inset: 0; z-index: 40; pointer-events: none; font-family: var(--sans); color: #fff; }
+  #duHud[hidden] { display: none; }
+  #duHud .duTop { position: absolute; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 10px); display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: start; }
+  .duBar b { display: block; font: 800 12px var(--sans); text-shadow: 0 1px 4px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .duBar i { position: relative; display: block; height: 11px; margin-top: 3px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.45); overflow: hidden; transform: skewX(-14deg); }
+  .duBar s { position: absolute; inset: 0 auto 0 0; transition: width .25s ease-out; }
+  .duBar.me s { background: linear-gradient(90deg, #1b5fbf, #5fd0ff); } .duBar.foe s { background: linear-gradient(90deg, #8a0f12, #ff3b2f); }
+  .duBar.foe { text-align: right; } .duBar.foe s { left: auto; right: 0; }
+  .duBar em { font: 600 9.5px var(--mono); font-style: normal; opacity: .85; text-shadow: 0 1px 3px #000; }
+  .duT { font-size: 22px; font-weight: 800; min-width: 34px; text-align: center; text-shadow: 0 2px 6px #000; padding-top: 2px; }
+  #duHud .gmStick { bottom: calc(env(safe-area-inset-bottom, 0px) + 34px); }
+  .duBtns { position: absolute; right: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); width: 190px; height: 190px; pointer-events: none; }
+  .dub { position: absolute; pointer-events: auto; touch-action: none; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); background: radial-gradient(circle at 40% 35%, rgba(90,120,170,.75), rgba(10,14,24,.85)); color: #fff; font: 800 22px var(--sans); display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.5); padding: 0; }
+  .dub:active { transform: scale(.92); filter: brightness(1.4); }
+  .dub.big { width: 88px; height: 88px; right: 0; bottom: 0; font-size: 38px; background: radial-gradient(circle at 40% 35%, rgba(220,70,50,.9), rgba(60,8,6,.92)); border-color: #ffb3a8; }
+  #duDodge { width: 56px; height: 56px; right: 100px; bottom: 0; }
+  #duSk .sk { width: 58px; height: 58px; --cd: 0deg; }
+  #duSk .sk:nth-child(1) { right: 96px; bottom: 66px; } #duSk .sk:nth-child(2) { right: 46px; bottom: 112px; } #duSk .sk:nth-child(3) { right: -4px; bottom: 120px; }
+  #duSk .sk i { font-style: normal; font-size: 22px; line-height: 1; } #duSk .sk small { position: absolute; bottom: -14px; font: 700 9px var(--sans); white-space: nowrap; text-shadow: 0 1px 3px #000; }
+  #duSk .sk.cool::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(rgba(0,0,0,.72) var(--cd), transparent 0); }
+  #duAuto { position: absolute; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 62px); pointer-events: auto; font-size: 11px; padding: 5px 9px; background: rgba(0,0,0,.55); color: #fff; border: 1px solid rgba(255,255,255,.5); }
+  #duAuto.on { background: #ffd23a; color: #000; border-color: #ffd23a; }
+  #duMsg { position: absolute; left: 0; right: 0; top: 30%; text-align: center; opacity: 0; pointer-events: none; }
+  #duMsg.on { animation: duMsg 1.6s ease-out forwards; }
+  #duMsg b { display: block; font: 900 italic 54px var(--sans); letter-spacing: .04em; text-shadow: 0 4px 18px rgba(0,0,0,.8); }
+  #duMsg span { display: inline-block; margin-top: 6px; padding: 4px 12px; font: 800 15px var(--sans); background: rgba(0,0,0,.6); }
+  #duMsg.vs b { color: #fff; -webkit-text-stroke: 1px #ff3b2f; } #duMsg.win b { color: #ffd23a; } #duMsg.lose b { color: #ff4a3a; }
+  #duMsg.up span, #duMsg.evo span { background: linear-gradient(90deg, #c08a00, #ffd23a); color: #000; } #duMsg.evo b { color: #fff; }
+  #duMsg.up, #duMsg.evo, #duMsg.xp { animation-duration: 2.4s; }
+  @keyframes duMsg { 0% { opacity: 0; transform: scale(1.6); } 12% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+  .dnum { position: absolute; transform: translate(-50%, -50%); font: 900 24px var(--sans); color: #ffe08a; text-shadow: 0 2px 5px #000, 0 0 2px #000; animation: dnum 1s ease-out forwards; white-space: nowrap; }
+  .dnum.crit { font-size: 32px; color: #ffcf3a; } .dnum.hurt { color: #ff5246; } .dnum.heal { color: #5dff8a; } .dnum.miss { color: #cfd8e3; font-size: 18px; } .dnum.sk { color: #9fd0ff; font-size: 17px; }
+  @keyframes dnum { from { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -50px; } }
+  /* RPG army roster */
+  .army { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .unit { all: unset; position: relative; display: grid; justify-items: center; padding: 6px 2px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.04); cursor: pointer; text-align: center; }
+  .unit i { font-style: normal; font-size: 24px; color: var(--ec); text-shadow: 0 0 10px var(--ec); } .unit b { font: 800 11px var(--sans); } .unit small { font: 600 8px var(--mono); color: var(--ec); }
+  .unit.on { border-color: var(--ec); background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px var(--ec); }
+  .unit em { position: absolute; top: -5px; right: -3px; min-width: 15px; height: 15px; border-radius: 8px; background: #ffd23a; color: #000; font: 800 10px var(--sans); font-style: normal; display: grid; place-items: center; }
+  .udet { margin-top: 8px; padding: 10px; border: 1px solid var(--ec); background: rgba(255,255,255,.03); }
+  .uhead { display: flex; gap: 10px; align-items: center; } .uhead > i { font-style: normal; font-size: 38px; color: var(--ec); text-shadow: 0 0 14px var(--ec); }
+  .uhead b { display: block; font: 800 16px var(--sans); } .uhead small { font: 600 10px var(--mono); color: var(--ec); }
+  .ustats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-size: 9px; opacity: .9; } .ustats b { display: block; font-size: 14px; color: #fff; }
+  .evo { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+  .evo span { display: grid; justify-items: center; padding: 4px 0; opacity: .35; } .evo span.got { opacity: 1; } .evo span.cur { background: rgba(255,255,255,.08); outline: 1px solid var(--c); }
+  .evo i { width: 16px; height: 16px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); } .evo b { font: 800 9.5px var(--sans); margin-top: 3px; } .evo small { font: 600 8px var(--mono); opacity: .7; }
+  .dsk { display: grid; gap: 4px; }
+  .ds { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; padding: 5px 6px; border: 1px solid rgba(255,255,255,.12); opacity: .75; }
+  .ds.has { opacity: 1; } .ds.eq { border-color: var(--ec); background: rgba(255,255,255,.06); }
+  .ds > i { font-style: normal; font-size: 20px; text-align: center; } .ds b { display: block; font: 800 12px var(--sans); } .ds small { font: 600 9px var(--mono); opacity: .75; }
+  .ds button { all: unset; cursor: pointer; padding: 5px 8px; font: 800 10px var(--sans); background: #1b5fbf; color: #fff; text-align: center; min-width: 54px; }
+  .ds.eq button { background: #ffd23a; color: #000; } .ds button[disabled] { background: rgba(255,255,255,.1); color: rgba(255,255,255,.5); cursor: default; }
   #rpgModal { z-index: 32; background: rgba(4,5,7,.72) !important; backdrop-filter: blur(6px); }
   #rpgModal .rpgwrap { width: min(440px, 95vw); background: linear-gradient(180deg, #0d1018, #08090c 160px) !important; color: #e9edf2 !important; border: 1px solid #2c4a7a !important; }
   #rpgModal h2 { color: #9fd0ff; } .rlv { font-size: 16px; color: #9fd0ff; } .rlv b { font-size: 30px; color: #fff; }
@@ -1895,7 +1949,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '169', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '170', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -2386,6 +2440,7 @@ class Rig {
         uDir: { value: which === 'chess' ? 1 : -1 },
         uInvert: { value: (which === 'chess' ? spec.cn : spec.rn) !== this.team ? 1 : 0 },
         uAccent: { value: ACCENT_SRGB[this.team] },
+        uEvo: { value: this.evo ??= new THREE.Vector4() },
       };
       const g = new THREE.Group();
       g.userData.U = U;
@@ -2877,7 +2932,7 @@ function transformMat(pt, U) {
         { float a; tfTwist( position, a ); float c = cos( a ), s = sin( a ); objectNormal.xz = mat2( c, s, -s, c ) * objectNormal.xz; }`)
       .replace('#include <begin_vertex>', `float tfA; vec3 transformed = tfTwist( position, tfA ); vLoc = position / uH;`);
     sh.fragmentShader = TF_COMMON.replace(/vec3 tfTwist[\s\S]*$/, '\n') + `
-      uniform float uSeam; uniform vec3 uAccent; uniform float uInvert; uniform float uLift;` + TF_NOISE + sh.fragmentShader
+      uniform float uSeam; uniform vec3 uAccent; uniform float uInvert; uniform float uLift; uniform vec4 uEvo;` + TF_NOISE + sh.fragmentShader
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         float tfN = 0.0, tfC = 1.0;
         if ( uVis < 0.999 ) { tfN = tfField(); tfC = tfCut(); if ( tfN > tfC ) discard; }   // solid pieces skip the noise
@@ -2905,7 +2960,8 @@ function transformMat(pt, U) {
             ` + (CHROME() ? `if ( uAccent.r > uAccent.b ) body = vec3( 0.03 );   // Chrome Black: deep piano black under the gold
             ` : '') + (GLOW() && GV && !SKINS ? `if ( uAccent.r > uAccent.b ) body = vec3( ${GV.body.toFixed(3)} );   // Glow Black: true black under the neon
             ` : '') + (SKINS ? `{ bool sw = uAccent.b > uAccent.r; body = sw ? ${v3s(SKINS.wb)} * mix( 0.8, 1.0, L ) : ${v3s(SKINS.bb)}; trim = ( sw ? ${v3s(SKINS.wt)} : ${v3s(SKINS.bt)} ) * mix( 0.85, 1.1, mx ); }   // reward skin
-            ` : '') + `o = mix( body, trim, w ); tfAcc = w;
+            ` : '') + `if ( uEvo.w > 0.0 ) trim = mix( trim, uEvo.rgb * clamp( 0.45 + mx * 0.9, 0.0, 1.25 ), uEvo.w );   // RPG evolution colour
+            o = mix( body, trim, w ); tfAcc = w;
           }` + (METAL() ? `
           if ( !red ) { o = uAccent.b > uAccent.r ? vec3( 0.8 ) : vec3( 0.045 ); tfAcc = 0.0; }` : '') + `
           diffuseColor.rgb *= pow( o, vec3( 2.2 ) );
@@ -2926,13 +2982,14 @@ function transformMat(pt, U) {
             + vec3( 0.5, 0.54, 0.62 ) * uLift * pDark * pow( max( normal.y, 0.0 ), 6.0 ) * ` + (CHROME() ? '0.35' : GLOW() && GV ? GV.sheen.toFixed(2) : '1.0') + `            // a glossy sheen on top surfaces
             + vec3( 0.75, 0.82, 0.95 ) * uLift * ( 0.5 + 2.2 * pDark ) * smoothstep( 0.35, 0.95, pr ) * ` + (GLOW() && GV ? GV.rim.toFixed(2) : '1.0') + `;   // cold rim, strongest on black
         }
-        totalEmissiveRadiance += tfHot * ( tfEdge * 4.0 + tfSeam * 2.2 );` + (SKINS && SKINS.glow ? `
-        { bool sw = uAccent.b > uAccent.r; totalEmissiveRadiance += pow( sw ? ${v3s(SKINS.wt)} : ${v3s(SKINS.bt)}, vec3( 2.2 ) ) * tfAcc * ${SKINS.glow.toFixed(2)} * uVis; }` : '') + (GLOW() && !SKINS ? `
+        totalEmissiveRadiance += tfHot * ( tfEdge * 4.0 + tfSeam * 2.2 );
+        totalEmissiveRadiance += pow( uEvo.rgb, vec3( 2.2 ) ) * tfAcc * 3.2 * uEvo.w * uVis;   // RPG evolution: the trim burns in the new colour` + (SKINS && SKINS.glow ? `
+        { bool sw = uAccent.b > uAccent.r; totalEmissiveRadiance += pow( sw ? ${v3s(SKINS.wt)} : ${v3s(SKINS.bt)}, vec3( 2.2 ) ) * tfAcc * ${SKINS.glow.toFixed(2)} * uVis * ( 1.0 - uEvo.w ); }` : '') + (GLOW() && !SKINS ? `
         // Monolith Glow: the original gold / blue trim burns like neon (HDR, so the bloom picks it up)
         // blue carries far less light than gold at the same value: White's trim burns hotter and slightly whiter
         vec3 glowC = uAccent.b > uAccent.r ? pow( mix( uAccent, vec3( 0.55, 0.75, 1.0 ), 0.3 ), vec3( 2.2 ) ) * 2.1 : pow( uAccent, vec3( 2.2 ) );
         ` + (GV ? `glowC *= 1.0 + ${GV.core.toFixed(2)} * 1.5;   // hotter neon, same hue (gold stays gold)
-        ` : '') + `totalEmissiveRadiance += glowC * tfAcc * ${GV ? GV.glow.toFixed(2) : '3.6'} * uVis;` : '') + (ANIME() ? `
+        ` : '') + `totalEmissiveRadiance += glowC * tfAcc * ${GV ? GV.glow.toFixed(2) : '3.6'} * uVis * ( 1.0 - uEvo.w );` : '') + (ANIME() ? `
         // anime rim light: a crisp white band where the surface turns away from the camera
         float animeRim = 1.0 - max( dot( normalize( vViewPosition ), normal ), 0.0 );
         totalEmissiveRadiance += vec3( 0.55 ) * step( 0.68, animeRim ) * diffuseColor.rgb;` : ''));
@@ -3677,7 +3734,7 @@ async function die(vic, fromDir) {
     vic.root.quaternion.copy(q0).premultiply(new THREE.Quaternion().setFromAxisAngle(axis, easeIO(k) * 1.45));
     vic.root.position.y = -easeIO(Math.max(0, k - .35) / .65) * .6;
   });
-  await tween(.4, k => { vic.root.scale.setScalar(PIECE_SCALE * (1 - k)); });
+  await tween(.4, k => { vic.root.scale.setScalar(PIECE_SCALE * (vic.sc || 1) * (1 - k)); });
   vic.dispose();
 }
 
@@ -4534,6 +4591,7 @@ function spawn(piece, s) {
   rig.yaw.rotation.y = homeYaw(rig.team, rig.type);
   rig.t = settings.tmode === 'always' ? 1 : 0;
   rig.apply();
+  if (RPG) rpgDress(rig, s);
   piecesGroup.add(rig.root);
   return rig;
 }
@@ -5447,11 +5505,11 @@ if (!OWN.i) OWN.i = [];
 var PW = { used: {}, banana: null };
 const PV = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
 const pval = p => PV[p.toUpperCase()] || 0;
-const gmOwned = () => OWN.i.includes('gm') || (RPG && rpg.lv >= 10) || new URLSearchParams(location.search).has('gm');
+const gmOwned = () => OWN.i.includes('gm') || new URLSearchParams(location.search).has('gm');
 // the powers on the bar this game: RPG skills by level, otherwise the ones bought in the Shop
 function powersNow() {
   if (!['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || DC || PRACTICE) return [];
-  if (RPG) return SKILLS.filter(s => s.k !== 'gm' && rpg.lv >= s.lv).map(s => s.k);
+  if (RPG) return [];   // RPG fights with duel skills instead
   return ['hand', 'mine', 'hole', 'banana'].filter(k => OWN.i.includes(k));
 }
 const powerUses = () => RPG && rpg.lv >= 15 ? 2 : 1;
@@ -5535,14 +5593,14 @@ var SKILLS = [
   { k: 'banana', lv: 1 }, { k: 'hole', lv: 3 }, { k: 'mine', lv: 5 }, { k: 'hand', lv: 8 }, { k: 'gm', lv: 10 }, { k: 'revive', lv: 12 },
 ];
 var BOSSES = [
-  { en: 'Pawn Captain', zh: '兵團長', ja: 'ポーン隊長', g: '♟', lv: 1, edit: b => { b[59] = null; }, d: { en: 'No queen. A gentle start.', zh: '冇后，熱身戰。', ja: 'クイーンなし。腕慣らし。' } },
-  { en: 'Black Knight', zh: '黑騎士', ja: '黒騎士', g: '♞', lv: 2, edit: b => { b[58] = 'n'; b[61] = 'n'; }, cast: ['banana'], every: 6, d: { en: 'Four knights · throws banana peels', zh: '四隻馬 · 會掟蕉皮', ja: 'ナイト4騎 · バナナを投げる' } },
-  { en: 'Abyss Warlock', zh: '深淵術士', ja: '深淵の術士', g: '♝', lv: 2, cast: ['hole'], every: 7, d: { en: 'Opens black holes under your pieces', zh: '喺你隻棋下面開黑洞', ja: '駒の下に穴を開ける' } },
-  { en: 'Twin Witch', zh: '雙后魔女', ja: '双后の魔女', g: '♛', lv: 3, edit: b => { b[58] = 'q'; }, d: { en: 'Two queens', zh: '兩隻后', ja: 'クイーン2体' } },
-  { en: 'The Bomber', zh: '爆破狂', ja: 'ボマー', g: '✹', lv: 3, cast: ['mine'], every: 7, d: { en: 'Plants landmines in your ranks', zh: '喺你陣地放地雷', ja: '陣地に地雷を仕掛ける' } },
-  { en: 'Iron Fortress', zh: '鐵塔要塞', ja: '鉄塔要塞', g: '♜', lv: 4, edit: b => { b[57] = 'r'; b[62] = 'r'; }, cast: ['hole'], every: 8, d: { en: 'Four rooks · black holes', zh: '四隻車 · 黑洞', ja: 'ルーク4基 · 落とし穴' } },
-  { en: 'Hand of God', zh: '神之手', ja: '神の手', g: '✋', lv: 5, cast: ['hand'], every: 9, d: { en: 'Sweeps your rows away', zh: '一掌掃走你幾行棋', ja: 'あなたの列を払い飛ばす' } },
-  { en: 'Monolith Lord', zh: '巨石魔王', ja: 'モノリス魔王', g: '♚', lv: 6, edit: b => { b[58] = 'q'; }, cast: ['mine', 'hole', 'hand'], every: 7, d: { en: 'Two queens · every spell · Master AI', zh: '兩隻后 · 全部法術 · 大師級', ja: 'クイーン2体 · 全魔法 · マスター' } },
+  { en: 'Pawn Captain', champ: 51, champT: 'P', zh: '兵團長', ja: 'ポーン隊長', g: '♟', lv: 1, edit: b => { b[59] = null; }, d: { en: 'No queen. A gentle start.', zh: '冇后，熱身戰。', ja: 'クイーンなし。腕慣らし。' } },
+  { en: 'Black Knight', champ: 62, champT: 'N', zh: '黑騎士', ja: '黒騎士', g: '♞', lv: 2, edit: b => { b[58] = 'n'; b[61] = 'n'; }, cast: ['banana'], every: 6, d: { en: 'Four knights · throws banana peels', zh: '四隻馬 · 會掟蕉皮', ja: 'ナイト4騎 · バナナを投げる' } },
+  { en: 'Abyss Warlock', champ: 58, champT: 'B', zh: '深淵術士', ja: '深淵の術士', g: '♝', lv: 2, cast: ['hole'], every: 7, d: { en: 'Opens black holes under your pieces', zh: '喺你隻棋下面開黑洞', ja: '駒の下に穴を開ける' } },
+  { en: 'Twin Witch', champ: 59, champT: 'Q', zh: '雙后魔女', ja: '双后の魔女', g: '♛', lv: 3, edit: b => { b[58] = 'q'; }, d: { en: 'Two queens', zh: '兩隻后', ja: 'クイーン2体' } },
+  { en: 'The Bomber', champ: 61, champT: 'B', zh: '爆破狂', ja: 'ボマー', g: '✹', lv: 3, cast: ['mine'], every: 7, d: { en: 'Plants landmines in your ranks', zh: '喺你陣地放地雷', ja: '陣地に地雷を仕掛ける' } },
+  { en: 'Iron Fortress', champ: 56, champT: 'R', zh: '鐵塔要塞', ja: '鉄塔要塞', g: '♜', lv: 4, edit: b => { b[57] = 'r'; b[62] = 'r'; }, cast: ['hole'], every: 8, d: { en: 'Four rooks · black holes', zh: '四隻車 · 黑洞', ja: 'ルーク4基 · 落とし穴' } },
+  { en: 'Hand of God', champ: 59, champT: 'Q', zh: '神之手', ja: '神の手', g: '✋', lv: 5, cast: ['hand'], every: 9, d: { en: 'Sweeps your rows away', zh: '一掌掃走你幾行棋', ja: 'あなたの列を払い飛ばす' } },
+  { en: 'Monolith Lord', champ: 59, champT: 'Q', zh: '巨石魔王', ja: 'モノリス魔王', g: '♚', lv: 6, edit: b => { b[58] = 'q'; }, cast: ['mine', 'hole', 'hand'], every: 7, d: { en: 'Two queens · every spell · Master AI', zh: '兩隻后 · 全部法術 · 大師級', ja: 'クイーン2体 · 全魔法 · マスター' } },
 ];
 const sideMat = (b, c) => b.reduce((a, p) => a + (p && E.colorOf(p) === c ? pval(p) : 0), 0);
 var bossBar = document.createElement('div'); bossBar.id = 'bossBar'; bossBar.hidden = true;
@@ -5555,7 +5613,7 @@ function rpgTick() {
   bossBar.querySelector('.bb-boss b').textContent = `${RPG.boss.g} ${tl(RPG.boss)}`;
   bossBar.querySelector('.bb-boss s').style.width = (100 * bh / RPG.bh0).toFixed(1) + '%';
   bossBar.querySelector('.bb-boss em').textContent = `HP ${bh}/${RPG.bh0}`;
-  bossBar.querySelector('.bb-hero b').textContent = `Lv ${rpg.lv}`;
+  bossBar.querySelector('.bb-hero b').textContent = tl({ en: 'YOUR ARMY', zh: '你的軍隊', ja: 'あなたの軍' });
   bossBar.querySelector('.bb-hero s').style.width = (100 * hh / RPG.hh0).toFixed(1) + '%';
   if (RPG.lastBh != null && bh < RPG.lastBh) { bossBar.classList.remove('hit'); void bossBar.offsetWidth; bossBar.classList.add('hit'); dmgPop(RPG.lastBh - bh); }
   RPG.lastBh = bh;
@@ -5578,37 +5636,54 @@ var rpgLast = null;
 function rpgResult(score) {
   rpgLast = null;
   if (!RPG) return;
-  const lost = RPG.bh0 - sideMat(state.board, 'b');
-  const xp = (score === 1 ? 120 + 60 * RPG.i : score === .5 ? 50 : 30) + lost * 5;
-  const L0 = rpg.lv;
-  rpg.xp += xp;
-  while (rpg.xp >= rpgNeed(rpg.lv) && rpg.lv < 30) { rpg.xp -= rpgNeed(rpg.lv); rpg.lv++; }
   const first = score === 1 && RPG.i === rpg.cleared;
   if (first) rpg.cleared = Math.min(BOSSES.length, rpg.cleared + 1);
+  // the whole army shares the battle XP
+  const xp = score === 1 ? 60 + 30 * RPG.i : score === .5 ? 25 : 12;
+  const ups = [];
+  for (const T of 'KQRBNP') { const g = unitGainXp(T, xp); if (g.up) ups.push(PT_GLYPH[T] + ' Lv ' + g.lv + (g.evo ? ' ★' + tl(g.evo.n) : '')); }
   saveRpg();
-  rpgLast = { xp, up: rpg.lv > L0 };
+  rpgLast = { xp, up: ups.length > 0 };
   if (first && RPG.i === BOSSES.length - 1) setTimeout(() => addCoins(10000, tl({ en: 'RPG cleared', zh: 'RPG 全破', ja: 'RPG 制覇' })), 4200);
-  if (rpg.lv > L0) {
-    const news = SKILLS.filter(s => s.lv > L0 && s.lv <= rpg.lv).map(s => tl(POWER_NAME[s.k]));
-    setTimeout(() => { toast('LEVEL UP!', 3200, `Lv ${rpg.lv}${news.length ? ' · ' + tl({ en: 'new skill: ', zh: '新技能：', ja: '新スキル：' }) + news.join('、') : ''}`); try { sfx('alert'); } catch (e) { /* audio */ } }, 3000);
-  }
+  if (ups.length) setTimeout(() => { toast('LEVEL UP!', 3600, ups.join('  ')); try { sfx('alert'); } catch (e) { /* audio */ } }, 3000);
 }
-const rpgTxt = () => rpgLast ? `  ·  +${rpgLast.xp} XP${rpgLast.up ? ' · LEVEL UP!' : ''}` : '';
-// the adventure map
+const rpgTxt = () => rpgLast ? `  ·  ${tl({ en: 'army', zh: '全軍', ja: '全軍' })} +${rpgLast.xp} XP${rpgLast.up ? ' · LEVEL UP!' : ''}` : '';
+const rpgTop = () => Math.max(...'KQRBNP'.split('').map(T => rpgU(T).lv));
+// the adventure map: your army (tap a piece to train it), then the bosses
 const rpgModal = document.createElement('div'); rpgModal.className = 'modal'; rpgModal.id = 'rpgModal'; rpgModal.hidden = true; document.body.appendChild(rpgModal);
+var rpgSel = 'Q';
+function evoCss(e) { return e.c ? `rgb(${e.c.map(v => Math.round(v * 255)).join(',')})` : '#9fd0ff'; }
 function openRpg() {
-  const need = rpgNeed(rpg.lv);
-  rpgModal.innerHTML = `<div class="card cardwrap rpgwrap"><div class="shead"><h2>RPG</h2><div class="rlv mono">Lv <b>${rpg.lv}</b></div></div>
-    <div class="xpbar"><s style="width:${(100 * rpg.xp / need).toFixed(1)}%"></s><span class="mono">XP ${rpg.xp} / ${need}</span></div>
-    <div class="lab mono">${tl({ en: 'Skills · once per battle', zh: '技能 · 每場用一次', ja: 'スキル · 1戦1回' })}${rpg.lv >= 15 ? ' ×2' : ''}</div>
-    <div class="skills">${SKILLS.map(s => `<div class="sk${rpg.lv >= s.lv ? '' : ' lk'}"><i>${s.k === 'gm' ? '<b class="rv">⚔</b>' : s.k === 'revive' ? '<b class="rv">✚</b>' : TRAP_ICON[s.k]}</i><b>${tl(POWER_NAME[s.k])}</b><small>${rpg.lv >= s.lv ? (s.k === 'gm' ? tl({ en: 'tap queen ×5', zh: '連撳后 5 下', ja: 'クイーン×5' }) : '✓') : 'Lv ' + s.lv}</small></div>`).join('')}</div>
-    <div class="lab mono">${tl({ en: 'Bosses', zh: '魔王', ja: 'ボス' })} · ${rpg.cleared} / ${BOSSES.length}</div>
-    <div class="bosses">${BOSSES.map((B, i) => { const st = i < rpg.cleared ? 'done' : i === rpg.cleared ? 'now' : 'lock';
-      return `<button class="boss ${st}" data-i="${i}"${st === 'lock' ? ' disabled' : ''}><span class="bg">${B.g}</span><span class="bt"><b>${String(i + 1).padStart(2, '0')} · ${tl(B)}</b><small>${tl(B.d)} · AI ${lvName(B.lv)}</small></span><span class="bs">${st === 'done' ? '✓' : st === 'now' ? '▶' : '🔒'}</span></button>`; }).join('')}</div>
-    <p class="mono dim earn">${tl({ en: 'You play White. Knock out every piece but the king — or checkmate — to win. Wins give XP, levels unlock skills.', zh: '你執白。食晒魔王除咗王以外所有棋，或者將死佢就贏。贏咗有 XP，升 level 解鎖技能。', ja: 'あなたは白。キング以外を全滅させるかチェックメイトで勝利。勝つと XP、レベルでスキル解放。' })}</p>
+  const L = (en, zh, ja) => tl({ en, zh, ja });
+  const T = rpgSel, u = rpgU(T), e = evoOf(u.lv), need = unitNeed(u.lv), B = RPG_BASE[T];
+  const fake = { type: T, team: 'w', sc: e.s }; const st = unitOf(fake);
+  rpgModal.innerHTML = `<div class="card cardwrap rpgwrap"><div class="shead"><h2>RPG</h2><div class="rlv mono">★ <b>${rpg.cleared}</b>/${BOSSES.length}</div></div>
+    <div class="lab mono">${L('Your army · tap a piece to train', '你的軍隊 · 撳棋子培養', 'あなたの軍 · タップで育成')}</div>
+    <div class="army">${'KQRBNP'.split('').map(k => { const v = rpgU(k), ev = evoOf(v.lv);
+      return `<button class="unit${k === T ? ' on' : ''}" data-t="${k}" style="--ec:${evoCss(ev)}"><i>${PT_GLYPH[k]}</i><b>Lv ${v.lv}</b><small>${tl(ev.n)}</small>${v.sp ? `<em>${v.sp}</em>` : ''}</button>`; }).join('')}</div>
+    <div class="udet" style="--ec:${evoCss(e)}">
+      <div class="uhead"><i>${PT_GLYPH[T]}</i><div><b>${t(PT_NAME[T])} · Lv ${u.lv}</b><small>${tl(e.n)} · ${L('skill points', '技能點', 'スキルP')} ${u.sp}</small></div></div>
+      <div class="xpbar"><s style="width:${(100 * u.xp / need).toFixed(1)}%"></s><span class="mono">XP ${u.xp} / ${need}</span></div>
+      <div class="ustats mono"><span>HP <b>${st.hpMax}</b></span><span>ATK <b>${Math.round(st.atk)}</b></span><span>${L('RANGE', '範圍', '範囲')} <b>${st.rng.toFixed(2)}</b></span><span>${L('SIZE', '體型', 'サイズ')} <b>×${e.s.toFixed(2)}</b></span></div>
+      <div class="lab mono">${L('Evolution', '進化', '進化')}</div>
+      <div class="evo">${EVO.map(x => `<span class="${u.lv >= x.lv ? 'got' : ''}${x === e ? ' cur' : ''}" style="--c:${evoCss(x)}"><i></i><b>${tl(x.n)}</b><small>Lv ${x.lv}</small></span>`).join('')}</div>
+      <div class="lab mono">${L('Skills · learn with points, equip up to 3', '技能 · 用技能點學，最多裝備 3 個', 'スキル · ポイントで習得、3つまで装備')}</div>
+      <div class="dsk">${DSK.map(s => { const has = u.sk.includes(s.k), eq = (u.eq || []).includes(s.k), can = !has && u.lv >= s.lv && u.sp > 0;
+        return `<div class="ds${has ? ' has' : ''}${eq ? ' eq' : ''}"><i>${s.g}</i><span><b>${tl(s)}</b><small>${tl(s.d)} · CD ${s.cd}s</small></span>${has ? `<button data-eq="${s.k}">${eq ? L('EQUIPPED', '已裝備', '装備中') : L('EQUIP', '裝備', '装備')}</button>` : u.lv < s.lv ? `<button disabled>Lv ${s.lv}</button>` : `<button data-learn="${s.k}"${can ? '' : ' disabled'}>${L('LEARN', '學習', '習得')} · 1</button>`}</div>`; }).join('')}</div>
+    </div>
+    <div class="lab mono">${L('Bosses', '魔王', 'ボス')} · ${rpg.cleared} / ${BOSSES.length}</div>
+    <div class="bosses">${BOSSES.map((Bo, i) => { const s2 = i < rpg.cleared ? 'done' : i === rpg.cleared ? 'now' : 'lock';
+      return `<button class="boss ${s2}" data-i="${i}"${s2 === 'lock' ? ' disabled' : ''}><span class="bg">${Bo.g}</span><span class="bt"><b>${String(i + 1).padStart(2, '0')} · ${tl(Bo)}</b><small>${tl(Bo.d)} · ${L('giant', '巨型', '巨大')} ${PT_GLYPH[Bo.champT]} Lv ${4 + i * 2}</small></span><span class="bs">${s2 === 'done' ? '✓' : s2 === 'now' ? '▶' : '🔒'}</span></button>`; }).join('')}</div>
+    <p class="mono dim earn">${L('Turn-based chess against the boss army. Every capture becomes a third-person duel: stick to move, ⚔ to attack, ⤺ to dodge (dodge when the enemy glows red). Win the duel and the capture stands; lose and your piece is destroyed. Pieces level up, learn skills and evolve: new colour, bigger body, longer reach. Checkmate the boss or take everything but its king to win.',
+      '同魔王軍隊回合制對弈。每次食子都會入第三人稱決鬥：搖桿移動、⚔ 攻擊、⤺ 閃避（敵人發紅光就閃）。決鬥贏咗先食到，輸咗你隻棋會被消滅。棋子會升級、學技能、進化：變色、變大、攻擊範圍增加。將死魔王或者食晒佢除咗王以外所有棋就贏。',
+      'ボス軍とのターン制チェス。駒を取るたびに三人称の決闘へ：スティックで移動、⚔で攻撃、⤺で回避（敵が赤く光ったら回避）。勝てば駒を取れ、負ければ自分の駒が倒れる。駒はレベルアップ・スキル習得・進化（色が変わり、大きくなり、攻撃範囲が広がる）。チェックメイトか、キング以外を全滅させれば勝利。')}</p>
     <button class="btn" id="rpgClose" style="width:100%;padding:10px">${t('Close')}</button></div>`;
   rpgModal.hidden = false;
   $('rpgClose').onclick = () => { rpgModal.hidden = true; };
+  rpgModal.querySelectorAll('.unit').forEach(b => b.onclick = () => { rpgSel = b.dataset.t; const y = rpgModal.querySelector('.rpgwrap').scrollTop; openRpg(); rpgModal.querySelector('.rpgwrap').scrollTop = y; });
+  const redo = () => { saveRpg(); const y = rpgModal.querySelector('.rpgwrap').scrollTop; openRpg(); rpgModal.querySelector('.rpgwrap').scrollTop = y; };
+  rpgModal.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => { if (u.sp < 1) return; u.sp--; u.sk.push(b.dataset.learn); u.eq ??= []; if (u.eq.length < 3) u.eq.push(b.dataset.learn); try { sfx('alert'); } catch (er) { /* audio */ } redo(); });
+  rpgModal.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { const k = b.dataset.eq; u.eq ??= []; if (u.eq.includes(k)) u.eq = u.eq.filter(x => x !== k); else { if (u.eq.length >= 3) u.eq.shift(); u.eq.push(k); } redo(); });
   rpgModal.querySelectorAll('.boss:not([disabled])').forEach(b => b.onclick = () => rpgStart(+b.dataset.i));
 }
 function rpgStart(i) {
@@ -5626,7 +5701,7 @@ function rpgStart(i) {
 function rpgSetup() {
   if (!RPG) return;
   if (RPG.boss.edit) { const b = state.board.slice(); RPG.boss.edit(b); state = withBoard(state, b); }
-  RPG.bh0 = sideMat(state.board, 'b'); RPG.hh0 = sideMat(state.board, 'w'); RPG.lastBh = RPG.bh0; RPG.bm = 0; RPG.down = false;
+  RPG.bh0 = sideMat(state.board, 'b'); RPG.hh0 = sideMat(state.board, 'w'); RPG.lastBh = RPG.bh0; RPG.bm = 0; RPG.down = false; RPG.champSq = RPG.boss.champ;
 }
 // the boss casts its spell every few of its own moves, before it thinks
 async function rpgCast() {
@@ -5641,8 +5716,359 @@ async function rpgCast() {
   PW.firing = false;
 }
 $('tRpg').onclick = openRpg;
-setInterval(() => { const n = $('tRpgN'); if (n) n.textContent = 'Lv ' + rpg.lv; }, 1000);
-window.__rpg = { get rpg() { return rpg; }, set lv(v) { rpg.lv = v; saveRpg(); }, start: rpgStart, get on() { return RPG; }, use: usePower, fire: firePower, get pw() { return PW; }, wipe: () => { state = withBoard(state, state.board.map(p => p && p !== 'k' && p === p.toLowerCase() ? null : p)); syncAll(); refreshStatus(); updateTurnUI(); } };   // test hook
+setInterval(() => { const n = $('tRpgN'); if (n) n.textContent = 'Lv ' + rpgTop(); }, 1000);
+window.__rpg = { get rpg() { return rpg; }, set lv(v) { for (const T of 'KQRBNP') { const u = rpgU(T); u.lv = v; u.sp = Math.max(u.sp, v); } saveRpg(); }, duel: () => DU, turn: c => { state = { ...state, turn: c }; }, board: f => { const b = state.board.slice(); f(b); state = withBoard(state, b); syncAll(); refreshStatus(); }, win: () => DU && duHit(DU.foe, 1e5, DU.me.root.position, true), lose: () => DU && duHit(DU.me, 1e5, DU.foe.root.position, true), U: rpgU, xp: unitGainXp, start: rpgStart, get on() { return RPG; }, use: usePower, fire: firePower, get pw() { return PW; }, wipe: () => { state = withBoard(state, state.board.map(p => p && p !== 'k' && p === p.toLowerCase() ? null : p)); syncAll(); refreshStatus(); updateTurnUI(); } };   // test hook
+
+/* ---------- RPG army: every piece type levels up, learns skills, and evolves (new colour, bigger body, longer reach) ---------- */
+var RPG_BASE = { P: { hp: 90, atk: 12, rng: 1.2 }, N: { hp: 130, atk: 16, rng: 1.3 }, B: { hp: 120, atk: 17, rng: 1.45 }, R: { hp: 170, atk: 19, rng: 1.35 }, Q: { hp: 210, atk: 23, rng: 1.5 }, K: { hp: 240, atk: 21, rng: 1.4 } };
+var EVO = [
+  { lv: 1, c: null, s: 1, r: 1, n: { en: 'Rookie', zh: '新兵', ja: '新兵' } },
+  { lv: 5, c: [.1, 1, .78], s: 1.12, r: 1.25, n: { en: 'Awakened', zh: '覺醒', ja: '覚醒' } },
+  { lv: 10, c: [1, .7, .1], s: 1.25, r: 1.5, n: { en: 'Ascended', zh: '昇華', ja: '昇華' } },
+  { lv: 15, c: [.8, .25, 1], s: 1.38, r: 1.8, n: { en: 'Mythic', zh: '神話', ja: '神話' } },
+  { lv: 20, c: [1, .16, .22], s: 1.5, r: 2.1, n: { en: 'Overlord', zh: '霸王', ja: '覇王' } },
+];
+var DSK = [
+  { k: 'dash', lv: 2, cd: 4, g: '➤', en: 'Dash Strike', zh: '突進斬', ja: '突進斬', d: { en: 'lunge through the foe', zh: '向前衝刺斬', ja: '前方へ突進' } },
+  { k: 'spin', lv: 4, cd: 5, g: '✺', en: 'Whirlwind', zh: '旋風斬', ja: '旋風斬', d: { en: 'hits all around', zh: '360° 範圍攻擊', ja: '周囲を斬る' } },
+  { k: 'wave', lv: 6, cd: 6, g: '≋', en: 'Shockwave', zh: '衝擊波', ja: '衝撃波', d: { en: 'long-range blast', zh: '遠距離氣功波', ja: '遠距離の波動' } },
+  { k: 'heal', lv: 8, cd: 12, g: '✚', en: 'Heal', zh: '治療', ja: '回復', d: { en: 'restore 35% HP', zh: '回復 35% HP', ja: 'HP 35% 回復' } },
+  { k: 'rage', lv: 12, cd: 14, g: '♨', en: 'Rage', zh: '狂暴', ja: '激昂', d: { en: 'damage ×1.8 for 5 s', zh: '5 秒傷害 ×1.8', ja: '5秒 ダメージ×1.8' } },
+];
+const PT_NAME = { P: 'Pawn', N: 'Knight', B: 'Bishop', R: 'Rook', Q: 'Queen', K: 'King' };
+const PT_GLYPH = { P: '♟', N: '♞', B: '♝', R: '♜', Q: '♛', K: '♚' };
+const evoOf = lv => { let e = EVO[0]; for (const x of EVO) if (lv >= x.lv) e = x; return e; };
+const unitNeed = lv => 60 + 40 * lv;
+function rpgU(T) { rpg.u ??= {}; return rpg.u[T] ??= { lv: 1, xp: 0, sp: 0, sk: [], eq: [] }; }
+// a piece's fighting numbers (cached on the rig, so damage taken in a duel stays with that piece for the game)
+function unitOf(r) {
+  const T = r.type, B = RPG_BASE[T];
+  let lv, e, mul = 1, am = 1;
+  if (r.team === 'w') { lv = rpgU(T).lv; e = evoOf(lv); }
+  else {
+    lv = 1 + (RPG ? RPG.i * 2 : 0) + (r.champ ? 3 : 0) + (T === 'K' ? 2 : 0); e = EVO[0];
+    if (r.champ) { mul = 2.6; am = 1.3; }
+    if (T === 'K') mul *= 1.8;
+  }
+  const ei = EVO.indexOf(e);
+  const hpMax = Math.round(B.hp * (1 + .15 * (lv - 1)) * mul * (1 + .1 * ei));
+  const prev = r.u;
+  r.u = { lv, e, ei, hpMax, hp: prev ? Math.max(1, Math.round(hpMax * prev.hp / prev.hpMax)) : hpMax, atk: B.atk * (1 + .12 * (lv - 1)) * am * (1 + .08 * ei), rng: B.rng * e.r * Math.sqrt(r.sc || 1) };
+  return r.u;
+}
+const unitGet = r => r.u || unitOf(r);
+// how the piece looks on the board: evolution colour on the trim, a bigger body; the boss's champion is a red giant
+function rpgDress(r, s) {
+  if (!RPG || !r) return;
+  if (r.team === 'b' && s === RPG.champSq) r.champ = true;
+  let sc = 1, c = null;
+  if (r.team === 'w') { const e = evoOf(rpgU(r.type).lv); sc = e.s; c = e.c; }
+  else if (r.champ) { sc = 1.6; c = [1, .12, .08]; }
+  else if (r.type === 'K') sc = 1.3;
+  r.sc = sc; r.root.scale.setScalar(PIECE_SCALE * sc);
+  r.evo ??= new THREE.Vector4();
+  if (c) r.evo.set(c[0], c[1], c[2], 1); else r.evo.set(0, 0, 0, 0);
+}
+function unitGainXp(T, xp) {
+  const u = rpgU(T), L0 = u.lv, E0 = evoOf(L0);
+  u.xp += xp;
+  while (u.xp >= unitNeed(u.lv) && u.lv < 30) { u.xp -= unitNeed(u.lv); u.lv++; u.sp++; }
+  saveRpg();
+  return { up: u.lv > L0, lv: u.lv, evo: evoOf(u.lv) !== E0 ? evoOf(u.lv) : null };
+}
+// level / evolution reached: every piece of that type on the board grows into its new form
+async function unitGrow(T, evo) {
+  const team = rigs.filter(r => r && r.team === 'w' && r.type === T);
+  for (const r of team) {
+    const s0 = r.sc || 1, v0 = r.evo ? r.evo.clone() : new THREE.Vector4();
+    rpgDress(r, -1); unitOf(r);
+    if (!evo) continue;
+    const s1 = r.sc, v1 = r.evo.clone();
+    pulseLight(r.root.position.clone().setY(1.2), new THREE.Color(...evo.c).getHex(), 10, 5, .8);
+    for (let i = 0; i < 24; i++) emitSpark(r.root.position.clone().setY(.3 + Math.random() * 1.6), new V3((Math.random() - .5) * 2.4, 1 + Math.random() * 2, (Math.random() - .5) * 2.4), new THREE.Color(...evo.c).getHex(), .9);
+    tween(.9, k => { const e = easeOut(k); r.root.scale.setScalar(PIECE_SCALE * (s0 + (s1 - s0) * e) * (1 + .25 * Math.sin(k * PI))); r.evo.lerpVectors(v0, v1, e); });
+  }
+}
+
+/* ---------- the duel: two pieces collide → a third-person fight on the board ---------- */
+var DU = null;
+const duEl = document.createElement('div'); duEl.id = 'duHud'; duEl.hidden = true;
+duEl.innerHTML = `<div class="duTop"><div class="duBar me"><b></b><i><s></s></i><em></em></div><div class="duT mono">30</div><div class="duBar foe"><b></b><i><s></s></i><em></em></div></div>
+  <div class="gmStick" id="duStick"><i id="duKnob"></i></div>
+  <div class="duBtns"><button id="duAtk" class="dub big">⚔</button><button id="duDodge" class="dub">⤺</button><div id="duSk"></div></div>
+  <button id="duAuto" class="mono">AUTO</button><div id="duMsg"></div>`;
+document.body.appendChild(duEl);
+const SWING_A = { torso: [.2, .6, 0], chest: [.2, .5, 0], armN: [-1.4, 0, -.5], foreN: [-.3, 0, 0], armP: [-.5, 0, .6], turret: [0, .6, 0], cannon: [-.4, 0, 0] };
+const SWING_B = { torso: [.25, -.7, 0], chest: [.25, -.6, 0], armN: [-.6, 0, .2], foreN: [-.1, 0, 0], armP: [-.9, 0, .2], turret: [0, -.7, 0], cannon: [.2, 0, 0] };
+const swing = r => bonePose(r, SWING_A, .08, easeOut).then(() => bonePose(r, SWING_B, .1, easeOut)).then(() => bonePose(r, {}, .25));
+function duNum(pos, txt, cls = '') {
+  const v = pos.clone().project(camera); if (v.z > 1) return;
+  const d = document.createElement('div'); d.className = 'dnum ' + cls; d.textContent = txt;
+  d.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; d.style.top = ((1 - v.y) / 2 * innerHeight) + 'px';
+  duEl.appendChild(d); setTimeout(() => d.remove(), 1000);
+}
+function duHud() {
+  if (!DU) return;
+  for (const [k, r] of [['me', DU.me], ['foe', DU.foe]]) {
+    const u = unitGet(r), el = duEl.querySelector('.duBar.' + k);
+    el.querySelector('b').textContent = `${PT_GLYPH[r.type]} ${t(PT_NAME[r.type])} Lv ${u.lv}${r.champ ? ' ★BOSS' : ''}`;
+    el.querySelector('s').style.width = (100 * Math.max(0, u.hp) / u.hpMax).toFixed(1) + '%';
+    el.querySelector('em').textContent = `${Math.max(0, Math.ceil(u.hp))} / ${u.hpMax}`;
+  }
+  duEl.querySelectorAll('#duSk button').forEach(b => {
+    const s = DSK.find(x => x.k === b.dataset.k), left = Math.max(0, DU.cd[s.k] || 0);
+    b.style.setProperty('--cd', (left / s.cd * 360).toFixed(0) + 'deg'); b.classList.toggle('cool', left > 0);
+  });
+  duEl.querySelector('.duT').textContent = Math.max(0, Math.ceil(DU.limit - DU.t));
+  $('duAuto').classList.toggle('on', !!DU.auto);
+}
+function duSay(txt, sub = '', cls = '') {
+  const m = $('duMsg'); m.className = cls; m.innerHTML = `<b>${txt}</b>${sub ? `<span>${sub}</span>` : ''}`;
+  void m.offsetWidth; m.classList.add('on');
+}
+// damage to a fighter: number, flash, knock-back, hit-stop
+function duHit(r, dmg, from, crit) {
+  const u = unitGet(r);
+  if (r === DU.me && DU.ifr > 0) { duNum(r.root.position.clone().setY(2), 'MISS', 'miss'); return; }
+  if (r === DU.me && DU.shield > 0) dmg *= .5;
+  dmg = Math.max(1, Math.round(dmg)); u.hp -= dmg;
+  const p = r.root.position, d = p.clone().sub(from).setY(0); if (d.lengthSq() < 1e-4) d.set(0, 0, 1); d.normalize();
+  const kb = r === DU.foe && r.champ ? .12 : .35; p.addScaledVector(d, kb);
+  duNum(p.clone().setY(1.6 * (r.sc || 1) + .3), (crit ? 'CRIT ' : '') + dmg, (r === DU.me ? 'hurt' : '') + (crit ? ' crit' : ''));
+  hitStop(crit ? 90 : 55); shakeAmt = Math.max(shakeAmt, crit ? .22 : .12);
+  pulseLight(p.clone().setY(1), r === DU.me ? 0xff3020 : 0xffe08a, crit ? 9 : 6, 4, .25);
+  for (let i = 0; i < 8; i++) emitSpark(p.clone().setY(.8 + Math.random() * .8), new V3(d.x * 2 + (Math.random() - .5) * 2, .6 + Math.random() * 1.6, d.z * 2 + (Math.random() - .5) * 2), r === DU.me ? 0xff4030 : 0xffd060, .45);
+  try { thud(crit); } catch (e) { /* audio */ }
+  if (r === DU.me) try { navigator.vibrate && navigator.vibrate(crit ? [30, 30, 50] : 25); } catch (e) { /* none */ }
+  if (u.hp <= 0) duFinish(r === DU.me ? DU.foe : DU.me, d);
+}
+const duFwd = r => new V3(Math.sin(r.yaw.rotation.y), 0, Math.cos(r.yaw.rotation.y));
+function duReach(a, b, rng, arc = .3) {
+  const d = b.root.position.clone().sub(a.root.position).setY(0), dist = d.length(), body = .35 * ((b.sc || 1) - 1);
+  return dist <= rng + body && (dist < .5 || d.normalize().dot(duFwd(a)) > arc);
+}
+const duAtkVal = () => { const u = unitGet(DU.me); return u.atk * (DU.rage > 0 ? 1.8 : 1) * (.9 + Math.random() * .2); };
+function duAttack() {
+  if (!DU || DU.over || DU.cd.atk > 0) return;
+  const me = DU.me, u = unitGet(me); DU.cd.atk = .42;
+  swing(me); swishSnd();
+  slash(me.root.position.clone().addScaledVector(duFwd(me), .7 * Math.min(1.6, u.rng)).setY(1.1 * (me.sc || 1)), -me.yaw.rotation.y, 1.6 + u.rng * .6);
+  setTimeout(() => { if (DU && !DU.over && duReach(me, DU.foe, u.rng)) { const c = Math.random() < .12; duHit(DU.foe, duAtkVal() * (c ? 1.6 : 1), me.root.position, c); } }, 90);
+}
+function duDodge() {
+  if (!DU || DU.over || DU.cd.dodge > 0) return;
+  DU.cd.dodge = 1.1; DU.ifr = .38;
+  const dir = DU.wish.lengthSq() > .01 ? DU.wish.clone().normalize() : duFwd(DU.me).negate();
+  DU.push = dir.multiplyScalar(7); swishSnd();
+  emitSpark(DU.me.root.position.clone().setY(.2), new V3(0, .5, 0), 0x9fd0ff, .4);
+}
+async function duSkill(k) {
+  if (!DU || DU.over || (DU.cd[k] || 0) > 0) return;
+  const s = DSK.find(x => x.k === k), me = DU.me, u = unitGet(me), col = me.evo && me.evo.w ? new THREE.Color(me.evo.x, me.evo.y, me.evo.z).getHex() : 0x6fb6ff;
+  DU.cd[k] = s.cd;
+  duNum(me.root.position.clone().setY(2.4 * (me.sc || 1)), tl(s), 'sk');
+  if (k === 'dash') {
+    DU.ifr = .3; DU.push = duFwd(me).multiplyScalar(11); swishSnd();
+    pulseLight(me.root.position.clone().setY(1), col, 6, 4, .3);
+    setTimeout(() => { if (DU && !DU.over && duReach(me, DU.foe, u.rng + .5, -.2)) duHit(DU.foe, duAtkVal() * 1.5, me.root.position, false); }, 200);
+  } else if (k === 'spin') {
+    swishSnd(); swishSnd(.08);
+    tween(.4, q => { me.yaw.rotation.y += .5; });
+    const p = me.root.position.clone().setY(1);
+    slash(p, 0, u.rng * 2.4); setTimeout(() => slash(p, 2, u.rng * 2.4), 120);
+    setTimeout(() => { if (DU && !DU.over && duReach(me, DU.foe, u.rng * 1.35, -2)) duHit(DU.foe, duAtkVal() * 1.3, me.root.position, false); }, 160);
+  } else if (k === 'wave') {
+    swing(me);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    sp.scale.set(1.4, 1.4, 1); const f = duFwd(me); sp.position.copy(me.root.position).addScaledVector(f, .6).setY(1); fxGroup.add(sp);
+    DU.proj.push({ sp, v: f.multiplyScalar(7), life: .8, hit: false });
+    pulseLight(sp.position.clone(), col, 7, 4, .3); swishSnd();
+  } else if (k === 'heal') {
+    const h = Math.round(u.hpMax * .35); u.hp = Math.min(u.hpMax, u.hp + h);
+    duNum(me.root.position.clone().setY(2), '+' + h, 'heal');
+    for (let i = 0; i < 18; i++) emitSpark(me.root.position.clone().set(me.root.position.x + (Math.random() - .5), .1, me.root.position.z + (Math.random() - .5)), new V3(0, 1.5 + Math.random() * 1.5, 0), 0x5dff8a, .9);
+    pulseLight(me.root.position.clone().setY(1), 0x5dff8a, 6, 4, .6);
+  } else if (k === 'rage') {
+    DU.rage = 5; pulseLight(me.root.position.clone().setY(1), 0xff2a1f, 10, 5, .6);
+    try { thud(true); } catch (e) { /* audio */ }
+  }
+}
+// both pieces are put face to face in the middle of the board; everything else steps away (hidden)
+function duel(m) {
+  const att = rigs[m.from], vsq = m.enPassant ? m.capSq : m.to, vic = rigs[vsq];
+  const me = att.team === 'w' ? att : vic, foe = me === att ? vic : att;
+  const hidden = rigs.filter(r => r && r !== att && r !== vic && r.root.visible);
+  hidden.forEach(r => { r.root.visible = false; });
+  DU = { m, att, vic, vsq, me, foe, hidden, t: 0, limit: 30, cd: {}, ifr: 0, rage: 0, shield: 0, wish: new V3(), mv: new V3(), vel: new V3(), push: new V3(), proj: [], keys: {},
+    ai: { st: 'chase', t: 0, n: 0 }, auto: !isHuman('w') || !!DU_AUTO, over: false, intro: 1.3 };
+  unitGet(me); unitGet(foe);
+  controls.enabled = false; camFollow = null; camReturning = false;
+  me.root.position.set(0, 0, 1.7); foe.root.position.set(0, 0, -1.7 - .3 * ((foe.sc || 1) - 1));
+  me.yaw.rotation.y = PI; foe.yaw.rotation.y = 0;
+  morph(me, 1, .6); morph(foe, 1, .6);
+  const u = rpgU(me.type);
+  $('duSk').innerHTML = (u.eq || []).filter(k => u.sk.includes(k)).slice(0, 3).map(k => { const s = DSK.find(x => x.k === k); return `<button class="dub sk" data-k="${k}"><i>${s.g}</i><small>${tl(s)}</small></button>`; }).join('');
+  $('duSk').querySelectorAll('button').forEach(b => b.onclick = () => duSkill(b.dataset.k));
+  duEl.hidden = false; document.body.classList.add('duel'); duHud();
+  duSay('DUEL', `${PT_GLYPH[me.type]} Lv ${unitGet(me).lv}  VS  ${PT_GLYPH[foe.type]} Lv ${unitGet(foe).lv}${foe.champ ? ' ★BOSS' : ''}`, 'vs');
+  try { thud(true); setTimeout(() => swishSnd(), 200); } catch (e) { /* audio */ }
+  return new Promise(res => { DU.res = res; });
+}
+var DU_AUTO = false;
+function duFinish(win, dir) {
+  if (!DU || DU.over) return;
+  DU.over = true;
+  const lose = win === DU.me ? DU.foe : DU.me;
+  DU.winner = win; DU.loser = lose;
+  shakeAmt = .3; hitStop(160);
+  duSay(win === DU.me ? 'VICTORY' : 'DEFEAT', '', win === DU.me ? 'win' : 'lose');
+  const kingSpared = lose.type === 'K';   // a king is never cut down in a duel: beaten, it falls back to its square
+  if (kingSpared) { unitGet(lose).hp = 1; DU.loser = null; }
+  (async () => {
+    if (!kingSpared) await die(lose, dir.clone().normalize());
+    let gain = null;
+    if (win === DU.me) {
+      const fu = unitGet(DU.foe), xp = Math.round(25 + 10 * fu.lv + (DU.foe.champ ? 80 : 0) + (DU.foe.type === 'K' ? 60 : 0));
+      gain = { xp, ...unitGainXp(DU.me.type, xp) };
+    } else gain = { xp: 10, ...unitGainXp(DU.me.type, 10) };
+    await realWait(350);
+    if (gain) duSay(`+${gain.xp} XP`, gain.evo ? `EVOLUTION! → ${tl(gain.evo.n)}` : gain.up ? `LEVEL UP!  Lv ${gain.lv}` : `${t(PT_NAME[DU.me.type])} Lv ${gain.lv}`, gain.evo ? 'evo' : gain.up ? 'up' : 'xp');
+    if (gain && gain.up) { try { sfx('alert'); } catch (e) { /* audio */ } if (win === DU.me) await unitGrow(DU.me.type, gain.evo); else unitGrow(DU.me.type, null); }
+    await realWait(gain && gain.evo ? 1600 : 1000);
+    duClose(kingSpared ? 'retreat' : win === DU.att ? 'win' : 'lose');
+  })();
+}
+function duClose(res) {
+  const d = DU; if (!d) return;
+  d.proj.forEach(p => { p.sp.removeFromParent(); p.sp.material.dispose(); });
+  d.hidden.forEach(r => { r.root.visible = true; });
+  for (const [r, sq] of [[d.att, d.m.from], [d.vic, d.vsq]]) {
+    if (r === d.loser) continue;
+    r.root.position.copy(sqPos(sq)); r.yaw.rotation.y = homeYaw(r.team, r.type); r.root.visible = true;
+    if (settings.tmode !== 'always') morph(r, 0, .6);
+  }
+  if (res === 'win') rigs[d.vsq] = null; else if (res === 'lose') rigs[d.m.from] = null;
+  DU = null; duEl.hidden = true; document.body.classList.remove('duel'); $('duMsg').className = '';
+  controls.enabled = true; setCameraForSide('w');
+  d.res(res);
+}
+function duTimeout() {
+  if (!DU || DU.over) return;
+  DU.over = true; duSay('TIME UP', tl({ en: 'the attacker falls back', zh: '進攻方撤退', ja: '攻撃側は退却' }), 'lose');
+  setTimeout(() => duClose('retreat'), 1400);
+}
+function duUpdate(dt) {
+  if (!DU) return;
+  const me = DU.me, foe = DU.foe, um = unitGet(me), uf = unitGet(foe);
+  // lock-on camera: behind your piece, both fighters in view
+  const toFoe = foe.root.position.clone().sub(me.root.position).setY(0); const dist = toFoe.length(); if (dist > 1e-3) toFoe.normalize(); else toFoe.set(0, 0, -1);
+  const big = foe.sc || 1;
+  const ms = me.sc || 1;
+  const cp = me.root.position.clone().addScaledVector(toFoe, -3.9 - .9 * big - 1.2 * (ms - 1)).add(new V3(toFoe.z, 0, -toFoe.x).multiplyScalar(1.7)); cp.y = 2.7 + .9 * big + ms - 1;
+  const ct = me.root.position.clone().lerp(foe.root.position, .62).setY(.8 + .3 * big);
+  const a = 1 - Math.exp(-dt * 6); camera.position.lerp(cp, a); controls.target.lerp(ct, a); camera.lookAt(controls.target);
+  if (DU.intro > 0) { DU.intro -= dt; if (DU.intro <= 0) $('duMsg').classList.remove('on'); duHud(); return; }
+  if (DU.over) { duHud(); return; }
+  DU.t += dt; if (DU.t >= DU.limit) return duTimeout();
+  for (const k in DU.cd) DU.cd[k] -= dt;
+  DU.ifr -= dt; DU.rage -= dt; DU.shield -= dt;
+  // your piece: stick / keys relative to the camera; auto: walk in and fight
+  const k = DU.keys, camF = me.root.position.clone().sub(camera.position).setY(0).normalize(), camR = new V3(-camF.z, 0, camF.x);
+  let ix = DU.mv.x + ((k.d || k.arrowright ? 1 : 0) - (k.a || k.arrowleft ? 1 : 0)), iz = DU.mv.z + ((k.s || k.arrowdown ? 1 : 0) - (k.w || k.arrowup ? 1 : 0));
+  DU.wish = camF.clone().multiplyScalar(-iz).addScaledVector(camR, ix).clampLength(0, 1);
+  if (DU.auto) {
+    DU.wish.set(0, 0, 0);
+    if (dist > um.rng * .8) DU.wish.copy(toFoe);
+    else if (DU.ai.st === 'wind' && um.hp < um.hpMax * .5 && (DU.cd.dodge || 0) <= 0) duDodge();
+    else duAttack();
+    for (const s of (rpgU(me.type).eq || [])) if ((DU.cd[s] || 0) <= 0 && rpgU(me.type).sk.includes(s) && (s !== 'heal' || um.hp < um.hpMax * .5) && (s === 'wave' || dist < um.rng * 1.2)) { duSkill(s); break; }
+  }
+  DU.vel.lerp(DU.wish.clone().multiplyScalar(2.7), 1 - Math.exp(-dt * 9));
+  const pm = me.root.position; pm.addScaledVector(DU.vel, dt).addScaledVector(DU.push, dt); DU.push.multiplyScalar(Math.exp(-dt * 9));
+  me.yaw.rotation.y += angleTo(me.yaw.rotation.y, yawFor(toFoe)) * Math.min(1, dt * 12);
+  // the enemy: chase, wind up (it glows red: dodge now), strike, back off; a giant also slams the ground
+  const ai = DU.ai, pf = foe.root.position, fr = uf.rng; ai.t -= dt;
+  const back = toFoe.clone().negate();
+  foe.yaw.rotation.y += angleTo(foe.yaw.rotation.y, yawFor(back)) * Math.min(1, dt * (ai.st === 'wind' ? 3 : 8));
+  const fsp = (foe.champ ? 1.5 : 1.85) * (1 + .03 * (RPG ? RPG.i : 0));
+  if (ai.st === 'chase') {
+    if (dist > fr * .85) pf.addScaledVector(back, fsp * dt);
+    else { ai.st = 'wind'; ai.slam = foe.champ && ++ai.n % 3 === 0; ai.t = ai.slam ? 1 : foe.champ ? .7 : .55; bonePose(foe, SWING_A, ai.t * .9);
+      ai.mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff2010, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); fxGroup.add(ai.mark);
+      if (ai.slam) { ai.ring = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.3, 48).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0xff2010, transparent: true, opacity: .8, depthWrite: false })); ai.ring.position.copy(pf).setY(.03); fxGroup.add(ai.ring); } }
+  } else if (ai.st === 'wind') {
+    const kk = 1 - Math.max(0, ai.t) / (ai.slam ? 1 : .6);
+    ai.mark.position.copy(pf).setY(1.2 * (foe.sc || 1)); ai.mark.scale.setScalar((1.2 + kk * 1.6) * (foe.sc || 1)); ai.mark.material.opacity = .35 + .5 * Math.abs(Math.sin(DU.t * 20));
+    if (ai.ring) ai.ring.material.opacity = .3 + .6 * Math.abs(Math.sin(DU.t * 14));
+    if (ai.t <= 0) {
+      ai.mark.removeFromParent(); ai.mark.material.dispose(); ai.mark = null;
+      swing(foe); swishSnd();
+      if (ai.slam) {
+        ai.ring.removeFromParent(); ai.ring.geometry.dispose(); ai.ring.material.dispose(); ai.ring = null;
+        shakeAmt = .35; pulseLight(pf.clone().setY(.5), 0xff3020, 12, 6, .4);
+        for (let i = 0; i < 26; i++) { const a2 = i / 26 * PI * 2; emitSpark(pf.clone().add(new V3(Math.cos(a2) * 1.5, .1, Math.sin(a2) * 1.5)), new V3(Math.cos(a2) * 3, 1, Math.sin(a2) * 3), 0xff5030, .5); }
+        if (dist < 2.3) duHit(me, uf.atk * 1.5, pf, true);
+      } else {
+        slash(pf.clone().addScaledVector(back, .8).setY(1.1 * (foe.sc || 1)), -foe.yaw.rotation.y, 1.6 * (foe.sc || 1));
+        if (duReach(foe, me, fr + .3, .1)) duHit(me, uf.atk * (.9 + Math.random() * .2), pf, Math.random() < .08);
+      }
+      ai.st = 'rest'; ai.t = .6 + Math.random() * .7 - (RPG ? RPG.i * .04 : 0);
+    }
+  } else if (ai.st === 'rest') {
+    pf.addScaledVector(new V3(-back.z, 0, back.x), Math.sin(DU.t * 2) * dt * .8);
+    if (ai.t <= 0) ai.st = 'chase';
+  }
+  // projectiles (Shockwave)
+  for (const p of DU.proj) {
+    if (p.life <= 0) continue;
+    p.life -= dt; p.sp.position.addScaledVector(p.v, dt); p.sp.material.opacity = Math.min(1, p.life * 3);
+    if (!p.hit && p.sp.position.clone().setY(0).distanceTo(pf.clone().setY(0)) < .7 * (foe.sc || 1)) { p.hit = true; p.life = .05; duHit(foe, duAtkVal() * 1.7, p.sp.position, false); }
+    if (p.life <= 0) { p.sp.removeFromParent(); p.sp.material.dispose(); }
+  }
+  // keep them apart and on the board
+  const sep = .5 * (1 + (foe.sc || 1) * .6), dv = pm.clone().sub(pf).setY(0), dl = dv.length();
+  if (dl < sep && dl > 1e-4) pm.addScaledVector(dv.normalize(), sep - dl);
+  for (const p of [pm, pf]) { p.x = Math.max(-3.8, Math.min(3.8, p.x)); p.z = Math.max(-3.8, Math.min(3.8, p.z)); }
+  // rage aura
+  if (DU.rage > 0 && Math.random() < dt * 30) emitSpark(pm.clone().setY(.3 + Math.random() * 1.5), new V3((Math.random() - .5), 1.2, (Math.random() - .5)), 0xff3020, .4);
+  duHud();
+}
+// a failed capture: the attacker was cut down (or fell back when time ran out); the turn passes all the same
+async function duelFail(m, res, san, before) {
+  const mover = before.turn, b = before.board.slice();
+  const died = res === 'lose' && !rigs[m.from];
+  if (died) b[m.from] = null;
+  state = { ...before, board: b, turn: otherSide(mover), castle: fixCastle(b, before.castle), ep: -1, half: before.half + 1 };
+  history.push({ state: before, san: san.replace(/[+#]+$/, '') + (died ? '✝' : '↩'), move: m });
+  if (RPG && RPG.champSq === m.from && died) RPG.champSq = -1;
+  renderMoves(); busy = false;
+  // the capture was the only thing shielding the king: the king is left exposed and falls
+  if (E.inCheck(state, mover)) {
+    const win = otherSide(mover);
+    gameOver = true;
+    setStatus('KING EXPOSED — ' + t('{who} wins', { who: t(NAME[win]) }), 'over'); toast('KING EXPOSED', 3000, t('{who} wins', { who: t(NAME[win]) }));
+    if (win === 'w' && !autoUsed) { pendingCard = null; pendingCardOn = true; }
+    victory(win, 'KING EXPOSED'); updateTurnUI(); return;
+  }
+  refreshStatus();
+  if (!gameOver && !isHuman(state.turn)) setTimeout(aiTurn, 300);
+}
+// controls
+{
+  const st = $('duStick'), kn = $('duKnob'); let id = null, c = null;
+  const mv = e => { if (e.pointerId !== id || !DU) return; let x = (e.clientX - c[0]) / 62, z = (e.clientY - c[1]) / 62; let l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; l = 1; }
+    kn.style.transform = `translate(${x * 46}px, ${z * 46}px)`; const k = l < .14 ? 0 : Math.pow((l - .14) / .86, 1.4); DU.mv.set(l ? x / l * k : 0, 0, l ? z / l * k : 0); };
+  st.addEventListener('pointerdown', e => { id = e.pointerId; st.setPointerCapture(id); st.classList.add('held'); const r = st.getBoundingClientRect(); c = [r.left + r.width / 2, r.top + r.height / 2]; mv(e); });
+  st.addEventListener('pointermove', mv);
+  const up = e => { if (e.pointerId !== id) return; id = null; st.classList.remove('held'); kn.style.transform = ''; if (DU) DU.mv.set(0, 0, 0); };
+  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  $('duAtk').addEventListener('pointerdown', e => { e.preventDefault(); duAttack(); });
+  $('duDodge').addEventListener('pointerdown', e => { e.preventDefault(); duDodge(); });
+  $('duAuto').onclick = () => { if (!DU) return; DU.auto = !DU.auto; DU_AUTO = DU.auto; };
+  addEventListener('keydown', e => { if (!DU) return; const k = e.key.toLowerCase(); DU.keys[k] = true;
+    if (k === 'j' || k === ' ') duAttack(); else if (k === 'k' || k === 'shift') duDodge(); else if ('123'.includes(k)) { const b = $('duSk').querySelectorAll('button')[+k - 1]; if (b) duSkill(b.dataset.k); } });
+  addEventListener('keyup', e => { if (DU) DU.keys[e.key.toLowerCase()] = false; });
+}
 
 /* ================================================================
    GM mode (hidden): tap your own queen 5 times quickly. She becomes the berserker —
@@ -6084,8 +6510,14 @@ async function play(m) {
   const banana = trapsLive() && !m.castle && Math.random() < TL().ban;   // banana peel on the target square
   const san = E.toSAN(state, m);
   const before = state;
+  if (RPG && (m.captured || m.enPassant) && rigs[m.from] && rigs[m.enPassant ? m.capSq : m.to]) {   // RPG: a capture is decided by a duel
+    const res = await duel(m);
+    if (res !== 'win') return duelFail(m, res, san, before);
+  }
+  if (RPG && RPG.champSq >= 0) { if (m.to === RPG.champSq && E.colorOf(m.piece) === 'w') RPG.champSq = -1; else if (m.from === RPG.champSq) RPG.champSq = m.to; }
   await animateMove(m);
   state = E.makeMove(before, m);
+  if (RPG) rigs.forEach(r => { if (r && r.u) r.u.hp = Math.min(r.u.hpMax, r.u.hp + r.u.hpMax * .05); });   // pieces catch their breath between duels
   history.push({ state: before, san, move: m });
   const slip = PW.banana && E.colorOf(m.piece) === PW.banana && !m.castle;   // a banana thrown with a power
   if (slip) { PW.banana = null; PW.firing = true; try { await trapBanana(m); } catch (e) { console.warn('banana', e); } PW.firing = false; }
@@ -8976,6 +9408,7 @@ function frame(ts = performance.now()) {
   if (inkPass) inkPass.uniforms.uTime.value = Math.floor(time * 8) / 8;
   updateCamera(dt);
   gmUpdate(dt);
+  duUpdate(dt);
   for (const d of moveDots) {
     const k = .85 + Math.sin(time * 4 + d.userData.pulse) * .12;
     d.scale.setScalar(k);
