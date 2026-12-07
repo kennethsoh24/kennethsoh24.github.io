@@ -292,7 +292,7 @@
   #powerBar button:disabled { opacity: .3; filter: grayscale(1); }
   #powerBar.wait button { opacity: .45; pointer-events: none; }
   .rv { font: 900 20px/1 var(--sans); color: #9fe8ff; }
-  #bossBar { position: fixed; z-index: 7; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 50px); transform: translateX(-50%); width: min(360px, 76vw); pointer-events: none; font-family: var(--mono); }
+  #bossBar { position: fixed; z-index: 7; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 47px); transform: translateX(-50%); width: min(360px, 76vw); pointer-events: none; font-family: var(--mono); }
   #bossBar[hidden] { display: none; }
   #bossBar .bb-boss, #bossBar .bb-hero { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
   #bossBar b { font: 800 12px var(--sans); color: #fff; text-shadow: 0 1px 4px #000; white-space: nowrap; }
@@ -6079,7 +6079,7 @@ async function play(m) {
   state = E.makeMove(before, m);
   history.push({ state: before, san, move: m });
   const slip = PW.banana && E.colorOf(m.piece) === PW.banana && !m.castle;   // a banana thrown with a power
-  if (slip) { PW.banana = null; try { await trapBanana(m); } catch (e) { console.warn('banana', e); } }
+  if (slip) { PW.banana = null; PW.firing = true; try { await trapBanana(m); } catch (e) { console.warn('banana', e); } PW.firing = false; }
   else if (trapsLive()) { try { if (!(banana && await trapBanana(m))) await trapAfter(m); } catch (e) { console.warn('trap', e); } }
   if (settings.mode === 'demo') commentate(before, m);
   renderMoves();
@@ -6454,7 +6454,7 @@ function tipNext() {
   c.querySelector('.off').onclick = () => { onOff(); close(); };
 }
 function trapTip() {
-  if (PW && PW.firing) return;   // a power you fired is not a random trap: no 'switch traps off' tip
+  if ((PW && PW.firing) || RPG) return;   // a power you fired is not a random trap: no 'switch traps off' tip
   setTimeout(() => tipOnce('traps', tl({ en: 'TIP — Accident traps', zh: '提示 — 意外陷阱', ja: 'ヒント — ハプニング罠' }),
     tl({ en: 'Traps are on (High): hands, holes, banana peels and mines can strike any move. Lower them or switch them off any time in Config → Traps.',
          zh: '意外陷阱而家開咗（高）：巨手、窿、蕉皮同地雷隨時會出現。可以隨時喺「設定 → 意外陷阱」調低或者關閉。',
