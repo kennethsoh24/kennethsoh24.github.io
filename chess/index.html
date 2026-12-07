@@ -1473,7 +1473,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 164</div>
+  <div class="build mono">Build 165</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -1724,7 +1724,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '164', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '165', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -1757,7 +1757,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=164';
+import { RIGS, weightGeometry, makeSkeleton, poseTarget, poseNow, blendPose } from './mechrig.js?v=165';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -1878,6 +1878,20 @@ const HIGH = () => GFX === 'high' || GFX === 'cinema' || GFX.startsWith('monolit
 const GLOW = () => GFX === 'monolithglow';
 // Glow variants under review (?glowv=1..5): body = black armour value, fill/sheen = how much the black is lifted,
 // rough = black gloss, glow = neon strength, core = how white-hot the neon core runs, rim = cold edge light
+// reward skins under review (?skin=1..10): [black body, black trim, white body, white trim] (sRGB 0..1), glow = neon on the trim
+const SKINS = [null,
+  { n: 'Crimson Oni',    bb: [.02,.015,.015], bt: [1,.12,.08],  wb: [.85,.85,.88], wt: [.75,.78,.85], glow: 3.2, rough: .15 },
+  { n: 'Jade Dynasty',   bb: [.02,.09,.06],   bt: [1,.78,.3],   wb: [.86,.93,.86], wt: [.25,.75,.45], glow: 0,   rough: .1 },
+  { n: 'Sakura',         bb: [.06,.03,.04],   bt: [.95,.62,.52],wb: [.97,.9,.92],  wt: [1,.55,.72],   glow: 1.2, rough: .2 },
+  { n: 'Cyber Neon',     bb: [.015,.015,.025],bt: [1,.15,.85],  wb: [.82,.86,.92], wt: [.1,.95,1],    glow: 4.5, rough: .12 },
+  { n: 'Royal Purple',   bb: [.06,.02,.1],    bt: [1,.8,.3],    wb: [.9,.88,.95],  wt: [.7,.6,1],     glow: 0,   rough: .12 },
+  { n: 'Obsidian Lava',  bb: [.012,.01,.01],  bt: [1,.4,.05],   wb: [.92,.9,.86],  wt: [1,.65,.25],   glow: 5.0, rough: .25 },
+  { n: 'Frost Crystal',  bb: [.02,.04,.09],   bt: [.55,.85,1],  wb: [.88,.95,1],   wt: [.9,1,1],      glow: 3.0, rough: .06 },
+  { n: 'Bone & Blood',   bb: [.025,.022,.02], bt: [.55,.04,.04],wb: [.88,.84,.74], wt: [.5,.05,.05],  glow: 0,   rough: .35 },
+  { n: 'Gold Emperor',   bb: [.04,.03,.01],   bt: [1,.8,.3],    wb: [.86,.86,.88], wt: [1,.85,.45],   glow: 1.0, rough: .1, metal: true },
+  { n: 'Toxic',          bb: [.015,.02,.015], bt: [.5,1,.1],    wb: [.9,.92,.8],   wt: [1,.9,.1],     glow: 4.0, rough: .2 },
+][+(new URLSearchParams(location.search).get('skin') || 0)] || null;
+const v3s = a => `vec3( ${a.map(x => x.toFixed(3)).join(', ')} )`;
 const GLOWV = +(new URLSearchParams(location.search).get('glowv') || 1);   // 1 Piano neon is the Glow finish (others kept for comparison)
 const GV = [null,
   { body: .03,  fill: .2, sheen: .35, rough: .14, glow: 4.6, core: .25, rim: 1.0 },   // 1 Piano neon
@@ -2713,13 +2727,15 @@ function transformMat(pt, U) {
             vec3 body = uInvert > 0.5 ? ` + (GFX.startsWith('monolith') ? `( uAccent.b > uAccent.r ? vec3( 0.93 - 0.32 * smoothstep( 0.0, 0.5, L ) ) : vec3( mix( 1.0 - L * 0.8, ( 1.0 - L ) * 0.38, smoothstep( 0.35, 0.6, L ) ) ) ) /* White: clean white; Black (from a white-painted model): stays black */` : `vec3( mix( 1.0 - L * 0.8, ( 1.0 - L ) * 0.38, smoothstep( 0.35, 0.6, L ) ) )`) + ` : vec3( L * 0.9 );
             vec3 trim = ` + (CHROME() ? `( uAccent.b > uAccent.r ? vec3( 0.55, 0.74, 1.0 ) : vec3( 1.0, 0.8, 0.36 ) ) * mix( 0.8, 1.1, mx );   // chrome trim tint` : `uAccent * clamp( 0.3 + mx * 1.05, 0.0, 1.25 );`) + `
             ` + (CHROME() ? `if ( uAccent.r > uAccent.b ) body = vec3( 0.03 );   // Chrome Black: deep piano black under the gold
-            ` : '') + (GLOW() && GV ? `if ( uAccent.r > uAccent.b ) body = vec3( ${GV.body.toFixed(3)} );   // Glow Black: true black under the neon
+            ` : '') + (GLOW() && GV && !SKINS ? `if ( uAccent.r > uAccent.b ) body = vec3( ${GV.body.toFixed(3)} );   // Glow Black: true black under the neon
+            ` : '') + (SKINS ? `{ bool sw = uAccent.b > uAccent.r; body = sw ? ${v3s(SKINS.wb)} * mix( 0.8, 1.0, L ) : ${v3s(SKINS.bb)}; trim = ( sw ? ${v3s(SKINS.wt)} : ${v3s(SKINS.bt)} ) * mix( 0.85, 1.1, mx ); }   // reward skin
             ` : '') + `o = mix( body, trim, w ); tfAcc = w;
           }` + (METAL() ? `
           if ( !red ) { o = uAccent.b > uAccent.r ? vec3( 0.8 ) : vec3( 0.045 ); tfAcc = 0.0; }` : '') + `
           diffuseColor.rgb *= pow( o, vec3( 2.2 ) );
         #endif`)
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>' + (GLOW() && GV ? `
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>' + (SKINS ? `
+        metalnessFactor = mix( ${SKINS.metal ? '0.7' : '0.1'}, 1.0, tfAcc ); roughnessFactor = mix( ${SKINS.rough.toFixed(2)}, 0.1, tfAcc );` : '') + (GLOW() && GV && !SKINS ? `
         if ( uAccent.r > uAccent.b ) { roughnessFactor = mix( ${GV.rough.toFixed(2)}, 0.2, tfAcc ); metalnessFactor = mix( 0.1, 0.6, tfAcc ); }` : '') + (METAL() ? `
         metalnessFactor = uAccent.b > uAccent.r ? 0.25 : 0.55; roughnessFactor = uAccent.b > uAccent.r ? 0.28 : 0.18;   // white stays white, black stays black, both polished` : '') + (CHROME() ? `
         metalnessFactor = mix( metalnessFactor * 0.15, 1.0, tfAcc );
@@ -2734,7 +2750,8 @@ function transformMat(pt, U) {
             + vec3( 0.5, 0.54, 0.62 ) * uLift * pDark * pow( max( normal.y, 0.0 ), 6.0 ) * ` + (CHROME() ? '0.35' : GLOW() && GV ? GV.sheen.toFixed(2) : '1.0') + `            // a glossy sheen on top surfaces
             + vec3( 0.75, 0.82, 0.95 ) * uLift * ( 0.5 + 2.2 * pDark ) * smoothstep( 0.35, 0.95, pr ) * ` + (GLOW() && GV ? GV.rim.toFixed(2) : '1.0') + `;   // cold rim, strongest on black
         }
-        totalEmissiveRadiance += tfHot * ( tfEdge * 4.0 + tfSeam * 2.2 );` + (GLOW() ? `
+        totalEmissiveRadiance += tfHot * ( tfEdge * 4.0 + tfSeam * 2.2 );` + (SKINS && SKINS.glow ? `
+        { bool sw = uAccent.b > uAccent.r; totalEmissiveRadiance += pow( sw ? ${v3s(SKINS.wt)} : ${v3s(SKINS.bt)}, vec3( 2.2 ) ) * tfAcc * ${SKINS.glow.toFixed(2)} * uVis; }` : '') + (GLOW() && !SKINS ? `
         // Monolith Glow: the original gold / blue trim burns like neon (HDR, so the bloom picks it up)
         // blue carries far less light than gold at the same value: White's trim burns hotter and slightly whiter
         vec3 glowC = uAccent.b > uAccent.r ? pow( mix( uAccent, vec3( 0.55, 0.75, 1.0 ), 0.3 ), vec3( 2.2 ) ) * 2.1 : pow( uAccent, vec3( 2.2 ) );
@@ -2747,7 +2764,7 @@ function transformMat(pt, U) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
       gl_FragColor = clamp( mix( gl_FragColor, vec4( 0.0 ), vec4( notEqual( gl_FragColor, gl_FragColor ) ) ), 0.0, 64.0 );`);
   };
-  m.customProgramCacheKey = () => (HIGH() ? 'tf-phys' : ANIME() ? 'tf-anime' : 'tf-toon') + (GLOW() ? '-glow' + GLOWV : '') + (CHROME() ? '-chrome' : METAL() ? '-metal' : GFX.startsWith('monolith') ? '-mono' : '');
+  m.customProgramCacheKey = () => (HIGH() ? 'tf-phys' : ANIME() ? 'tf-anime' : 'tf-toon') + (GLOW() ? '-glow' + GLOWV : '') + (SKINS ? '-skin' + SKINS.n : '') + (CHROME() ? '-chrome' : METAL() ? '-metal' : GFX.startsWith('monolith') ? '-mono' : '');
   return m;
 }
 function transformOutlineMat(U, th) {
@@ -4639,6 +4656,63 @@ function showDraw(why) {
     band.classList.remove('show'); void band.offsetWidth; band.classList.add('show');
   }, 2600);
 }
+/* ---------- victory animations (reward candidates, ?win=1..5 to preview) ---------- */
+const WIN_ANIMS = ['', 'Salute', 'King spotlight', 'Fireworks', 'Shockwave stomp', 'War banner'];
+async function victoryAnim(kind, win) {
+  const army = allRigs().filter(r => r.team === win), col = win === 'w' ? 0x8fc4ff : 0xffc04a, A = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+  const king = army.find(r => r.type === 'K') || army[0]; if (!king) return;
+  const camYaw = Math.atan2(camera.position.x, camera.position.z);
+  const drop = o => { o.removeFromParent(); o.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); }); };
+  army.forEach((r, i) => setTimeout(() => morph(r, 1, .7), i * 40));
+  await wait(.8);
+  if (kind === 1) {   // every winner turns to the camera, then a light sweeps along the ranks
+    await Promise.all(army.map(r => turn(r, camYaw, .4)));
+    const rings = [];
+    for (const r of army.sort((a, b) => a.root.position.x - b.root.position.x)) {
+      const g = new THREE.Mesh(new THREE.RingGeometry(.25, .48, 40).rotateX(-Math.PI / 2), A(col, .95)); g.position.copy(r.root.position).setY(.04); fxGroup.add(g); rings.push(g);
+      const sp = new THREE.Mesh(new THREE.CylinderGeometry(.18, .4, 3.5, 20, 1, true), A(col, .35)); sp.position.copy(r.root.position).setY(1.75); fxGroup.add(sp); rings.push(sp);
+      pulseLight(r.root.position.clone().setY(2), col, 9, 3, .4); for (let k = 0; k < 10; k++) emitSpark(r.root.position.clone().setY(2.4), new V3((Math.random() - .5) * .8, 1.5 + Math.random() * 1.5, (Math.random() - .5) * .8), col, .8); thud(); await wait(.09);
+    }
+    await tween(1.2, k => rings.forEach(o => { o.material.opacity *= .96; }));
+    rings.forEach(drop);
+  } else if (kind === 2) {   // a pillar of light on the king, sparks rising
+    const at = king.root.position.clone(), pil = new THREE.Mesh(new THREE.CylinderGeometry(.45, .9, 14, 32, 1, true), A(col, 0)); pil.position.copy(at).setY(7); fxGroup.add(pil);
+    await turn(king, camYaw, .4);
+    await tween(2.2, k => { pil.material.opacity = Math.sin(k * Math.PI) * .55; pil.scale.set(1 + k * .3, 1, 1 + k * .3); if (Math.random() < .6) emitSpark(at.clone().setY(.2), new V3((Math.random() - .5) * .6, 3 + Math.random() * 3, (Math.random() - .5) * .6), col, 1); });
+    drop(pil);
+  } else if (kind === 3) {   // bursts of the winner's colour over the board
+    for (let b = 0; b < 7; b++) {
+      const c = new V3((Math.random() - .5) * 6, 5 + Math.random() * 2.5, (Math.random() - .5) * 6), cc = b % 2 ? col : 0xffffff;
+      pulseLight(c, cc, 14, 10, .5); thud(true);
+      const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: cc, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); fl.position.copy(c); fxGroup.add(fl);
+      tween(.9, k => { fl.scale.setScalar(.5 + k * 6); fl.material.opacity = 1 - k; }).then(() => drop(fl));
+      for (let k = 0; k < 120; k++) emitSpark(c.clone(), new V3().randomDirection().multiplyScalar(2.5 + Math.random() * 3), cc, 1.4);
+      await wait(.38);
+    }
+  } else if (kind === 4) {   // they leap together and land: a shockwave rolls across the board
+    await Promise.all(army.map(r => glide(r, r.root.position.clone(), { jump: 1.4, dur: .55 })));
+    sfx('boom'); shake(.6); impactFrame(120);
+    const mk = (r0, o) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, 1, 72).rotateX(-Math.PI / 2), A(col, o)); m.position.set(0, .12, 0); fxGroup.add(m); return m; };
+    const ring = mk(.75, 1), ring2 = mk(.92, .8), lose = allRigs().filter(r => r.team !== win);
+    for (let k = 0; k < 80; k++) emitSpark(new V3((Math.random() - .5) * 8, .2, (Math.random() - .5) * 8), new V3(0, 2 + Math.random() * 3, 0), col, .9);
+    await tween(1.2, k => { ring.scale.setScalar(.5 + k * 10); ring.material.opacity = 1 - k; ring2.scale.setScalar(.3 + k * 7); ring2.material.opacity = .8 * (1 - k);
+      lose.forEach(r => { r.root.rotation.z = Math.sin(k * 30) * .12 * (1 - k); }); });
+    lose.forEach(r => { r.root.rotation.z = 0; }); drop(ring); drop(ring2);
+  } else if (kind === 5) {   // a tall war banner rises behind the winner's king
+    const at = king.root.position.clone(), away = at.clone().sub(camera.position).setY(0).normalize(), back = at.clone().addScaledVector(away, 1.4);   // behind the king, seen from the camera
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 768; const g = cv.getContext('2d');
+    g.fillStyle = win === 'w' ? '#e9edf2' : '#0a0b0d'; g.fillRect(0, 0, 256, 768); g.fillStyle = win === 'w' ? '#3b7bd6' : '#e2a63a'; g.fillRect(0, 0, 256, 40); g.fillRect(0, 728, 256, 40);
+    g.font = '900 150px serif'; g.textAlign = 'center'; g.fillText(win === 'w' ? '♔' : '♚', 128, 300); g.font = '900 54px sans-serif'; g.fillText(t(NAME[win]).toUpperCase(), 128, 450);
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    const ban = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 4.2, 1, 12), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, toneMapped: false }));
+    ban.position.copy(back).setY(-2.2); ban.lookAt(camera.position.x, ban.position.y, camera.position.z); fxGroup.add(ban);
+    await tween(1.2, k => { ban.position.y = -2.2 + easeIO(k) * 4.6; });
+    pulseLight(ban.position.clone(), col, 8, 6, .5); thud(true);
+    await tween(1.4, k => { const p = ban.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getY(i) * 2 + k * 9) * .06); p.needsUpdate = true; });
+    setTimeout(() => drop(ban), 2500);
+  }
+}
+window.__winAnim = (k, w = 'w') => victoryAnim(k, w);
 function hideWinBand() {
   $('winBand').classList.remove('show');
   // and every end-of-game / trap banner still on its timer, so none flashes up over the next game
@@ -5891,7 +5965,7 @@ async function animateMoveInner(m) {
 // AI search in a Web Worker (falls back to the main thread if workers are unavailable)
 let aiWorker = null, aiSeq = 0; const aiWait = new Map();
 try {
-  aiWorker = new Worker(new URL('./ai-worker.js?v=164', import.meta.url), { type: 'module' });
+  aiWorker = new Worker(new URL('./ai-worker.js?v=165', import.meta.url), { type: 'module' });
   aiWorker.onmessage = e => { const r = aiWait.get(e.data.id); if (r) { aiWait.delete(e.data.id); r(e.data.m); } };
   aiWorker.onerror = () => { aiWorker = null; aiWait.forEach((r, id) => r(undefined)); aiWait.clear(); };
 } catch (e) { aiWorker = null; }
