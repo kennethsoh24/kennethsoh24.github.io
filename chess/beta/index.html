@@ -6186,6 +6186,10 @@ function sgStart(i) {
   const lane = new THREE.Mesh(new THREE.BoxGeometry(SG_X * 2 + 6, .2, 3.2), new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: .8, metalness: .15 }));
   lane.position.y = -.1; lane.receiveShadow = true; SG.stage.add(lane);
   for (let k = -SG_X - 2; k <= SG_X + 2; k += 1) { const tile = new THREE.Mesh(new THREE.BoxGeometry(.96, .02, 3), new THREE.MeshStandardMaterial({ color: (k + 100) % 2 ? 0x9a9ea4 : 0x34373d, roughness: .6 })); tile.position.set(k + .5, .01, 0); tile.receiveShadow = true; SG.stage.add(tile); }
+  // its own light: the lane is lit like a stage (the board's lights are set up for the 8×8 squares)
+  const hemi2 = new THREE.HemisphereLight(0xcfdcff, 0x1a1b20, 1.4); SG.stage.add(hemi2);
+  const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(2, 9, 8); SG.stage.add(key); SG.stage.add(key.target);
+  const back = new THREE.DirectionalLight(0x9fc0ff, 1.2); back.position.set(-4, 5, -8); SG.stage.add(back);
   SG.me = sgTower('w'); SG.foe = sgTower('b');
   SG.me.hp = SG.me.max = 2000; SG.foe.hp = SG.foe.max = S.hp;
   camera.fov = 50; camera.updateProjectionMatrix();
@@ -6324,12 +6328,13 @@ function sgHud() {
   // mini-map
   const dots = SG.units.map(u => `<i class="${u.team}${u.D.sz > 1 ? ' big' : ''}" style="left:${((u.r.root.position.x + SG_X + 1) / (2 * SG_X + 2) * 100).toFixed(1)}%"></i>`).join('');
   $('sgDots').innerHTML = dots;
-  const half = Math.tan(camera.fov * PI / 360) * 15 * camera.aspect;
+  const half = Math.tan(camera.fov * PI / 360) * 11.4 * camera.aspect;
   const v = $('sgView'); v.style.left = ((SG.camX - half + SG_X + 1) / (2 * SG_X + 2) * 100).toFixed(1) + '%'; v.style.width = (2 * half / (2 * SG_X + 2) * 100).toFixed(1) + '%';
 }
 function sgUpdate(dt) {
   if (!SG) return;
   const now = performance.now();
+  if (!SG.over && (SG.foe.hp <= 0 || SG.me.hp <= 0)) sgFinish(SG.foe.hp <= 0);
   if (!SG.over) {
     SG.t += dt;
     SG.en = Math.min(sgMaxEn(), SG.en + sgRate() * dt);
@@ -6378,7 +6383,7 @@ function sgUpdate(dt) {
   if (now - SG.drag > 2500 && !SG.over) SG.camX += (Math.max(-SG_X + 2.5, Math.min(SG_X - 2.5, front + 1.2)) - SG.camX) * Math.min(1, dt * 1.5);
   SG.camX = Math.max(-SG_X + 1.5, Math.min(SG_X - 1.5, SG.camX));
   const a = 1 - Math.exp(-dt * 5);
-  camera.position.lerp(new V3(SG.camX, 3.6, 15), a); controls.target.lerp(new V3(SG.camX, 1.1, 0), a); camera.lookAt(controls.target);
+  camera.position.lerp(new V3(SG.camX, 4.6, 10.5), a); controls.target.lerp(new V3(SG.camX, .2, 0), a); camera.lookAt(controls.target);
   sgHud();
 }
 function sgFireCannon() {
