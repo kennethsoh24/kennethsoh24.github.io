@@ -1957,7 +1957,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '170', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '171', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -2448,7 +2448,7 @@ class Rig {
         uDir: { value: which === 'chess' ? 1 : -1 },
         uInvert: { value: (which === 'chess' ? spec.cn : spec.rn) !== this.team ? 1 : 0 },
         uAccent: { value: ACCENT_SRGB[this.team] },
-        uEvo: { value: this.evo ??= new THREE.Vector4() },
+        uEvo: { value: this.evo ??= new THREE.Vector4(0, 0, 0, 0) },
       };
       const g = new THREE.Group();
       g.userData.U = U;
@@ -5774,7 +5774,7 @@ function rpgDress(r, s) {
   else if (r.champ) { sc = 1.6; c = [1, .12, .08]; }
   else if (r.type === 'K') sc = 1.3;
   r.sc = sc; r.root.scale.setScalar(PIECE_SCALE * sc);
-  r.evo ??= new THREE.Vector4();
+  r.evo ??= new THREE.Vector4(0, 0, 0, 0);
   if (c) r.evo.set(c[0], c[1], c[2], 1); else r.evo.set(0, 0, 0, 0);
 }
 function unitGainXp(T, xp) {
@@ -5788,7 +5788,7 @@ function unitGainXp(T, xp) {
 async function unitGrow(T, evo) {
   const team = rigs.filter(r => r && r.team === 'w' && r.type === T);
   for (const r of team) {
-    const s0 = r.sc || 1, v0 = r.evo ? r.evo.clone() : new THREE.Vector4();
+    const s0 = r.sc || 1, v0 = r.evo ? r.evo.clone() : new THREE.Vector4(0, 0, 0, 0);
     rpgDress(r, -1); unitOf(r);
     if (!evo) continue;
     const s1 = r.sc, v1 = r.evo.clone();
