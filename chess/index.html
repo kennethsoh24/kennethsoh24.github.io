@@ -5633,7 +5633,7 @@ async function rpgCast() {
 }
 $('tRpg').onclick = openRpg;
 setInterval(() => { const n = $('tRpgN'); if (n) n.textContent = 'Lv ' + rpg.lv; }, 1000);
-window.__rpg = { get rpg() { return rpg; }, set lv(v) { rpg.lv = v; saveRpg(); }, start: rpgStart, get on() { return RPG; }, use: usePower, fire: firePower, get pw() { return PW; } };   // test hook
+window.__rpg = { get rpg() { return rpg; }, set lv(v) { rpg.lv = v; saveRpg(); }, start: rpgStart, get on() { return RPG; }, use: usePower, fire: firePower, get pw() { return PW; }, wipe: () => { state = withBoard(state, state.board.map(p => p && p !== 'k' && p === p.toLowerCase() ? null : p)); syncAll(); refreshStatus(); updateTurnUI(); } };   // test hook
 
 /* ================================================================
    GM mode (hidden): tap your own queen 5 times quickly. She becomes the berserker —
