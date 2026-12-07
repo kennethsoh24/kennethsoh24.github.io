@@ -392,7 +392,7 @@
   #shopModal #shopClose { background: none; color: #e9edf2; border: 1px solid rgba(255,255,255,.3); }
   .cardpay { text-align: center; font-size: 22px; color: #f2c14e; margin: -4px 0 8px; } .cardpay small { display: block; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; opacity: .7; color: inherit; }
   .ccard .cv { position: absolute; z-index: 4; top: 9px; right: 10px; font: 600 8px var(--mono); color: #f7d77a; text-shadow: 0 1px 3px #000; }
-  .cardgrid .ccard .cv { font-size: 6.5px; } .ccard.lock .cv { opacity: .6; }
+  .cardgrid .ccard .cv { font-size: 6.5px; } .reveal .ccard .cv { display: none; } .ccard.lock .cv { opacity: .6; }
   /* GM cut-in */
   #gmCut { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
   #gmCut .flash { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(255,40,20,.55), rgba(20,0,0,.85) 70%); animation: gmFlash .5s ease-out both; }
@@ -5462,9 +5462,9 @@ setInterval(() => {
 }, 300);
 async function usePower(k) {
   if (busy || gameOver || GM || !isHuman(state.turn) || (PW.used[k] || 0) >= powerUses()) return;
-  busy = true; let ok = false;
+  busy = true; let ok = false; PW.firing = true;
   try { ok = await firePower(k, otherSide(state.turn)); } catch (e) { console.warn('power', e); }
-  busy = false;
+  busy = false; PW.firing = false;
   if (!ok) { toast(tl(POWER_NAME[k]), 1500, tl({ en: 'No target right now', zh: '而家冇目標', ja: '今は対象なし' })); return; }
   PW.used[k] = (PW.used[k] || 0) + 1; powerUI();
   renderMoves(); refreshStatus(); updateTurnUI();
@@ -5627,7 +5627,9 @@ async function rpgCast() {
   const k = RPG.boss.cast[(RPG.bm / RPG.boss.every - 1) % RPG.boss.cast.length];
   toast(tl(RPG.boss), 1600, tl({ en: 'casts ', zh: '施放 ', ja: '発動 ' }) + tl(POWER_NAME[k]));
   await realWait(700);
+  PW.firing = true;
   try { if (await firePower(k, 'w', true)) { renderMoves(); refreshStatus(); } } catch (e) { console.warn('boss', e); }
+  PW.firing = false;
 }
 $('tRpg').onclick = openRpg;
 setInterval(() => { const n = $('tRpgN'); if (n) n.textContent = 'Lv ' + rpg.lv; }, 1000);
@@ -6452,6 +6454,7 @@ function tipNext() {
   c.querySelector('.off').onclick = () => { onOff(); close(); };
 }
 function trapTip() {
+  if (PW && PW.firing) return;   // a power you fired is not a random trap: no 'switch traps off' tip
   setTimeout(() => tipOnce('traps', tl({ en: 'TIP — Accident traps', zh: '提示 — 意外陷阱', ja: 'ヒント — ハプニング罠' }),
     tl({ en: 'Traps are on (High): hands, holes, banana peels and mines can strike any move. Lower them or switch them off any time in Config → Traps.',
          zh: '意外陷阱而家開咗（高）：巨手、窿、蕉皮同地雷隨時會出現。可以隨時喺「設定 → 意外陷阱」調低或者關閉。',
