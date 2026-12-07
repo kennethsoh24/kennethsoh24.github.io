@@ -1996,7 +1996,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '171', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '172', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -6383,7 +6383,7 @@ function sgUpdate(dt) {
   if (now - SG.drag > 2500 && !SG.over) SG.camX += (Math.max(-SG_X + 2.5, Math.min(SG_X - 2.5, front + 1.2)) - SG.camX) * Math.min(1, dt * 1.5);
   SG.camX = Math.max(-SG_X + 1.5, Math.min(SG_X - 1.5, SG.camX));
   const a = 1 - Math.exp(-dt * 5);
-  camera.position.lerp(new V3(SG.camX, 4.6, 10.5), a); controls.target.lerp(new V3(SG.camX, .2, 0), a); camera.lookAt(controls.target);
+  camera.position.lerp(new V3(SG.camX, 3.3, 11.5), a); controls.target.lerp(new V3(SG.camX, 2.3, 0), a); camera.lookAt(controls.target);
   sgHud();
 }
 function sgFireCannon() {
