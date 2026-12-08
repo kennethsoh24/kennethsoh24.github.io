@@ -2168,7 +2168,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '191', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '192', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -6463,16 +6463,18 @@ function sgLandscape(on) {
   try {
     if (on) {
       const de = document.documentElement;
-      if (sgLocked || !matchMedia('(pointer: coarse)').matches || innerWidth > innerHeight || !de.requestFullscreen || !screen.orientation || !screen.orientation.lock) return;
+      if (sgLocked === 'land' || !matchMedia('(pointer: coarse)').matches || innerWidth > innerHeight || !de.requestFullscreen || !screen.orientation || !screen.orientation.lock) return;
       (document.fullscreenElement ? Promise.resolve() : de.requestFullscreen({ navigationUI: 'hide' }))
-        .then(() => screen.orientation.lock('landscape')).then(() => { sgLocked = true; })
+        .then(() => screen.orientation.lock('landscape')).then(() => { sgLocked = 'land'; })
         .catch(() => { if (document.fullscreenElement && !sgLocked) document.exitFullscreen().catch(() => {}); });
-    } else if (sgLocked || document.fullscreenElement) {
-      // back to portrait first (some Android tabs keep the last locked orientation after a plain unlock), then let go
-      sgLocked = false;
-      const done = () => { try { screen.orientation.unlock(); } catch (e) { /* none */ } if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
-      if (document.fullscreenElement && screen.orientation && screen.orientation.lock) screen.orientation.lock('portrait-primary').then(() => setTimeout(done, 250), done);
-      else done();
+    } else {
+      // back to the menu: hold the screen upright (an unlock would follow the phone, still held sideways, and stay landscape).
+      // The portrait hold lasts while fullscreen; leaving fullscreen (back gesture) lets go
+      const so = screen.orientation, de = document.documentElement;
+      if (!so || !so.lock || !matchMedia('(pointer: coarse)').matches) { if (sgLocked) { sgLocked = false; try { so.unlock(); } catch (e) { /* none */ } } return; }
+      const up = () => so.lock('portrait-primary').then(() => { sgLocked = 'port'; }).catch(() => { sgLocked = false; });
+      if (document.fullscreenElement) up();
+      else if (innerWidth > innerHeight && de.requestFullscreen) de.requestFullscreen({ navigationUI: 'hide' }).then(up).catch(() => {});
     }
   } catch (e) { /* no fullscreen / orientation API */ }
 }
@@ -6507,6 +6509,7 @@ function sgFit(dt) {
   for (const u of SG.units) if (u.hp > 0 && Math.abs(u.r.root.position.x - camera.position.x) < half + .6) Hm = Math.max(Hm, SG_HT[u.D.T] || 2);
   for (const tw of [SG.me, SG.foe]) if (Math.abs(tw.x - camera.position.x) < half + .3) Hm = Math.max(Hm, 4.9);   // the kings on their thrones
   let dT = sgD0 * SG.zoom; const av = Math.max(60, sgBotY - sgTopY);
+  if (SG.zt < .98) Hm = Math.min(Hm, 2.2);   // zoomed in by hand: a close-up where a knight still fits; the tall ones may lose their heads
   for (let k = 0; k < 4; k++) { const [fy, hy] = sgProj(dT, Hm + .35), sp = fy - hy; if (sp <= av) break; dT *= sp / av * 1.02; }
   SG.d += (dT - SG.d) * Math.min(1, dt * 8); sgLens();
 }
@@ -6835,7 +6838,7 @@ function sgFireCannon() {
   // drag the lane to look around
   // two fingers pinch to zoom (like a side-scrolling tower battler); mouse wheel and the −/＋ buttons too
   let dx = null, pin = null; const pts = new Map();
-  const zSet = z => { if (SG) SG.zt = Math.max(.55, Math.min(1.7, z)); };
+  const zSet = z => { if (SG) SG.zt = Math.max(.3, Math.min(1.7, z)); };
   const pdist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
   canvas.addEventListener('pointerdown', e => { if (!SG) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size === 2) { pin = { d: pdist(), z: SG.zt }; dx = null; } else if (pts.size === 1) dx = e.clientX; });
