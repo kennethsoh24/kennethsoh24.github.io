@@ -378,6 +378,73 @@
   #sgMsg span { display: inline-block; margin-top: 6px; padding: 4px 12px; font: 800 15px var(--sans); background: rgba(0,0,0,.6); }
   #sgMsg span:has(.sgTt) { background: none; padding: 0; display: block; }
   #sgMsg.win b { color: #ffd23a; } #sgMsg.lose b { color: #ff4a3a; }
+
+  /* ===== Siege HUD 2D skin: midnight navy + electric blue/cyan, slanted panels, big italic condensed numerals ===== */
+  #sgHud { --sk: -12deg; --nv: #06103a; --nv2: #0c2a8a; --bl: #1e6bff; --cy: #3fe6ff; --wh: #f4fbff; --rd: #ff2f5b; --cn: "Barlow Condensed", var(--sans); }
+  #sgHud .sgTop::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: -30px; right: -30px; top: calc(-10px - env(safe-area-inset-top, 0px)); height: calc(84px + env(safe-area-inset-top, 0px));
+    background: linear-gradient(180deg, rgba(6,16,58,.92), rgba(12,42,138,.55) 70%, transparent), repeating-linear-gradient(-60deg, rgba(63,230,255,.07) 0 2px, transparent 2px 14px);
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 0 100%); }
+  #sgHud .sgBot::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: -40px; right: -40px; top: -10px; bottom: -80px;
+    background: linear-gradient(170deg, rgba(30,107,255,.0) 0 6px, var(--cy) 6px 8px, rgba(12,42,138,.78) 8px, rgba(6,16,58,.92) 55%), repeating-linear-gradient(-60deg, rgba(63,230,255,.06) 0 2px, transparent 2px 16px);
+    clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%); }
+  #sgHud .sgBot::after { content: ""; position: absolute; z-index: -1; pointer-events: none; left: 38%; right: -40px; top: -22px; height: 14px; background: linear-gradient(90deg, transparent, var(--bl) 40%, var(--cy)); transform: skewX(-40deg) rotate(-2.2deg); opacity: .85; }
+  #sgHud .sgBase b { font: 900 italic 22px/1 var(--cn); letter-spacing: .01em; color: var(--wh); text-shadow: 2px 2px 0 var(--nv), 0 0 12px rgba(63,230,255,.55); white-space: nowrap; }
+  #sgHud .sgBase b em { font-style: normal; font-size: 15px; margin-right: 4px; vertical-align: 2px; color: var(--cy); } #sgHud .sgBase b small { font-size: 13px; opacity: .75; margin-left: 2px; }
+  #sgHud .sgBase.foe b { text-shadow: 2px 2px 0 #3a0014, 0 0 12px rgba(255,47,91,.55); } #sgHud .sgBase.foe b em { color: #ff8aa4; }
+  #sgHud .sgBase i { height: 11px; margin-top: 4px; transform: skewX(var(--sk)); background: rgba(4,10,34,.9); border: 2px solid var(--wh); box-shadow: 3px 3px 0 var(--nv); }
+  #sgHud .sgBase.me s { background: linear-gradient(90deg, var(--bl), var(--cy)); } #sgHud .sgBase.foe s { background: linear-gradient(90deg, var(--rd), #7a0024); }
+  #sgHud .sgMid { gap: 5px; align-items: center; }
+  #sgHud #sgAuto, #sgHud #sgQuit, #sgHud .sgZ { pointer-events: auto; transform: skewX(var(--sk)); background: var(--wh); color: var(--nv); border: 0; box-shadow: 3px 3px 0 var(--bl); font: 900 italic 14px/1 var(--cn); letter-spacing: .06em; padding: 6px 9px; }
+  #sgHud .sgZ { min-width: 30px; font-size: 18px; padding: 3px 6px; background: var(--nv2); color: var(--wh); box-shadow: 3px 3px 0 var(--nv), inset 0 0 0 1px var(--cy); }
+  #sgHud #sgAuto.on { background: var(--cy); color: var(--nv); box-shadow: 3px 3px 0 var(--nv), 0 0 14px var(--cy); } #sgHud #sgQuit { background: var(--nv); color: var(--wh); box-shadow: 3px 3px 0 var(--rd); }
+  #sgHud .sgMap { background: rgba(4,10,34,.8); border: 1px solid rgba(63,230,255,.55); } #sgHud #sgView { border: 2px solid var(--cy); box-shadow: 0 0 8px rgba(63,230,255,.6); }
+  #sgHud .sgEnBar { height: 24px; transform: skewX(var(--sk)); background: rgba(4,10,34,.9); border: 2px solid var(--wh); box-shadow: 3px 3px 0 var(--nv); }
+  #sgHud .sgEnBar s { background: linear-gradient(90deg, var(--nv2), var(--bl) 55%, var(--cy)); box-shadow: inset -3px 0 0 var(--wh); }
+  #sgHud .sgEnBar span { transform: skewX(calc(-1 * var(--sk))); display: flex; align-items: baseline; justify-content: center; gap: 2px; font: 900 italic 20px/1 var(--cn); text-shadow: 2px 2px 0 var(--nv); }
+  #sgHud .sgEnBar span::before { content: "SP"; font-size: 12px; color: var(--cy); margin-right: 5px; letter-spacing: .08em; } #sgHud .sgEnBar span small { font-size: 13px; opacity: .75; }
+  #sgHud #sgUp { transform: skewX(var(--sk)); background: var(--wh); color: var(--nv); border: 0; box-shadow: 3px 3px 0 var(--bl); font: 900 italic 14px/1 var(--cn); padding: 6px 9px; } #sgHud #sgUp:disabled { opacity: .5; }
+  #sgHud #sgCan { border: 3px solid var(--wh); background: radial-gradient(circle at 40% 35%, var(--nv2), var(--nv)); box-shadow: 3px 3px 0 var(--bl); } #sgHud #sgCan i { background: conic-gradient(rgba(63,230,255,.6) var(--c), transparent 0); }
+  #sgHud #sgCan small { font: 900 italic 14px/1 var(--cn); color: var(--cy); text-shadow: 2px 2px 0 var(--nv); bottom: -17px; } #sgHud #sgCan.ready { box-shadow: 3px 3px 0 var(--bl), 0 0 24px var(--cy); }
+  #sgHud .sgt { transform: skewX(var(--sk)); background: linear-gradient(160deg, var(--nv2), var(--nv) 70%); border: 2px solid rgba(244,251,255,.85); box-shadow: 3px 3px 0 rgba(4,10,34,.9); }
+  #sgHud .sgt i, #sgHud .sgt b, #sgHud .sgt small { transform: skewX(calc(-1 * var(--sk))); } #sgHud .sgt i .tic { filter: drop-shadow(0 0 4px rgba(63,230,255,.6)); }
+  #sgHud .sgt b { font: 800 italic 14px/1 var(--cn); letter-spacing: .02em; } #sgHud .sgt small { font: 900 italic 16px/1 var(--cn); color: var(--cy); text-shadow: 1px 1px 0 var(--nv); }
+  #sgHud .sgt.frz { background: linear-gradient(160deg, #1d5fd8, var(--nv) 75%); border-color: var(--cy); } #sgHud .sgt.frz small { color: var(--wh); }
+  #sgHud .sgt.frz.on { background: linear-gradient(160deg, var(--wh), var(--cy)); color: var(--nv); } #sgHud .sgt.frz.on small { color: var(--nv); text-shadow: none; }
+  #sgHud .sgt.frz.ready { animation: sgPulseS 1s infinite; box-shadow: 3px 3px 0 var(--nv), 0 0 16px var(--cy); }
+  #sgHud .sgt:active, #sgHud .sgc:active { transform: skewX(var(--sk)) scale(.94); } #sgHud .sgt.no, #sgHud .sgc.no { animation: sgNoS .3s; }
+  @keyframes sgNoS { 25% { transform: skewX(var(--sk)) translateX(-4px); } 75% { transform: skewX(var(--sk)) translateX(4px); } }
+  @keyframes sgPulseS { 50% { transform: skewX(var(--sk)) scale(1.07); } }
+  /* unit cards: character portrait, name strip, big cost numeral */
+  #sgHud .sgCards { gap: 7px; padding: 0 4px; }
+  #sgHud .sgc { display: block; height: 74px; padding: 0; transform: skewX(var(--sk)); background: linear-gradient(160deg, #2a7dff 0%, var(--nv2) 45%, var(--nv) 100%); border: 2px solid var(--wh); box-shadow: 3px 3px 0 rgba(4,10,34,.92), inset 0 0 0 1px rgba(63,230,255,.45); }
+  #sgHud .sgc.big { background: linear-gradient(160deg, #ff4f7a 0%, #8a0c32 45%, #2a0414 100%); box-shadow: 3px 3px 0 rgba(30,2,10,.92), inset 0 0 0 1px rgba(255,140,170,.45); }
+  #sgHud .sgc::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(-60deg, rgba(255,255,255,.07) 0 2px, transparent 2px 10px); }
+  #sgHud .sgc .pt { position: absolute; inset: 0 -12px 0 -12px; transform: skewX(calc(-1 * var(--sk))); pointer-events: none; }
+  #sgHud .sgc .pt img { position: absolute; right: 4px; top: 3px; height: 175%; width: auto; filter: drop-shadow(-3px 0 0 rgba(4,10,34,.55)); }
+  #sgHud .sgc[data-t="P"] .pt img { height: 200%; top: 1px; }
+  #sgHud .sgc > i { display: none; }
+  #sgHud .sgc b { position: absolute; left: -6px; right: -6px; bottom: 0; padding: 2px 6px 2px 10px; text-align: left; background: linear-gradient(90deg, var(--nv) 60%, rgba(6,16,58,.4)); font: 800 italic 13px/1.1 var(--cn); letter-spacing: .02em; color: var(--wh); }
+  #sgHud .sgc.big b { background: linear-gradient(90deg, #2a0414 60%, rgba(42,4,20,.4)); }
+  #sgHud .sgc small { position: absolute; left: 5px; top: 2px; font: 900 italic 22px/1 var(--cn); color: var(--wh); text-shadow: 2px 2px 0 var(--nv), -1px -1px 0 var(--nv), 0 0 10px rgba(63,230,255,.8); }
+  #sgHud.frozen .sgc { border-color: var(--cy); } #sgHud.frozen .sgc small { color: var(--cy); font-size: 17px; }
+  #sgHud .sgc.cool::after { z-index: 1; }
+  #sgMsg b { font: 900 italic 58px/1 var(--cn); color: var(--wh); letter-spacing: .01em; text-shadow: 4px 4px 0 var(--bl), 8px 8px 0 var(--nv); }
+  #sgMsg.big b { font-size: 44px; color: var(--wh); }
+  #sgMsg::before { content: ""; position: absolute; z-index: -1; left: -10%; right: -10%; top: -4%; bottom: -4%; pointer-events: none; transform: skewY(-5deg);
+    background: linear-gradient(90deg, transparent, rgba(12,42,138,.82) 18%, rgba(30,107,255,.78) 50%, rgba(12,42,138,.82) 82%, transparent); border-top: 3px solid var(--cy); border-bottom: 3px solid var(--wh); }
+  #sgMsg span { font: 800 italic 17px var(--cn); background: var(--nv); box-shadow: 3px 3px 0 var(--bl); transform: skewX(var(--sk)); }
+  #sgHud #sgCan { z-index: 2; } body.siege #betaTag { bottom: auto !important; top: calc(env(safe-area-inset-top, 0px) + 64px); opacity: .7; }
+  @media (max-width: 480px) {
+    #sgHud .sgTop { gap: 6px; left: 8px; right: 8px; } #sgHud .sgBase b { font-size: 17px; } #sgHud .sgBase b small { font-size: 11px; } #sgHud .sgBase b em { font-size: 12px; }
+    #sgHud #sgAuto, #sgHud #sgQuit { font-size: 12px; padding: 5px 6px; } #sgHud .sgZ { min-width: 24px; font-size: 15px; padding: 3px 4px; } #sgHud .sgMid { gap: 4px; }
+    #sgHud .sgt.frz b { display: none; } #sgHud .sgt small { font-size: 15px; } #sgHud .sgc small { font-size: 19px; } #sgHud .sgc b { font-size: 12px; }
+  }
+  @media (orientation: landscape) and (max-height: 560px) {
+    #sgHud .sgc { height: 50px; } #sgHud .sgc .pt img { height: 190%; } #sgHud .sgc[data-t="P"] .pt img { height: 215%; }
+    #sgHud .sgc b { font-size: 14px; } #sgHud .sgc small { font-size: 20px; } #sgHud .sgEnBar { height: 20px; } #sgHud .sgEnBar span { font-size: 17px; }
+    #sgHud .sgBase b { font-size: 19px; } #sgHud .sgTop::before { height: calc(62px + env(safe-area-inset-top, 0px)); }
+    #sgHud .sgBot::before { top: -8px; } #sgMsg b { font-size: 46px; }
+  }
   .sgRes { display: flex; gap: 8px; justify-content: center; margin-top: 16px; } .sgRes .btn { padding: 10px 16px; background: rgba(0,0,0,.75); color: #fff; border: 1px solid #fff; }
   /* RPG duel HUD */
   body.duel #panel, body.duel #fab, body.duel #hintBtn, body.duel #sideTools, body.duel #miniMap, body.duel header, body.duel #bossBar, body.duel #powerBar, body.duel #toast, body.duel #langSw { visibility: hidden !important; }
@@ -2047,7 +2114,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '178', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '179', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -6206,10 +6273,10 @@ var SG_TRAPS = [
 const SG_FRZ_EVERY = 60, SG_FRZ_LEN = 8, SG_FRZ_CAP = 24;   // a Time Freeze charge every 60 s (they stack); 8 s of frozen enemies and free pieces
 const SG_X = 7, SG_CAP = 8;   // towers at x = ∓7; at most 8 pieces per side on the lane
 const sgEl = document.createElement('div'); sgEl.id = 'sgHud'; sgEl.hidden = true;
-sgEl.innerHTML = `<div class="sgTop"><div class="sgBase me"><b></b><i><s></s></i></div><span class="sgMid"><button id="sgAuto" class="mono">AUTO</button><button id="sgQuit" class="mono">✕</button></span><div class="sgBase foe"><b></b><i><s></s></i></div></div>
+sgEl.innerHTML = `<div class="sgTop"><div class="sgBase me"><b></b><i><s></s></i></div><span class="sgMid"><button id="sgAuto" class="mono">AUTO</button><button id="sgZo" class="sgZ" aria-label="zoom out">−</button><button id="sgZi" class="sgZ" aria-label="zoom in">＋</button><button id="sgQuit" class="mono">✕</button></span><div class="sgBase foe"><b></b><i><s></s></i></div></div>
   <div class="sgMap"><i class="tw me"></i><i class="tw foe"></i><div id="sgDots"></div><u id="sgView"></u></div>
   <div class="sgBot"><div class="sgTraps">${SG_TRAPS.map((T, i) => `<button class="sgt" data-t="${i}"><i><img class="tic" src="assets/fx/sg_${T.k}.webp" alt="${T.ic}"></i><b></b><small class="mono">${T.cost}</small></button>`).join('')}<button class="sgt frz" id="sgFrz"><i><img class="tic" src="assets/fx/sg_freeze.webp" alt="❄"></i><b></b><small class="mono"></small><u></u></button></div><div class="sgEn"><div class="sgEnBar"><s></s><span class="mono"></span></div><button id="sgUp" class="mono"></button><button id="sgCan"><i></i><b><img class="tic" src="assets/fx/sg_cannon.webp" alt="👑"></b><small></small></button></div>
-  <div class="sgCards">${SG_UNITS.map((u, i) => `<button class="sgc${u.sz >= 1.5 ? ' big' : ''}" data-i="${i}"><i>${PT_GLYPH[u.T]}</i><b></b><small class="mono">${u.cost}</small><em></em></button>`).join('')}</div></div>
+  <div class="sgCards">${SG_UNITS.map((u, i) => `<button class="sgc${u.sz >= 1.5 ? ' big' : ''}" data-i="${i}" data-t="${u.T}"><span class="pt"><img src="assets/cutc_${u.T}.webp" alt="${PT_GLYPH[u.T]}" draggable="false"></span><i>${PT_GLYPH[u.T]}</i><b></b><small class="mono">${u.cost}</small></button>`).join('')}</div></div>
   <div id="sgMsg"></div>`;
 document.body.appendChild(sgEl);
 const sgModal = document.createElement('div'); sgModal.className = 'modal'; sgModal.id = 'sgModal'; sgModal.hidden = true; document.body.appendChild(sgModal);
@@ -6244,7 +6311,7 @@ function sgStart(i) {
   document.body.classList.remove('intro'); $('title').classList.add('hide'); document.body.classList.add('siege');
   settings.mode = 'idle'; clearTimeout(demoTimer);
   boardGroup.visible = false; controls.enabled = false; controls.autoRotate = false; camFollow = null; camReturning = false;
-  SG = { i, S, stage: new THREE.Group(), units: [], shots: [], t: 0, en: 150, lvl: 1, can: 0, cd: {}, foeEn: 120, foeNext: 2, tcd: {}, zones: [], fzT: 0, fzN: 0, frz: 0, camX: -4, drag: 0, over: false, fov0: camera.fov };
+  SG = { i, S, stage: new THREE.Group(), units: [], shots: [], t: 0, en: 150, lvl: 1, can: 0, cd: {}, foeEn: 120, foeNext: 2, tcd: {}, zones: [], fzT: 0, fzN: 0, frz: 0, camX: -4, drag: 0, over: false, zoom: 1, zt: 1, fov0: camera.fov };
   scene.add(SG.stage);
   // the lane: a long dark causeway with a light centre stripe
   const lane = new THREE.Mesh(new THREE.BoxGeometry(SG_X * 2 + 6, .2, 3.2), new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: .8, metalness: .15 }));
@@ -6307,7 +6374,7 @@ function sgFrame() {
   if (!SG) return;
   const w = innerWidth, h = innerHeight, asp = w / h, fov = 50, tn = Math.tan(fov * PI / 360);
   const top = sgEl.querySelector('.sgMap').getBoundingClientRect().bottom + 6, P = sgEl.querySelector('.sgBot').getBoundingClientRect().top + 4;
-  const Vs = Math.max(4.9 * h / Math.max(90, P - top), 5.6 / asp), d = Vs / (2 * tn);
+  const Vs = Math.max(4.9 * h / Math.max(90, P - top), 5.6 / asp) * (SG.zoom || 1), d = Vs / (2 * tn);   // zoom: <1 closer, >1 wider
   SG.d = d; SG.eye = 2.1 + d * .08;
   sgCam.fov = fov; sgCam.aspect = asp; sgCam.position.set(0, SG.eye, d); sgCam.lookAt(0, 2.1, 0); sgCam.updateProjectionMatrix(); sgCam.updateMatrixWorld();
   const py = (1 - new V3(0, 0, 1.6).project(sgCam).y) / 2 * h;
@@ -6490,12 +6557,12 @@ function sgHud() {
   if (!SG) return;
   for (const [k, w] of [['me', SG.me], ['foe', SG.foe]]) {
     const el = sgEl.querySelector('.sgBase.' + k);
-    el.querySelector('b').textContent = `${k === 'me' ? '♔' : '♚'} ${Math.ceil(w.hp)} / ${w.max}`;
+    const hb = `<em>${k === 'me' ? '♔' : '♚'}</em>${Math.ceil(w.hp)}<small>/${w.max}</small>`, lb = el.querySelector('b'); if (lb.dataset.v !== hb) { lb.dataset.v = hb; lb.innerHTML = hb; }
     el.querySelector('s').style.width = (100 * w.hp / w.max).toFixed(1) + '%';
   }
   const max = sgMaxEn();
   sgEl.querySelector('.sgEnBar s').style.width = (100 * SG.en / max).toFixed(1) + '%';
-  sgEl.querySelector('.sgEnBar span').textContent = `⚡ ${Math.floor(SG.en)} / ${max}`;
+  const eh = `<em>${Math.floor(SG.en)}</em><small>/${max}</small>`, es = sgEl.querySelector('.sgEnBar span'); if (es.dataset.v !== eh) { es.dataset.v = eh; es.innerHTML = eh; }
   const up = $('sgUp'); up.textContent = SG.lvl >= 6 ? 'MAX' : `Lv${SG.lvl}↑ ${sgUpCost()}`; up.disabled = SG.lvl >= 6 || SG.en < sgUpCost();
   const can = $('sgCan'), ck = Math.min(1, SG.can / 25); can.style.setProperty('--c', (ck * 360).toFixed(0) + 'deg'); can.classList.toggle('ready', ck >= 1);
   can.querySelector('small').textContent = ck >= 1 ? 'FIRE' : Math.ceil(25 - SG.can) + 's';
@@ -6584,9 +6651,11 @@ function sgUpdate(dt) {
   }
   // camera: side-on; follows your front line unless you dragged it recently
   if (now - SG.drag > 2500 && !SG.over) SG.camX += (Math.max(-SG_X + 2.5, Math.min(SG_X - 2.5, front + 1.2)) - SG.camX) * Math.min(1, dt * 1.5);
-  SG.camX = Math.max(-SG_X + 1.5, Math.min(SG_X - 1.5, SG.camX));
-  const a = 1 - Math.exp(-dt * 5);
-  camera.position.lerp(new V3(SG.camX, SG.eye, SG.d), a); controls.target.lerp(new V3(SG.camX, 2.1, 0), a); camera.lookAt(controls.target);
+  if (Math.abs(SG.zt - SG.zoom) > .002) { SG.zoom += (SG.zt - SG.zoom) * Math.min(1, dt * 12); sgFrame(); }
+  const lim = Math.max(0, SG_X + 1.3 - Math.tan(camera.fov * PI / 360) * SG.d * camera.aspect);   // pan stops where the lane ends (zoomed right out: centred)
+  SG.camX = Math.max(-lim, Math.min(lim, SG.camX));
+  const a = 1 - Math.exp(-dt * 5), cx = camera.position.x + (SG.camX - camera.position.x) * a;
+  camera.position.set(cx, SG.eye, SG.d); controls.target.set(cx, 2.1, 0); camera.lookAt(controls.target);   // height/distance snap so the ground stays on the bottom bar while zooming
   sgHud();
 }
 function sgFireCannon() {
@@ -6617,12 +6686,21 @@ function sgFireCannon() {
   $('sgAuto').classList.toggle('on', sgAutoOn);
   $('sgAuto').onclick = () => { sgAutoOn = !sgAutoOn; $('sgAuto').classList.toggle('on', sgAutoOn); try { localStorage.setItem('cf-sgauto', sgAutoOn ? '1' : '0'); } catch (e) { /* storage */ } };
   // drag the lane to look around
-  let dx = null;
-  canvas.addEventListener('pointerdown', e => { if (SG) dx = e.clientX; });
-  canvas.addEventListener('pointermove', e => { if (!SG || dx == null) return; SG.camX -= (e.clientX - dx) * 16 / innerWidth; dx = e.clientX; SG.drag = performance.now(); });
-  addEventListener('pointerup', () => { dx = null; });
+  // two fingers pinch to zoom (like a side-scrolling tower battler); mouse wheel and the −/＋ buttons too
+  let dx = null, pin = null; const pts = new Map();
+  const zSet = z => { if (SG) SG.zt = Math.max(.55, Math.min(1.7, z)); };
+  const pdist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+  canvas.addEventListener('pointerdown', e => { if (!SG) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) { pin = { d: pdist(), z: SG.zt }; dx = null; } else if (pts.size === 1) dx = e.clientX; });
+  canvas.addEventListener('pointermove', e => { if (!SG || !pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pin && pts.size >= 2) { zSet(pin.z * pin.d / pdist()); SG.zoom = SG.zt; sgFrame(); SG.drag = performance.now(); return; }
+    if (dx == null) return; SG.camX -= (e.clientX - dx) * 16 * (SG.zoom || 1) / innerWidth; dx = e.clientX; SG.drag = performance.now(); });
+  const pend = e => { pts.delete(e.pointerId); if (pts.size < 2) pin = null; dx = null; };
+  addEventListener('pointerup', pend); addEventListener('pointercancel', pend);
+  canvas.addEventListener('wheel', e => { if (!SG) return; e.preventDefault(); zSet(SG.zt * Math.exp(e.deltaY * .0012)); }, { passive: false });
+  $('sgZi').onclick = () => { if (SG) zSet(SG.zt / 1.25); }; $('sgZo').onclick = () => { if (SG) zSet(SG.zt * 1.25); };
 }
-window.__sg = { get on() { return SG; }, start: sgStart, spawn: sgSpawn, fire: sgFireCannon, trap: sgTrap, freeze: sgFreeze, get auto() { return sgAutoOn; }, end: sgEnd, set en(v) { if (SG) SG.en = v; } };   // test hook
+window.__sg = { get on() { return SG; }, start: sgStart, spawn: sgSpawn, fire: sgFireCannon, trap: sgTrap, freeze: sgFreeze, get auto() { return sgAutoOn; }, end: sgEnd, set en(v) { if (SG) SG.en = v; }, set zoom(z) { if (SG) { SG.zt = SG.zoom = z; sgFrame(); } } };   // test hook
 
 /* ================================================================
    GM mode (hidden): tap your own queen 5 times quickly. She becomes the berserker —
