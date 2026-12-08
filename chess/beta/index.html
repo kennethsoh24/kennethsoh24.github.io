@@ -380,35 +380,35 @@
   #sgMsg.win b { color: #ffd23a; } #sgMsg.lose b { color: #ff4a3a; }
 
   /* ===== Siege HUD 2D skin: midnight navy + electric blue/cyan, slanted panels, big italic condensed numerals ===== */
-  #sgHud { --sk: -12deg; --nv: #06103a; --nv2: #0c2a8a; --bl: #1e6bff; --cy: #3fe6ff; --wh: #f4fbff; --rd: #ff2f5b; --cn: "Barlow Condensed", var(--sans); }
+  #sgHud { --sk: -12deg; --nv: rgba(0,0,0,.72); --nv2: rgba(255,255,255,.14); --bl: rgba(255,255,255,.38); --cy: #fff; --wh: #fff; --rd: #ff2f5b; --cn: "Barlow Condensed", var(--sans); }
   #sgHud .sgTop::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: -30px; right: -30px; top: calc(-10px - env(safe-area-inset-top, 0px)); height: calc(84px + env(safe-area-inset-top, 0px));
-    background: linear-gradient(180deg, rgba(6,16,58,.92), rgba(12,42,138,.55) 70%, transparent), repeating-linear-gradient(-60deg, rgba(63,230,255,.07) 0 2px, transparent 2px 14px);
+    background: linear-gradient(180deg, rgba(0,0,0,0.60), rgba(0,0,0,0.55) 70%, transparent), repeating-linear-gradient(-60deg, rgba(255,255,255,.07) 0 2px, transparent 2px 14px);
     clip-path: polygon(0 0, 100% 0, 100% 62%, 0 100%); }
   #sgHud .sgBot::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: -40px; right: -40px; top: -10px; bottom: -80px;
-    background: linear-gradient(170deg, rgba(30,107,255,.0) 0 6px, var(--cy) 6px 8px, rgba(12,42,138,.78) 8px, rgba(6,16,58,.92) 55%), repeating-linear-gradient(-60deg, rgba(63,230,255,.06) 0 2px, transparent 2px 16px);
+    background: linear-gradient(170deg, rgba(255,255,255,0.00) 0 6px, var(--cy) 6px 8px, rgba(0,0,0,0.60) 8px, rgba(0,0,0,0.60) 55%), repeating-linear-gradient(-60deg, rgba(255,255,255,.06) 0 2px, transparent 2px 16px);
     clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%); }
   #sgHud .sgBot::after { content: ""; position: absolute; z-index: -1; pointer-events: none; left: 38%; right: -40px; top: -22px; height: 14px; background: linear-gradient(90deg, transparent, var(--bl) 40%, var(--cy)); transform: skewX(-40deg) rotate(-2.2deg); opacity: .85; }
-  #sgHud .sgBase b { font: 900 italic 22px/1 var(--cn); letter-spacing: .01em; color: var(--wh); text-shadow: 2px 2px 0 var(--nv), 0 0 12px rgba(63,230,255,.55); white-space: nowrap; }
+  #sgHud .sgBase b { font: 900 italic 22px/1 var(--cn); letter-spacing: .01em; color: var(--wh); text-shadow: 2px 2px 0 var(--nv), 0 0 12px rgba(255,255,255,.55); white-space: nowrap; }
   #sgHud .sgBase b em { font-style: normal; font-size: 15px; margin-right: 4px; vertical-align: 2px; color: var(--cy); } #sgHud .sgBase b small { font-size: 13px; opacity: .75; margin-left: 2px; }
-  #sgHud .sgBase.foe b { text-shadow: 2px 2px 0 #3a0014, 0 0 12px rgba(255,47,91,.55); } #sgHud .sgBase.foe b em { color: #ff8aa4; }
-  #sgHud .sgBase i { height: 11px; margin-top: 4px; transform: skewX(var(--sk)); background: rgba(4,10,34,.9); border: 2px solid var(--wh); box-shadow: 3px 3px 0 var(--nv); }
+  #sgHud .sgBase.foe b { text-shadow: 2px 2px 0 rgba(0,0,0,.7), 0 0 12px rgba(255,47,91,.55); } #sgHud .sgBase.foe b em { color: #ff8aa4; }
+  #sgHud .sgBase i { height: 11px; margin-top: 4px; transform: skewX(var(--sk)); background: rgba(0,0,0,0.60); border: 2px solid var(--wh); box-shadow: 3px 3px 0 var(--nv); }
   #sgHud .sgBase.me s { background: linear-gradient(90deg, var(--bl), var(--cy)); } #sgHud .sgBase.foe s { background: linear-gradient(90deg, var(--rd), #7a0024); }
   #sgHud .sgMid { gap: 5px; align-items: center; }
   #sgHud #sgAuto, #sgHud #sgQuit, #sgHud .sgZ { pointer-events: auto; transform: skewX(var(--sk)); background: var(--wh); color: var(--nv); border: 0; box-shadow: 3px 3px 0 var(--bl); font: 900 italic 14px/1 var(--cn); letter-spacing: .06em; padding: 6px 9px; }
   #sgHud .sgZ { min-width: 30px; font-size: 18px; padding: 3px 6px; background: var(--nv2); color: var(--wh); box-shadow: 3px 3px 0 var(--nv), inset 0 0 0 1px var(--cy); }
   #sgHud #sgAuto.on { background: var(--cy); color: var(--nv); box-shadow: 3px 3px 0 var(--nv), 0 0 14px var(--cy); } #sgHud #sgQuit { background: var(--nv); color: var(--wh); box-shadow: 3px 3px 0 var(--rd); }
-  #sgHud .sgMap { background: rgba(4,10,34,.8); border: 1px solid rgba(63,230,255,.55); } #sgHud #sgView { border: 2px solid var(--cy); box-shadow: 0 0 8px rgba(63,230,255,.6); }
-  #sgHud .sgEnBar { height: 24px; transform: skewX(var(--sk)); background: rgba(4,10,34,.9); border: 2px solid var(--wh); box-shadow: 3px 3px 0 var(--nv); }
+  #sgHud .sgMap { background: rgba(0,0,0,0.60); border: 1px solid rgba(255,255,255,.55); } #sgHud #sgView { border: 2px solid var(--cy); box-shadow: 0 0 8px rgba(255,255,255,.6); }
+  #sgHud .sgEnBar { height: 24px; transform: skewX(var(--sk)); background: rgba(0,0,0,0.60); border: 2px solid var(--wh); box-shadow: 3px 3px 0 var(--nv); }
   #sgHud .sgEnBar s { background: linear-gradient(90deg, var(--nv2), var(--bl) 55%, var(--cy)); box-shadow: inset -3px 0 0 var(--wh); }
   #sgHud .sgEnBar span { transform: skewX(calc(-1 * var(--sk))); display: flex; align-items: baseline; justify-content: center; gap: 2px; font: 900 italic 20px/1 var(--cn); text-shadow: 2px 2px 0 var(--nv); }
   #sgHud .sgEnBar span::before { content: "SP"; font-size: 12px; color: var(--cy); margin-right: 5px; letter-spacing: .08em; } #sgHud .sgEnBar span small { font-size: 13px; opacity: .75; }
   #sgHud #sgUp { transform: skewX(var(--sk)); background: var(--wh); color: var(--nv); border: 0; box-shadow: 3px 3px 0 var(--bl); font: 900 italic 14px/1 var(--cn); padding: 6px 9px; } #sgHud #sgUp:disabled { opacity: .5; }
-  #sgHud #sgCan { border: 3px solid var(--wh); background: radial-gradient(circle at 40% 35%, var(--nv2), var(--nv)); box-shadow: 3px 3px 0 var(--bl); } #sgHud #sgCan i { background: conic-gradient(rgba(63,230,255,.6) var(--c), transparent 0); }
+  #sgHud #sgCan { border: 3px solid var(--wh); background: radial-gradient(circle at 40% 35%, var(--nv2), var(--nv)); box-shadow: 3px 3px 0 var(--bl); } #sgHud #sgCan i { background: conic-gradient(rgba(255,255,255,.6) var(--c), transparent 0); }
   #sgHud #sgCan small { font: 900 italic 14px/1 var(--cn); color: var(--cy); text-shadow: 2px 2px 0 var(--nv); bottom: -17px; } #sgHud #sgCan.ready { box-shadow: 3px 3px 0 var(--bl), 0 0 24px var(--cy); }
-  #sgHud .sgt { transform: skewX(var(--sk)); background: linear-gradient(160deg, var(--nv2), var(--nv) 70%); border: 2px solid rgba(244,251,255,.85); box-shadow: 3px 3px 0 rgba(4,10,34,.9); }
-  #sgHud .sgt i, #sgHud .sgt b, #sgHud .sgt small { transform: skewX(calc(-1 * var(--sk))); } #sgHud .sgt i .tic { filter: drop-shadow(0 0 4px rgba(63,230,255,.6)); }
+  #sgHud .sgt { transform: skewX(var(--sk)); background: linear-gradient(160deg, var(--nv2), var(--nv) 70%); border: 2px solid rgba(255,255,255,.85); box-shadow: 3px 3px 0 rgba(0,0,0,0.60); }
+  #sgHud .sgt i, #sgHud .sgt b, #sgHud .sgt small { transform: skewX(calc(-1 * var(--sk))); } #sgHud .sgt i .tic { filter: drop-shadow(0 0 4px rgba(255,255,255,.6)); }
   #sgHud .sgt b { font: 800 italic 14px/1 var(--cn); letter-spacing: .02em; } #sgHud .sgt small { font: 900 italic 16px/1 var(--cn); color: var(--cy); text-shadow: 1px 1px 0 var(--nv); }
-  #sgHud .sgt.frz { background: linear-gradient(160deg, #1d5fd8, var(--nv) 75%); border-color: var(--cy); } #sgHud .sgt.frz small { color: var(--wh); }
+  #sgHud .sgt.frz { background: linear-gradient(160deg, rgba(255,255,255,.3), var(--nv) 75%); border-color: var(--cy); } #sgHud .sgt.frz small { color: var(--wh); }
   #sgHud .sgt.frz.on { background: linear-gradient(160deg, var(--wh), var(--cy)); color: var(--nv); } #sgHud .sgt.frz.on small { color: var(--nv); text-shadow: none; }
   #sgHud .sgt.frz.ready { animation: sgPulseS 1s infinite; box-shadow: 3px 3px 0 var(--nv), 0 0 16px var(--cy); }
   #sgHud .sgt:active, #sgHud .sgc:active { transform: skewX(var(--sk)) scale(.94); } #sgHud .sgt.no, #sgHud .sgc.no { animation: sgNoS .3s; }
@@ -416,22 +416,22 @@
   @keyframes sgPulseS { 50% { transform: skewX(var(--sk)) scale(1.07); } }
   /* unit cards: character portrait, name strip, big cost numeral */
   #sgHud .sgCards { gap: 7px; padding: 0 4px; }
-  #sgHud .sgc { display: block; height: 74px; padding: 0; transform: skewX(var(--sk)); background: linear-gradient(160deg, #2a7dff 0%, var(--nv2) 45%, var(--nv) 100%); border: 2px solid var(--wh); box-shadow: 3px 3px 0 rgba(4,10,34,.92), inset 0 0 0 1px rgba(63,230,255,.45); }
-  #sgHud .sgc.big { background: linear-gradient(160deg, #ff4f7a 0%, #8a0c32 45%, #2a0414 100%); box-shadow: 3px 3px 0 rgba(30,2,10,.92), inset 0 0 0 1px rgba(255,140,170,.45); }
+  #sgHud .sgc { display: block; height: 74px; padding: 0; transform: skewX(var(--sk)); background: linear-gradient(160deg, rgba(255,255,255,.3) 0%, var(--nv2) 45%, var(--nv) 100%); border: 2px solid var(--wh); box-shadow: 3px 3px 0 rgba(0,0,0,0.60), inset 0 0 0 1px rgba(255,255,255,.45); }
+  #sgHud .sgc.big { background: linear-gradient(160deg, rgba(255,255,255,.42) 0%, rgba(20,20,20,.45) 45%, rgba(0,0,0,.66) 100%); box-shadow: 3px 3px 0 rgba(0,0,0,0.60), inset 0 0 0 1px rgba(255,255,255,.45); }
   #sgHud .sgc::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(-60deg, rgba(255,255,255,.07) 0 2px, transparent 2px 10px); }
   #sgHud .sgc .pt { position: absolute; inset: 0 -12px 0 -12px; transform: skewX(calc(-1 * var(--sk))); pointer-events: none; }
-  #sgHud .sgc .pt img { position: absolute; right: 4px; top: 3px; height: 175%; width: auto; filter: drop-shadow(-3px 0 0 rgba(4,10,34,.55)); }
+  #sgHud .sgc .pt img { position: absolute; right: 4px; top: 3px; height: 175%; width: auto; filter: drop-shadow(-3px 0 0 rgba(0,0,0,0.55)); }
   #sgHud .sgc[data-t="P"] .pt img { height: 200%; top: 1px; }
   #sgHud .sgc > i { display: none; }
-  #sgHud .sgc b { position: absolute; left: -6px; right: -6px; bottom: 0; padding: 2px 6px 2px 10px; text-align: left; background: linear-gradient(90deg, var(--nv) 60%, rgba(6,16,58,.4)); font: 800 italic 13px/1.1 var(--cn); letter-spacing: .02em; color: var(--wh); }
-  #sgHud .sgc.big b { background: linear-gradient(90deg, #2a0414 60%, rgba(42,4,20,.4)); }
-  #sgHud .sgc small { position: absolute; left: 5px; top: 2px; font: 900 italic 22px/1 var(--cn); color: var(--wh); text-shadow: 2px 2px 0 var(--nv), -1px -1px 0 var(--nv), 0 0 10px rgba(63,230,255,.8); }
+  #sgHud .sgc b { position: absolute; left: -6px; right: -6px; bottom: 0; padding: 2px 6px 2px 10px; text-align: left; background: linear-gradient(90deg, var(--nv) 60%, rgba(0,0,0,0.40)); font: 800 italic 13px/1.1 var(--cn); letter-spacing: .02em; color: var(--wh); }
+  #sgHud .sgc.big b { background: linear-gradient(90deg, rgba(0,0,0,.66) 60%, rgba(0,0,0,0.40)); }
+  #sgHud .sgc small { position: absolute; left: 5px; top: 2px; font: 900 italic 22px/1 var(--cn); color: var(--wh); text-shadow: 2px 2px 0 var(--nv), -1px -1px 0 var(--nv), 0 0 10px rgba(255,255,255,.8); }
   #sgHud.frozen .sgc { border-color: var(--cy); } #sgHud.frozen .sgc small { color: var(--cy); font-size: 17px; }
   #sgHud .sgc.cool::after { z-index: 1; }
   #sgMsg b { font: 900 italic 58px/1 var(--cn); color: var(--wh); letter-spacing: .01em; text-shadow: 4px 4px 0 var(--bl), 8px 8px 0 var(--nv); }
   #sgMsg.big b { font-size: 44px; color: var(--wh); }
   #sgMsg::before { content: ""; position: absolute; z-index: -1; left: -10%; right: -10%; top: -4%; bottom: -4%; pointer-events: none; transform: skewY(-5deg);
-    background: linear-gradient(90deg, transparent, rgba(12,42,138,.82) 18%, rgba(30,107,255,.78) 50%, rgba(12,42,138,.82) 82%, transparent); border-top: 3px solid var(--cy); border-bottom: 3px solid var(--wh); }
+    background: linear-gradient(90deg, transparent, rgba(0,0,0,0.60) 18%, rgba(255,255,255,0.23) 50%, rgba(0,0,0,0.60) 82%, transparent); border-top: 3px solid var(--cy); border-bottom: 3px solid var(--wh); }
   #sgMsg span { font: 800 italic 17px var(--cn); background: var(--nv); box-shadow: 3px 3px 0 var(--bl); transform: skewX(var(--sk)); }
   #sgHud #sgCan { z-index: 2; } body.siege #betaTag { bottom: auto !important; top: calc(env(safe-area-inset-top, 0px) + 64px); opacity: .7; }
   @media (max-width: 480px) {
@@ -445,6 +445,13 @@
     #sgHud .sgBase b { font-size: 19px; } #sgHud .sgTop::before { height: calc(62px + env(safe-area-inset-top, 0px)); }
     #sgHud .sgBot::before { top: -8px; } #sgMsg b { font-size: 46px; }
   }
+  #sgHud #sgAuto, #sgHud #sgQuit, #sgHud .sgZ, #sgHud #sgUp { background: rgba(0,0,0,.5); color: #fff; box-shadow: 3px 3px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.75); }
+  #sgHud #sgAuto.on { background: #fff; color: #000; box-shadow: 3px 3px 0 rgba(0,0,0,.6), 0 0 14px rgba(255,255,255,.7); }
+  #sgHud .sgEnBar s { background: linear-gradient(90deg, rgba(255,255,255,.12), rgba(255,255,255,.45)); box-shadow: inset -3px 0 0 #fff; }
+  #sgHud .sgBase.me s { background: linear-gradient(90deg, rgba(255,255,255,.55), #fff); } #sgHud .sgBase.foe s { background: linear-gradient(90deg, #d8324f, #7a1424); }
+  #sgHud .sgBase.me b em { color: #fff; } #sgHud .sgBase.foe b em { color: #ff9aac; }
+  #sgHud .sgc.big { border-width: 3px; } #sgHud .sgt.frz.on { background: #fff; color: #000; } #sgHud .sgt.frz.on small { color: #000; }
+  #sgHud .sgc .pt img { filter: drop-shadow(-3px 0 0 rgba(0,0,0,.45)); }
   .sgRes { display: flex; gap: 8px; justify-content: center; margin-top: 16px; } .sgRes .btn { padding: 10px 16px; background: rgba(0,0,0,.75); color: #fff; border: 1px solid #fff; }
   /* RPG duel HUD */
   body.duel #panel, body.duel #fab, body.duel #hintBtn, body.duel #sideTools, body.duel #miniMap, body.duel header, body.duel #bossBar, body.duel #powerBar, body.duel #toast, body.duel #langSw { visibility: hidden !important; }
@@ -2114,7 +2121,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '179', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '180', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
