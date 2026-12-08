@@ -150,7 +150,16 @@
   /* every colour skin, switchable mid-game (locked ones preview) */
   .skinStrip { display: none; gap: 6px; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
   .skinStrip::-webkit-scrollbar { display: none; }
-  body.monolith .skinStrip { display: flex; }
+  body.monolith .skinStrip.open { display: flex; }
+  /* colour picker: one collapsed button; open = finishes + skins in one strip */
+  .cpTog { display: none; width: 100%; margin-top: 6px; align-items: center; gap: 8px; padding: 4px 8px 4px 4px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.22); color: inherit; font: 600 11px/1.2 var(--sans); cursor: pointer; text-align: left; }
+  body.monolith .cpTog { display: flex; }
+  .cpTog img, .cpTog .sw { width: 28px; height: 28px; flex: none; object-fit: contain; border-radius: 50%; }
+  .cpTog .cpL { opacity: .6; letter-spacing: .08em; text-transform: uppercase; font-size: 10px; }
+  .cpTog b { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cpTog i { font-style: normal; transition: transform .2s; }
+  .cpTog[aria-expanded="true"] i { transform: rotate(180deg); }
+  .skinStrip button.fin img, .cpTog img.fin { object-fit: cover; object-position: 28% 12%; border-radius: 50%; }
   .skinStrip button { flex: none; position: relative; width: 66px; padding: 4px 2px 5px; display: grid; justify-items: center; gap: 2px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.22); color: inherit; font: 600 10px/1.15 var(--sans); }
   .skinStrip button img, .skinStrip button .sw { width: 40px; height: 40px; object-fit: contain; }
   .skinStrip button .sw { border-radius: 50%; }
@@ -723,7 +732,6 @@
   .cfgcard .styles { margin: 0 0 6px; }
   .finish-row, .skin-row { display: none !important; }
   body.monolith .finish-row, body.monolith .skin-row { display: flex !important; }
-  body.monolith .styles { display: grid; }
   .styles .btn { margin-left: -1px; padding: 7px 4px; }
   body.glow .styles [data-gfx="monolithglow"][aria-pressed="true"] { color: #07080a; }
   #panel { overflow-y: auto; overscroll-behavior: none; touch-action: pan-y; }
@@ -1969,6 +1977,7 @@
     <div class="styles" id="styles" role="group" aria-label="Piece finish">
       <button class="btn" data-gfx="monolith">Mono</button><button class="btn" data-gfx="monolithglow">Glow</button><button class="btn" data-gfx="monolithchrome">Chrome</button><button class="btn" data-gfx="monolithmetal">Metal</button>
     </div>
+    <button class="cpTog" id="cpTog" aria-expanded="false" aria-controls="skinStrip"><img id="cpImg" alt="" draggable="false"><span class="cpL" id="cpL">Colour</span><b id="cpName"></b><i>▾</i></button>
     <div class="skinStrip" id="skinStrip" role="group" aria-label="Skins"></div>
   </section>
   <section>
@@ -2157,7 +2166,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '187', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '188', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -5416,6 +5425,15 @@ const saveCards = () => { try { localStorage.setItem('cf-cards', JSON.stringify(
 /* ---------- colour skins: Default + 10; skin k unlocks at 2k collection cards ---------- */
 const skinName = k => k ? tl({ en: SKIN_LIST[k].n, zh: SKIN_ZH[k], ja: SKIN_JA[k] }) : tl({ en: 'None — finish only', zh: '無 — 用基本外觀', ja: 'なし — 基本仕上げ' });
 const skinOpen = k => !k || (OWN && OWN.s.includes(k)) || new URLSearchParams(location.search).has('skin');   // bought in the Shop
+const FIN_LIST = [['monolith', 'Mono'], ['monolithglow', 'Glow'], ['monolithchrome', 'Chrome'], ['monolithmetal', 'Metal']];
+function cpSync() {   // the collapsed colour button shows the current look
+  const im = $('cpImg'); if (!im) return;
+  const f = FIN_LIST.find(x => x[0] === GFX);
+  $('cpL').textContent = tl({ en: 'Colour', zh: '顏色', ja: 'カラー' });
+  $('cpName').textContent = SKIN_ID ? skinName(SKIN_ID) : ($('styles')?.querySelector(`[data-gfx="${GFX}"]`)?.textContent || (f ? f[1] : ''));
+  im.className = SKIN_ID ? '' : 'fin';
+  im.src = SKIN_ID ? `assets/fx/skin_${SKIN_ID}.webp` : `assets/finish_${f ? f[0] : 'monolith'}.webp`;
+}
 function buildSkinUI() {
   const sel = $('optSkin'); if (!sel) return;
   sel.innerHTML = SKIN_LIST.map((_, k) => `<option value="${k}"${skinOpen(k) ? '' : ' disabled'}>${skinOpen(k) ? '' : '🔒 '}${skinName(k)}${skinOpen(k) ? '' : ` (🪙 ${((SKIN_PRICE || [])[k] || 0).toLocaleString('en-US')})`}</option>`).join('');
@@ -5424,9 +5442,14 @@ function buildSkinUI() {
   const rgb = a => `rgb(${a.map(x => Math.round(Math.min(1, x) * 255)).join(',')})`;
   if (!st.childElementCount) {
     st.innerHTML = SKIN_LIST.map((S, k) => k ? `<button data-k="${k}"><img src="assets/fx/skin_${k}.webp" alt="" draggable="false" onerror="this.outerHTML='<i class=sw style=&quot;background:radial-gradient(circle at 35% 35%,${rgb(S.wt)},${rgb(S.bt)} 55%,${rgb(S.bb)})&quot;></i>'"><span></span><em></em></button>` : '').join('');
-    st.querySelectorAll('button').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (k === SKIN_ID) return; tvStatic(160); setSkin(k, !skinOpen(k)); });
+    st.insertAdjacentHTML('afterbegin', FIN_LIST.map(([g, n]) => `<button class="fin" data-gfx="${g}"><img class="fin" src="assets/finish_${g}.webp" alt="" draggable="false"><span>${n}</span><em></em></button>`).join(''));
+    st.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (k === SKIN_ID) return; tvStatic(160); setSkin(k, !skinOpen(k)); });
+    st.querySelectorAll('button[data-gfx]').forEach(b => b.onclick = () => { if (b.dataset.gfx === GFX && !SKIN_ID) return; tvStatic(160); clearSkin(); setGfx(b.dataset.gfx); });
+    const tg = $('cpTog'); if (tg) tg.onclick = () => { const o = !st.classList.contains('open'); st.classList.toggle('open', o); tg.setAttribute('aria-expanded', o); if (o) st.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); };
   }
-  st.querySelectorAll('button').forEach(b => { const k = +b.dataset.k, open = skinOpen(k);
+  st.querySelectorAll('button[data-gfx]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gfx === GFX && !SKIN_ID));
+  cpSync();
+  st.querySelectorAll('button[data-k]').forEach(b => { const k = +b.dataset.k, open = skinOpen(k);
     b.querySelector('span').textContent = skinName(k); b.querySelector('em').textContent = open ? '' : '🔒';
     b.classList.toggle('lock', !open); b.setAttribute('aria-pressed', String(k === SKIN_ID)); b.title = open ? skinName(k) : `${skinName(k)} · 🪙 ${((typeof SKIN_PRICE !== "undefined" && SKIN_PRICE || [])[k] || 0).toLocaleString('en-US')}`; });
 }
@@ -8342,7 +8365,7 @@ const LESSONS = [
     { fen: 'rnbqkbnr/pppp1ppp/8/4p3/8/5N2/PPPPPPPP/RNBQKB1R w KQkq', cueBefore: 'e5', san: 'Nxe5', battle: 'full', say: 'Moving onto an enemy piece starts a battle — every piece has its own attack.', zh: '行去對方棋子嘅格就會開打，每隻棋有自己嘅攻擊。', ja: '敵の駒に動くとバトル開始。駒ごとに専用の攻撃があります。' },
     { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq', cue: '#hintBtn', demo: 'hint', say: 'Not sure what to play? Tap HINT on the right: a glowing arrow shows the best move, with the reason.', zh: '唔知點行？撳右邊「提示」：發光箭嘴會指出最好嗰步，仲會講原因。', point: '#hintBtn', ja: '迷ったら右の HINT をタップ。光る矢印が最善手を示し、理由も表示。' },
     { cue: '#fab', demo: 'gear', say: 'GEAR UP turns your whole army into mechs at once — tap it again to stand down.', zh: 'GEAR UP 一次過將全軍變做機械人，再撳一次就變返棋子。', point: '#fab', ja: 'GEAR UP で全軍を一気にメカへ。もう一度押すと元に戻る。' },
-    { cue: '#styles', say: 'Mono / Glow / Chrome / Metal change the finish any time. Config holds AI level and graphics quality.', zh: '黑白／發光／鏡面／金屬隨時換外觀，設定入面調 AI 同畫質。', point: '#styles', ja: 'モノ／グロウ／クローム／メタルでいつでも仕上げを変更。設定で AI と画質を調整。' },
+    { cue: '#cpTog', say: 'Tap Colour to change finish or skin any time. Config holds AI level and graphics quality.', zh: '撳「顏色」隨時換外觀同配色，設定入面調 AI 同畫質。', point: '#cpTog', ja: 'カラーでいつでも仕上げやスキンを変更。設定で AI と画質を調整。' },
     { cue: '#bGallery', say: 'CAST opens the gallery: every piece, its attack demo and the sketch it was born from.', zh: '「角色」打開角色畫廊：睇每隻棋、攻擊示範同原稿。', point: '#bGallery', ja: 'キャストでギャラリーへ：全キャラ、攻撃デモ、元になった原画。' },
   ] },
   // ---------- the pieces: how each one moves, how to use it, and a model example (custom positions) ----------
@@ -9694,6 +9717,7 @@ function applyGfx(rebuild = true) {
   applyQuality();
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', ab && BWED ? '#08090b' : '#f2f1ed');
   document.querySelectorAll('[data-gfx]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gfx === GFX && !SKIN_ID));   // a colour skin is the look: no finish button lit
+  if (typeof cpSync === 'function') cpSync();
   if ($('gfx')) $('gfx').value = GFX;
   if (typeof finPreview === 'function') finPreview(GFX);
   LIGHT_BASE.clear(); setWorldYaw(yaw);
