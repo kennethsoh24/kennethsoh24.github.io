@@ -376,6 +376,7 @@
   #sgMsg.on { animation: duMsg 1.8s ease-out forwards; } #sgMsg.res.on { animation: none; opacity: 1; pointer-events: auto; }
   #sgMsg b { display: block; font: 900 italic 50px var(--sans); text-shadow: 0 4px 18px rgba(0,0,0,.8); } #sgMsg.big b { color: #ffb3a8; font-size: 40px; }
   #sgMsg span { display: inline-block; margin-top: 6px; padding: 4px 12px; font: 800 15px var(--sans); background: rgba(0,0,0,.6); }
+  #sgMsg span:has(.sgTt) { background: none; padding: 0; display: block; }
   #sgMsg.win b { color: #ffd23a; } #sgMsg.lose b { color: #ff4a3a; }
   .sgRes { display: flex; gap: 8px; justify-content: center; margin-top: 16px; } .sgRes .btn { padding: 10px 16px; background: rgba(0,0,0,.75); color: #fff; border: 1px solid #fff; }
   /* RPG duel HUD */
@@ -678,6 +679,11 @@
   #trapBan.on { transform: translateX(0) skewX(-12deg); }
   #trapBan i { grid-row: 1 / 3; width: 60px; height: 60px; border-radius: 50%; background: #16181c; box-shadow: 0 0 0 3px #ff2a1f, 0 0 18px rgba(255,42,31,.7); display: grid; place-items: center; transform: skewX(12deg); }
   #trapBan i svg { width: 42px; height: 42px; }
+  #trapBan b .ttx { display: block; height: 70px; width: auto; max-width: 62vw; object-fit: contain; margin: -14px 0 -8px -10px; transform: skewX(12deg); filter: drop-shadow(0 3px 6px rgba(0,0,0,.7)); animation: ttIn .4s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes ttIn { from { transform: skewX(12deg) translateX(-30px) scale(1.4); opacity: 0; } }
+  .sgTt { display: block; height: 64px; width: auto; max-width: 86vw; margin: -6px auto 0; filter: drop-shadow(0 3px 8px rgba(0,0,0,.8)); animation: ttIn2 .4s .08s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes ttIn2 { from { transform: scale(1.5); opacity: 0; } }
+  #sgMsg small { display: block; font: 700 13px var(--mono); letter-spacing: .1em; color: #cfefff; text-shadow: 0 2px 4px #000; }
   .tic { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; -webkit-user-drag: none; }
   #trapBan i .tic { width: 76px; height: 76px; filter: drop-shadow(0 0 10px rgba(255,42,31,.65)); }
   #trapBan::before { content: ""; position: absolute; inset: -18px -40px -18px -30px; z-index: -1; background: url(assets/fx/ui_banner.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); opacity: 0; transition: opacity .2s; }
@@ -687,7 +693,7 @@
   #trapBan.on i { animation: trapPop .5s .15s cubic-bezier(.2,1.8,.4,1) both; }
   @keyframes trapPop { from { transform: skewX(12deg) scale(.2) rotate(-40deg); } to { transform: skewX(12deg) scale(1) rotate(0); } }
   #trapBan b { font: 900 italic 34px/1 'Barlow Condensed', 'Noto Sans JP', sans-serif; color: #fff; letter-spacing: .02em; text-shadow: 3px 3px 0 #ff2a1f; white-space: nowrap; }
-  #trapBan span { font: 600 12px/1.3 var(--mono); color: #d8dde3; letter-spacing: .08em; }
+  #trapBan span { font: 800 13px/1.3 var(--sans); color: #fff; letter-spacing: .06em; text-shadow: 0 1px 0 #000, 0 0 6px rgba(0,0,0,.9), 0 0 2px #000; }
   #trapBan.k-banana b { text-shadow: 3px 3px 0 #c9a10e; } #trapBan.k-banana i { box-shadow: 0 0 0 3px #f2cf2e, 0 0 18px rgba(242,207,46,.7); }
   /* trap alert overlay: red flash, a big "!" and the screen edge breathing red, like Berserker mode */
   #trapFx { position: fixed; inset: 0; z-index: 11; pointer-events: none; opacity: 0; transition: opacity .35s; }
@@ -2041,7 +2047,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '177', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '178', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -6338,7 +6344,7 @@ function sgTrap(i) {
     try { thud(true); } catch (e) { /* audio */ }
     for (const v of SG.units.slice()) if (v.team === 'b' && Math.abs(v.r.root.position.x - x) < 1.8) { v.kb = Math.max(v.kb, .7); sgDamage({ unit: v }, 110, new V3(x, 0, 0)); }
   }
-  sgSay(`<img class="sgIc" src="assets/fx/sg_${T.k}.webp" alt="">`, tl(T), 'big');
+  sgSay(`<img class="sgIc" src="assets/fx/sg_${T.k}.webp" alt="">`, ttImg(T.k, tl(T), 'sgTt'), 'big');
   return true;
 }
 // Time Freeze: every enemy piece (and their shots, their general) stops; your pieces cost nothing and have no cooldown
@@ -6349,7 +6355,7 @@ function sgFreeze() {
   vfx('ice', new V3(SG.camX, 2.2, 1), 9, { dur: 1.1, parent: SG.stage });
   pulseLight(new V3(SG.camX, 3, 0), 0x9fe0ff, 18, 14, .8); shakeAmt = Math.max(shakeAmt, .15);
   try { sfx('alert'); } catch (e) { /* audio */ }
-  sgSay('<img class="sgIc" src="assets/fx/sg_freeze.webp" alt="">', tl({ en: 'Time Freeze — every piece is free', zh: '時間停止 — 所有棋免費', ja: '時間停止 — 全ユニット無料' }), 'big');
+  sgSay('<img class="sgIc" src="assets/fx/sg_freeze.webp" alt="">', ttImg('freeze', tl({ en: 'Time Freeze', zh: '時間停止', ja: '時間停止' }), 'sgTt') + `<small>${tl({ en: 'every piece is free', zh: '所有棋免費', ja: '全ユニット無料' })}</small>`, 'big');
   return true;
 }
 function sgIce(u, on) {
@@ -6592,7 +6598,7 @@ function sgFireCannon() {
   shakeAmt = .35; hitStop(80);
   try { thud(true); setTimeout(() => thud(true), 120); } catch (e) { /* audio */ }
   for (const v of SG.units.slice()) if (v.team === 'b') { v.kb = Math.max(v.kb, .5); sgDamage({ unit: v }, 140, from); }
-  sgSay('<img class="sgIc" src="assets/fx/sg_cannon.webp" alt="">', tl({ en: "King's Cannon", zh: '王炮', ja: '王の大砲' }), 'big');
+  sgSay('<img class="sgIc" src="assets/fx/sg_cannon.webp" alt="">', ttImg('cannon', tl({ en: "King's Cannon", zh: '王炮', ja: '王の大砲' }), 'sgTt'), 'big');
 }
 {
   sgEl.querySelectorAll('.sgc').forEach(b => b.addEventListener('pointerdown', e => {
@@ -7136,10 +7142,16 @@ function vfx(k, pos, size, o = {}) {
 
 const trapBan = document.createElement('div'); trapBan.id = 'trapBan'; trapBan.innerHTML = '<i></i><b></b><span></span>'; document.body.appendChild(trapBan);
 let trapBanT = 0;
+// trap titles: Higgsfield brush lettering per language (Japanese falls back to the kanji art where it reads the same)
+const TT_NOJA = new Set(['revive', 'bolt', 'freeze']);
+const ttSrc = k => `assets/fx/tt_${k}_${LANG === 'ja' && TT_NOJA.has(k) ? 'zh' : LANG === 'zh' || LANG === 'ja' ? LANG : 'en'}.webp`;
+const ttImg = (k, alt, cls = 'ttx') => `<img class="${cls}" src="${ttSrc(k)}" alt="${alt}" draggable="false" onerror="this.replaceWith(document.createTextNode(this.alt))">`;
+const TT_KEY = { banana: 'slip', hole: 'hole', hand: 'hand', mine: 'mine', revive: 'revive' };
 function trapSay(kind, en, zh, ja, sub) {
   if (typeof replayCut !== 'undefined' && replayCut === 'cancel') return;   // a replay being cancelled shows nothing
   trapBan.querySelector('i').innerHTML = TRAP_ICON[kind] || '';
-  trapBan.querySelector('b').textContent = tl({ en, zh, ja });
+  const txt = tl({ en, zh, ja }); trapBan.querySelector('b').innerHTML = TT_KEY[kind] ? ttImg(TT_KEY[kind], txt.replace(/"/g, '')) : '';
+  if (!TT_KEY[kind]) trapBan.querySelector('b').textContent = txt;
   trapBan.querySelector('span').textContent = sub ? tl(sub) : '';
   trapBan.className = 'k-' + kind; void trapBan.offsetWidth; trapBan.classList.add('on');
   clearTimeout(trapBanT); trapBanT = setTimeout(() => trapBan.classList.remove('on'), 2300);
@@ -7358,9 +7370,10 @@ async function trapMine(c) {
   if (!REPLAY_FOCUS_ON) noteKO('mine', c, withBoard(state, b));
   // the title counts everything that went up; the line under it says whether a king was among them
   const n = dead.length, kings = dead.filter(i => state.board[i].toUpperCase() === 'K').length;
-  trapSay('mine', 'BOOM! ×' + n, '炸死 ' + n + ' 隻！', n + ' 駒撃破！',
+  const nPre = o => ({ en: n + ' down · ' + o.en, zh: '炸死 ' + n + ' 隻 · ' + o.zh, ja: n + ' 駒撃破 · ' + o.ja });
+  trapSay('mine', 'BOOM!', '爆炸！', '爆発！', nPre(
     kings ? { en: '16-square blast — ' + (kings > 1 ? 'both kings' : 'a king') + ' among them', zh: '十六格大爆炸 — 包括' + (kings > 1 ? '兩個國王' : '國王'), ja: '4×4 大爆発 — ' + (kings > 1 ? '両キング' : 'キング') + 'も含む' }
-          : { en: '16-square blast', zh: '十六格大爆炸', ja: '4×4 大爆発' });
+          : { en: '16-square blast', zh: '十六格大爆炸', ja: '4×4 大爆発' }));
   sfx('boom');
   const A = (color, op = 1) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const flash = add(new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), A(0xfff0c0, 1))); flash.position.copy(at).setY(.4);
