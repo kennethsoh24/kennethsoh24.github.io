@@ -336,6 +336,20 @@
   #sgCan b { position: relative; font-size: 24px; } #sgCan small { position: absolute; bottom: -16px; font: 800 10px var(--mono); text-shadow: 0 1px 3px #000; }
   #sgCan.ready { box-shadow: 0 0 22px #9fd0ff; animation: sgPulse 1s infinite; } @keyframes sgPulse { 50% { transform: scale(1.08); } }
   .sgCards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .sgTraps { display: grid; grid-template-columns: repeat(3, 1fr) 1.25fr; gap: 5px; margin-right: 70px; }   /* clear of the round 👑 button that rises out of the energy row */
+  .sgt { pointer-events: auto; touch-action: none; position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; height: 38px; padding: 0 4px; background: linear-gradient(180deg, rgba(70,40,20,.92), rgba(16,10,8,.95)); border: 1px solid rgba(255,150,80,.6); color: #fff; overflow: hidden; --cd: 0deg; }
+  .sgt i { font-style: normal; font-size: 18px; } .sgt b { font: 800 11px var(--sans); white-space: nowrap; } .sgt small { font-size: 10.5px; color: #ffd23a; font-weight: 700; }
+  .sgt.cool::after { content: ""; position: absolute; inset: 0; background: conic-gradient(rgba(0,0,0,.7) var(--cd), transparent 0); }
+  .sgt.poor { filter: grayscale(.8) brightness(.6); } .sgt:active { transform: scale(.94); } .sgt.no { animation: sgNo .3s; }
+  @media (max-width: 480px) { .sgt[data-t] b { display: none; } .sgt[data-t] i { font-size: 20px; } }   /* narrow portrait: icon + cost */
+  .sgt.frz { background: linear-gradient(180deg, rgba(30,60,100,.95), rgba(8,14,26,.95)); border-color: #9fe0ff; }
+  .sgt.frz u { position: absolute; left: 0; bottom: 0; height: 3px; width: var(--fz, 0%); background: #9fe0ff; box-shadow: 0 0 6px #9fe0ff; }
+  .sgt.frz small { color: #cfefff; } .sgt.frz.ready { box-shadow: 0 0 16px #8fd8ff, inset 0 0 10px rgba(159,224,255,.5); animation: sgPulse 1s infinite; }
+  .sgt.frz.on { background: linear-gradient(180deg, #8fd8ff, #2b78b8); color: #04121f; } .sgt.frz.on small { color: #04121f; }
+  .sgt.frz .n { position: absolute; top: 1px; right: 3px; font: 800 10px var(--mono); color: #9fe0ff; }
+  #sgHud.frozen::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(120,200,255,.35)); box-shadow: inset 0 0 60px rgba(150,220,255,.55); animation: sgIce 1.6s ease-in-out infinite alternate; }
+  @keyframes sgIce { to { opacity: .55; } }
+  #sgHud.frozen .sgc { border-color: #9fe0ff; } #sgHud.frozen .sgc small { color: #9fe0ff; }
   .sgc { pointer-events: auto; touch-action: none; position: relative; display: grid; justify-items: center; padding: 6px 2px 5px; background: linear-gradient(180deg, rgba(40,50,70,.92), rgba(10,12,18,.95)); border: 1px solid rgba(159,208,255,.55); color: #fff; overflow: hidden; --cd: 0deg; }
   .sgc.big { border-color: #ff7a5a; background: linear-gradient(180deg, rgba(90,30,24,.95), rgba(20,8,8,.95)); }
   .sgc i { font-style: normal; font-size: 28px; line-height: 1.1; } .sgc b { font: 800 11px var(--sans); white-space: nowrap; } .sgc small { font-size: 11px; color: #ffd23a; font-weight: 700; }
@@ -348,7 +362,7 @@
     .sgMap { top: calc(env(safe-area-inset-top, 0px) + 36px); height: 10px; left: calc(env(safe-area-inset-left, 0px) + 14px); right: calc(env(safe-area-inset-right, 0px) + 14px); } #sgDots i { top: 2px; } #sgDots i.big { top: 0; }
     .sgBot { bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); left: calc(env(safe-area-inset-left, 0px) + 8px); right: calc(env(safe-area-inset-right, 0px) + 8px); gap: 5px; }
     .sgEnBar { height: 18px; } #sgCan { width: 52px; height: 52px; margin-top: -30px; } #sgCan b { font-size: 20px; }
-    .sgCards { gap: 6px; } .sgc { grid-template-columns: auto auto; column-gap: 6px; align-items: center; justify-content: center; padding: 4px 4px; } .sgc i { font-size: 22px; grid-row: span 2; } .sgc b { font-size: 11px; } .sgc small { font-size: 11px; }
+    .sgCards { gap: 6px; } .sgTraps { gap: 6px; margin-right: 60px; } .sgt { height: 30px; } .sgt i { font-size: 15px; } .sgc { grid-template-columns: auto auto; column-gap: 6px; align-items: center; justify-content: center; padding: 4px 4px; } .sgc i { font-size: 22px; grid-row: span 2; } .sgc b { font-size: 11px; } .sgc small { font-size: 11px; }
   }
   #sgMsg { position: absolute; left: 0; right: 0; top: 28%; text-align: center; opacity: 0; pointer-events: none; }
   #sgMsg.on { animation: duMsg 1.8s ease-out forwards; } #sgMsg.res.on { animation: none; opacity: 1; pointer-events: auto; }
@@ -2009,7 +2023,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '174', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '175', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -6139,9 +6153,9 @@ async function duelFail(m, res, san, before) {
    ================================================================ */
 var SG = null;
 var SG_UNITS = [
-  { T: 'P', cost: 50, cd: 2, hp: 140, atk: 14, rng: .9, spd: 1, as: .8, sz: 1, en: 'Pawn', zh: '兵', ja: 'ポーン' },
+  { T: 'P', cost: 50, cd: 2, hp: 140, atk: 14, rng: .9, spd: 1, as: .8, sz: .75, en: 'Pawn', zh: '兵', ja: 'ポーン' },
   { T: 'N', cost: 120, cd: 4, hp: 230, atk: 26, rng: 1, spd: 1.9, as: .9, sz: 1, en: 'Knight', zh: '騎兵', ja: 'ナイト' },
-  { T: 'B', cost: 160, cd: 5, hp: 150, atk: 24, rng: 3.2, spd: .9, as: 1.3, sz: 1, shot: 1, en: 'Mage', zh: '法師', ja: '魔導士' },
+  { T: 'B', cost: 160, cd: 5, hp: 150, atk: 24, rng: 3.2, spd: .9, as: 1.3, sz: 1.15, shot: 1, en: 'Mage', zh: '法師', ja: '魔導士' },
   { T: 'R', cost: 380, cd: 12, hp: 650, atk: 85, rng: 5.4, spd: .45, as: 2.8, sz: 1.5, shell: 1.4, en: 'Cannon', zh: '炮', ja: '大砲' },
   { T: 'Q', cost: 750, cd: 25, hp: 1500, atk: 62, rng: 1.6, spd: 1.3, as: .7, sz: 1.75, cleave: 1, en: 'Berserker', zh: '狂戰士后', ja: 'バーサーカー' },
 ];
@@ -6154,12 +6168,19 @@ var SG_STAGES = [
 ];
 var sgSave = { cleared: 0 };
 try { sgSave = Object.assign(sgSave, JSON.parse(localStorage.getItem('cf-siege') || '{}')); } catch (e) { /* storage */ }
+// traps: tap to hit the enemy's front line (energy + cooldown)
+var SG_TRAPS = [
+  { k: 'bolt',  ic: '⚡', cost: 100, cd: 8,  en: 'Lightning', zh: '落雷', ja: '落雷' },   // 220 on the lead enemy + 1.6 s stun
+  { k: 'fire',  ic: '🔥', cost: 150, cd: 14, en: 'Fire pit',  zh: '火坑', ja: '火の穴' }, // a burning patch: 55/s for 5 s
+  { k: 'spike', ic: '🗡', cost: 200, cd: 18, en: 'Spikes',    zh: '地刺', ja: 'スパイク' }, // 110 to all near the front + knock-back
+];
+const SG_FRZ_EVERY = 60, SG_FRZ_LEN = 8, SG_FRZ_CAP = 24;   // a Time Freeze charge every 60 s (they stack); 8 s of frozen enemies and free pieces
 const SG_X = 7, SG_CAP = 8;   // towers at x = ∓7; at most 8 pieces per side on the lane
 const sgEl = document.createElement('div'); sgEl.id = 'sgHud'; sgEl.hidden = true;
 sgEl.innerHTML = `<div class="sgTop"><div class="sgBase me"><b></b><i><s></s></i></div><button id="sgQuit" class="mono">✕</button><div class="sgBase foe"><b></b><i><s></s></i></div></div>
   <div class="sgMap"><i class="tw me"></i><i class="tw foe"></i><div id="sgDots"></div><u id="sgView"></u></div>
-  <div class="sgBot"><div class="sgEn"><div class="sgEnBar"><s></s><span class="mono"></span></div><button id="sgUp" class="mono"></button><button id="sgCan"><i></i><b>👑</b><small></small></button></div>
-  <div class="sgCards">${SG_UNITS.map((u, i) => `<button class="sgc${u.sz > 1 ? ' big' : ''}" data-i="${i}"><i>${PT_GLYPH[u.T]}</i><b></b><small class="mono">${u.cost}</small><em></em></button>`).join('')}</div></div>
+  <div class="sgBot"><div class="sgTraps">${SG_TRAPS.map((T, i) => `<button class="sgt" data-t="${i}"><i>${T.ic}</i><b></b><small class="mono">${T.cost}</small></button>`).join('')}<button class="sgt frz" id="sgFrz"><i>❄</i><b></b><small class="mono"></small><u></u></button></div><div class="sgEn"><div class="sgEnBar"><s></s><span class="mono"></span></div><button id="sgUp" class="mono"></button><button id="sgCan"><i></i><b>👑</b><small></small></button></div>
+  <div class="sgCards">${SG_UNITS.map((u, i) => `<button class="sgc${u.sz >= 1.5 ? ' big' : ''}" data-i="${i}"><i>${PT_GLYPH[u.T]}</i><b></b><small class="mono">${u.cost}</small><em></em></button>`).join('')}</div></div>
   <div id="sgMsg"></div>`;
 document.body.appendChild(sgEl);
 const sgModal = document.createElement('div'); sgModal.className = 'modal'; sgModal.id = 'sgModal'; sgModal.hidden = true; document.body.appendChild(sgModal);
@@ -6169,6 +6190,7 @@ function openSiege() {
     <p class="mono dim" style="font-size:11px;line-height:1.6">${L('Real-time lane battle. Energy fills up — tap a card to send that piece down the lane. Pieces march and fight on their own. The Cannon shells from long range, the Berserker Queen cleaves everything near her. Charge the 👑 King\'s Cannon to blast the lane. Destroy the enemy tower to win.',
       '即時橫向對戰。能量會自己儲 — 撳卡就派嗰隻棋出陣，佢哋會自己行、自己打。炮喺遠距離轟炸，狂戰士后一刀斬晒身邊所有敵人。儲滿 👑 王炮可以轟成條路。打爆對面座塔就贏。',
       'リアルタイムの横スクロール対戦。エネルギーが溜まったらカードをタップして出撃。駒は自分で進み戦う。大砲は遠距離から砲撃、バーサーカーは周囲をなぎ払う。👑 王の大砲で一掃。敵の塔を壊せば勝利。')}</p>
+    <p class="mono dim" style="font-size:11px;line-height:1.6;margin-top:-4px">${L('Traps ⚡🔥🗡 hit the enemy front line. Every 60 s you earn a ❄ Time Freeze: 8 s of frozen enemies, and every piece — Queens too — is free.', '陷阱 ⚡🔥🗡 專打敵人最前嗰隻。每 60 秒儲到一個 ❄ 時間停止：敵人凍結 8 秒，期間所有棋（包括后）免費任出。', 'トラップ ⚡🔥🗡 は敵の先頭を攻撃。60 秒ごとに ❄ 時間停止：8 秒間敵が止まり、クイーンも含め全ユニット無料。')}</p>
     <div class="bosses">${SG_STAGES.map((S, i) => { const st = i < sgSave.cleared ? 'done' : i === sgSave.cleared ? 'now' : 'lock';
       return `<button class="boss ${st}" data-i="${i}"${st === 'lock' ? ' disabled' : ''}><span class="bg">${['♜', '♞', '♝', '♛', '♚'][i]}</span><span class="bt"><b>${String(i + 1).padStart(2, '0')} · ${tl(S)}</b><small>${L('tower', '塔', '塔')} HP ${S.hp} · 🪙 ${(600 + 500 * i).toLocaleString('en-US')}</small></span><span class="bs">${st === 'done' ? '✓' : st === 'now' ? '▶' : '🔒'}</span></button>`; }).join('')}</div>
     </div>`;
@@ -6193,7 +6215,7 @@ function sgStart(i) {
   document.body.classList.remove('intro'); $('title').classList.add('hide'); document.body.classList.add('siege');
   settings.mode = 'idle'; clearTimeout(demoTimer);
   boardGroup.visible = false; controls.enabled = false; controls.autoRotate = false; camFollow = null; camReturning = false;
-  SG = { i, S, stage: new THREE.Group(), units: [], shots: [], t: 0, en: 150, lvl: 1, can: 0, cd: {}, foeEn: 120, foeNext: 2, camX: -4, drag: 0, over: false, fov0: camera.fov };
+  SG = { i, S, stage: new THREE.Group(), units: [], shots: [], t: 0, en: 150, lvl: 1, can: 0, cd: {}, foeEn: 120, foeNext: 2, tcd: {}, zones: [], fzT: 0, fzN: 0, frz: 0, camX: -4, drag: 0, over: false, fov0: camera.fov };
   scene.add(SG.stage);
   // the lane: a long dark causeway with a light centre stripe
   const lane = new THREE.Mesh(new THREE.BoxGeometry(SG_X * 2 + 6, .2, 3.2), new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: .8, metalness: .15 }));
@@ -6222,7 +6244,7 @@ function sgStart(i) {
 function sgEnd(result, idx) {
   if (!SG) return;
   const d = SG; SG = null; if (idx == null) idx = d.i;
-  d.units.forEach(u => u.r.dispose()); d.shots.forEach(s => { s.sp.removeFromParent(); s.sp.material.dispose(); });
+  d.units.forEach(u => u.r.dispose()); sgEl.classList.remove('frozen'); d.shots.forEach(s => { s.sp.removeFromParent(); s.sp.material.dispose(); });
   d.me.rig.dispose(); d.foe.rig.dispose();
   d.stage.removeFromParent(); d.stage.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
   sgEl.hidden = true;
@@ -6262,11 +6284,55 @@ function sgFrame() {
   camera.fov = fov; camera.aspect = asp; camera.setViewOffset(w, h, 0, py - P, w, h); camera.updateProjectionMatrix();
 }
 addEventListener('resize', () => { if (SG) requestAnimationFrame(sgFrame); });
+// the enemy piece furthest down the lane toward your tower (traps aim there)
+const sgLead = () => SG.units.filter(u => u.team === 'b' && u.hp > 0).sort((a, b) => a.r.root.position.x - b.r.root.position.x)[0];
+function sgTrap(i) {
+  const T = SG_TRAPS[i], lead = sgLead();
+  if (!SG || SG.over || !lead || (SG.tcd[T.k] || 0) > 0 || SG.en < T.cost) return false;
+  SG.en -= T.cost; SG.tcd[T.k] = T.cd;
+  const x = lead.r.root.position.x;
+  if (T.k === 'bolt') {
+    const at = lead.r.root.position.clone().setY(.3);
+    beam(at.clone().setY(9), at, .35, 0xcfe8ff, 7); setTimeout(() => SG && beam(at.clone().add(new V3(.3, 9, 0)), at, .2, 0xffffff, 4), 90);
+    pulseLight(at.clone().setY(2), 0xbfe0ff, 16, 8, .45); shakeAmt = Math.max(shakeAmt, .22); hitStop(60);
+    for (let k = 0; k < 18; k++) emitSpark(at.clone(), new V3((Math.random() - .5) * 5, 1 + Math.random() * 3, (Math.random() - .5) * 2), 0xbfe4ff, .5);
+    try { thud(true); } catch (e) { /* audio */ }
+    lead.stun = Math.max(lead.stun || 0, 1.6); sgDamage({ unit: lead }, 220, at);
+  } else if (T.k === 'fire') {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: glowTex, color: 0xff5a14, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    m.position.set(x - .4, .05, 0); SG.stage.add(m);
+    SG.zones.push({ x: x - .4, w: 1.3, t: 5, m, tick: 0 }); pulseLight(new V3(x, 1, 0), 0xff6a20, 10, 6, .4);
+    try { thud(false); } catch (e) { /* audio */ }
+  } else {
+    shakeAmt = Math.max(shakeAmt, .3); hitStop(70); pulseLight(new V3(x, .6, 0), 0xffd0a0, 10, 6, .35);
+    for (let k = 0; k < 9; k++) { const sp = new THREE.Mesh(G('sgSpike', () => new THREE.ConeGeometry(.12, 1, 6).translate(0, .5, 0)), new THREE.MeshStandardMaterial({ color: 0xc8ccd4, metalness: .8, roughness: .3 }));
+      sp.position.set(x - 1.2 + k * .35 + (Math.random() - .5) * .2, -.9, (Math.random() - .5) * 2.2); sp.rotation.z = (Math.random() - .5) * .4; SG.stage.add(sp);
+      tween(.12, e => { sp.position.y = -.9 + e * .9; }).then(() => new Promise(r => setTimeout(r, 650))).then(() => tween(.3, e => { sp.position.y = -e * 1; })).then(() => { sp.removeFromParent(); sp.material.dispose(); }); }
+    try { thud(true); } catch (e) { /* audio */ }
+    for (const v of SG.units.slice()) if (v.team === 'b' && Math.abs(v.r.root.position.x - x) < 1.8) { v.kb = Math.max(v.kb, .7); sgDamage({ unit: v }, 110, new V3(x, 0, 0)); }
+  }
+  sgSay(T.ic, tl(T), 'big');
+  return true;
+}
+// Time Freeze: every enemy piece (and their shots, their general) stops; your pieces cost nothing and have no cooldown
+function sgFreeze() {
+  if (!SG || SG.over || SG.fzN < 1 || SG.frz > 0) return false;
+  SG.fzN--; SG.frz = SG_FRZ_LEN; sgEl.classList.add('frozen');
+  for (const u of SG.units) if (u.team === 'b') sgIce(u, true);
+  pulseLight(new V3(SG.camX, 3, 0), 0x9fe0ff, 18, 14, .8); shakeAmt = Math.max(shakeAmt, .15);
+  try { sfx('alert'); } catch (e) { /* audio */ }
+  sgSay('❄', tl({ en: 'Time Freeze — every piece is free', zh: '時間停止 — 所有棋免費', ja: '時間停止 — 全ユニット無料' }), 'big');
+  return true;
+}
+function sgIce(u, on) {
+  if (on) { u.evo0 = u.r.evo ? u.r.evo.clone() : null; u.r.evo ??= new THREE.Vector4(0, 0, 0, 0); u.r.evo.set(.6, .9, 1, .85); }
+  else if (u.r.evo) { if (u.evo0) u.r.evo.copy(u.evo0); else u.r.evo.set(0, 0, 0, 0); }
+}
 function sgSay(txt, sub = '', cls = '') { const m = $('sgMsg'); m.className = cls; m.innerHTML = `<b>${txt}</b>${sub ? `<span>${sub}</span>` : ''}`; void m.offsetWidth; m.classList.add('on'); }
 const sgMaxEn = () => 300 + 200 * SG.lvl, sgRate = () => 20 + 9 * (SG.lvl - 1), sgUpCost = () => 80 * SG.lvl;
 function sgSpawn(team, i) {
   const D = SG_UNITS[i], side = team === 'w' ? SG.units.filter(u => u.team === 'w') : SG.units.filter(u => u.team === 'b');
-  if (side.length >= SG_CAP) return false;
+  if (side.length >= (team === 'w' && SG.frz > 0 ? SG_FRZ_CAP : SG_CAP)) return false;
   const lv = team === 'b' ? SG.S.lv : 1 + .06 * Math.min(10, typeof rpgU === 'function' ? rpgU(D.T).lv - 1 : 0);   // your RPG levels make your pieces a little stronger here too
   const r = makeRig(D.T, team), dir = team === 'w' ? 1 : -1, x = (team === 'w' ? -SG_X : SG_X) + dir * 1.3;
   r.root.scale.setScalar(PIECE_SCALE * D.sz); r.sc = D.sz;
@@ -6280,7 +6346,7 @@ function sgSpawn(team, i) {
   SG.units.push(u);
   morph(r, 1, .5);
   pulseLight(r.root.position.clone().setY(1), team === 'w' ? 0x5fb6ff : 0xffc23a, 5, 4, .35);
-  if (D.sz > 1 && team === 'w') { try { thud(true); } catch (e) { /* audio */ } sgSay(tl(D), '', 'big'); }
+  if (D.sz >= 1.5 && team === 'w' && !(SG.frz > 0)) { try { thud(true); } catch (e) { /* audio */ } sgSay(tl(D), '', 'big'); }
   return true;
 }
 // the nearest enemy in front (a piece, or the tower when the lane ahead is clear)
@@ -6372,15 +6438,23 @@ function sgHud() {
   const up = $('sgUp'); up.textContent = SG.lvl >= 6 ? 'MAX' : `Lv${SG.lvl}↑ ${sgUpCost()}`; up.disabled = SG.lvl >= 6 || SG.en < sgUpCost();
   const can = $('sgCan'), ck = Math.min(1, SG.can / 25); can.style.setProperty('--c', (ck * 360).toFixed(0) + 'deg'); can.classList.toggle('ready', ck >= 1);
   can.querySelector('small').textContent = ck >= 1 ? 'FIRE' : Math.ceil(25 - SG.can) + 's';
-  const mine = SG.units.filter(u => u.team === 'w').length;
+  const mine = SG.units.filter(u => u.team === 'w').length, fr = SG.frz > 0, lead = !!sgLead();
+  sgEl.querySelectorAll('.sgt[data-t]').forEach(b => { const T = SG_TRAPS[+b.dataset.t], left = Math.max(0, SG.tcd[T.k] || 0);
+    b.querySelector('b').textContent = tl(T); b.style.setProperty('--cd', (left / T.cd * 360).toFixed(0) + 'deg');
+    b.classList.toggle('cool', left > 0); b.classList.toggle('poor', SG.en < T.cost || !lead); });
+  const fz = $('sgFrz'); fz.querySelector('b').textContent = tl({ en: 'Freeze', zh: '時停', ja: '時止め' });
+  fz.querySelector('small').textContent = fr ? Math.ceil(SG.frz) + 's' : SG.fzN > 0 ? '×' + SG.fzN : Math.ceil(SG_FRZ_EVERY - SG.fzT) + 's';
+  fz.style.setProperty('--fz', (fr ? SG.frz / SG_FRZ_LEN * 100 : SG.fzT / SG_FRZ_EVERY * 100).toFixed(1) + '%');
+  fz.classList.toggle('ready', SG.fzN > 0 && !fr); fz.classList.toggle('on', fr);
   sgEl.querySelectorAll('.sgc').forEach(b => {
     const D = SG_UNITS[+b.dataset.i], left = Math.max(0, SG.cd[D.T] || 0);
     b.querySelector('b').textContent = tl(D);
     b.style.setProperty('--cd', (left / D.cd * 360).toFixed(0) + 'deg');
-    b.classList.toggle('cool', left > 0); b.classList.toggle('poor', SG.en < D.cost || mine >= SG_CAP);
+    b.classList.toggle('cool', left > 0 && !fr); b.classList.toggle('poor', fr ? mine >= SG_FRZ_CAP : SG.en < D.cost || mine >= SG_CAP);
+    b.querySelector('small').textContent = fr ? tl({ en: 'FREE', zh: '免費', ja: '無料' }) : D.cost;
   });
   // mini-map
-  const dots = SG.units.map(u => `<i class="${u.team}${u.D.sz > 1 ? ' big' : ''}" style="left:${((u.r.root.position.x + SG_X + 1) / (2 * SG_X + 2) * 100).toFixed(1)}%"></i>`).join('');
+  const dots = SG.units.map(u => `<i class="${u.team}${u.D.sz >= 1.5 ? ' big' : ''}" style="left:${((u.r.root.position.x + SG_X + 1) / (2 * SG_X + 2) * 100).toFixed(1)}%"></i>`).join('');
   $('sgDots').innerHTML = dots;
   const half = Math.tan(camera.fov * PI / 360) * (SG.d || 11.4) * camera.aspect;
   const v = $('sgView'); v.style.left = ((SG.camX - half + SG_X + 1) / (2 * SG_X + 2) * 100).toFixed(1) + '%'; v.style.width = (2 * half / (2 * SG_X + 2) * 100).toFixed(1) + '%';
@@ -6394,9 +6468,19 @@ function sgUpdate(dt) {
     SG.en = Math.min(sgMaxEn(), SG.en + sgRate() * dt);
     SG.can += dt;
     for (const k in SG.cd) SG.cd[k] -= dt;
+    for (const k in SG.tcd) SG.tcd[k] -= dt;
+    SG.fzT += dt; if (SG.fzT >= SG_FRZ_EVERY) { SG.fzT -= SG_FRZ_EVERY; SG.fzN++; try { sfx('alert'); } catch (e) { /* audio */ } }
+    if (SG.frz > 0) { SG.frz -= dt; if (SG.frz <= 0) { SG.frz = 0; sgEl.classList.remove('frozen'); for (const u of SG.units) if (u.team === 'b') sgIce(u, false); } }
+    // burning patches
+    for (const z of SG.zones.slice()) {
+      z.t -= dt; z.tick -= dt; z.m.material.opacity = Math.min(1, z.t * 2, (5 - z.t) * 4) * (.75 + .25 * Math.sin(now / 90));
+      if (Math.random() < dt * 18) emitSpark(new V3(z.x + (Math.random() - .5) * 2.4, .1, (Math.random() - .5) * 2.4), new V3(0, 1.5 + Math.random() * 2, 0), 0xff7a20, .5);
+      if (z.tick <= 0) { z.tick = .5; for (const v of SG.units.slice()) if (v.team === 'b' && Math.abs(v.r.root.position.x - z.x) < z.w) sgDamage({ unit: v }, 28, new V3(z.x, 0, 0)); }
+      if (z.t <= 0) { SG.zones.splice(SG.zones.indexOf(z), 1); z.m.removeFromParent(); z.m.geometry.dispose(); z.m.material.dispose(); }
+    }
     // the enemy general: saves up and sends a mix; more often (and bigger pieces) as its tower falls
     SG.foeEn += SG.S.rate * dt * (1 + .5 * (1 - SG.foe.hp / SG.foe.max));
-    SG.foeNext -= dt;
+    if (SG.frz <= 0) SG.foeNext -= dt;
     if (SG.foeNext <= 0) {
       const mix = SG.S.mix + (SG.foe.hp < SG.foe.max * .5 ? 'RQ' : '');
       const T = mix[Math.floor(Math.random() * mix.length)], i = SG_UNITS.findIndex(x => x.T === T);
@@ -6411,6 +6495,8 @@ function sgUpdate(dt) {
     u.r.apply();
     if (u.aura) { u.aura.position.copy(p).setY(1.6); u.aura.material.opacity = .3 + .2 * Math.sin(now / 200); }
     if (u.hp <= 0 || SG.over) continue;
+    if (u.team === 'b' && SG.frz > 0) { if (u.kb > 0) { p.x -= u.dir * u.kb * dt * 6; u.kb = Math.max(0, u.kb - dt * 6 * u.kb - dt); } continue; }   // frozen in time (traps still shove them)
+    if (u.stun > 0) { u.stun -= dt; continue; }
     if (u.kb > 0) { p.x -= u.dir * u.kb * dt * 6; u.kb = Math.max(0, u.kb - dt * 6 * u.kb - dt); continue; }
     u.cd -= dt;
     const tg = sgTarget(u);
@@ -6420,6 +6506,7 @@ function sgUpdate(dt) {
   }
   // shells and bolts
   for (const s of SG.shots.slice()) {
+    if (s.team === 'b' && SG.frz > 0) continue;   // enemy shells hang in the air
     s.t += dt / s.dur; const k = Math.min(1, s.t);
     s.sp.position.lerpVectors(s.from, s.to, k); s.sp.position.y += Math.sin(k * PI) * s.arc;
     if (k >= 1) {
@@ -6454,11 +6541,15 @@ function sgFireCannon() {
   sgEl.querySelectorAll('.sgc').forEach(b => b.addEventListener('pointerdown', e => {
     e.preventDefault(); if (!SG || SG.over) return;
     const i = +b.dataset.i, D = SG_UNITS[i];
-    if ((SG.cd[D.T] || 0) > 0 || SG.en < D.cost) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; }
-    if (sgSpawn('w', i)) { SG.en -= D.cost; SG.cd[D.T] = D.cd; try { navigator.vibrate && navigator.vibrate(15); } catch (er) { /* none */ } }
+    const free = SG.frz > 0;
+    if (!free && ((SG.cd[D.T] || 0) > 0 || SG.en < D.cost)) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; }
+    if (sgSpawn('w', i)) { if (!free) { SG.en -= D.cost; SG.cd[D.T] = D.cd; } try { navigator.vibrate && navigator.vibrate(15); } catch (er) { /* none */ } }
   }));
   $('sgUp').onclick = () => { if (!SG || SG.lvl >= 6 || SG.en < sgUpCost()) return; SG.en -= sgUpCost(); SG.lvl++; try { sfx('alert'); } catch (e) { /* audio */ } };
   $('sgCan').onclick = sgFireCannon;
+  sgEl.querySelectorAll('.sgt[data-t]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); if (!SG || SG.over) return;
+    if (!sgTrap(+b.dataset.t)) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); } else try { navigator.vibrate && navigator.vibrate(25); } catch (er) { /* none */ } }));
+  $('sgFrz').addEventListener('pointerdown', e => { e.preventDefault(); const b = $('sgFrz'); if (!sgFreeze()) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); } });
   $('sgQuit').onclick = () => { if (SG) sgEnd('menu'); };
   // drag the lane to look around
   let dx = null;
@@ -6466,7 +6557,7 @@ function sgFireCannon() {
   canvas.addEventListener('pointermove', e => { if (!SG || dx == null) return; SG.camX -= (e.clientX - dx) * 16 / innerWidth; dx = e.clientX; SG.drag = performance.now(); });
   addEventListener('pointerup', () => { dx = null; });
 }
-window.__sg = { get on() { return SG; }, start: sgStart, spawn: sgSpawn, fire: sgFireCannon, end: sgEnd, set en(v) { if (SG) SG.en = v; } };   // test hook
+window.__sg = { get on() { return SG; }, start: sgStart, spawn: sgSpawn, fire: sgFireCannon, trap: sgTrap, freeze: sgFreeze, end: sgEnd, set en(v) { if (SG) SG.en = v; } };   // test hook
 
 /* ================================================================
    GM mode (hidden): tap your own queen 5 times quickly. She becomes the berserker —
