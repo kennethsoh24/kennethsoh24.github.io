@@ -2168,7 +2168,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '193', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '194', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -6386,12 +6386,19 @@ function sgMarble(c) {
 }
 // the king's throne: a Higgsfield ink-wash (sumi-e) throne in profile, standing behind the king; mirrored for the far side
 let sgThroneTex = null;
+// a carved stone throne (3D, made with Higgsfield from the ink throne art) that the king sits on, turned toward the lane
+let sgThroneP = null;
+const SG_THR = { H: 4.4, seat: .45, back: .3, turn: .55 };   // height, seat height (share of H), seat offset toward the back, turn toward the camera
 function sgThrone(team) {
-  if (!sgThroneTex) { sgThroneTex = new THREE.TextureLoader().load('assets/fx/sg_throne.webp'); sgThroneTex.colorSpace = THREE.SRGBColorSpace; sgThroneTex.anisotropy = 8; }
-  const H = 5.2, W = H * 660 / 876, inn = team === 'w' ? 1 : -1;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: sgThroneTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, color: 0xffffff }));
-  m.position.set(-.24 * inn, H / 2 - .1, -.45); m.scale.x = inn; m.renderOrder = -1;
-  m.userData.keepMap = true; return m;
+  const g = new THREE.Group(), inn = team === 'w' ? 1 : -1;
+  sgThroneP ??= new GLTFLoader().loadAsync(`models/sg_throne.glb?v=${MODEL_V}`).then(gl => {
+    const m = gl.scene, b = new THREE.Box3().setFromObject(m), sc = SG_THR.H / (b.max.y - b.min.y);
+    m.scale.setScalar(sc); m.position.set(-(b.min.x + b.max.x) / 2 * sc, -b.min.y * sc, -(b.min.z + b.max.z) / 2 * sc);
+    m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.keepMap = true; if (o.material) o.material.envMapIntensity = .7; } });
+    return m;
+  });
+  sgThroneP.then(m => { const c = new THREE.Group(); c.add(m.clone()); c.rotation.y = inn * (PI / 2 - SG_THR.turn); g.add(c); }).catch(() => { /* no throne: the king still stands */ });
+  return g;
 }
 function sgTower(team) {
   const g = new THREE.Group(), x = team === 'w' ? -SG_X : SG_X;
@@ -6401,7 +6408,7 @@ function sgTower(team) {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.2, .05, 8, 40).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: team === 'w' ? 0x5fb6ff : 0xffc23a }));
   ring.position.y = .06; ring.scale.setScalar(1.3); g.add(ring);
   g.position.set(x, 0, 0); SG.stage.add(g);
-  const k = makeRig('K', sgSkin(team)); k.t = 1; k.apply(); k.root.scale.setScalar(PIECE_SCALE * 1.45); k.sc = 1.45; k.root.position.set(x, .64, 0); k.yaw.rotation.y = team === 'w' ? PI / 2 : -PI / 2; SG.stage.add(k.root);
+  const k = makeRig('K', sgSkin(team)); k.t = 1; k.apply(); k.root.scale.setScalar(PIECE_SCALE * 1.45); k.sc = 1.45; k.root.position.set(x + SG_THR.back * Math.cos(SG_THR.turn) * (team === 'w' ? 1 : -1), SG_THR.H * SG_THR.seat, SG_THR.back * Math.sin(SG_THR.turn)); k.yaw.rotation.y = (team === 'w' ? 1 : -1) * (PI / 2 - SG_THR.turn); SG.stage.add(k.root);   // seated on the throne, facing the lane
   return { team, x, g, rig: k, hp: 0, max: 0, ring };
 }
 function sgStart(i) {
@@ -6505,12 +6512,13 @@ function sgLens() {
   const [fy] = sgProj(SG.d, 0);
   // zoomed in past the fitted view: magnify it (a crop that keeps the feet line on the bottom bar and the lane's centre in place)
   const k = sgK(), ax = (w - sgRW) / 2;
-  camera.fov = 50; camera.aspect = w / h; camera.setViewOffset(w, h, sgRW / 2 + ax * (1 - k), fy - sgBotY + sgBotY * (1 - k), w * k, h * k); camera.updateProjectionMatrix();
+  camera.fov = 50; camera.aspect = w / h; SG.py = Math.max(-sgBotY * (1 - k), Math.min((h - sgBotY) * (1 - k), SG.py || 0));   // three-finger drag looks up/down inside the magnified view
+  camera.setViewOffset(w, h, sgRW / 2 + ax * (1 - k), fy - sgBotY + sgBotY * (1 - k) + SG.py, w * k, h * k); camera.updateProjectionMatrix();
 }
 function sgFit(dt) {
   const half = SG_TN * SG.d * innerWidth / innerHeight; let Hm = 1.6;
   for (const u of SG.units) if (u.hp > 0 && Math.abs(u.r.root.position.x - camera.position.x) < half + .6) Hm = Math.max(Hm, SG_HT[u.D.T] || 2);
-  for (const tw of [SG.me, SG.foe]) if (Math.abs(tw.x - camera.position.x) < half + .3) Hm = Math.max(Hm, 4.9);   // the kings on their thrones
+  for (const tw of [SG.me, SG.foe]) if (Math.abs(tw.x - camera.position.x) < half + .3) Hm = Math.max(Hm, 5.6);   // the kings on their thrones
   let dT = sgD0 * Math.max(.98, SG.zoom); const av = Math.max(60, sgBotY - sgTopY);
   const fits = d => { const [fy, hy] = sgProj(d, Hm + .35); return fy - hy <= av; };
   if (!fits(dT)) { let lo = dT, hi = dT * 2; while (!fits(hi) && hi < 80) { lo = hi; hi *= 2; } for (let k = 0; k < 10; k++) { const m = (lo + hi) / 2; if (fits(m)) hi = m; else lo = m; } dT = hi * 1.02; }   // the nearest distance where the piece fits (a search: up close the projection is far from linear)
@@ -6845,15 +6853,18 @@ function sgCannonShot() {
   $('sgAuto').onclick = () => { sgAutoOn = !sgAutoOn; $('sgAuto').classList.toggle('on', sgAutoOn); try { localStorage.setItem('cf-sgauto', sgAutoOn ? '1' : '0'); } catch (e) { /* storage */ } };
   // drag the lane to look around
   // two fingers pinch to zoom (like a side-scrolling tower battler); mouse wheel and the −/＋ buttons too
-  let dx = null, pin = null; const pts = new Map();
+  let dx = null, pin = null, tri = null; const pts = new Map();
+  const mid = () => { let x = 0, y = 0; for (const v of pts.values()) { x += v.x; y += v.y; } return { x: x / pts.size, y: y / pts.size }; };
   const zSet = z => { if (SG) SG.zt = Math.max(.3, Math.min(1.7, z)); };
   const pdist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
   canvas.addEventListener('pointerdown', e => { if (!SG) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size === 2) { pin = { d: pdist(), z: SG.zt }; dx = null; } else if (pts.size === 1) dx = e.clientX; });
+    if (pts.size >= 3) { pin = null; dx = null; tri = mid(); }   // three fingers: pan the view (sideways and, zoomed in, up/down)
+    else if (pts.size === 2) { pin = { d: pdist(), z: SG.zt }; dx = null; } else if (pts.size === 1) dx = e.clientX; });
   canvas.addEventListener('pointermove', e => { if (!SG || !pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (tri && pts.size >= 3) { const m = mid(), k = sgK(); SG.camX -= (m.x - tri.x) * 16 * k / innerWidth; SG.py = (SG.py || 0) - (m.y - tri.y) * k; tri = m; SG.drag = performance.now(); sgLens(); return; }
     if (pin && pts.size >= 2) { zSet(pin.z * pin.d / pdist()); SG.zoom = SG.zt; SG.drag = performance.now(); return; }
     if (dx == null) return; SG.camX -= (e.clientX - dx) * 16 * (SG.zoom || 1) / innerWidth; dx = e.clientX; SG.drag = performance.now(); });
-  const pend = e => { pts.delete(e.pointerId); if (pts.size < 2) pin = null; dx = null; };
+  const pend = e => { pts.delete(e.pointerId); if (pts.size < 2) pin = null; if (pts.size < 3) tri = null; dx = null; };
   addEventListener('pointerup', pend); addEventListener('pointercancel', pend);
   canvas.addEventListener('wheel', e => { if (!SG) return; e.preventDefault(); zSet(SG.zt * Math.exp(e.deltaY * .0012)); }, { passive: false });
   $('sgZi').onclick = () => { if (SG) zSet(SG.zt / 1.25); }; $('sgZo').onclick = () => { if (SG) zSet(SG.zt * 1.25); };
