@@ -2168,7 +2168,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '195', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '196', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -6532,7 +6532,7 @@ function sgLens() {
   const [fy] = sgProj(SG.d, 0);
   // zoomed in past the fitted view: magnify it (a crop that keeps the feet line on the bottom bar and the lane's centre in place)
   const k = sgK(), ax = (w - sgRW) / 2;
-  camera.fov = 50; camera.aspect = w / h; SG.py = Math.max(-sgBotY * (1 - k), Math.min((h - sgBotY) * (1 - k), SG.py || 0));   // three-finger drag looks up/down inside the magnified view
+  camera.fov = 50; camera.aspect = w / h; SG.py = Math.max(-sgBotY * (1 - k), Math.min((h - sgBotY) * (1 - k), SG.py || 0));   // two-finger drag looks up/down inside the magnified view
   camera.setViewOffset(w, h, sgRW / 2 + ax * (1 - k), fy - sgBotY + sgBotY * (1 - k) + SG.py, w * k, h * k); camera.updateProjectionMatrix();
 }
 function sgFit(dt) {
@@ -6873,18 +6873,16 @@ function sgCannonShot() {
   $('sgAuto').onclick = () => { sgAutoOn = !sgAutoOn; $('sgAuto').classList.toggle('on', sgAutoOn); try { localStorage.setItem('cf-sgauto', sgAutoOn ? '1' : '0'); } catch (e) { /* storage */ } };
   // drag the lane to look around
   // two fingers pinch to zoom (like a side-scrolling tower battler); mouse wheel and the −/＋ buttons too
-  let dx = null, pin = null, tri = null; const pts = new Map();
+  let dx = null, pin = null; const pts = new Map();
   const mid = () => { let x = 0, y = 0; for (const v of pts.values()) { x += v.x; y += v.y; } return { x: x / pts.size, y: y / pts.size }; };
   const zSet = z => { if (SG) SG.zt = Math.max(.3, Math.min(1.7, z)); };
   const pdist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
   canvas.addEventListener('pointerdown', e => { if (!SG) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size >= 3) { pin = null; dx = null; tri = mid(); }   // three fingers: pan the view (sideways and, zoomed in, up/down)
-    else if (pts.size === 2) { pin = { d: pdist(), z: SG.zt }; dx = null; } else if (pts.size === 1) dx = e.clientX; });
+    if (pts.size === 2) { pin = { d: pdist(), z: SG.zt, m: mid() }; dx = null; } else if (pts.size === 1) dx = e.clientX; });   // two fingers: spread to zoom, move together to pan (sideways and up/down)
   canvas.addEventListener('pointermove', e => { if (!SG || !pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (tri && pts.size >= 3) { const m = mid(), k = sgK(); SG.camX -= (m.x - tri.x) * 16 * k / innerWidth; SG.py = (SG.py || 0) - (m.y - tri.y) * k; tri = m; SG.drag = performance.now(); sgLens(); return; }
-    if (pin && pts.size >= 2) { zSet(pin.z * pin.d / pdist()); SG.zoom = SG.zt; SG.drag = performance.now(); return; }
+    if (pin && pts.size === 2) { zSet(pin.z * pin.d / pdist()); SG.zoom = SG.zt; const m = mid(), k = sgK(); SG.camX -= (m.x - pin.m.x) * 16 * k / innerWidth; SG.py = (SG.py || 0) - (m.y - pin.m.y) * k; pin.m = m; SG.drag = performance.now(); sgLens(); return; }
     if (dx == null) return; SG.camX -= (e.clientX - dx) * 16 * (SG.zoom || 1) / innerWidth; dx = e.clientX; SG.drag = performance.now(); });
-  const pend = e => { pts.delete(e.pointerId); if (pts.size < 2) pin = null; if (pts.size < 3) tri = null; dx = null; };
+  const pend = e => { pts.delete(e.pointerId); if (pts.size !== 2) pin = null; dx = null; };
   addEventListener('pointerup', pend); addEventListener('pointercancel', pend);
   canvas.addEventListener('wheel', e => { if (!SG) return; e.preventDefault(); zSet(SG.zt * Math.exp(e.deltaY * .0012)); }, { passive: false });
   $('sgZi').onclick = () => { if (SG) zSet(SG.zt / 1.25); }; $('sgZo').onclick = () => { if (SG) zSet(SG.zt * 1.25); };
