@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,500;0,600;1,600;1,800;1,900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,500;0,600;1,600;1,800;1,900&family=Bebas+Neue&family=Cinzel:wght@600;700;800&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper: #f2f1ed;
@@ -502,6 +502,46 @@
   #sgMsg span { background: var(--K); box-shadow: 3px 3px 0 var(--R), inset 0 0 0 2px var(--W); }
   @media (orientation: landscape) and (max-height: 560px) { #sgHud .sgc small { font-size: 24px; } #sgHud .sgBase b { font-size: 22px; } #sgHud .sgEnBar span { font-size: 18px; } #sgHud .sgt small { font-size: 18px; } }
   @media (max-width: 480px) { #sgHud .sgBase b { font-size: 19px; } #sgHud .sgBase b small { font-size: 11px; } #sgHud .sgc small { font-size: 22px; } #sgHud .sgt small { font-size: 16px; } #sgHud .sgc b { font-size: 12px; } }
+  /* ===== Siege style C1 (picked from the Higgsfield mockups): gothic silver filigree on black glass, tiny rubies, silver serif numerals ===== */
+  #sgHud { --sk: 0deg; --tone: none; --R: #c8102e; --sv: #e9ecf0; --sv2: #9aa1ab; --gl: rgba(0,0,0,.62); --fr: url(assets/fx/ui_c1_frame.webp) 64 / 14px / 3px stretch; --sf: "Cinzel", "Noto Serif TC", Georgia, serif; }
+  #sgHud .sgTop::before { left: 0; right: 0; top: calc(-10px - env(safe-area-inset-top, 0px)); height: calc(96px + env(safe-area-inset-top, 0px)); clip-path: none;
+    background: linear-gradient(180deg, rgba(0,0,0,.9), rgba(0,0,0,.66) 60%, transparent 85%); }
+  #sgHud .sgMap::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: 50%; bottom: calc(100% - 3px); width: var(--cw, 360px); aspect-ratio: 540 / 80; transform: translateX(-50%); background: url(assets/fx/ui_c1_crest.webp) center bottom / 100% 100% no-repeat; }
+  #sgHud .sgMap::after { content: ""; position: absolute; inset: -4px -6px; pointer-events: none; border: 1px solid #5d636c; box-shadow: inset 0 0 0 1px #000;
+    background: radial-gradient(circle at 0 50%, #ff3048 0 2px, #6a0010 3px, transparent 4px) left center / 8px 8px no-repeat, radial-gradient(circle at 100% 50%, #ff3048 0 2px, #6a0010 3px, transparent 4px) right center / 8px 8px no-repeat; }
+  #sgHud .sgBot::before { left: -40px; right: -40px; top: -10px; clip-path: none; background: linear-gradient(180deg, transparent, rgba(0,0,0,.7) 26px, rgba(0,0,0,.86)); }
+  #sgHud .sgBot::after { display: block; content: ""; position: absolute; z-index: 3; pointer-events: none; left: -8px; right: -8px; top: auto; bottom: calc(-6px - env(safe-area-inset-bottom, 0px)); height: 26px; transform: none; opacity: 1;
+    background: url(assets/fx/ui_c1_bot.webp) center bottom / 100% 100% no-repeat; }
+  #sgHud .sgBase b, #sgHud .sgc small, #sgHud .sgt small, #sgHud .sgEnBar span, #sgHud #sgUp, #sgHud #sgCan small, #sgHud #sgAuto, #sgHud #sgQuit, #sgHud .sgZ { font-family: var(--sf); font-style: normal; font-weight: 700; letter-spacing: .02em; }
+  #sgHud .sgBase b, #sgHud .sgc small, #sgHud .sgt small, #sgHud .sgEnBar span, #sgHud #sgCan small { color: var(--sv); text-shadow: 0 1px 0 #5d636c, 0 2px 3px #000, 0 0 8px rgba(255,255,255,.25); }
+  #sgHud .sgBase b { font-size: 22px; } #sgHud .sgBase b small { font-size: 13px; color: var(--sv2); opacity: 1; } #sgHud .sgBase b em { color: var(--sv); } #sgHud .sgBase.foe b em { color: #ff4d64; }
+  #sgHud .sgBase i { height: 9px; border: 1px solid var(--sv2); box-shadow: 0 0 0 1px #000, inset 0 1px 2px #000; background: rgba(0,0,0,.7); }
+  #sgHud .sgBase.me s { background: linear-gradient(180deg, #d9f3ff, #74c8f2 55%, #2a86c4); } #sgHud .sgBase.foe s { background: linear-gradient(180deg, #ff8b9b, #d4203c 55%, #7a0a1a); }
+  #sgHud #sgAuto, #sgHud #sgQuit, #sgHud .sgZ, #sgHud #sgUp { background: linear-gradient(180deg, #1c1d21, #030303); background-clip: padding-box; color: var(--sv); border: 6px solid transparent; border-image: url(assets/fx/ui_c1_frame.webp) 64 / 10px / 2px stretch; box-shadow: none; font-size: 14px; padding: 3px 7px; }
+  #sgHud #sgAuto.on { background: linear-gradient(180deg, #7a0a1a, #2a0006); color: #fff; box-shadow: 0 0 12px rgba(200,16,46,.75); }
+  #sgHud .sgMap { background: rgba(0,0,0,.8); border: 1px solid var(--sv2); box-shadow: 0 0 0 1px #000, inset 0 0 6px #000; } #sgHud #sgView { border-color: var(--sv); box-shadow: 0 0 6px rgba(255,255,255,.35); }
+  #sgHud .sgEnBar { height: 34px; background: var(--gl); background-clip: padding-box; border: 6px solid transparent; border-image: var(--fr); box-shadow: none; }
+  #sgHud .sgEnBar s { background: linear-gradient(180deg, #ffffff, #c9ced6 45%, #858c96); box-shadow: inset -2px 0 0 #fff, 0 0 8px rgba(255,255,255,.35); }
+  #sgHud .sgEnBar span { font-size: 19px; } #sgHud .sgEnBar span::before { content: "◈ SP"; color: var(--sv2); font-size: .72em; margin-right: 4px; } #sgHud .sgEnBar span small { color: var(--sv2); }
+  #sgHud .sgt { background: linear-gradient(180deg, rgba(40,42,48,.55), var(--gl) 55%); background-clip: padding-box; border: 7px solid transparent; border-image: var(--fr); box-shadow: none; }
+  #sgHud .sgt::before { display: none; } #sgHud .sgt small { font-size: 18px; } #sgHud .sgt b { font-family: var(--sf); font-style: normal; color: var(--sv); font-weight: 700; }
+  #sgHud .sgt.frz { border-color: transparent; box-shadow: 0 0 10px rgba(120,200,255,.35); } #sgHud .sgt.frz.on { background: linear-gradient(180deg, #e9f6ff, #9bd2f0); background-clip: padding-box; color: #000; } #sgHud .sgt.frz.on small { color: #06121c; text-shadow: none; }
+  #sgHud .sgc, #sgHud .sgc.big { background: linear-gradient(170deg, rgba(48,50,56,.5), var(--gl) 50%, rgba(0,0,0,.78)); background-clip: padding-box; border: 8px solid transparent; border-image: var(--fr); box-shadow: none; clip-path: none; }
+  #sgHud .sgc.big { background: linear-gradient(170deg, rgba(110,10,28,.5), rgba(20,0,4,.7) 50%, rgba(0,0,0,.8)); background-clip: padding-box; }
+  #sgHud .sgc::before { background: none; -webkit-mask: none; mask: none; }
+  #sgHud .sgc:not(.cool)::after { display: none; }
+  #sgHud .sgc .pt { inset: 0; overflow: hidden; }
+  #sgHud .sgc small { font-size: 24px; left: 3px; top: 0; } #sgHud .sgc b, #sgHud .sgc.big b { left: 0; right: 0; padding: 1px 4px; background: linear-gradient(90deg, rgba(0,0,0,.75) 55%, transparent); font: 700 14px/1.15 var(--sf); color: var(--sv); text-shadow: 0 1px 2px #000; }
+  #sgHud.frozen .sgc small { color: #b9e6ff; font-size: 20px; }
+  #sgHud .sgEnBar span *, #sgHud .sgBase b *, #sgHud .sgc small *, #sgHud .sgt small * { font-style: normal; font-family: var(--sf); }
+  #sgHud #sgCan { border: 0; background: url(assets/fx/ui_c1_ring.webp) center / 118% 118% no-repeat, radial-gradient(circle at 45% 38%, #2b2d33, #000 70%); box-shadow: 0 2px 8px #000; } #sgHud #sgCan small { font-size: 14px; }
+  #sgHud #sgCan.ready { box-shadow: 0 0 18px rgba(200,16,46,.8); }
+  #sgMsg b { font-family: var(--sf); font-style: normal; color: var(--sv); text-shadow: 0 2px 0 #5d636c, 0 4px 10px #000, 0 0 18px rgba(255,255,255,.35); }
+  #sgMsg::before { background: linear-gradient(90deg, transparent, rgba(0,0,0,.88) 15%, #000 50%, rgba(0,0,0,.88) 85%, transparent); border-top: 2px solid var(--sv2); border-bottom: 2px solid var(--sv2); transform: none; }
+  #sgMsg span { font-family: var(--sf); font-style: normal; background: var(--gl); color: var(--sv); box-shadow: inset 0 0 0 1px var(--sv2), 0 0 0 1px #000; transform: none; }
+  @media (orientation: landscape) and (max-height: 560px) { #sgHud .sgc small { font-size: 20px; } #sgHud .sgBase b { font-size: 19px; } #sgHud .sgEnBar span { font-size: 16px; } #sgHud .sgt small { font-size: 16px; } #sgHud .sgTop::before { height: calc(70px + env(safe-area-inset-top, 0px)); } #sgHud .sgEnBar { height: 30px; } #sgHud { --cw: 330px; } #sgHud .sgBot::after { height: 20px; } }
+  @media (max-width: 480px) { #sgHud .sgBase b { font-size: 17px; } #sgHud .sgBase b small { font-size: 10px; } #sgHud .sgc small { font-size: 19px; } #sgHud .sgt small { font-size: 14px; } #sgHud .sgc b { font-size: 12px; }
+    #sgHud #sgAuto, #sgHud #sgQuit, #sgHud .sgZ { font-size: 12px; padding: 2px 4px; } #sgHud .sgTop::before { height: calc(84px + env(safe-area-inset-top, 0px)); } #sgHud { --cw: 268px; } #sgHud .sgEnBar { height: 32px; } #sgHud .sgc b { font-size: 10.5px; letter-spacing: 0; padding: 1px 2px; } #sgHud .sgc.big b { font-size: 9.5px; letter-spacing: -.04em; padding: 1px 0 1px 2px; } #sgHud .sgBot::after { height: 14px; } }
   .sgRes { display: flex; gap: 8px; justify-content: center; margin-top: 16px; } .sgRes .btn { padding: 10px 16px; background: rgba(0,0,0,.75); color: #fff; border: 1px solid #fff; }
   /* RPG duel HUD */
   body.duel #panel, body.duel #fab, body.duel #hintBtn, body.duel #sideTools, body.duel #miniMap, body.duel header, body.duel #bossBar, body.duel #powerBar, body.duel #toast, body.duel #langSw { visibility: hidden !important; }
@@ -2172,7 +2212,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '184', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '185', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
