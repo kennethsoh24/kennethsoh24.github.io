@@ -2137,7 +2137,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '182', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '183', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -6338,27 +6338,24 @@ function sgMarble(c) {
   return [0, 1, 2, 3].map(i => { const t = new THREE.TextureLoader().load(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(.5, .75); t.offset.set((i % 2) * .5, (i >> 1) * .25);
     return new THREE.MeshStandardMaterial({ map: t, roughness: c === 'w' ? .22 : .18, metalness: .05, color: c === 'w' ? 0xf2f2f2 : 0xb0b0b0 }); });
 }
-// the king's throne: a stepped dais, a high-backed marble throne with spires and silver trim (it faces down the lane)
-function sgThrone(team, x) {
-  const c = sgSkin(team), out = team === 'w' ? 1 : -1, g = new THREE.Group();
-  const mar = sgMarble(c)[0], trim = new THREE.MeshStandardMaterial({ color: c === 'w' ? 0xd9dde3 : 0x8c9096, metalness: 1, roughness: .28 });
-  const box = (w, h, d, px, py, pz, m = mar) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(px * out, py, pz); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
-  box(3.2, .26, 2.9, -.2, .13, 0); box(2.6, .26, 2.4, -.2, .39, 0); box(2.62, .04, 2.42, -.2, .54, 0, trim);   // dais + silver lip
-  box(1.15, .8, 1.7, -.75, .92, 0); box(1.2, .08, 1.76, -.75, 1.36, 0, trim);                                    // seat
-  box(.36, 2.7, 1.9, -1.33, 1.9, 0); box(.42, .1, 1.96, -1.33, 3.26, 0, trim);                                  // high back
-  for (const z of [-1, 1]) { box(1.2, .22, .22, -.75, 1.75, z * .86, trim); box(.24, .6, .24, -.2, 1.45, z * .86); }   // armrests
-  for (const [z, hgt] of [[-.75, .55], [0, .9], [.75, .55]]) { const sp = new THREE.Mesh(new THREE.ConeGeometry(.18, hgt, 4), trim); sp.position.set(-1.33 * out, 3.31 + hgt / 2, z); sp.castShadow = true; g.add(sp); }
-  g.position.set(x, 0, 0); return g;
+// the king's throne: a Higgsfield ink-wash (sumi-e) throne in profile, standing behind the king; mirrored for the far side
+let sgThroneTex = null;
+function sgThrone(team) {
+  if (!sgThroneTex) { sgThroneTex = new THREE.TextureLoader().load('assets/fx/sg_throne.webp'); sgThroneTex.colorSpace = THREE.SRGBColorSpace; sgThroneTex.anisotropy = 8; }
+  const H = 5.2, W = H * 660 / 876, inn = team === 'w' ? 1 : -1;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: sgThroneTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, color: 0xffffff }));
+  m.position.set(-.24 * inn, H / 2 - .1, -.45); m.scale.x = inn; m.renderOrder = -1;
+  m.userData.keepMap = true; return m;
 }
 function sgTower(team) {
   const g = new THREE.Group(), x = team === 'w' ? -SG_X : SG_X;
-  g.add(sgThrone(team, 0));
+  g.add(sgThrone(team));
   const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.35, .7, 8), new THREE.MeshStandardMaterial({ color: sgSkin(team) === 'w' ? 0xd8dde4 : 0x15171b, roughness: .5, metalness: .3 }));
   ped.visible = false;
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.2, .05, 8, 40).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: team === 'w' ? 0x5fb6ff : 0xffc23a }));
-  ring.position.y = .58; ring.scale.setScalar(1.15); g.add(ring);
+  ring.position.y = .06; ring.scale.setScalar(1.3); g.add(ring);
   g.position.set(x, 0, 0); SG.stage.add(g);
-  const k = makeRig('K', sgSkin(team)); k.t = 1; k.apply(); k.root.scale.setScalar(PIECE_SCALE * 1.45); k.sc = 1.45; k.root.position.set(x + (team === 'w' ? .15 : -.15), .56, 0); k.yaw.rotation.y = team === 'w' ? PI / 2 : -PI / 2; SG.stage.add(k.root);
+  const k = makeRig('K', sgSkin(team)); k.t = 1; k.apply(); k.root.scale.setScalar(PIECE_SCALE * 1.45); k.sc = 1.45; k.root.position.set(x, .64, 0); k.yaw.rotation.y = team === 'w' ? PI / 2 : -PI / 2; SG.stage.add(k.root);
   return { team, x, g, rig: k, hp: 0, max: 0, ring };
 }
 function sgStart(i) {
@@ -6404,7 +6401,7 @@ function sgEnd(result, idx) {
   const d = SG; SG = null; if (idx == null) idx = d.i;
   d.units.forEach(u => u.r.dispose()); sgEl.classList.remove('frozen'); d.shots.forEach(s => { s.sp.removeFromParent(); s.sp.material.dispose(); });
   d.me.rig.dispose(); d.foe.rig.dispose();
-  d.stage.removeFromParent(); d.stage.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+  d.stage.removeFromParent(); d.stage.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map && !o.userData.keepMap) o.material.map.dispose(); o.material.dispose(); } });
   sgEl.hidden = true;
   if (result !== 'retry') sgLandscape(false);
   resize();   // the board's own lens (fov + framing offset) comes back $('sgMsg').className = ''; $('sgMsg').innerHTML = '';
@@ -6458,7 +6455,7 @@ function sgLens() {
 function sgFit(dt) {
   const half = SG_TN * SG.d * innerWidth / innerHeight; let Hm = 1.6;
   for (const u of SG.units) if (u.hp > 0 && Math.abs(u.r.root.position.x - camera.position.x) < half + .6) Hm = Math.max(Hm, SG_HT[u.D.T] || 2);
-  for (const tw of [SG.me, SG.foe]) if (Math.abs(tw.x - camera.position.x) < half + .3) Hm = Math.max(Hm, 4.2);   // the kings on their thrones
+  for (const tw of [SG.me, SG.foe]) if (Math.abs(tw.x - camera.position.x) < half + .3) Hm = Math.max(Hm, 4.9);   // the kings on their thrones
   let dT = sgD0 * SG.zoom; const av = Math.max(60, sgBotY - sgTopY);
   for (let k = 0; k < 4; k++) { const [fy, hy] = sgProj(dT, Hm + .35), sp = fy - hy; if (sp <= av) break; dT *= sp / av * 1.02; }
   SG.d += (dT - SG.d) * Math.min(1, dt * 8); sgLens();
