@@ -2168,7 +2168,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '192', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '193', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -6499,18 +6499,21 @@ function sgFrame() {   // measure the HUD (start / resize)
 const sgProj = (d, H) => { sgCam.fov = 50; sgCam.aspect = innerWidth / innerHeight; sgCam.position.set(0, 2.1 + d * .08, d); sgCam.lookAt(0, 2.1, 0); sgCam.updateProjectionMatrix(); sgCam.updateMatrixWorld();
   const h = innerHeight; return [(1 - new V3(0, 0, SG_FEET).project(sgCam).y) / 2 * h, (1 - new V3(0, H, -.3).project(sgCam).y) / 2 * h]; };
 // the feet line of the pieces always sits on the bottom bar; the lens never crops the tallest piece in view
+const sgK = () => SG ? Math.max(.3, Math.min(1, SG.zoom / .98)) : 1;   // 1 = fitted view, smaller = magnified
 function sgLens() {
   const w = innerWidth, h = innerHeight; SG.eye = 2.1 + SG.d * .08;
   const [fy] = sgProj(SG.d, 0);
-  camera.fov = 50; camera.aspect = w / h; camera.setViewOffset(w, h, sgRW / 2, fy - sgBotY, w, h); camera.updateProjectionMatrix();
+  // zoomed in past the fitted view: magnify it (a crop that keeps the feet line on the bottom bar and the lane's centre in place)
+  const k = sgK(), ax = (w - sgRW) / 2;
+  camera.fov = 50; camera.aspect = w / h; camera.setViewOffset(w, h, sgRW / 2 + ax * (1 - k), fy - sgBotY + sgBotY * (1 - k), w * k, h * k); camera.updateProjectionMatrix();
 }
 function sgFit(dt) {
   const half = SG_TN * SG.d * innerWidth / innerHeight; let Hm = 1.6;
   for (const u of SG.units) if (u.hp > 0 && Math.abs(u.r.root.position.x - camera.position.x) < half + .6) Hm = Math.max(Hm, SG_HT[u.D.T] || 2);
   for (const tw of [SG.me, SG.foe]) if (Math.abs(tw.x - camera.position.x) < half + .3) Hm = Math.max(Hm, 4.9);   // the kings on their thrones
-  let dT = sgD0 * SG.zoom; const av = Math.max(60, sgBotY - sgTopY);
-  if (SG.zt < .98) Hm = Math.min(Hm, 2.2);   // zoomed in by hand: a close-up where a knight still fits; the tall ones may lose their heads
-  for (let k = 0; k < 4; k++) { const [fy, hy] = sgProj(dT, Hm + .35), sp = fy - hy; if (sp <= av) break; dT *= sp / av * 1.02; }
+  let dT = sgD0 * Math.max(.98, SG.zoom); const av = Math.max(60, sgBotY - sgTopY);
+  const fits = d => { const [fy, hy] = sgProj(d, Hm + .35); return fy - hy <= av; };
+  if (!fits(dT)) { let lo = dT, hi = dT * 2; while (!fits(hi) && hi < 80) { lo = hi; hi *= 2; } for (let k = 0; k < 10; k++) { const m = (lo + hi) / 2; if (fits(m)) hi = m; else lo = m; } dT = hi * 1.02; }   // the nearest distance where the piece fits (a search: up close the projection is far from linear)
   SG.d += (dT - SG.d) * Math.min(1, dt * 8); sgLens();
 }
 addEventListener('resize', () => { if (SG) requestAnimationFrame(sgFrame); });
@@ -6733,7 +6736,7 @@ function sgHud() {
   // mini-map
   const dots = SG.units.map(u => `<i class="${u.team}${u.D.sz >= 1.5 ? ' big' : ''}" style="left:${((u.r.root.position.x + SG_X + 1) / (2 * SG_X + 2) * 100).toFixed(1)}%"></i>`).join('');
   $('sgDots').innerHTML = dots;
-  const half = Math.tan(camera.fov * PI / 360) * (SG.d || 11.4) * camera.aspect;
+  const half = Math.tan(camera.fov * PI / 360) * (SG.d || 11.4) * camera.aspect * sgK();
   const v = $('sgView'); v.style.left = ((SG.camX - half + SG_X + 1) / (2 * SG_X + 2) * 100).toFixed(1) + '%'; v.style.width = (2 * half / (2 * SG_X + 2) * 100).toFixed(1) + '%';
 }
 function sgUpdate(dt) {
@@ -6772,7 +6775,7 @@ function sgUpdate(dt) {
     const p = u.r.root.position;
     u.r.apply();
     if (u.aura) { u.aura.position.copy(p).setY(1.6); u.aura.material.opacity = .3 + .2 * Math.sin(now / 200); }
-    if (u.hb) { const k = Math.max(0, u.hp / u.max), h = u.hb.userData; u.hb.position.set(p.x, 1.45 * (u.D.sz || 1) + .1, p.z + .4); h.f.scale.x = h.W * k; h.f.material = u.team === 'w' && k < .35 ? SG_HB.lo : SG_HB[u.team]; }
+    if (u.hb) { const k = Math.max(0, u.hp / u.max), h = u.hb.userData; u.hb.position.set(p.x, 1.45 * (u.D.sz || 1) + .1, p.z + .4); u.hb.scale.setScalar(Math.max(.45, sgK())); h.f.scale.x = h.W * k; h.f.material = u.team === 'w' && k < .35 ? SG_HB.lo : SG_HB[u.team]; }
     if (u.hp <= 0 || SG.over) continue;
     if (u.team === 'b' && SG.frz > 0) { if (u.kb > 0) { p.x -= u.dir * u.kb * dt * 6; u.kb = Math.max(0, u.kb - dt * 6 * u.kb - dt); } continue; }   // frozen in time (traps still shove them)
     if (u.stun > 0) { u.stun -= dt; continue; }
@@ -6802,7 +6805,7 @@ function sgUpdate(dt) {
   // camera: side-on; follows your front line unless you dragged it recently
   if (now - SG.drag > 2500 && !SG.over) SG.camX += (Math.max(-SG_X + 2.5, Math.min(SG_X - 2.5, front + 1.2)) - SG.camX) * Math.min(1, dt * 1.5);
   SG.zoom += (SG.zt - SG.zoom) * Math.min(1, dt * 12); sgFit(dt);
-  const lim = Math.max(0, SG_X + 1.3 - Math.tan(camera.fov * PI / 360) * SG.d * camera.aspect * (1 - sgRW / innerWidth));   // pan stops where the lane ends (zoomed right out: centred)
+  const lim = Math.max(0, SG_X + 1.3 - Math.tan(camera.fov * PI / 360) * SG.d * camera.aspect * sgK() * (1 - sgRW / innerWidth));   // pan stops where the lane ends (zoomed right out: centred)
   SG.camX = Math.max(-lim, Math.min(lim, SG.camX));
   const a = 1 - Math.exp(-dt * 5), cx = camera.position.x + (SG.camX - camera.position.x) * a;
   camera.position.set(cx, SG.eye, SG.d); controls.target.set(cx, 2.1, 0); camera.lookAt(controls.target);   // height/distance snap so the ground stays on the bottom bar while zooming
@@ -6811,13 +6814,18 @@ function sgUpdate(dt) {
 function sgFireCannon() {
   if (!SG || SG.over || SG.can < 25) return;
   SG.can = 0;
+  // the call-out comes first; the shot follows once it has landed on screen
+  sgSay('<img class="sgIc" src="assets/fx/sg_cannon.webp" alt="">', ttImg('cannon', tl({ en: "King's Cannon", zh: '王炮', ja: '王の大砲' }), 'sgTt'), 'big');
+  try { sfx('alert'); } catch (e) { /* audio */ }
+  const g = SG; setTimeout(() => { if (SG === g && !g.over) sgCannonShot(); }, 750);
+}
+function sgCannonShot() {
   const from = new V3(-SG_X, 2.4, 0), to = new V3(SG_X, 1, 0);
   beam(from, to, .3, 0x9fd0ff, 3); pulseLight(new V3(-SG_X + 2, 1.5, 0), 0x9fd0ff, 14, 10, .6);
   vfx('beam', new V3(0, 1.7, .3), SG_X * 2 + 2, { dur: 1, parent: SG.stage });
   shakeAmt = .35; hitStop(80);
   try { thud(true); setTimeout(() => thud(true), 120); } catch (e) { /* audio */ }
   for (const v of SG.units.slice()) if (v.team === 'b') { v.kb = Math.max(v.kb, .5); sgDamage({ unit: v }, 140, from); }
-  sgSay('<img class="sgIc" src="assets/fx/sg_cannon.webp" alt="">', ttImg('cannon', tl({ en: "King's Cannon", zh: '王炮', ja: '王の大砲' }), 'sgTt'), 'big');
 }
 {
   sgEl.querySelectorAll('.sgc').forEach(b => b.addEventListener('pointerdown', e => {
