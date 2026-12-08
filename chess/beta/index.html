@@ -2168,7 +2168,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '194', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '195', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -6388,7 +6388,9 @@ function sgMarble(c) {
 let sgThroneTex = null;
 // a carved stone throne (3D, made with Higgsfield from the ink throne art) that the king sits on, turned toward the lane
 let sgThroneP = null;
-const SG_THR = { H: 4.4, seat: .45, back: .3, turn: .55 };   // height, seat height (share of H), seat offset toward the back, turn toward the camera
+// a seated king (Higgsfield image → 3D, one per colour) at a normal piece size: H is its height with the crown, lap its seat height (share of H)
+const SG_KS = { H: 1.95, lap: .43 }, sgKingP = {};
+const SG_THR = { H: SG_KS.H * SG_KS.lap / .45, seat: .45, back: .16, turn: .55 };   // height, seat height (share of H), seat offset toward the back, turn toward the camera
 function sgThrone(team) {
   const g = new THREE.Group(), inn = team === 'w' ? 1 : -1;
   sgThroneP ??= new GLTFLoader().loadAsync(`models/sg_throne.glb?v=${MODEL_V}`).then(gl => {
@@ -6400,6 +6402,22 @@ function sgThrone(team) {
   sgThroneP.then(m => { const c = new THREE.Group(); c.add(m.clone()); c.rotation.y = inn * (PI / 2 - SG_THR.turn); g.add(c); }).catch(() => { /* no throne: the king still stands */ });
   return g;
 }
+// loads a seated king, sized to SG_KS.H (in the rig's local units), its torso over the origin and its lap facing +z
+function sgSeatKing(c) {
+  sgKingP[c] ??= new GLTFLoader().loadAsync(`models/sg_king_${c}.glb?v=${MODEL_V}`).then(gl => {
+    const m = gl.scene; m.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(m), h = b.max.y - b.min.y, v = new V3(), top = new V3(), lap = new V3(); let nt = 0, nl = 0;
+    m.traverse(o => { if (!o.isMesh) return; const P = o.geometry.attributes.position;
+      for (let i = 0; i < P.count; i += 3) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); const f = (v.y - b.min.y) / h;
+        if (f > .55 && f < .8) { top.add(v); nt++; } else if (f > .36 && f < .46) { lap.add(v); nl++; } } });
+    top.divideScalar(nt || 1); lap.divideScalar(nl || 1);
+    const a = Math.atan2(lap.x - top.x, lap.z - top.z), sc = SG_KS.H / PIECE_SCALE / h, w = new THREE.Group(), g = new THREE.Group();
+    m.position.set(-top.x, -b.min.y, -top.z); w.add(m); w.rotation.y = -a; g.add(w); g.scale.setScalar(sc);
+    m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.keepMap = true; if (o.material) o.material.envMapIntensity = .8; } });
+    return g;
+  });
+  return sgKingP[c];
+}
 function sgTower(team) {
   const g = new THREE.Group(), x = team === 'w' ? -SG_X : SG_X;
   g.add(sgThrone(team));
@@ -6408,7 +6426,9 @@ function sgTower(team) {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.2, .05, 8, 40).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: team === 'w' ? 0x5fb6ff : 0xffc23a }));
   ring.position.y = .06; ring.scale.setScalar(1.3); g.add(ring);
   g.position.set(x, 0, 0); SG.stage.add(g);
-  const k = makeRig('K', sgSkin(team)); k.t = 1; k.apply(); k.root.scale.setScalar(PIECE_SCALE * 1.45); k.sc = 1.45; k.root.position.set(x + SG_THR.back * Math.cos(SG_THR.turn) * (team === 'w' ? 1 : -1), SG_THR.H * SG_THR.seat, SG_THR.back * Math.sin(SG_THR.turn)); k.yaw.rotation.y = (team === 'w' ? 1 : -1) * (PI / 2 - SG_THR.turn); SG.stage.add(k.root);   // seated on the throne, facing the lane
+  const k = makeRig('K', sgSkin(team)); k.t = 1; k.apply(); k.root.scale.setScalar(PIECE_SCALE); k.sc = 1; k.root.position.set(x + SG_THR.back * Math.cos(SG_THR.turn) * (team === 'w' ? 1 : -1), 0, SG_THR.back * Math.sin(SG_THR.turn)); k.yaw.rotation.y = (team === 'w' ? 1 : -1) * (PI / 2 - SG_THR.turn); SG.stage.add(k.root);   // on the throne, facing the lane
+  // the standing rig stays (for the fall and clean-up) but shows the seated king; until it loads, the rig stands in front of the throne
+  sgSeatKing(sgSkin(team)).then(m => { const st = new THREE.Group(); st.add(m.clone()); st.rotation.y = k.yaw.rotation.y; k.root.add(st); k.yaw.visible = false; if (k.blob) k.blob.visible = false; k.seated = st; }).catch(() => {});
   return { team, x, g, rig: k, hp: 0, max: 0, ring };
 }
 function sgStart(i) {
@@ -6518,7 +6538,7 @@ function sgLens() {
 function sgFit(dt) {
   const half = SG_TN * SG.d * innerWidth / innerHeight; let Hm = 1.6;
   for (const u of SG.units) if (u.hp > 0 && Math.abs(u.r.root.position.x - camera.position.x) < half + .6) Hm = Math.max(Hm, SG_HT[u.D.T] || 2);
-  for (const tw of [SG.me, SG.foe]) if (Math.abs(tw.x - camera.position.x) < half + .3) Hm = Math.max(Hm, 5.6);   // the kings on their thrones
+  for (const tw of [SG.me, SG.foe]) if (Math.abs(tw.x - camera.position.x) < half + .3) Hm = Math.max(Hm, Math.max(SG_THR.H, SG_KS.H) + .5);   // the kings on their thrones
   let dT = sgD0 * Math.max(.98, SG.zoom); const av = Math.max(60, sgBotY - sgTopY);
   const fits = d => { const [fy, hy] = sgProj(d, Hm + .35); return fy - hy <= av; };
   if (!fits(dT)) { let lo = dT, hi = dT * 2; while (!fits(hi) && hi < 80) { lo = hi; hi *= 2; } for (let k = 0; k < 10; k++) { const m = (lo + hi) / 2; if (fits(m)) hi = m; else lo = m; } dT = hi * 1.02; }   // the nearest distance where the piece fits (a search: up close the projection is far from linear)
