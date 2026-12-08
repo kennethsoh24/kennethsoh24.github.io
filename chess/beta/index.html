@@ -471,7 +471,7 @@
   #sgHud { --R: #e8112d; --K: #000; --W: #fff; --tone: radial-gradient(circle, rgba(255,255,255,.22) 1.1px, transparent 1.5px) 0 0 / 6px 6px; }
   #sgHud .sgTop::before { background: url(assets/fx/ui_b_top.webp) center top / 100% 100% no-repeat, linear-gradient(180deg, #000 55%, transparent); clip-path: none; height: calc(78px + env(safe-area-inset-top, 0px)); }
   #sgHud .sgBot::before { top: -14px; background: url(assets/fx/ui_b_bot.webp) center top / 100% 100% no-repeat, linear-gradient(180deg, transparent 0 18px, rgba(0,0,0,.88) 30px); clip-path: none; }
-  #sgHud .sgBot::after { left: 30%; top: -24px; height: 10px; background: linear-gradient(90deg, transparent, var(--R) 30%, var(--R) 70%, var(--W)); transform: skewX(-50deg) rotate(-2.5deg); opacity: 1; }
+  #sgHud .sgBot::after { display: none; }   /* no red streak across the lane */
   #sgHud .sgBase b { font-size: 26px; color: var(--W); text-shadow: 3px 3px 0 var(--K), -1px -1px 0 var(--K), 1px -1px 0 var(--K), -1px 1px 0 var(--K); }
   #sgHud .sgBase b em { color: var(--W); } #sgHud .sgBase.foe b em { color: var(--R); } #sgHud .sgBase b small { font-size: 14px; opacity: .85; }
   #sgHud .sgBase i { border: 2px solid var(--W); box-shadow: 3px 3px 0 var(--R); background: var(--K); }
