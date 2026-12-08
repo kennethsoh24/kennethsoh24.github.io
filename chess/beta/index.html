@@ -349,7 +349,7 @@
   #sgAuto { pointer-events: auto; background: rgba(0,0,0,.55); color: #cfd6df; border: 1px solid rgba(255,255,255,.5); padding: 4px 8px; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
   #sgAuto.on { background: #ffd23a; color: #07080a; border-color: #ffd23a; box-shadow: 0 0 12px rgba(255,210,58,.7); }
   #sgQuit { pointer-events: auto; background: rgba(0,0,0,.55); color: #fff; border: 1px solid rgba(255,255,255,.5); padding: 4px 9px; font-size: 13px; }
-  .sgMap { position: absolute; left: 14px; right: 14px; top: calc(env(safe-area-inset-top, 0px) + 46px); height: 14px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.25); }
+  .sgMap { position: absolute; left: 14px; right: 14px; top: calc(env(safe-area-inset-top, 0px) + 62px); height: 14px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.25); }
   .sgMap .tw { position: absolute; top: 1px; bottom: 1px; width: 6px; } .sgMap .tw.me { left: 2px; background: #5fb6ff; } .sgMap .tw.foe { right: 2px; background: #ffc23a; }
   #sgDots i { position: absolute; top: 4px; width: 5px; height: 5px; margin-left: -2px; border-radius: 50%; } #sgDots i.w { background: #8fd0ff; } #sgDots i.b { background: #ff6a50; } #sgDots i.big { top: 2px; width: 9px; height: 9px; margin-left: -4px; }
   #sgView { position: absolute; top: -2px; bottom: -2px; border: 1px solid rgba(255,255,255,.7); }
@@ -390,7 +390,7 @@
   /* landscape phone: slimmer bars and cards so the lane gets the height */
   @media (orientation: landscape) and (max-height: 560px) {
     .sgTop { top: calc(env(safe-area-inset-top, 0px) + 6px); left: calc(env(safe-area-inset-left, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 10px); }
-    .sgMap { top: calc(env(safe-area-inset-top, 0px) + 36px); height: 10px; left: calc(env(safe-area-inset-left, 0px) + 14px); right: calc(env(safe-area-inset-right, 0px) + 14px); } #sgDots i { top: 2px; } #sgDots i.big { top: 0; }
+    .sgMap { top: calc(env(safe-area-inset-top, 0px) + 60px); height: 10px; left: calc(env(safe-area-inset-left, 0px) + 14px); right: calc(env(safe-area-inset-right, 0px) + 14px); } #sgDots i { top: 2px; } #sgDots i.big { top: 0; }
     .sgBot { bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); left: calc(env(safe-area-inset-left, 0px) + 8px); right: calc(env(safe-area-inset-right, 0px) + 8px); gap: 5px; }
     .sgEnBar { height: 18px; } #sgCan { width: 52px; height: 52px; margin-top: -30px; } #sgCan b { width: 42px; height: 42px; }
     .sgCards { gap: 6px; } .sgTraps { gap: 6px; margin-right: 60px; } .sgt { height: 32px; } .sgt i { width: 26px; height: 26px; } .sgc { grid-template-columns: auto auto; column-gap: 6px; align-items: center; justify-content: center; padding: 4px 4px; } .sgc i { font-size: 22px; grid-row: span 2; } .sgc b { font-size: 11px; } .sgc small { font-size: 11px; }
@@ -414,7 +414,7 @@
   #sgHud .sgBase b { font: 900 italic 28px/1 var(--cn); color: #fff; letter-spacing: -.01em; text-shadow: 2px 2px 0 #000; white-space: nowrap; }
   #sgHud .sgBase b em { font-style: normal; font-size: 15px; margin-right: 3px; vertical-align: 3px; } #sgHud .sgBase.foe b em { color: #ff4d64; }
   #sgHud .sgBase b small { font: 700 italic 15px var(--cn); opacity: .6; margin-left: 1px; }
-  #sgHud .sgBase i { height: 8px; margin-top: 3px; transform: skewX(var(--sk)); background: #000; border: 1px solid #fff; box-shadow: 2px 2px 0 rgba(255,255,255,.25); }
+  #sgHud .sgBase i { height: 16px; margin-top: 4px; transform: skewX(var(--sk)); background: #000; border: 1px solid #fff; box-shadow: 2px 2px 0 rgba(255,255,255,.25); }
   #sgHud .sgBase.me s { background: linear-gradient(90deg, #0891b2, var(--cy) 70%, #a5f3fc); } #sgHud .sgBase.foe s { background: linear-gradient(90deg, #ff4d64, #9f1239); }
   #sgHud #sgAuto, #sgHud #sgQuit, #sgHud .sgZ, #sgHud #sgUp { pointer-events: auto; transform: skewX(var(--sk)); background: #000; color: #fff; border: 2px solid #fff; box-shadow: 3px 3px 0 rgba(255,255,255,.22); font: 800 italic 15px/1 var(--cn); letter-spacing: .04em; padding: 5px 10px; }
   #sgHud .sgZ { min-width: 30px; padding: 4px 6px; font-size: 18px; } #sgHud #sgAuto.on { background: #fff; color: #000; box-shadow: 3px 3px 0 var(--cy), 0 0 12px rgba(255,255,255,.6); }
@@ -441,6 +441,8 @@
   #sgHud .sgc { display: block; height: 76px; padding: 0; transform: skewX(var(--sk)); background: linear-gradient(160deg, #1a1a1a, #000 60%); border: 2px solid #fff; box-shadow: 3px 3px 0 rgba(255,255,255,.2); overflow: hidden; }
   #sgHud .sgc.big { border-color: #fff; background: linear-gradient(160deg, #2a0a10, #000 60%); }
   #sgHud .sgc > i { display: none; }
+  #sgHud .sgc .lv { position: absolute; right: 8px; top: 3px; z-index: 2; transform: skewX(calc(-1 * var(--sk))); padding: 0 4px; font: 900 italic 12px/16px var(--cn); color: #000; background: var(--cy); box-shadow: 1px 1px 0 #000; pointer-events: none; }
+  #sgHud .sgc .lv:empty { display: none; }
   #sgHud .sgc .pt { position: absolute; inset: 0 -14px; transform: skewX(calc(-1 * var(--sk))); pointer-events: none; }
   #sgHud .sgc .pt img { position: absolute; right: 0; bottom: 0; height: 100%; width: auto; }
   #sgHud.pw .sgc .pt img { filter: grayscale(1) invert(.88) contrast(1.15); }
@@ -2166,7 +2168,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '190', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '191', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -6354,7 +6356,7 @@ const sgEl = document.createElement('div'); sgEl.id = 'sgHud'; sgEl.hidden = tru
 sgEl.innerHTML = `<div class="sgTop"><div class="sgBase me"><b></b><i><s></s></i></div><span class="sgMid"><button id="sgAuto" class="mono">AUTO</button><button id="sgZo" class="sgZ" aria-label="zoom out">−</button><button id="sgZi" class="sgZ" aria-label="zoom in">＋</button><button id="sgQuit" class="mono">✕</button></span><div class="sgBase foe"><b></b><i><s></s></i></div></div>
   <div class="sgMap"><i class="tw me"></i><i class="tw foe"></i><div id="sgDots"></div><u id="sgView"></u></div>
   <div class="sgBot"><div class="sgTraps">${SG_TRAPS.map((T, i) => `<button class="sgt" data-t="${i}"><em class="wf"></em><i><img class="tic" src="assets/fx/q1_t_${T.k}.webp" alt="${T.ic}"></i><b></b><small class="mono">${T.cost}</small></button>`).join('')}<button class="sgt frz" id="sgFrz"><em class="wf"></em><i><img class="tic" src="assets/fx/q1_t_clock.webp" alt="❄"></i><b></b><small class="mono"></small><u></u></button></div><div class="sgEn"><div class="sgEnBar"><s></s><span class="mono"></span></div><button id="sgUp" class="mono"></button><button id="sgCan"><i></i><b><img class="tic" src="assets/fx/sg_cannon.webp" alt="👑"></b><small></small></button></div>
-  <div class="sgCards">${SG_UNITS.map((u, i) => `<button class="sgc${u.sz >= 1.5 ? ' big' : ''}" data-i="${i}" data-t="${u.T}"><span class="pt"><img src="assets/fx/q1_${u.T}.webp" alt="${PT_GLYPH[u.T]}" draggable="false"></span><i>${PT_GLYPH[u.T]}</i><b></b><small class="mono">${u.cost}</small></button>`).join('')}</div></div>
+  <div class="sgCards">${SG_UNITS.map((u, i) => `<button class="sgc${u.sz >= 1.5 ? ' big' : ''}" data-i="${i}" data-t="${u.T}"><span class="pt"><img src="assets/fx/q1_${u.T}.webp" alt="${PT_GLYPH[u.T]}" draggable="false"></span><i>${PT_GLYPH[u.T]}</i><b></b><em class="lv"></em><small class="mono">${u.cost}</small></button>`).join('')}</div></div>
   <div id="sgMsg"></div>`;
 document.body.appendChild(sgEl);
 const sgModal = document.createElement('div'); sgModal.className = 'modal'; sgModal.id = 'sgModal'; sgModal.hidden = true; document.body.appendChild(sgModal);
@@ -6407,6 +6409,7 @@ function sgStart(i) {
   if (busy) return;
   tvStatic();
   document.body.classList.remove('intro'); $('title').classList.add('hide'); document.body.classList.add('siege');
+  sgLvUI();
   settings.mode = 'idle'; clearTimeout(demoTimer);
   boardGroup.visible = false; controls.enabled = false; controls.autoRotate = false; camFollow = null; camReturning = false;
   SG = { i, S, stage: new THREE.Group(), units: [], shots: [], t: 0, en: 150, lvl: 1, can: 0, cd: {}, foeEn: 120, foeNext: 2, tcd: {}, zones: [], fzT: 0, fzN: 0, frz: 0, camX: -4, drag: 0, over: false, zoom: 1, zt: 1, fov0: camera.fov };
@@ -6585,10 +6588,24 @@ function sgAuto(dt) {
 }
 function sgSay(txt, sub = '', cls = '') { const m = $('sgMsg'); m.className = cls; m.innerHTML = `<b>${txt}</b>${sub ? `<span>${sub}</span>` : ''}`; void m.offsetWidth; m.classList.add('on'); }
 const sgMaxEn = () => 300 + 200 * SG.lvl, sgRate = () => 20 + 9 * (SG.lvl - 1), sgUpCost = () => 80 * SG.lvl;
+function sgMul(T) {   // same growth as an RPG duel: +15% HP and +12% attack a level, plus each evolution step
+  const L = rpgU(T).lv, ei = EVO.indexOf(evoOf(L));
+  return [(1 + .15 * (L - 1)) * (1 + .1 * ei), (1 + .12 * (L - 1)) * (1 + .08 * ei)];
+}
+function sgLvUI() { sgEl.querySelectorAll('.sgc').forEach(b => { const T = b.dataset.t, L = rpgU(T).lv, [hm, am] = sgMul(T);
+  b.querySelector('.lv').textContent = 'Lv' + L; b.title = `Lv${L} · HP ${Math.round(SG_UNITS[+b.dataset.i].hp * hm)} · ATK ${Math.round(SG_UNITS[+b.dataset.i].atk * am)}`; }); }
+// a health bar over every piece: blue for yours, red for theirs
+const SG_HB = { bg: new THREE.SpriteMaterial({ color: 0x000000, transparent: true, opacity: .8, depthTest: false }), w: new THREE.SpriteMaterial({ color: 0x22d3ee, depthTest: false }), b: new THREE.SpriteMaterial({ color: 0xff4d64, depthTest: false }), lo: new THREE.SpriteMaterial({ color: 0xffd23a, depthTest: false }) };
+function sgBar(u) {
+  const W = .75 * Math.sqrt(u.D.sz || 1), g = new THREE.Group();
+  const bg = new THREE.Sprite(SG_HB.bg); bg.scale.set(W + .06, .15, 1); bg.renderOrder = 998;
+  const f = new THREE.Sprite(SG_HB[u.team]); f.center.set(0, .5); f.position.x = -W / 2; f.scale.set(W, .09, 1); f.renderOrder = 999;
+  g.add(bg, f); g.userData = { f, W }; SG.stage.add(g); return g;
+}
 function sgSpawn(team, i) {
   const D = SG_UNITS[i], side = team === 'w' ? SG.units.filter(u => u.team === 'w') : SG.units.filter(u => u.team === 'b');
   if (side.length >= (team === 'w' && SG.frz > 0 ? SG_FRZ_CAP : SG_CAP)) return false;
-  const lv = team === 'b' ? SG.S.lv : 1 + .06 * Math.min(10, typeof rpgU === 'function' ? rpgU(D.T).lv - 1 : 0);   // your RPG levels make your pieces a little stronger here too
+  const [hm, am] = team === 'b' ? [SG.S.lv, SG.S.lv] : sgMul(D.T);   // your pieces' RPG level and evolution carry over: more HP and attack
   const r = makeRig(D.T, sgSkin(team)), dir = team === 'w' ? 1 : -1, x = (team === 'w' ? -SG_X : SG_X) + dir * 1.3;
   r.root.scale.setScalar(PIECE_SCALE * D.sz); r.sc = D.sz;
   r.root.position.set(x, 0, (Math.random() - .5) * 1.3);
@@ -6596,8 +6613,9 @@ function sgSpawn(team, i) {
   r.t = 0; r.apply();
   if (D.cleave) { r.evo ??= new THREE.Vector4(0, 0, 0, 0); r.evo.set(1, .14, .08, 1); }
   SG.stage.add(r.root);
-  const u = { D, r, team, dir, hp: Math.round(D.hp * lv), max: Math.round(D.hp * lv), atk: D.atk * lv, cd: .3, kb: 0, half: false, step: Math.random() * 6 };
+  const u = { D, r, team, dir, hp: Math.round(D.hp * hm), max: Math.round(D.hp * hm), atk: D.atk * am, cd: .3, kb: 0, half: false, step: Math.random() * 6 };
   if (D.cleave) { u.aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff2a1f, transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false })); u.aura.scale.set(2.4, 3.4, 1); SG.stage.add(u.aura); }
+  u.hb = sgBar(u);
   SG.units.push(u);
   morph(r, 1, .5);
   pulseLight(r.root.position.clone().setY(1), team === 'w' ? 0x5fb6ff : 0xffc23a, 5, 4, .35);
@@ -6630,6 +6648,7 @@ function sgDamage(tg, dmg, from) {
   if (!v.half && v.hp < v.max / 2 && v.hp > 0) { v.half = true; v.kb = .35; }   // knocked back once at half health
   if (v.hp <= 0) {
     if (v.aura) { v.aura.removeFromParent(); v.aura.material.dispose(); }
+    if (v.hb) v.hb.removeFromParent();
     SG.units.splice(SG.units.indexOf(v), 1);
     die(v.r, new V3(-v.dir, 0, 0));
     if (v.team === 'b') { SG.en = Math.min(sgMaxEn(), SG.en + Math.round(v.D.cost * .25)); }   // a kill refunds a little energy
@@ -6750,6 +6769,7 @@ function sgUpdate(dt) {
     const p = u.r.root.position;
     u.r.apply();
     if (u.aura) { u.aura.position.copy(p).setY(1.6); u.aura.material.opacity = .3 + .2 * Math.sin(now / 200); }
+    if (u.hb) { const k = Math.max(0, u.hp / u.max), h = u.hb.userData; u.hb.position.set(p.x, 1.45 * (u.D.sz || 1) + .1, p.z + .4); h.f.scale.x = h.W * k; h.f.material = u.team === 'w' && k < .35 ? SG_HB.lo : SG_HB[u.team]; }
     if (u.hp <= 0 || SG.over) continue;
     if (u.team === 'b' && SG.frz > 0) { if (u.kb > 0) { p.x -= u.dir * u.kb * dt * 6; u.kb = Math.max(0, u.kb - dt * 6 * u.kb - dt); } continue; }   // frozen in time (traps still shove them)
     if (u.stun > 0) { u.stun -= dt; continue; }
