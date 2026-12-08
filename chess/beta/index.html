@@ -467,6 +467,41 @@
   #sgHud .sgBase.me b em { color: #fff; } #sgHud .sgBase.foe b em { color: #ff9aac; }
   #sgHud .sgc.big { border-width: 3px; } #sgHud .sgt.frz.on { background: #fff; color: #000; } #sgHud .sgt.frz.on small { color: #000; }
   #sgHud .sgc .pt img { filter: drop-shadow(-3px 0 0 rgba(0,0,0,.45)); }
+  /* ===== Siege style B (picked from the Higgsfield mockups): stylish JRPG menu — black/white/red, jagged slashes, halftone, huge italic numerals ===== */
+  #sgHud { --R: #e8112d; --K: #000; --W: #fff; --tone: radial-gradient(circle, rgba(255,255,255,.22) 1.1px, transparent 1.5px) 0 0 / 6px 6px; }
+  #sgHud .sgTop::before { background: url(assets/fx/ui_b_top.webp) center top / 100% 100% no-repeat, linear-gradient(180deg, #000 55%, transparent); clip-path: none; height: calc(78px + env(safe-area-inset-top, 0px)); }
+  #sgHud .sgBot::before { top: -14px; background: url(assets/fx/ui_b_bot.webp) center top / 100% 100% no-repeat, linear-gradient(180deg, transparent 0 18px, rgba(0,0,0,.88) 30px); clip-path: none; }
+  #sgHud .sgBot::after { left: 30%; top: -24px; height: 10px; background: linear-gradient(90deg, transparent, var(--R) 30%, var(--R) 70%, var(--W)); transform: skewX(-50deg) rotate(-2.5deg); opacity: 1; }
+  #sgHud .sgBase b { font-size: 26px; color: var(--W); text-shadow: 3px 3px 0 var(--K), -1px -1px 0 var(--K), 1px -1px 0 var(--K), -1px 1px 0 var(--K); }
+  #sgHud .sgBase b em { color: var(--W); } #sgHud .sgBase.foe b em { color: var(--R); } #sgHud .sgBase b small { font-size: 14px; opacity: .85; }
+  #sgHud .sgBase i { border: 2px solid var(--W); box-shadow: 3px 3px 0 var(--R); background: var(--K); }
+  #sgHud .sgBase.me s { background: linear-gradient(90deg, #cfd3d8, var(--W)); } #sgHud .sgBase.foe s { background: linear-gradient(90deg, #ff2b45, #9a0016); }
+  #sgHud #sgAuto, #sgHud #sgQuit, #sgHud .sgZ, #sgHud #sgUp { background: var(--K); color: var(--W); box-shadow: 3px 3px 0 var(--R), inset 0 0 0 2px var(--W); }
+  #sgHud #sgAuto { box-shadow: 3px 3px 0 var(--W), inset 0 0 0 2px var(--R); } #sgHud #sgAuto.on { background: var(--R); color: var(--W); box-shadow: 3px 3px 0 var(--W), 0 0 14px rgba(232,17,45,.8); }
+  #sgHud .sgMap { background: var(--K); border: 1px solid var(--W); } #sgHud #sgView { border-color: var(--W); box-shadow: 0 0 0 1px var(--K); }
+  #sgHud .sgEnBar { border: 2px solid var(--W); box-shadow: 3px 3px 0 var(--R); background: var(--K); }
+  #sgHud .sgEnBar s { background: linear-gradient(90deg, #0a7fd6, #16c8ff 70%, #9cf0ff); box-shadow: inset -3px 0 0 var(--W); }
+  #sgHud .sgEnBar span { font-size: 22px; text-shadow: 2px 2px 0 var(--K), -1px -1px 0 var(--K); } #sgHud .sgEnBar span::before { color: var(--W); }
+  #sgHud .sgt { background: var(--tone), linear-gradient(160deg, #1a1a1a, var(--K) 60%); background-blend-mode: normal; border: 2px solid var(--W); box-shadow: 3px 3px 0 var(--R); }
+  #sgHud .sgt::before { content: ""; position: absolute; left: -10%; right: 40%; bottom: 0; height: 3px; background: var(--R); }
+  #sgHud .sgt small { font-size: 20px; color: var(--W); text-shadow: 2px 2px 0 var(--K), -1px -1px 0 var(--K); } #sgHud .sgt b { font-size: 15px; }
+  #sgHud .sgt.frz { border-color: #16c8ff; box-shadow: 3px 3px 0 var(--W); } #sgHud .sgt.frz::before { background: #16c8ff; }
+  #sgHud .sgt.frz.on { background: var(--W); color: var(--K); } #sgHud .sgt.frz.on small { color: var(--K); text-shadow: none; }
+  #sgHud .sgc { background: linear-gradient(160deg, #262626, #0a0a0a 55%, var(--K)); border: 2px solid var(--W); box-shadow: 4px 4px 0 var(--R); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
+  #sgHud .sgc.big { background: linear-gradient(160deg, #3a0a10, #120204 55%, var(--K)); border-width: 2px; box-shadow: 4px 4px 0 var(--W); }
+  #sgHud .sgc::before { background: var(--tone); -webkit-mask: linear-gradient(225deg, #000 10%, transparent 55%); mask: linear-gradient(225deg, #000 10%, transparent 55%); }
+  #sgHud .sgc::after { content: ""; position: absolute; left: -12%; bottom: 17px; width: 62%; height: 4px; background: var(--R); transform: rotate(-6deg); transform-origin: left; pointer-events: none; }
+  #sgHud .sgc.cool::after { left: 0; bottom: 0; width: auto; height: auto; inset: 0; transform: none; background: conic-gradient(rgba(0,0,0,.72) var(--cd), transparent 0); }
+  #sgHud .sgc small { font-size: 28px; color: var(--W); text-shadow: 3px 3px 0 var(--K), -1px -1px 0 var(--K), 1px -1px 0 var(--K), -1px 1px 0 var(--K); }
+  #sgHud .sgc b { background: linear-gradient(90deg, var(--K) 55%, transparent); font-size: 15px; font-weight: 900; z-index: 1; }
+  #sgHud .sgc.big b { background: linear-gradient(90deg, var(--K) 55%, transparent); }
+  #sgHud.frozen .sgc small { color: #9cf0ff; font-size: 22px; }
+  #sgHud #sgCan { border: 3px solid var(--W); background: radial-gradient(circle at 40% 35%, #333, var(--K)); box-shadow: 3px 3px 0 var(--R); } #sgHud #sgCan small { color: var(--W); text-shadow: 2px 2px 0 var(--K); font-size: 16px; }
+  #sgMsg b { text-shadow: 4px 4px 0 var(--R), 8px 8px 0 var(--K); }
+  #sgMsg::before { background: linear-gradient(90deg, transparent, rgba(0,0,0,.9) 15%, #000 50%, rgba(0,0,0,.9) 85%, transparent); border-top: 4px solid var(--R); border-bottom: 3px solid var(--W); }
+  #sgMsg span { background: var(--K); box-shadow: 3px 3px 0 var(--R), inset 0 0 0 2px var(--W); }
+  @media (orientation: landscape) and (max-height: 560px) { #sgHud .sgc small { font-size: 24px; } #sgHud .sgBase b { font-size: 22px; } #sgHud .sgEnBar span { font-size: 18px; } #sgHud .sgt small { font-size: 18px; } }
+  @media (max-width: 480px) { #sgHud .sgBase b { font-size: 19px; } #sgHud .sgBase b small { font-size: 11px; } #sgHud .sgc small { font-size: 22px; } #sgHud .sgt small { font-size: 16px; } #sgHud .sgc b { font-size: 12px; } }
   .sgRes { display: flex; gap: 8px; justify-content: center; margin-top: 16px; } .sgRes .btn { padding: 10px 16px; background: rgba(0,0,0,.75); color: #fff; border: 1px solid #fff; }
   /* RPG duel HUD */
   body.duel #panel, body.duel #fab, body.duel #hintBtn, body.duel #sideTools, body.duel #miniMap, body.duel header, body.duel #bossBar, body.duel #powerBar, body.duel #toast, body.duel #langSw { visibility: hidden !important; }
@@ -2137,7 +2172,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '183', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '184', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
