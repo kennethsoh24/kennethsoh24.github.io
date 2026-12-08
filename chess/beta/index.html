@@ -147,6 +147,17 @@
   .tools .btn { margin-left: -1px; padding: 8px 4px; }
   /* Monolith finish switch: Mono / Glow / Chrome, switchable at any time */
   .styles { display: none; grid-template-columns: repeat(4, 1fr); margin-top: 6px; }
+  /* every colour skin, switchable mid-game (locked ones preview) */
+  .skinStrip { display: none; gap: 6px; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .skinStrip::-webkit-scrollbar { display: none; }
+  body.monolith .skinStrip { display: flex; }
+  .skinStrip button { flex: none; position: relative; width: 66px; padding: 4px 2px 5px; display: grid; justify-items: center; gap: 2px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.22); color: inherit; font: 600 10px/1.15 var(--sans); }
+  .skinStrip button img, .skinStrip button .sw { width: 40px; height: 40px; object-fit: contain; }
+  .skinStrip button .sw { border-radius: 50%; }
+  .skinStrip button[aria-pressed="true"] { background: #fff; color: #07080a; border-color: #fff; }
+  .skinStrip button span { max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .skinStrip button em { position: absolute; top: 2px; right: 3px; font-style: normal; font-size: 10px; }
+  .skinStrip button.lock img, .skinStrip button.lock .sw { filter: grayscale(.6) brightness(.75); }
   /* gallery skin picker (Monolith looks) */
   .gskin { display: none; grid-template-columns: auto repeat(4, 1fr); align-items: center; gap: 0; padding: 8px 14px 0; }
   body.monolith .gskin { display: grid; }
@@ -314,6 +325,8 @@
   #sgModal { z-index: 32; background: rgba(4,5,7,.72) !important; backdrop-filter: blur(6px); }
   #sgModal .sgwrap { width: min(440px, 95vw); background: linear-gradient(180deg, #1a0f0d, #08090c 160px) !important; color: #e9edf2 !important; border: 1px solid #7a3a2c !important; }
   #sgModal h2 { color: #ffb3a8; }
+  #sgModal .boss { background: linear-gradient(90deg, rgba(0,0,0,.9) 28%, rgba(0,0,0,.25) 75%, rgba(0,0,0,.05)), var(--sgbg) right center / cover no-repeat; min-height: 66px; border-color: rgba(255,255,255,.3); }
+  #sgModal .boss.now { box-shadow: inset 0 0 0 1px #fff; } #sgModal .boss.lock { filter: grayscale(1) brightness(.55); }
   .sgSide { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; font-size: 12px; } .sgSide button { padding: 7px 14px; font-size: 13px; background: rgba(0,0,0,.35); color: inherit; border: 1px solid rgba(255,255,255,.35); }
   .sgSide button.on { background: #fff; color: #000; border-color: #fff; font-weight: 800; }
   body.siege #panel, body.siege #fab, body.siege #hintBtn, body.siege #sideTools, body.siege #miniMap, body.siege header, body.siege #bossBar, body.siege #powerBar, body.siege #toast, body.siege #langSw, body.siege #hudtop { visibility: hidden !important; }
@@ -1880,7 +1893,7 @@
       <button class="mi mi-back" id="tBack"><span class="n">←</span><span class="t">Back</span><span class="a"></span></button>
       <button class="mi grp" data-grp="play"><span class="n">01</span><span class="t">Play</span><span class="a">→</span></button>
       <button class="mi" data-in="play" id="tSingle"><span class="n">01</span><span class="t">Single play</span><span class="a">→</span></button>
-      <div class="sidepick" id="sidePick" hidden><button class="sp-back" id="spBack" aria-label="Back">←</button><button class="sp sp-w" data-mode="ai-w"><b><span aria-hidden="true">♔ </span><span>White</span></b><small>Moves first</small></button><button class="sp sp-b" data-mode="ai-b"><b><span aria-hidden="true">♚ </span><span>Black</span></b><small>vs AI</small></button></div>
+      <div class="sidepick" id="sidePick" hidden><button class="sp-back" id="spBack" aria-label="Back">←</button><button class="sp sp-b" data-mode="ai-b"><b><span aria-hidden="true">♚ </span><span>Black</span></b><small>vs AI</small></button><button class="sp sp-w" data-mode="ai-w"><b><span aria-hidden="true">♔ </span><span>White</span></b><small>Moves first</small></button></div>
       <button class="mi" data-in="play" id="tRpg"><span class="n">02</span><span class="t">RPG</span><span class="a" id="tRpgN">Lv 1</span></button>
       <button class="mi" data-in="play" id="tTour"><span class="n">03</span><span class="t">Tournament</span><span class="a">→</span></button>
       <button class="mi" data-in="play" id="tSiege"><span class="n">04</span><span class="t">Siege</span><span class="a" id="tSiegeN">→</span></button>
@@ -1936,6 +1949,7 @@
     <div class="styles" id="styles" role="group" aria-label="Piece finish">
       <button class="btn" data-gfx="monolith">Mono</button><button class="btn" data-gfx="monolithglow">Glow</button><button class="btn" data-gfx="monolithchrome">Chrome</button><button class="btn" data-gfx="monolithmetal">Metal</button>
     </div>
+    <div class="skinStrip" id="skinStrip" role="group" aria-label="Skins"></div>
   </section>
   <section>
     <details id="settings">
@@ -2123,7 +2137,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '181', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '182', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -4756,7 +4770,7 @@ let state = E.initialState();
 let history = [];       // { state, san, move }
 let rigs = new Array(64).fill(null);
 let selected = -1, legalCache = [], busy = false, gameOver = false, flipped = false;
-const settings = { mode: 'ai-w', level: 2, tmode: 'move', battle: 'full', cam: 'cine' };
+const settings = { mode: 'ai-b', level: 2, tmode: 'move', battle: 'full', cam: 'cine' };
 
 function spawn(piece, s) {
   const rig = makeRig(piece.toUpperCase(), E.colorOf(piece));
@@ -5386,6 +5400,15 @@ function buildSkinUI() {
   const sel = $('optSkin'); if (!sel) return;
   sel.innerHTML = SKIN_LIST.map((_, k) => `<option value="${k}"${skinOpen(k) ? '' : ' disabled'}>${skinOpen(k) ? '' : '🔒 '}${skinName(k)}${skinOpen(k) ? '' : ` (🪙 ${((SKIN_PRICE || [])[k] || 0).toLocaleString('en-US')})`}</option>`).join('');
   sel.value = String(SKIN_ID);
+  const st = $('skinStrip'); if (!st) return;
+  const rgb = a => `rgb(${a.map(x => Math.round(Math.min(1, x) * 255)).join(',')})`;
+  if (!st.childElementCount) {
+    st.innerHTML = SKIN_LIST.map((S, k) => k ? `<button data-k="${k}"><img src="assets/fx/skin_${k}.webp" alt="" draggable="false" onerror="this.outerHTML='<i class=sw style=&quot;background:radial-gradient(circle at 35% 35%,${rgb(S.wt)},${rgb(S.bt)} 55%,${rgb(S.bb)})&quot;></i>'"><span></span><em></em></button>` : '').join('');
+    st.querySelectorAll('button').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (k === SKIN_ID) return; tvStatic(160); setSkin(k, !skinOpen(k)); });
+  }
+  st.querySelectorAll('button').forEach(b => { const k = +b.dataset.k, open = skinOpen(k);
+    b.querySelector('span').textContent = skinName(k); b.querySelector('em').textContent = open ? '' : '🔒';
+    b.classList.toggle('lock', !open); b.setAttribute('aria-pressed', String(k === SKIN_ID)); b.title = open ? skinName(k) : `${skinName(k)} · 🪙 ${((typeof SKIN_PRICE !== "undefined" && SKIN_PRICE || [])[k] || 0).toLocaleString('en-US')}`; });
 }
 function setSkin(k, preview = false) {
   if (!preview && !skinOpen(k)) return;
@@ -6281,7 +6304,7 @@ var SG_TRAPS = [
 ];
 const SG_FRZ_EVERY = 60, SG_FRZ_LEN = 8, SG_FRZ_CAP = 24;   // a Time Freeze charge every 60 s (they stack); 8 s of frozen enemies and free pieces
 const SG_X = 7, SG_CAP = 8;
-var sgCol = 'w'; try { sgCol = localStorage.getItem('cf-sgcol') === 'b' ? 'b' : 'w'; } catch (e) { /* storage */ }
+var sgCol = 'b'; try { sgCol = localStorage.getItem('cf-sgcol') === 'w' ? 'w' : 'b'; } catch (e) { /* storage */ }
 const sgSkin = team => sgCol === 'b' ? (team === 'w' ? 'b' : 'w') : team;   // you always hold the left tower; this only picks which colour your army wears   // towers at x = ∓7; at most 8 pieces per side on the lane
 const sgEl = document.createElement('div'); sgEl.id = 'sgHud'; sgEl.hidden = true;
 sgEl.innerHTML = `<div class="sgTop"><div class="sgBase me"><b></b><i><s></s></i></div><span class="sgMid"><button id="sgAuto" class="mono">AUTO</button><button id="sgZo" class="sgZ" aria-label="zoom out">−</button><button id="sgZi" class="sgZ" aria-label="zoom in">＋</button><button id="sgQuit" class="mono">✕</button></span><div class="sgBase foe"><b></b><i><s></s></i></div></div>
@@ -6300,7 +6323,7 @@ function openSiege() {
     <p class="mono dim" style="font-size:11px;line-height:1.6;margin-top:-4px">${L('Traps ⚡🔥🗡 hit the enemy front line. Every 60 s you earn a ❄ Time Freeze: 8 s of frozen enemies, and every piece — Queens too — is free.', '陷阱 ⚡🔥🗡 專打敵人最前嗰隻。每 60 秒儲到一個 ❄ 時間停止：敵人凍結 8 秒，期間所有棋（包括后）免費任出。', 'トラップ ⚡🔥🗡 は敵の先頭を攻撃。60 秒ごとに ❄ 時間停止：8 秒間敵が止まり、クイーンも含め全ユニット無料。')}</p>
     <div class="sgSide"><span class="mono dim">${L('Your army', '你嘅棋', '自軍')}</span><button class="mono${sgCol === 'w' ? ' on' : ''}" data-c="w">♔ ${L('White', '白', '白')}</button><button class="mono${sgCol === 'b' ? ' on' : ''}" data-c="b">♚ ${L('Black', '黑', '黒')}</button></div>
     <div class="bosses">${SG_STAGES.map((S, i) => { const st = i < sgSave.cleared ? 'done' : i === sgSave.cleared ? 'now' : 'lock';
-      return `<button class="boss ${st}" data-i="${i}"${st === 'lock' ? ' disabled' : ''}><span class="bg">${['♜', '♞', '♝', '♛', '♚'][i]}</span><span class="bt"><b>${String(i + 1).padStart(2, '0')} · ${tl(S)}</b><small>${L('tower', '塔', '塔')} HP ${S.hp} · 🪙 ${(600 + 500 * i).toLocaleString('en-US')}</small></span><span class="bs">${st === 'done' ? '✓' : st === 'now' ? '▶' : '🔒'}</span></button>`; }).join('')}</div>
+      return `<button class="boss ${st}" data-i="${i}"${st === 'lock' ? ' disabled' : ''} style="--sgbg:url(assets/fx/sg_st${i}.webp)"><span class="bg">${['♜', '♞', '♝', '♛', '♚'][i]}</span><span class="bt"><b>${String(i + 1).padStart(2, '0')} · ${tl(S)}</b><small>${L('tower', '塔', '塔')} HP ${S.hp} · 🪙 ${(600 + 500 * i).toLocaleString('en-US')}</small></span><span class="bs">${st === 'done' ? '✓' : st === 'now' ? '▶' : '🔒'}</span></button>`; }).join('')}</div>
     </div>`;
   sgModal.hidden = false;
   $('sgClose').onclick = () => { sgModal.hidden = true; };
@@ -6308,14 +6331,34 @@ function openSiege() {
     sgModal.querySelectorAll('.sgSide button').forEach(x => x.classList.toggle('on', x === b)); });
   sgModal.querySelectorAll('.boss:not([disabled])').forEach(b => b.onclick = () => { sgModal.hidden = true; sgStart(+b.dataset.i); });
 }
+// marble squares: 4 offsets of one texture so neighbouring squares never repeat the same veins
+const sgMarbTex = {};
+function sgMarble(c) {
+  const src = c === 'w' ? 'assets/fx/sg_marb_w.webp' : 'assets/fx/sg_marb_b.webp';
+  return [0, 1, 2, 3].map(i => { const t = new THREE.TextureLoader().load(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(.5, .75); t.offset.set((i % 2) * .5, (i >> 1) * .25);
+    return new THREE.MeshStandardMaterial({ map: t, roughness: c === 'w' ? .22 : .18, metalness: .05, color: c === 'w' ? 0xf2f2f2 : 0xb0b0b0 }); });
+}
+// the king's throne: a stepped dais, a high-backed marble throne with spires and silver trim (it faces down the lane)
+function sgThrone(team, x) {
+  const c = sgSkin(team), out = team === 'w' ? 1 : -1, g = new THREE.Group();
+  const mar = sgMarble(c)[0], trim = new THREE.MeshStandardMaterial({ color: c === 'w' ? 0xd9dde3 : 0x8c9096, metalness: 1, roughness: .28 });
+  const box = (w, h, d, px, py, pz, m = mar) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(px * out, py, pz); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  box(3.2, .26, 2.9, -.2, .13, 0); box(2.6, .26, 2.4, -.2, .39, 0); box(2.62, .04, 2.42, -.2, .54, 0, trim);   // dais + silver lip
+  box(1.15, .8, 1.7, -.75, .92, 0); box(1.2, .08, 1.76, -.75, 1.36, 0, trim);                                    // seat
+  box(.36, 2.7, 1.9, -1.33, 1.9, 0); box(.42, .1, 1.96, -1.33, 3.26, 0, trim);                                  // high back
+  for (const z of [-1, 1]) { box(1.2, .22, .22, -.75, 1.75, z * .86, trim); box(.24, .6, .24, -.2, 1.45, z * .86); }   // armrests
+  for (const [z, hgt] of [[-.75, .55], [0, .9], [.75, .55]]) { const sp = new THREE.Mesh(new THREE.ConeGeometry(.18, hgt, 4), trim); sp.position.set(-1.33 * out, 3.31 + hgt / 2, z); sp.castShadow = true; g.add(sp); }
+  g.position.set(x, 0, 0); return g;
+}
 function sgTower(team) {
   const g = new THREE.Group(), x = team === 'w' ? -SG_X : SG_X;
+  g.add(sgThrone(team, 0));
   const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.35, .7, 8), new THREE.MeshStandardMaterial({ color: sgSkin(team) === 'w' ? 0xd8dde4 : 0x15171b, roughness: .5, metalness: .3 }));
-  ped.position.y = .35; ped.castShadow = ped.receiveShadow = true; g.add(ped);
+  ped.visible = false;
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.2, .05, 8, 40).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: team === 'w' ? 0x5fb6ff : 0xffc23a }));
-  ring.position.y = .72; g.add(ring);
+  ring.position.y = .58; ring.scale.setScalar(1.15); g.add(ring);
   g.position.set(x, 0, 0); SG.stage.add(g);
-  const k = makeRig('K', sgSkin(team)); k.t = 1; k.apply(); k.root.scale.setScalar(PIECE_SCALE * 2.1); k.sc = 2.1; k.root.position.set(x, .7, 0); k.yaw.rotation.y = team === 'w' ? PI / 2 : -PI / 2; SG.stage.add(k.root);
+  const k = makeRig('K', sgSkin(team)); k.t = 1; k.apply(); k.root.scale.setScalar(PIECE_SCALE * 1.45); k.sc = 1.45; k.root.position.set(x + (team === 'w' ? .15 : -.15), .56, 0); k.yaw.rotation.y = team === 'w' ? PI / 2 : -PI / 2; SG.stage.add(k.root);
   return { team, x, g, rig: k, hp: 0, max: 0, ring };
 }
 function sgStart(i) {
@@ -6331,8 +6374,8 @@ function sgStart(i) {
   const lane = new THREE.Mesh(new THREE.BoxGeometry(SG_X * 2 + 6, .2, 3.2), new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: .8, metalness: .15 }));
   lane.position.y = -.1; lane.receiveShadow = true; SG.stage.add(lane);
   // the ground the causeway runs across: it reaches the bottom of the screen (behind the cards), so the lane never floats in a void
-  const gTex = new THREE.TextureLoader().load('assets/fx/sg_ground.webp'); gTex.wrapS = gTex.wrapT = THREE.RepeatWrapping; gTex.repeat.set((SG_X * 2 + 60) / 3, 80 / 3); gTex.colorSpace = THREE.SRGBColorSpace; gTex.anisotropy = 8;
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(SG_X * 2 + 60, 80).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: gTex, color: 0x9aa0aa, roughness: .9, metalness: .05 }));
+  const gTex = new THREE.TextureLoader().load('assets/fx/sg_ground2.webp'); gTex.wrapS = gTex.wrapT = THREE.RepeatWrapping; gTex.repeat.set((SG_X * 2 + 60) / 6, 80 / 6); gTex.colorSpace = THREE.SRGBColorSpace; gTex.anisotropy = 8;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(SG_X * 2 + 60, 80).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: gTex, color: 0xc4c8d0, roughness: .85, metalness: .05 }));
   // Higgsfield backdrop: a ruined fortress skyline behind the lane (unlit, it keeps its own storm light)
   const bgTex = new THREE.TextureLoader().load('assets/fx/sg_bg.webp'); bgTex.colorSpace = THREE.SRGBColorSpace;
   const bgm = new THREE.Mesh(new THREE.PlaneGeometry(46, 19.7), new THREE.MeshBasicMaterial({ map: bgTex, toneMapped: false, fog: false, color: 0xffffff }));
@@ -6340,7 +6383,11 @@ function sgStart(i) {
   floor.position.set(0, -.205, 8); floor.receiveShadow = true; SG.stage.add(floor);
   const curb = new THREE.Mesh(new THREE.BoxGeometry(SG_X * 2 + 6, .06, .12), new THREE.MeshStandardMaterial({ color: 0x6a7280, roughness: .4, metalness: .5 }));
   curb.position.set(0, -.02, 1.62); SG.stage.add(curb); const curb2 = curb.clone(); curb2.position.z = -1.62; SG.stage.add(curb2);
-  for (let k = -SG_X - 2; k <= SG_X + 2; k += 1) { const tile = new THREE.Mesh(new THREE.BoxGeometry(.96, .02, 3), new THREE.MeshStandardMaterial({ color: (k + 100) % 2 ? 0x9a9ea4 : 0x34373d, roughness: .6 })); tile.position.set(k + .5, .01, 0); tile.receiveShadow = true; SG.stage.add(tile); }
+  // the causeway: a two-row chessboard of polished marble (Higgsfield textures), each square a different cut of the slab
+  const mW = sgMarble('w'), mB = sgMarble('b'), tg = new THREE.BoxGeometry(.98, .04, 1.48);
+  for (let k = -SG_X - 2; k <= SG_X + 2; k += 1) for (const r of [0, 1]) {
+    const m = ((k + r + 100) % 2 ? mW : mB)[(k * 3 + r * 7 + 100) % 4], tile = new THREE.Mesh(tg, m);
+    tile.position.set(k + .5, 0, r ? -.75 : .75); tile.receiveShadow = true; SG.stage.add(tile); }
   // its own light: the lane is lit like a stage (the board's lights are set up for the 8×8 squares)
   const hemi2 = new THREE.HemisphereLight(0xcfdcff, 0x1a1b20, 1.4); SG.stage.add(hemi2);
   const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(2, 9, 8); SG.stage.add(key); SG.stage.add(key.target);
@@ -6357,7 +6404,7 @@ function sgEnd(result, idx) {
   const d = SG; SG = null; if (idx == null) idx = d.i;
   d.units.forEach(u => u.r.dispose()); sgEl.classList.remove('frozen'); d.shots.forEach(s => { s.sp.removeFromParent(); s.sp.material.dispose(); });
   d.me.rig.dispose(); d.foe.rig.dispose();
-  d.stage.removeFromParent(); d.stage.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  d.stage.removeFromParent(); d.stage.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
   sgEl.hidden = true;
   if (result !== 'retry') sgLandscape(false);
   resize();   // the board's own lens (fov + framing offset) comes back $('sgMsg').className = ''; $('sgMsg').innerHTML = '';
@@ -6367,6 +6414,7 @@ function sgEnd(result, idx) {
 }
 // Siege plays sideways: on a phone held upright it goes fullscreen and turns to landscape (Android Chrome; elsewhere it stays as it is)
 let sgLocked = false;
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && sgLocked) { sgLocked = false; try { screen.orientation.unlock(); } catch (e) { /* none */ } } });
 function sgLandscape(on) {
   try {
     if (on) {
@@ -6375,9 +6423,12 @@ function sgLandscape(on) {
       (document.fullscreenElement ? Promise.resolve() : de.requestFullscreen({ navigationUI: 'hide' }))
         .then(() => screen.orientation.lock('landscape')).then(() => { sgLocked = true; })
         .catch(() => { if (document.fullscreenElement && !sgLocked) document.exitFullscreen().catch(() => {}); });
-    } else if (sgLocked) {
-      sgLocked = false; try { screen.orientation.unlock(); } catch (e) { /* none */ }
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    } else if (sgLocked || document.fullscreenElement) {
+      // back to portrait first (some Android tabs keep the last locked orientation after a plain unlock), then let go
+      sgLocked = false;
+      const done = () => { try { screen.orientation.unlock(); } catch (e) { /* none */ } if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+      if (document.fullscreenElement && screen.orientation && screen.orientation.lock) screen.orientation.lock('portrait-primary').then(() => setTimeout(done, 250), done);
+      else done();
     }
   } catch (e) { /* no fullscreen / orientation API */ }
 }
@@ -6407,6 +6458,7 @@ function sgLens() {
 function sgFit(dt) {
   const half = SG_TN * SG.d * innerWidth / innerHeight; let Hm = 1.6;
   for (const u of SG.units) if (u.hp > 0 && Math.abs(u.r.root.position.x - camera.position.x) < half + .6) Hm = Math.max(Hm, SG_HT[u.D.T] || 2);
+  for (const tw of [SG.me, SG.foe]) if (Math.abs(tw.x - camera.position.x) < half + .3) Hm = Math.max(Hm, 4.2);   // the kings on their thrones
   let dT = sgD0 * SG.zoom; const av = Math.max(60, sgBotY - sgTopY);
   for (let k = 0; k < 4; k++) { const [fy, hy] = sgProj(dT, Hm + .35), sp = fy - hy; if (sp <= av) break; dT *= sp / av * 1.02; }
   SG.d += (dT - SG.d) * Math.min(1, dt * 8); sgLens();
@@ -7858,7 +7910,7 @@ function newGame() {
   if (RPG && !history.length) rpgSetup();
   PW = { used: {}, banana: null }; powerUI();
   deselect(); syncAll(); renderMoves(); refreshStatus();
-  setCameraForSide(settings.mode === 'ai-b' ? 'b' : 'w');
+  setCameraForSide(['ai-w', 'pvp', 'tutor'].includes(settings.mode) ? 'w' : 'b');   // Black's view by default (COM vs COM too)
   if (!isHuman(state.turn)) setTimeout(aiTurn, 500);
 }
 function undo() {
@@ -8155,7 +8207,7 @@ const ME = 19;   // index of the player in the entrant list
 function tourEntrant(i) { return i === ME ? { name: tl({ en: 'You', zh: '你', ja: 'あなた' }), rating: 1600 } : { name: TOUR_FIELD[i][0], rating: TOUR_FIELD[i][1], line: tl({ en: TOUR_FIELD[i][2], zh: TOUR_FIELD[i][3], ja: TOUR_FIELD[i][4] }) }; }
 function tourNew() {
   // seeds 0..11 get byes; 12..19 (the player is seed 20) play the prelim: 12-19, 13-18, 14-17, 15-16
-  TOUR = { round: 0, alive: [...Array(20).keys()], pairs: [[12, 19], [13, 18], [14, 17], [15, 16]], log: [], out: null, champion: false, live: false, color: 'w' };
+  TOUR = { round: 0, alive: [...Array(20).keys()], pairs: [[12, 19], [13, 18], [14, 17], [15, 16]], log: [], out: null, champion: false, live: false, color: 'b' };
   tourSave();
 }
 const tourRating = i => i === ME ? 1600 + TOUR.round * 120 : TOUR_FIELD[i][1];
@@ -8217,7 +8269,7 @@ function tourShow(kind, playedRound, byArmageddon) {
       <div class="tb"><button class="btn primary" id="tourNew">${tl({ en: 'Try again', zh: '再挑戰', ja: '再挑戦' })}</button></div>`;
   } else {
     const [a, b] = tourMyPair(), opp = a === ME ? b : a, O = tourEntrant(opp), R = TOUR_ROUNDS[T.round];
-    T.color = T.round % 2 === 0 ? 'w' : 'b';
+    T.color = T.round % 2 === 0 ? 'b' : 'w';   // you open each cup as Black
     const you = `<div class="who">${tl({ en: 'You', zh: '你', ja: 'あなた' })}<small>${t(T.color === 'w' ? 'White' : 'Black')} · #20</small></div>`;
     const them = `<div class="who r">${O.name}<small>${t(T.color === 'w' ? 'Black' : 'White')} · ${O.rating}</small></div>`;
     body = `${tourRoundsBar()}${kind === 'won' ? `<p class="note">✓ ${tl({ en: 'You advance', zh: '你晉級', ja: '勝ち上がり' })}${byArmageddon ? ' — ' + tl({ en: 'draw, Black advances (Armageddon)', zh: '和局，黑方晉級（Armageddon）', ja: '引き分け、黒の勝ち上がり（アルマゲドン）' }) : ''}</p>` : ''}
@@ -8242,7 +8294,7 @@ $('tTour').onclick = () => { if (!TOUR || TOUR.champion || (TOUR.out !== null &&
 // Single play: the row opens into White / Black in place (one menu line instead of two)
 // the row comes back in place: without .settled it would replay its entrance (invisible, sliding up from below)
 // and for half a second a tap meant for it landed on the Versus row underneath
-const sidePick = open => { $('tSingle').classList.add('settled'); $('sidePick').hidden = !open; $('tSingle').hidden = open; if (open) $('sidePick').querySelector('.sp-w').focus(); };
+const sidePick = open => { $('tSingle').classList.add('settled'); $('sidePick').hidden = !open; $('tSingle').hidden = open; if (open) $('sidePick').querySelector('.sp-b').focus(); };
 $('tSingle').onclick = () => sidePick(true);
 // grouped menu: a group header opens its entries in place; ← goes back
 const menuGroup = g => { const nav = document.querySelector('#title nav'); if (g) nav.dataset.g = g; else delete nav.dataset.g; sidePick(false);
@@ -10465,7 +10517,7 @@ modelsReady.then(() => setTimeout(() => { try { gmPreload(); } catch (e) { /* no
 
   musicUnlocked = false;
 }
-setCameraForSide('w', false);
+setCameraForSide('b', false);
 syncAll();
 refreshStatus();
 frame();
