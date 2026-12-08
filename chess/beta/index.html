@@ -342,6 +342,14 @@
   .sgc.cool::after { content: ""; position: absolute; inset: 0; background: conic-gradient(rgba(0,0,0,.7) var(--cd), transparent 0); }
   .sgc.poor { filter: grayscale(.8) brightness(.6); } .sgc:active { transform: scale(.94); }
   .sgc.no { animation: sgNo .3s; } @keyframes sgNo { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  /* landscape phone: slimmer bars and cards so the lane gets the height */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .sgTop { top: calc(env(safe-area-inset-top, 0px) + 6px); left: calc(env(safe-area-inset-left, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 10px); }
+    .sgMap { top: calc(env(safe-area-inset-top, 0px) + 36px); height: 10px; left: calc(env(safe-area-inset-left, 0px) + 14px); right: calc(env(safe-area-inset-right, 0px) + 14px); } #sgDots i { top: 2px; } #sgDots i.big { top: 0; }
+    .sgBot { bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); left: calc(env(safe-area-inset-left, 0px) + 8px); right: calc(env(safe-area-inset-right, 0px) + 8px); gap: 5px; }
+    .sgEnBar { height: 18px; } #sgCan { width: 52px; height: 52px; margin-top: -30px; } #sgCan b { font-size: 20px; }
+    .sgCards { gap: 6px; } .sgc { grid-template-columns: auto auto; column-gap: 6px; align-items: center; justify-content: center; padding: 4px 4px; } .sgc i { font-size: 22px; grid-row: span 2; } .sgc b { font-size: 11px; } .sgc small { font-size: 11px; }
+  }
   #sgMsg { position: absolute; left: 0; right: 0; top: 28%; text-align: center; opacity: 0; pointer-events: none; }
   #sgMsg.on { animation: duMsg 1.8s ease-out forwards; } #sgMsg.res.on { animation: none; opacity: 1; pointer-events: auto; }
   #sgMsg b { display: block; font: 900 italic 50px var(--sans); text-shadow: 0 4px 18px rgba(0,0,0,.8); } #sgMsg.big b { color: #ffb3a8; font-size: 40px; }
@@ -2001,7 +2009,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '173', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '174', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -6190,6 +6198,15 @@ function sgStart(i) {
   // the lane: a long dark causeway with a light centre stripe
   const lane = new THREE.Mesh(new THREE.BoxGeometry(SG_X * 2 + 6, .2, 3.2), new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: .8, metalness: .15 }));
   lane.position.y = -.1; lane.receiveShadow = true; SG.stage.add(lane);
+  // the ground the causeway runs across: it reaches the bottom of the screen (behind the cards), so the lane never floats in a void
+  const floorTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#1d2026'; g.fillRect(0, 0, 256, 256);
+    for (let k = 0; k < 900; k++) { const v = 22 + Math.random() * 26 | 0; g.fillStyle = `rgba(${v},${v + 2},${v + 6},.55)`; g.fillRect(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 10, 1 + Math.random() * 3); }
+    g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 2; for (let k = 0; k <= 256; k += 64) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 256); g.moveTo(0, k); g.lineTo(256, k); g.stroke(); }
+    const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(SG_X + 30, 40); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; return tx; })();
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(SG_X * 2 + 60, 80).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: floorTex, roughness: .85, metalness: .1 }));
+  floor.position.set(0, -.205, 8); floor.receiveShadow = true; SG.stage.add(floor);
+  const curb = new THREE.Mesh(new THREE.BoxGeometry(SG_X * 2 + 6, .06, .12), new THREE.MeshStandardMaterial({ color: 0x6a7280, roughness: .4, metalness: .5 }));
+  curb.position.set(0, -.02, 1.62); SG.stage.add(curb); const curb2 = curb.clone(); curb2.position.z = -1.62; SG.stage.add(curb2);
   for (let k = -SG_X - 2; k <= SG_X + 2; k += 1) { const tile = new THREE.Mesh(new THREE.BoxGeometry(.96, .02, 3), new THREE.MeshStandardMaterial({ color: (k + 100) % 2 ? 0x9a9ea4 : 0x34373d, roughness: .6 })); tile.position.set(k + .5, .01, 0); tile.receiveShadow = true; SG.stage.add(tile); }
   // its own light: the lane is lit like a stage (the board's lights are set up for the 8×8 squares)
   const hemi2 = new THREE.HemisphereLight(0xcfdcff, 0x1a1b20, 1.4); SG.stage.add(hemi2);
@@ -6197,8 +6214,9 @@ function sgStart(i) {
   const back = new THREE.DirectionalLight(0x9fc0ff, 1.2); back.position.set(-4, 5, -8); SG.stage.add(back);
   SG.me = sgTower('w'); SG.foe = sgTower('b');
   SG.me.hp = SG.me.max = 2000; SG.foe.hp = SG.foe.max = S.hp;
-  camera.fov = 50; camera.updateProjectionMatrix();
-  sgEl.hidden = false; sgHud(); setMusic('game');
+  sgEl.hidden = false; sgHud(); setMusic('game'); sgFrame();
+  camera.position.set(SG.camX, SG.eye, SG.d); controls.target.set(SG.camX, 2.1, 0); camera.lookAt(controls.target);
+  sgLandscape(true);
   sgSay(tl(S), `${tl({ en: 'Stage', zh: '關卡', ja: 'ステージ' })} ${String(i + 1).padStart(2, '0')}`);
 }
 function sgEnd(result, idx) {
@@ -6207,12 +6225,43 @@ function sgEnd(result, idx) {
   d.units.forEach(u => u.r.dispose()); d.shots.forEach(s => { s.sp.removeFromParent(); s.sp.material.dispose(); });
   d.me.rig.dispose(); d.foe.rig.dispose();
   d.stage.removeFromParent(); d.stage.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
-  camera.fov = d.fov0; camera.updateProjectionMatrix();
-  sgEl.hidden = true; $('sgMsg').className = ''; $('sgMsg').innerHTML = '';
+  sgEl.hidden = true;
+  if (result !== 'retry') sgLandscape(false);
+  resize();   // the board's own lens (fov + framing offset) comes back $('sgMsg').className = ''; $('sgMsg').innerHTML = '';
   document.body.classList.remove('siege'); boardGroup.visible = true; controls.enabled = true;
   if (result === 'retry') return sgStart(idx);
   $('bMenu').click();
 }
+// Siege plays sideways: on a phone held upright it goes fullscreen and turns to landscape (Android Chrome; elsewhere it stays as it is)
+let sgLocked = false;
+function sgLandscape(on) {
+  try {
+    if (on) {
+      const de = document.documentElement;
+      if (sgLocked || !matchMedia('(pointer: coarse)').matches || innerWidth > innerHeight || !de.requestFullscreen || !screen.orientation || !screen.orientation.lock) return;
+      (document.fullscreenElement ? Promise.resolve() : de.requestFullscreen({ navigationUI: 'hide' }))
+        .then(() => screen.orientation.lock('landscape')).then(() => { sgLocked = true; })
+        .catch(() => { if (document.fullscreenElement && !sgLocked) document.exitFullscreen().catch(() => {}); });
+    } else if (sgLocked) {
+      sgLocked = false; try { screen.orientation.unlock(); } catch (e) { /* none */ }
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
+  } catch (e) { /* no fullscreen / orientation API */ }
+}
+// Siege lens: the lane's front edge sits just above the bottom controls (the ground runs on to the screen edge behind them);
+// it pulls back until the tallest piece clears the top bars, and never shows less than ~5.6 tiles across
+const sgCam = new THREE.PerspectiveCamera();
+function sgFrame() {
+  if (!SG) return;
+  const w = innerWidth, h = innerHeight, asp = w / h, fov = 50, tn = Math.tan(fov * PI / 360);
+  const top = sgEl.querySelector('.sgMap').getBoundingClientRect().bottom + 6, P = sgEl.querySelector('.sgBot').getBoundingClientRect().top + 4;
+  const Vs = Math.max(4.9 * h / Math.max(90, P - top), 5.6 / asp), d = Vs / (2 * tn);
+  SG.d = d; SG.eye = 2.1 + d * .08;
+  sgCam.fov = fov; sgCam.aspect = asp; sgCam.position.set(0, SG.eye, d); sgCam.lookAt(0, 2.1, 0); sgCam.updateProjectionMatrix(); sgCam.updateMatrixWorld();
+  const py = (1 - new V3(0, 0, 1.6).project(sgCam).y) / 2 * h;
+  camera.fov = fov; camera.aspect = asp; camera.setViewOffset(w, h, 0, py - P, w, h); camera.updateProjectionMatrix();
+}
+addEventListener('resize', () => { if (SG) requestAnimationFrame(sgFrame); });
 function sgSay(txt, sub = '', cls = '') { const m = $('sgMsg'); m.className = cls; m.innerHTML = `<b>${txt}</b>${sub ? `<span>${sub}</span>` : ''}`; void m.offsetWidth; m.classList.add('on'); }
 const sgMaxEn = () => 300 + 200 * SG.lvl, sgRate = () => 20 + 9 * (SG.lvl - 1), sgUpCost = () => 80 * SG.lvl;
 function sgSpawn(team, i) {
@@ -6333,7 +6382,7 @@ function sgHud() {
   // mini-map
   const dots = SG.units.map(u => `<i class="${u.team}${u.D.sz > 1 ? ' big' : ''}" style="left:${((u.r.root.position.x + SG_X + 1) / (2 * SG_X + 2) * 100).toFixed(1)}%"></i>`).join('');
   $('sgDots').innerHTML = dots;
-  const half = Math.tan(camera.fov * PI / 360) * 11.4 * camera.aspect;
+  const half = Math.tan(camera.fov * PI / 360) * (SG.d || 11.4) * camera.aspect;
   const v = $('sgView'); v.style.left = ((SG.camX - half + SG_X + 1) / (2 * SG_X + 2) * 100).toFixed(1) + '%'; v.style.width = (2 * half / (2 * SG_X + 2) * 100).toFixed(1) + '%';
 }
 function sgUpdate(dt) {
@@ -6388,7 +6437,7 @@ function sgUpdate(dt) {
   if (now - SG.drag > 2500 && !SG.over) SG.camX += (Math.max(-SG_X + 2.5, Math.min(SG_X - 2.5, front + 1.2)) - SG.camX) * Math.min(1, dt * 1.5);
   SG.camX = Math.max(-SG_X + 1.5, Math.min(SG_X - 1.5, SG.camX));
   const a = 1 - Math.exp(-dt * 5);
-  camera.position.lerp(new V3(SG.camX, 3.3, 11.5), a); controls.target.lerp(new V3(SG.camX, 2.3, 0), a); camera.lookAt(controls.target);
+  camera.position.lerp(new V3(SG.camX, SG.eye, SG.d), a); controls.target.lerp(new V3(SG.camX, 2.1, 0), a); camera.lookAt(controls.target);
   sgHud();
 }
 function sgFireCannon() {
