@@ -2256,7 +2256,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '205', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = 206'205', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -3332,7 +3332,7 @@ function scPrep(src, sp) {
 // the shell: matte black (or ivory) outside, its brass trim kept from the texture, and a gold lining inside (the back faces)
 function scShellMat(pt, dark, sp, P, side, uO) {
   // piano lacquer: a near-black base under a mirror clear coat, so the studio's reflections draw the form (White: ivory lacquer)
-  const m = new THREE.MeshPhysicalMaterial({ map: pt.map, side: THREE.DoubleSide, roughness: dark ? .22 : .3, metalness: 0, clearcoat: 1, clearcoatRoughness: dark ? .04 : .08, envMapIntensity: dark ? 1.25 : .8, specularIntensity: dark ? 1 : .6 });
+  const m = new THREE.MeshPhysicalMaterial({ map: pt.map, side: THREE.DoubleSide, roughness: dark ? .22 : .3, metalness: 0, clearcoat: 1, clearcoatRoughness: dark ? .04 : .08, envMapIntensity: dark ? 1.1 : .75, specularIntensity: dark ? 1 : .6, envMap: scStudio() });
   // the opening: each horizontal slice of a half slides out by open(u) half-widths and winds turn(u) round the axis
   const deform = sp ? `
     float u = clamp( position.y / ${P.hS.toFixed(5)}, 0.0, 1.0 ), uS = ${side.toFixed(1)};
@@ -3365,8 +3365,8 @@ function scShellMat(pt, dark, sp, P, side, uO) {
           scG = s.r > s.b * 1.25 && mx > 0.22 ? smoothstep( 0.18, 0.38, sat ) : 0.0;
         #endif
         if ( !gl_FrontFacing ) scG = 1.0;
-        diffuseColor.rgb = mix( ${dark ? 'vec3( 0.012, 0.011, 0.01 )' : 'vec3( 0.80, 0.76, 0.69 )'}, vec3( 0.66, 0.47, 0.22 ), scG );`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix( roughnessFactor, 0.26, scG );')
+        diffuseColor.rgb = mix( ${dark ? 'vec3( 0.012, 0.011, 0.01 )' : 'vec3( 0.80, 0.76, 0.69 )'}, vec3( 1.0, 0.77, 0.40 ), scG );`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix( roughnessFactor, 0.07, scG );')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = mix( metalnessFactor, 1.0, scG );')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         { float pr = 1.0 - max( dot( normalize( vViewPosition ), normal ), 0.0 );
@@ -3382,10 +3382,30 @@ function scShellMat(pt, dark, sp, P, side, uO) {
   return [m, dm];
 }
 const SC_KEY = sp => Object.keys(SC_SPEC).find(k => SC_SPEC[k] === sp);
+// a photographer's studio for the Sculpture metals: a dark room hung with softboxes and strip lights. Chrome only reads
+// as chrome when it reflects hard bright shapes against black (the soft room map turns polished gold into flat bronze).
+let scStudioTex = null;
+function scStudio() {
+  if (scStudioTex) return scStudioTex;
+  const st = new THREE.Scene(); st.background = new THREE.Color(0x050403);
+  const box = (w, h, x, y, z, rx, ry, k, col = 0xffffff) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
+    m.material.color.multiplyScalar(k); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); st.add(m); };
+  box(6, 3, 0, 6, 0, PI / 2, 0, 9);                     // the overhead softbox
+  box(.5, 7, -5, 2, 1.5, 0, PI / 2, 14);                // tall strips at the sides: long bright streaks down the figures
+  box(.5, 7, 5, 2, -1.5, 0, -PI / 2, 12);
+  box(3, 4, 2.5, 2.5, 5, 0, PI, 6, 0xfff1dc);           // a warm key in front
+  box(5, .35, 0, .6, -5, 0, 0, 10, 0xffe6c4);           // a low warm rim behind
+  box(14, 14, 0, -2, 0, -PI / 2, 0, .06, 0x6b5a48);     // a dim warm floor
+  scStudioTex = pmrem.fromScene(st, .02).texture;
+  return scStudioTex;
+}
 // the figure: polished bronze (Black) or pale gold (White)
 function scFigMat(pt, dark, uOff, base = 0) {
-  const m = new THREE.MeshPhysicalMaterial({ map: pt.map, normalMap: pt.normalMap || null, color: dark ? 0xffd9a0 : 0xfff0d0, roughness: .22, metalness: .95, envMapIntensity: 2.2, side: THREE.DoubleSide });
-  m.emissive.setRGB(.035, .022, .008);   // a warm glow so the bronze reads on the dark board
+  // mirror-polished gold: a clean gold base (the scan's mottled bronze texture would dull it), near-zero roughness, and the
+  // studio's softboxes to reflect
+  const m = new THREE.MeshPhysicalMaterial({ normalMap: pt.normalMap || null, color: dark ? 0xffd585 : 0xfff2d6, roughness: .055, metalness: 1, envMapIntensity: 1.6, envMap: scStudio(), side: THREE.DoubleSide,
+    clearcoat: .6, clearcoatRoughness: .03 });
+  m.emissive.setRGB(.02, .012, .004);   // a breath of warmth so it never goes black between highlights
   // the figure waits below the floor: nothing of it under the floor line is ever drawn
   if (uOff) {
     m.onBeforeCompile = sh => {
