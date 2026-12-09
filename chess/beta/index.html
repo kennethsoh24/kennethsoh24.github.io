@@ -1638,6 +1638,8 @@
   /* the logo: one serif mark everywhere — CHESS in capitals over a lighter FANTASIA, as on the start screen */
   body.atelier :is(.wordmark, #boot .bw, #press .bw) { font-family: var(--sans); font-weight: 600; font-stretch: 100%; text-transform: uppercase; letter-spacing: 0; line-height: .8; color: var(--ink); }
   body.atelier .wordmark { font-size: clamp(48px, min(14vw, 17vh), 170px); }
+  /* the game stands in a sunlit travertine hall: the corner mark is inked dark, with a soft halo so it reads on the stone */
+  body.atelier header #bMenu, body.atelier header #bMenu .wm, body.atelier header #bMenu .wm em { color: #1e1812; text-shadow: 0 0 16px rgba(255, 246, 230, .75); }
   body.atelier :is(.wordmark, #boot .bw, #press .bw) span + span { font-style: normal; font-weight: 400; font-stretch: 100%; color: var(--ink); font-size: .56em; letter-spacing: .01em; margin-top: .12em; padding-left: 0; }
   body.atelier .tagline { color: var(--grey); }
   body.atelier .tagline b { background: var(--brass) !important; }
@@ -2178,6 +2180,7 @@
   <div class="row">
     <button class="btn" id="gGo">Transform</button>
     <button class="btn" id="gAtk">Attack</button>
+    <button class="btn at-only" id="gAct">Action</button>
     <button class="btn" id="gTeam">Team</button>
     <button class="btn" id="gSpin">Spin</button>
     <button class="btn" id="gClose">Back</button>
@@ -2256,7 +2259,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = 206'205', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '207', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -2340,8 +2343,8 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 const V3 = THREE.Vector3, PI = Math.PI;
 const $ = id => document.getElementById(id);
 const isMobile = matchMedia('(max-width: 760px)').matches;
-const I18N = { zh: {"Figure": "雕像", "Style —": "風格 —", "Style": "風格", "Atelier": "藝廊", "Pieces": "棋款", "Sculpture": "雕塑", "Commentary": "旁述", "Trap buttons": "陷阱掣", "Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Siege": "推塔戰", "Play": "對戰", "Collection": "收藏", "Single play": "單人對戰", "Resign": "認輸", "Threefold repetition": "三次重複局面", "{who} resigns": "{who}認輸", "View": "視角", "Map": "地圖", "Advisor": "顧問", "Skin": "外觀", "Board": "棋盤", "Continue": "繼續上一局", "Auto": "自動", "Traps": "意外陷阱", "Tournament": "錦標賽", "Cards": "收藏卡", "Shop": "商店", "RPG": "RPG 冒險", "Skin —": "顏色 —", "Color": "顏色", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "03 — Log": "03 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
-  ja: {"Figure": "彫像", "Style —": "スタイル —", "Style": "スタイル", "Atelier": "アトリエ", "Pieces": "駒セット", "Sculpture": "彫刻", "Commentary": "実況", "Trap buttons": "トラップボタン", "Loading models": "モデル読み込み中", "Every piece transforms": "すべての駒が変形する", "Every piece transforms.": "すべての駒が変形する。", "Pawn 2": "ポーン 2", "Bishop 2.0": "ビショップ 2.0", "King": "キング", "Queen": "クイーン", "Knight": "ナイト", "Rook": "ルーク", "Bishop": "ビショップ", "Pawn": "ポーン", "On air — Channel 01": "オンエア — チャンネル 01", "Gear up": "全軍変形", "On air": "オンエア", "Channel 01": "チャンネル 01", "Tutorial": "チュートリアル", "Play White": "白で対戦", "Play Black": "黒で対戦", "Siege": "攻城戦", "Play": "対戦", "Collection": "コレクション", "Single play": "ひとりで対戦", "Resign": "投了", "Threefold repetition": "千日手（3回同一局面）", "{who} resigns": "{who}が投了", "View": "視点", "Map": "マップ", "Advisor": "アドバイス", "Skin": "スキン", "Board": "盤", "Continue": "続きから", "Auto": "オート", "Traps": "ハプニング", "Tournament": "トーナメント", "Cards": "カード", "Shop": "ショップ", "RPG": "RPG 冒険", "Skin —": "カラー —", "Color": "カラー", "Moves first": "先手", "vs AI": "対 AI", "Versus": "二人対戦", "COM vs COM": "COM 対 COM", "Gallery": "ギャラリー", "Config": "設定", "AI —": "AI —", "Easy": "やさしい", "Normal": "ふつう", "Hard": "むずかしい", "Finish —": "仕上げ —", "Mono": "モノ", "Glow": "グロウ", "Chrome": "クローム", "Metal": "メタル", "Music —": "音楽 —", "On": "オン", "Off": "オフ", "Theme —": "テーマ —", "Moonlit": "月夜", "Language —": "言語 —", "Cast — 4": "キャスト — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "ポーン 2 / ビショップ 2.0 / キング / クイーン", "3D via Higgsfield": "3D 制作：Higgsfield", "♪ Tap anywhere for sound": "♪ タップでサウンド", "← Menu": "← メニュー", "Live": "ライブ", "01 — Players": "01 — プレイヤー", "vs AI": "対 AI", "Black": "黒", "White": "白", "YOU": "あなた", "Your move": "あなたの番", "Undo": "待った", "Flip": "反転", "Cast": "キャスト", "Retry": "やり直し", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "変形", "Every move": "毎手", "On capture": "駒取り時", "Always mech": "常にメカ", "Never": "しない", "Battle": "バトル", "Full": "フル", "Quick": "クイック", "Graphics": "グラフィック", "Cinema": "シネマ", "Anime 2.5D": "アニメ 2.5D", "Anime 2.5D · Fine line": "アニメ 2.5D · 細線", "Monolith": "モノリス", "Monolith · Glow": "モノリス · グロウ", "Monolith · Chrome": "モノリス · クローム", "Monolith · Metal": "モノリス · メタル", "High": "高", "Classic": "クラシック", "Camera": "カメラ", "Cinematic": "シネマティック", "Fixed": "固定", "Music": "音楽", "Theme": "テーマ", "Speed": "速度", "Sound": "効果音", "Language": "言語", "Graphics quality": "画質", "Preset": "プリセット", "Ultra": "最高", "Medium": "中", "Low": "低", "Custom": "カスタム", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "フレームレート", "Max": "最大", "UI blur": "UIぼかし", "FPS meter": "FPS表示", "GPU bench": "GPU ベンチマーク", "Performance record": "パフォーマンス記録", "Shadows": "影", "AO": "AO", "Bloom": "ブルーム", "Fog": "霧", "Particles": "パーティクル", "Reflect": "反射", "Outlines": "輪郭線", "03 — Log": "03 — 棋譜", "Hint": "ヒント", "Gear": "全軍", "Up": "変形", "All units": "全ユニット", "Origin": "原画", "sketch → 3D": "原画 → 3D", "Hand-drawn sketch": "手描きスケッチ", "Higgsfield render": "Higgsfield レンダー", "3D model": "3D モデル", "Rigged mech in game": "ゲーム内のリグ付きメカ", "Close": "閉じる", "Skin": "スキン", "Chess": "駒", "Mech": "メカ", "Transform": "変形", "Attack": "攻撃", "Team": "チーム", "Spin": "回転", "Back": "戻る", "Pawn reached the last rank": "ポーンが最終段に到達", "Promotion": "プロモーション", "CH.02 — Battle feed": "CH.02 — バトル映像", "Skip ›": "スキップ ›", "Press start": "スタート", "Click, tap or press any key — sound on": "クリック・タップ・任意のキーで開始（音声あり）", "Done": "完了", "Checkmate": "チェックメイト", "Check": "チェック", "DRAW": "引き分け", "Game Start": "ゲームスタート", "Next Match": "次の対局", "Demo": "デモ", "Gear Up": "全軍変形", "Stalemate": "ステイルメイト", "50-move rule": "50手ルール", "Insufficient material": "駒不足", "Demo move limit": "デモ手数上限", "Draw — move limit": "引き分け — 手数上限", "Demo — auto play": "デモ — 自動対局", "Player 1": "プレイヤー 1", "Player 2": "プレイヤー 2", "EASY": "やさしい", "NORMAL": "ふつう", "HARD": "むずかしい", "Skip ✕": "スキップ ✕", "Close ✕": "閉じる ✕", "Lessons": "レッスン", "Next": "次へ", "Lesson complete ✓": "レッスン完了 ✓", "Play vs AI": "AI と対戦", "Next lesson": "次のレッスン", "New here? — 新手？": "はじめて？", "Start tutorial": "チュートリアル開始", "Skip": "スキップ", "Tutorial — 教學": "チュートリアル", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "1分チュートリアル：遊び方と、クイーンズ・ギャンビットなどの定跡。", "Moves": "手数", "Sector": "マス", "{who} to move": "{who}の番", "{who} is in check": "{who}がチェック", "{who} is plotting…": "{who}が思考中…", "{who} is thinking…": "{who}が思考中…", "Checkmate — {who} wins": "チェックメイト — {who}の勝ち", "{who} wins": "{who}の勝ち", "Draw — {why}": "引き分け — {why}", "{who} king": "{who}のキング", "Move {n}": "{n} 手目", "Cast {n} / 06 — {team}": "キャスト {n} / 06 — {team}", "{side} plays {san}.": "{side}：{san}。", "Nice. Next up: {name}.": "お見事！次は：{name}。", "Hint · {san}": "ヒント · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"} };
+const I18N = { zh: {"Figure": "雕像", "Style —": "風格 —", "Style": "風格", "Atelier": "藝廊", "Pieces": "棋款", "Sculpture": "雕塑", "Commentary": "旁述", "Trap buttons": "陷阱掣", "Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Siege": "推塔戰", "Play": "對戰", "Collection": "收藏", "Single play": "單人對戰", "Resign": "認輸", "Threefold repetition": "三次重複局面", "{who} resigns": "{who}認輸", "View": "視角", "Map": "地圖", "Advisor": "顧問", "Skin": "外觀", "Board": "棋盤", "Continue": "繼續上一局", "Auto": "自動", "Traps": "意外陷阱", "Tournament": "錦標賽", "Cards": "收藏卡", "Shop": "商店", "RPG": "RPG 冒險", "Skin —": "顏色 —", "Color": "顏色", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "03 — Log": "03 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Action": "動作", "act_bow": "鞠躬", "act_raise": "舉手", "act_cast": "施法", "act_push": "推掌", "act_cheer": "歡呼", "act_greet": "行禮", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
+  ja: {"Figure": "彫像", "Style —": "スタイル —", "Style": "スタイル", "Atelier": "アトリエ", "Pieces": "駒セット", "Sculpture": "彫刻", "Commentary": "実況", "Trap buttons": "トラップボタン", "Loading models": "モデル読み込み中", "Every piece transforms": "すべての駒が変形する", "Every piece transforms.": "すべての駒が変形する。", "Pawn 2": "ポーン 2", "Bishop 2.0": "ビショップ 2.0", "King": "キング", "Queen": "クイーン", "Knight": "ナイト", "Rook": "ルーク", "Bishop": "ビショップ", "Pawn": "ポーン", "On air — Channel 01": "オンエア — チャンネル 01", "Gear up": "全軍変形", "On air": "オンエア", "Channel 01": "チャンネル 01", "Tutorial": "チュートリアル", "Play White": "白で対戦", "Play Black": "黒で対戦", "Siege": "攻城戦", "Play": "対戦", "Collection": "コレクション", "Single play": "ひとりで対戦", "Resign": "投了", "Threefold repetition": "千日手（3回同一局面）", "{who} resigns": "{who}が投了", "View": "視点", "Map": "マップ", "Advisor": "アドバイス", "Skin": "スキン", "Board": "盤", "Continue": "続きから", "Auto": "オート", "Traps": "ハプニング", "Tournament": "トーナメント", "Cards": "カード", "Shop": "ショップ", "RPG": "RPG 冒険", "Skin —": "カラー —", "Color": "カラー", "Moves first": "先手", "vs AI": "対 AI", "Versus": "二人対戦", "COM vs COM": "COM 対 COM", "Gallery": "ギャラリー", "Config": "設定", "AI —": "AI —", "Easy": "やさしい", "Normal": "ふつう", "Hard": "むずかしい", "Finish —": "仕上げ —", "Mono": "モノ", "Glow": "グロウ", "Chrome": "クローム", "Metal": "メタル", "Music —": "音楽 —", "On": "オン", "Off": "オフ", "Theme —": "テーマ —", "Moonlit": "月夜", "Language —": "言語 —", "Cast — 4": "キャスト — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "ポーン 2 / ビショップ 2.0 / キング / クイーン", "3D via Higgsfield": "3D 制作：Higgsfield", "♪ Tap anywhere for sound": "♪ タップでサウンド", "← Menu": "← メニュー", "Live": "ライブ", "01 — Players": "01 — プレイヤー", "vs AI": "対 AI", "Black": "黒", "White": "白", "YOU": "あなた", "Your move": "あなたの番", "Undo": "待った", "Flip": "反転", "Cast": "キャスト", "Retry": "やり直し", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "変形", "Every move": "毎手", "On capture": "駒取り時", "Always mech": "常にメカ", "Never": "しない", "Battle": "バトル", "Full": "フル", "Quick": "クイック", "Graphics": "グラフィック", "Cinema": "シネマ", "Anime 2.5D": "アニメ 2.5D", "Anime 2.5D · Fine line": "アニメ 2.5D · 細線", "Monolith": "モノリス", "Monolith · Glow": "モノリス · グロウ", "Monolith · Chrome": "モノリス · クローム", "Monolith · Metal": "モノリス · メタル", "High": "高", "Classic": "クラシック", "Camera": "カメラ", "Cinematic": "シネマティック", "Fixed": "固定", "Music": "音楽", "Theme": "テーマ", "Speed": "速度", "Sound": "効果音", "Language": "言語", "Graphics quality": "画質", "Preset": "プリセット", "Ultra": "最高", "Medium": "中", "Low": "低", "Custom": "カスタム", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "フレームレート", "Max": "最大", "UI blur": "UIぼかし", "FPS meter": "FPS表示", "GPU bench": "GPU ベンチマーク", "Performance record": "パフォーマンス記録", "Shadows": "影", "AO": "AO", "Bloom": "ブルーム", "Fog": "霧", "Particles": "パーティクル", "Reflect": "反射", "Outlines": "輪郭線", "03 — Log": "03 — 棋譜", "Hint": "ヒント", "Gear": "全軍", "Up": "変形", "All units": "全ユニット", "Origin": "原画", "sketch → 3D": "原画 → 3D", "Hand-drawn sketch": "手描きスケッチ", "Higgsfield render": "Higgsfield レンダー", "3D model": "3D モデル", "Rigged mech in game": "ゲーム内のリグ付きメカ", "Close": "閉じる", "Skin": "スキン", "Chess": "駒", "Mech": "メカ", "Transform": "変形", "Attack": "攻撃", "Action": "アクション", "act_bow": "お辞儀", "act_raise": "手を上げる", "act_cast": "詠唱", "act_push": "押す", "act_cheer": "喝采", "act_greet": "挨拶", "Team": "チーム", "Spin": "回転", "Back": "戻る", "Pawn reached the last rank": "ポーンが最終段に到達", "Promotion": "プロモーション", "CH.02 — Battle feed": "CH.02 — バトル映像", "Skip ›": "スキップ ›", "Press start": "スタート", "Click, tap or press any key — sound on": "クリック・タップ・任意のキーで開始（音声あり）", "Done": "完了", "Checkmate": "チェックメイト", "Check": "チェック", "DRAW": "引き分け", "Game Start": "ゲームスタート", "Next Match": "次の対局", "Demo": "デモ", "Gear Up": "全軍変形", "Stalemate": "ステイルメイト", "50-move rule": "50手ルール", "Insufficient material": "駒不足", "Demo move limit": "デモ手数上限", "Draw — move limit": "引き分け — 手数上限", "Demo — auto play": "デモ — 自動対局", "Player 1": "プレイヤー 1", "Player 2": "プレイヤー 2", "EASY": "やさしい", "NORMAL": "ふつう", "HARD": "むずかしい", "Skip ✕": "スキップ ✕", "Close ✕": "閉じる ✕", "Lessons": "レッスン", "Next": "次へ", "Lesson complete ✓": "レッスン完了 ✓", "Play vs AI": "AI と対戦", "Next lesson": "次のレッスン", "New here? — 新手？": "はじめて？", "Start tutorial": "チュートリアル開始", "Skip": "スキップ", "Tutorial — 教學": "チュートリアル", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "1分チュートリアル：遊び方と、クイーンズ・ギャンビットなどの定跡。", "Moves": "手数", "Sector": "マス", "{who} to move": "{who}の番", "{who} is in check": "{who}がチェック", "{who} is plotting…": "{who}が思考中…", "{who} is thinking…": "{who}が思考中…", "Checkmate — {who} wins": "チェックメイト — {who}の勝ち", "{who} wins": "{who}の勝ち", "Draw — {why}": "引き分け — {why}", "{who} king": "{who}のキング", "Move {n}": "{n} 手目", "Cast {n} / 06 — {team}": "キャスト {n} / 06 — {team}", "{side} plays {san}.": "{side}：{san}。", "Nice. Next up: {name}.": "お見事！次は：{name}。", "Hint · {san}": "ヒント · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"} };
 // one language at a time: English, Traditional Chinese or Japanese
 let LANG = 'en';
 let LANG_SAVED = null; try { LANG_SAVED = localStorage.getItem('cf-lang2'); } catch (e) { /* storage blocked */ }
@@ -2765,14 +2768,25 @@ class Rig {
     cap.position.y = P.capY; for (const o of cap.children) o.position.y = -P.capY;   // the cap scales about its own foot
     shell.add(cap);
     const uB = { value: -9 }, uH = { value: 0 }, fig = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
-    for (const { geo, pt } of P.body) { const o = new THREE.Mesh(geo, scFigMat(pt, dark, uB, P.base)); o.castShadow = o.receiveShadow = true; body.add(o); }
-    for (const { geo, pt } of P.head) { const o = new THREE.Mesh(geo, scFigMat(pt, dark, uH, -1)); o.castShadow = o.receiveShadow = true; head.add(o); }
-    fig.add(body, head);
+    // the whole cast figure, skinned to its own skeleton (one per piece, so each moves on its own)
+    const mech = P.bones ? makeSkeleton({ bones: P.bones.map(([n, parent, x, y, z]) => ({ n, parent, pivot: [x, y, z] })) }) : null;
+    for (const { geo, pt } of P.body) {
+      const o = mech ? new THREE.SkinnedMesh(geo, scFigMat(pt, dark, uB, P.base)) : new THREE.Mesh(geo, scFigMat(pt, dark, uB, P.base));
+      o.castShadow = o.receiveShadow = true; if (o.material.userData.depth) o.customDepthMaterial = o.material.userData.depth;
+      if (mech) { o.frustumCulled = false; if (!mech.root.parent) o.add(mech.root); o.updateMatrixWorld(true); o.bind(mech.skeleton); }
+      body.add(o);
+    }
+    const joints = [];
+    if (mech) {
+      this.mech = Object.assign(mech, { kind: 'robe', lock: [] });
+      for (const j of P.joints) { const m = scJointMesh(j, dark); mech.bones[j.bone].add(m); joints.push({ m, y: j.y }); }
+    }
+    fig.add(body, head); fig.rotation.y = sp.ry;
     this.chess = shell; this.robot = fig;
     this.chess.userData.U = this.robot.userData.U = U;
     this.yaw.add(this.chess, this.robot);
     this.proc.visible = false;
-    this.scu = { cap, fig, body, head, uB, uH, uO, sp, P };
+    this.scu = { cap, fig, body, head, uB, uH, uO, sp, P, joints };
     this.apply();
   }
   sculptPose() {
@@ -2790,6 +2804,11 @@ class Rig {
       S.head.position.y = oh; S.uH.value = oh;
     }
     S.body.visible = r > 0;
+    for (const j of S.joints) j.m.visible = j.y + ob > .01;   // a joint shows once it has risen out of the base
+    if (this.mech) {   // the skeleton plays its part while the piece transforms; at rest it belongs to the battle code
+      if (t > .001 && t < .999) { scTfPose(this, t); this._scTf = true; }
+      else if (this._scTf) { this._scTf = false; for (const b of this.mech.list) { b.quaternion.identity(); b.position.copy(this.mech.rest[b.name]); } }
+    }
     this.chess.visible = f > .02; this.chess.scale.setScalar(Math.max(.001, f)); S.fig.scale.setScalar(Math.max(.001, f));   // a captured piece shrinks away
     this.lift = Math.sin(clamp01(t) * PI) * .08;
   }
@@ -3320,14 +3339,9 @@ function scPrep(src, sp) {
   // the figure's own plinth is dropped: it stands on the shell's base (the first height where it narrows to the feet)
   let base = 0; const w0 = wAt(fh * .004);
   for (let y = fh * .004; y < fh * .12; y += fh * .003) if (wAt(y) < w0 * .45) { base = y; break; }
-  let neck = fh, body = src.fig.parts.map(pt => ({ geo: pt.geo, pt })), head = [];
-  if (sp.head) {   // the neck: the narrowest slice between the shoulders and the crown
-    let best = 1e9;
-    for (let y = fh * .62; y < fh * .9; y += fh * .01) { const w = wAt(y); if (w > 0 && w < best) { best = w; neck = y; } }
-    body = []; head = [];
-    for (const pt of src.fig.parts) { const [lo, hi] = scSplit(pt.geo, 1, neck); body.push({ geo: lo, pt }); head.push({ geo: hi, pt }); }
-  }
-  return { hS, capY, half, cap, rW, fh, neck, base, body, head };
+  // the figure stays whole (no separate head): it is skinned to its skeleton and moves as one cast body
+  const body = src.fig.parts.map(pt => ({ geo: pt.geo, pt })), bones = src.fig.parts.find(pt => pt.bones)?.bones || null;
+  return { hS, capY, half, cap, rW, fh, neck: fh, base, body, head: [], bones, joints: bones && scJoints(body.map(b => b.geo), bones, fh) };
 }
 // the shell: matte black (or ivory) outside, its brass trim kept from the texture, and a gold lining inside (the back faces)
 function scShellMat(pt, dark, sp, P, side, uO) {
@@ -3399,6 +3413,85 @@ function scStudio() {
   scStudioTex = pmrem.fromScene(st, .02).texture;
   return scStudioTex;
 }
+/* the figures' skeleton: Higgsfield's auto-rig (Meshy) mapped onto each cast figure, legs fused into one stem:
+     gown (hips + stem) > waist > torso > chest > neck > head, chest > sh > arm > fore > hand on each side (N = -x).
+   It is a 'robe' body to the battle code, so hits, falls and walks move it; the action clips below play on any figure. */
+// where the figure is articulated, like an automaton: gold ball joints at the shoulders and elbows, a ring at the neck and waist
+function scJoints(geos, bones, fh) {
+  const at = {}; bones.forEach(([n, , x, y, z], i) => { at[n] = { i, p: new V3(x, y, z) }; });
+  const v = new V3(), d = new V3(), out = [];
+  const radius = (names, piv, dir, band, q) => {
+    const ids = new Set(names.filter(n => at[n]).map(n => at[n].i)), rs = [];
+    for (const g of geos) { const P = g.attributes.position, S = g.attributes.skinIndex; if (!S) continue;
+      for (let k = 0; k < P.count; k++) { if (!ids.has(Math.round(S.getX(k)))) continue; v.fromBufferAttribute(P, k).sub(piv);
+        const along = v.dot(dir); if (Math.abs(along) > band) continue; rs.push(d.copy(v).addScaledVector(dir, -along).length()); } }
+    rs.sort((a, b) => a - b); return rs.length ? rs[Math.floor(rs.length * q)] : 0;
+  };
+  const up = new V3(0, 1, 0);
+  for (const s of ['N', 'P']) {
+    const A = at['arm' + s], F = at['fore' + s], H = at['hand' + s]; if (!A || !F || !H) continue;
+    const da = F.p.clone().sub(A.p).normalize(), df = H.p.clone().sub(F.p).normalize();
+    const ra = radius(['arm' + s], A.p, da, .035 * fh, .8), rf = radius(['arm' + s, 'fore' + s], F.p, df, .025 * fh, .8);
+    out.push({ bone: 'arm' + s, kind: 'ball', r: THREE.MathUtils.clamp(ra * 1.45, .007 * fh, .022 * fh) });
+    out.push({ bone: 'fore' + s, kind: 'ball', r: THREE.MathUtils.clamp(rf * 1.4, .006 * fh, .018 * fh) });
+  }
+  if (at.neck) out.push({ bone: 'neck', kind: 'ring', r: Math.max(.008 * fh, radius(['neck', 'head', 'chest'], at.neck.p, up, .01 * fh, .85) * 1.12) });
+  if (at.waist) out.push({ bone: 'waist', kind: 'ring', r: Math.max(.01 * fh, radius(['gown', 'waist', 'torso'], at.waist.p, up, .01 * fh, .55) * 1.12) });
+  out.forEach(j => { j.y = at[j.bone].p.y; });
+  return out;
+}
+const scJointMat = {};
+function scJointMesh(j, dark) {
+  const key = dark ? 'b' : 'w';
+  scJointMat[key] ??= [
+    new THREE.MeshPhysicalMaterial({ color: dark ? 0xffd88c : 0xfff4dc, roughness: .05, metalness: 1, envMap: scStudio(), envMapIntensity: 1.7, clearcoat: .6, clearcoatRoughness: .03 }),
+    new THREE.MeshPhysicalMaterial({ color: dark ? 0x9a7440 : 0xc8ab78, roughness: .16, metalness: 1, envMap: scStudio(), envMapIntensity: 1.3 }) ];
+  const [gold, bronze] = scJointMat[key], g = new THREE.Group();
+  if (j.kind === 'ball') {   // a polished ball in a darker bronze yoke that turns about the hinge (x) axis
+    g.add(new THREE.Mesh(G('scBall', () => new THREE.SphereGeometry(1, 20, 14)), gold));
+    const yoke = new THREE.Mesh(G('scYoke', () => new THREE.TorusGeometry(1.08, .2, 8, 28).rotateY(PI / 2)), bronze); g.add(yoke);
+  } else {                   // a collar: a fine bronze band with a gold bead each side
+    g.add(new THREE.Mesh(G('scBand', () => new THREE.TorusGeometry(1, .09, 8, 40).rotateX(PI / 2)), bronze));
+    for (const sx of [-1, 1]) { const b = new THREE.Mesh(G('scBall', () => new THREE.SphereGeometry(1, 20, 14)), gold); b.scale.setScalar(.16); b.position.x = sx; g.add(b); }
+  }
+  g.scale.setScalar(j.r); g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.raycast = () => {}; } });
+  return g;
+}
+// the action library (Higgsfield / Meshy animation clips, retargeted to this skeleton as motion from each clip's first frame)
+let SC_ACT = null, scActP = null;
+const scActions = () => scActP ??= fetch(`models/sc_actions.json?v=${MODEL_V}`).then(r => r.json()).then(j => { SC_ACT = j; }).catch(() => null);
+const SC_ACTS = ['bow', 'raise', 'cast', 'push', 'cheer', 'greet'];
+// a cast sculpture moves like one: each clip is played as a restrained version of itself (the stem hardly leans, the arms
+// gesture rather than flail), so the fused bronze never tears
+const SC_AMP = { gown: .15, waist: .5, torso: .6, chest: .6, neck: .7, head: .75, sh: .4, arm: .5, fore: .6, hand: .6 };
+const scAmp = n => SC_AMP[n] ?? SC_AMP[n.slice(0, -1)] ?? .6, _qI = new THREE.Quaternion();
+function scPlay(r, name, { speed = 1, from = 0, to = 1, blend = .25, back = .45, amp = 1 } = {}) {
+  const A = SC_ACT?.[name]; if (!A || !r.mech) return Promise.resolve();
+  const id = r._bp = (r._bp || 0) + 1, B = A.bones.map(n => r.mech.bones[n]), start = poseNow(r.mech);
+  const q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), t0 = from * A.dur, t1 = to * A.dur, dur = Math.max(.05, (t1 - t0) / speed), last = A.f.length - 1;
+  return tween(dur, k => {
+    if (r._bp !== id) return;
+    const ft = Math.min(last, (t0 + (t1 - t0) * k) * A.fps), i = Math.floor(ft), j = Math.min(last, i + 1), f = ft - i, bl = easeIO(clamp01(k * dur / blend));
+    B.forEach((b, n) => { if (!b) return; q.fromArray(A.f[i][n]); q2.fromArray(A.f[j][n]); q.slerp(q2, f); q.slerpQuaternions(_qI, q, scAmp(b.name) * amp); if (bl < 1) q.slerpQuaternions(start.q[b.name], q, bl); b.quaternion.copy(q); });
+  }).then(() => { if (r._bp === id && back) return bonePose(r, {}, back); });
+}
+// the figure's own part in the transformation: it emerges curled from the base, presses the opening shell apart with its
+// hands (each piece the way its shell opens), then settles into its cast pose
+function scTfPose(r, t) {
+  const B = r.mech.bones, acc = {}, add = (n, x = 0, y = 0, z = 0) => { const a = acc[n] ??= [0, 0, 0]; a[0] += x; a[1] += y; a[2] += z; };
+  const e = easeIO(clamp01((t - .3) / .55)), curl = 1 - e;
+  const push = Math.pow(Math.sin(PI * clamp01((t - .42) / .54)), 1.4), bow = 1 - easeIO(clamp01((t - .8) / .2));
+  if (r.type !== 'P') { add('waist', .32 * curl); add('chest', .12 * curl); add('neck', .3 * curl); }
+  switch (r.type) {
+    case 'K': add('armN', -.1 * push, 0, -.7 * push); add('armP', -.1 * push, 0, .7 * push); add('foreN', 0, 0, -.35 * push); add('foreP', 0, 0, .35 * push); add('chest', -.1 * push); add('head', -.3 * push); break;
+    case 'Q': add('waist', 0, -.8 * curl); add('torso', 0, -.4 * curl); add('armP', 0, 0, .8 * push); add('foreP', 0, 0, .3 * push); add('armN', 0, 0, -.45 * push); add('head', -.2 * push, .3 * push); break;
+    case 'B': add('armN', -.2 * push, 0, -.5 * push); add('armP', -.2 * push, 0, .5 * push); add('head', -.25 * push); break;
+    case 'N': add('armN', -.35 * push, 0, -.5 * push); add('armP', -.35 * push, 0, .5 * push); add('foreN', -.35 * push); add('foreP', -.35 * push); add('chest', .08 * push); break;
+    case 'R': add('armN', 0, 0, -.65 * push); add('armP', 0, 0, .65 * push); add('foreN', 0, 0, -.25 * push); add('foreP', 0, 0, .25 * push); add('chest', -.06 * push); add('head', -.12 * push); break;
+    case 'P': add('waist', .42 * bow); add('torso', .32 * bow); add('neck', .3 * bow); add('head', .25 * bow); add('armN', -.3 * bow, 0, -.08 * bow); add('armP', -.3 * bow, 0, .08 * bow); break;
+  }
+  for (const b of r.mech.list) { const a = acc[b.name]; if (a) b.rotation.set(a[0], a[1], a[2], 'YXZ'); else b.quaternion.identity(); b.position.copy(r.mech.rest[b.name]); }
+}
 // the figure: polished bronze (Black) or pale gold (White)
 function scFigMat(pt, dark, uOff, base = 0) {
   // mirror-polished gold: a clean gold base (the scan's mottled bronze texture would dull it), near-zero roughness, and the
@@ -3406,14 +3499,26 @@ function scFigMat(pt, dark, uOff, base = 0) {
   const m = new THREE.MeshPhysicalMaterial({ normalMap: pt.normalMap || null, color: dark ? 0xffd585 : 0xfff2d6, roughness: .055, metalness: 1, envMapIntensity: 1.6, envMap: scStudio(), side: THREE.DoubleSide,
     clearcoat: .6, clearcoatRoughness: .03 });
   m.emissive.setRGB(.02, .012, .004);   // a breath of warmth so it never goes black between highlights
-  // the figure waits below the floor: nothing of it under the floor line is ever drawn
+  // the figure waits below the floor: nothing of it under the floor line is ever drawn. Its arms are separate limbs on their
+  // own chain (skin index 6+): the one row of triangles that joined each arm to the body is left open, an engraved seam
+  // where the arm parts from the body on its ball joints
   if (uOff) {
-    m.onBeforeCompile = sh => {
+    const hook = sh => {
       sh.uniforms.uOff = uOff;
-      sh.vertexShader = 'varying float vFy;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vFy = position.y;');
-      sh.fragmentShader = 'uniform float uOff;\nvarying float vFy;\n' + sh.fragmentShader.replace('void main() {', `void main() {\n if ( vFy + uOff < 0.0 || vFy < ${Math.max(0, base).toFixed(5)} ) discard;`);
+      sh.vertexShader = 'varying float vFy;\nvarying float vArm;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+ vFy = position.y;
+ #ifdef USE_SKINNING
+ vArm = dot( skinWeight, step( 5.5, skinIndex ) );
+ #else
+ vArm = 0.0;
+ #endif`);
+      sh.fragmentShader = 'uniform float uOff;\nvarying float vFy;\nvarying float vArm;\n' + sh.fragmentShader.replace('void main() {', `void main() {\n if ( vFy + uOff < 0.0 || vFy < ${Math.max(0, base).toFixed(5)} || ( vArm > 0.03 && vArm < 0.97 ) ) discard;`);
     };
+    m.onBeforeCompile = hook;
     m.customProgramCacheKey = () => 'sc-fig' + base.toFixed(5);
+    const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+    dm.onBeforeCompile = hook; dm.customProgramCacheKey = () => 'sc-figd' + base.toFixed(5);
+    m.userData.depth = dm;
   }
   return m;
 }
@@ -3566,6 +3671,8 @@ function normaliseModel(gltf, h, fixIn, ry = -PI / 2) {
   const root = gltf.scene;
   root.rotation.y = ry;
   root.updateMatrixWorld(true);
+  // a figure that carries skin weights but no skin (the skeleton is built in the game) has no bones to bound it by
+  root.traverse(o => { if (o.isSkinnedMesh && !o.skeleton) { o.geometry.computeBoundingBox(); o.boundingBox = o.geometry.boundingBox.clone(); } });
   const box = new THREE.Box3().setFromObject(root);
   const size = box.getSize(new V3()), c = box.getCenter(new V3());
   const k = h / size.y;
@@ -3574,7 +3681,7 @@ function normaliseModel(gltf, h, fixIn, ry = -PI / 2) {
   root.traverse(o => {
     if (!o.isMesh) return;
     const g = new THREE.BufferGeometry();
-    for (const name of ['position', 'normal', 'uv']) {
+    for (const name of ['position', 'normal', 'uv', 'skinIndex', 'skinWeight']) {
       const at = o.geometry.attributes[name];
       if (!at) continue;
       const arr = new Float32Array(at.count * at.itemSize);
@@ -3582,10 +3689,13 @@ function normaliseModel(gltf, h, fixIn, ry = -PI / 2) {
       g.setAttribute(name, new THREE.BufferAttribute(arr, at.itemSize));
     }
     if (o.geometry.index) g.setIndex(o.geometry.index);
-    g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(fix, o.matrixWorld));
+    const M = new THREE.Matrix4().multiplyMatrices(fix, o.matrixWorld);
+    g.applyMatrix4(M);
     if (!g.attributes.normal) g.computeVertexNormals();
     g.computeBoundingSphere();
-    parts.push({ geo: g, map: o.material.map || null, normalMap: o.material.normalMap || null, rmMap: o.material.roughnessMap || o.material.metalnessMap || null });
+    // the Sculpture figures' skeleton (mapped from Higgsfield's auto-rig): [name, parent, x, y, z] in the model's own space
+    const bones = o.userData.bones?.map(([n, par, x, y, z]) => { const v = new V3(x, y, z).applyMatrix4(M); return [n, par, v.x, v.y, v.z]; }) || null;
+    parts.push({ geo: g, map: o.material.map || null, normalMap: o.material.normalMap || null, rmMap: o.material.roughnessMap || o.material.metalnessMap || null, bones });
   });
   return { parts, fix };
 }
@@ -3600,7 +3710,7 @@ function loadProgress() {
     : `Ready ${MODEL_TOTAL}/${MODEL_TOTAL} ✓`;
 }
 // bump whenever a .glb in models/ changes, so browsers drop their cached copies (and only then re-download 5 MB)
-const MODEL_V = '115';
+const MODEL_V = '116';
 async function loadModels() {
   const loader = new GLTFLoader();
   // a failed download is tried again (a phone dropping a request mid-load would otherwise leave that piece missing)
@@ -3608,7 +3718,7 @@ async function loadModels() {
   const one = async (file, h, ry) => { const g = await get(`models/${file}.glb?v=${MODEL_V}`); modelsLoaded++; loadProgress(); return normaliseModel(g, h, null, ry); };
   await Promise.all(Object.entries(MODEL_SPEC).map(async ([type, spec]) => {
     if (PSET === 'sculpt') try {   // the Sculpture set: shell + figure, no board-distance versions
-      const sp = SC_SPEC[type], [shell, fig] = await Promise.all([one(spec.chess, sp.sh, sp.ry), one(spec.robot, sp.fh, sp.ry)]);
+      const sp = SC_SPEC[type], [shell, fig] = await Promise.all([one(spec.chess, sp.sh, sp.ry), one(spec.robot, sp.fh, 0), ATELIER ? scActions() : null]);
       MODELS[type] = { sculpt: true, shell, fig };
       for (const r of allRigs()) if (r.type === type) r.attachModels(MODELS[type]);
       if (gRig && gRig.type === type) gRig.attachModels(MODELS[type]);
@@ -4516,6 +4626,8 @@ function beam(from, to, dur = .16, color = 0xff2a14, width = 1) {
 /* ---------- body poses: lean (forward = toward the target), side, twist, squash/stretch ---------- */
 /* ---------- mech skeletons: tween the rigid bones between key poses (mechrig.js) ---------- */
 const skel = r => !!(r.mech && r.t > .5);
+const SC_ATK = { P: 'push', N: 'push', B: 'cast', R: 'push', Q: 'cast', K: 'raise' };
+function scAttack(r) { scActions().then(() => scPlay(r, SC_ATK[r.type], { speed: 1.35, blend: .15 })); }
 function bonePose(r, pose, dur = .2, ease = easeIO) {
   if (!r.mech) return Promise.resolve();
   pose = Object.assign({}, pose); for (const n of r.mech.lock || []) delete pose[n];   // fused parts never move on their own
@@ -5125,7 +5237,8 @@ async function battleInner(att, vic, dir) {
   if (settings.cam === 'cine' || FINALE) camBehind(att, vp, FINALE ? { dist: isMobile ? 2.6 : 2.1, h: 1.3, side: .8, k: 3.5 } : { dist: isMobile ? 4.2 : 3.3, h: 2.2, side: 1.15, k: 6 });
   else { await camFocus(att.root.position.clone().lerp(vp, .55), isMobile ? 7.5 : 6.3); }
   speedLines(true); await wait(.12); speedLines(false);
-  const play = skel(att) && CHOREO[att.type + 'skel'] ? att.type + 'skel' : att.type;
+  const play = skel(att) && !att.scu && CHOREO[att.type + 'skel'] ? att.type + 'skel' : att.type;
+  if (att.scu && skel(att)) scAttack(att);
   const style = await CHOREO[play](att, vic, towards(att.root.position, vp), vp);
   await finish(vic, towards(att.root.position, vp), style);
   if (att.pose) await poseTo(att, REST, .15);
@@ -9568,6 +9681,20 @@ function updateRain(dt) {
 }
 // low mist banks drifting across the scene
 // sky dome (tone-mapped like the scene, so its horizon matches the fog exactly)
+let atWorld = null;
+function atelierWorld() {
+  if (atWorld) return atWorld;
+  const tx = (f, rep) => { const t = new THREE.TextureLoader().load(`assets/${f}`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    if (rep) { t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(rep, rep); } return t; };
+  const floor = new THREE.Group(); floor.visible = false;
+  const stone = new THREE.Mesh(new THREE.CircleGeometry(72, 64).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: tx('at_trav.webp', 30), color: 0xd2c0a2, roughness: .34, metalness: 0, envMapIntensity: .45 }));
+  stone.position.y = -.374; stone.receiveShadow = true;
+  const med = new THREE.Mesh(new THREE.PlaneGeometry(27, 27).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: tx('at_floor.webp'), color: 0xe2d2b8, transparent: true, roughness: .26, metalness: 0, envMapIntensity: .55, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+  med.position.y = -.372; med.receiveShadow = true; med.renderOrder = -1;
+  floor.add(stone, med); floor.traverse(o => { o.raycast = () => {}; }); scene.add(floor);
+  const hall = tx('at_hall.webp');
+  return atWorld = { floor, hall, yaw: -PI / 2, fog: new THREE.Fog(0xcdb48e, 24, 92) };
+}
 const skyDome = new THREE.Mesh(new THREE.SphereGeometry(100, 48, 24), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false }));
 skyDome.renderOrder = -10; skyDome.visible = false; skyDome.raycast = () => {};
 scene.add(skyDome);
@@ -10143,7 +10270,12 @@ function applyGfx(rebuild = true) {
     boardSideHi.color.setHex(0x16130f); boardSideHi.roughness = .3; boardSideHi.clearcoat = .9; boardSideHi.clearcoatRoughness = .08; boardSideHi.envMapIntensity = .6;
     boardMatHi.needsUpdate = boardSideHi.needsUpdate = true;
     ground.material.opacity = .5;
-  }
+    // the board stands in a sunlit sculpture hall: travertine floor with a brass-inlaid medallion under the board, arched
+    // limestone galleries all round (Higgsfield art), a warm haze that carries the floor into the far walls
+    const W = atelierWorld();
+    skyDome.visible = true; skyDome.material.map = W.hall; skyDome.rotation.y = W.yaw; skyDome.material.needsUpdate = true;
+    W.floor.visible = true; scene.fog = W.fog;
+  } else if (atWorld) atWorld.floor.visible = false;
   document.body.classList.toggle('monolith', ab && BWED);
   document.body.classList.toggle('glow', (GLOW() || CHROME()) && BWED);
   applyQuality();
@@ -10331,7 +10463,8 @@ async function galleryAttack() {
     const p0 = camera.position.clone(), t0 = controls.target.clone();
     await Promise.all([morph(vic, 1, .9), tween(.8, k => { const e = easeIO(k); camera.position.lerpVectors(p0, camTo, e); controls.target.lerpVectors(t0, mid, e); })]);
     const dir = new V3(0, 0, 1), vp = vic.root.position.clone();
-    const type = gRig.type, play = skel(gRig) && CHOREO[type + 'skel'] ? type + 'skel' : type;
+    const type = gRig.type, play = skel(gRig) && !gRig.scu && CHOREO[type + 'skel'] ? type + 'skel' : type;
+    if (gRig.scu && skel(gRig)) scAttack(gRig);
     const style = await CHOREO[play](gRig, vic, dir, vp);
     await finish(vic, dir, style);
     gVictim = null;
@@ -10346,6 +10479,17 @@ async function galleryAttack() {
   }
 }
 $('gAtk').onclick = gAct(galleryAttack);
+// Atelier: the figure performs its skeleton's actions, one after another
+let gActI = 0;
+const SC_ACT_EN = { bow: 'Bow', raise: 'Raise', cast: 'Spell', push: 'Push', cheer: 'Cheer', greet: 'Greet' };
+const gActLabel = () => { const b = $('gAct'), n = SC_ACTS[gActI % SC_ACTS.length]; if (b) b.textContent = `${t('Action')} · ${LANG === 'en' ? SC_ACT_EN[n] : t('act_' + n)}`; };
+async function galleryAction() {
+  if (!gRig || !gRig.mech || gAnimating) return;
+  gAnimating = true; const spin = controls.autoRotate; controls.autoRotate = false;
+  try { if (gRig.t < .99) await morph(gRig, 1, 1.1); await scActions(); await scPlay(gRig, SC_ACTS[gActI++ % SC_ACTS.length]); }
+  finally { gAnimating = false; controls.autoRotate = galleryOn && spin; gActLabel(); }
+}
+if ($('gAct')) { $('gAct').onclick = gAct(galleryAction); gActLabel(); }
 // the piece is drawn into its sketch, then swells out of the paper into 3D (like the heart painting)
 let gPaper = null;
 const paperTex = {};
@@ -11003,7 +11147,7 @@ frame();
 
 // small hook for automated checks
 window.__refit = () => refitBoard(true);
-window.__gal = () => ({ gRig, SKINS, GFX, SKIN_ID });   // test hook
+window.__gal = () => ({ gRig, SKINS, GFX, SKIN_ID, gAnimating });   // test hook
 window.__chess = { tapSq: s => onSquare(s), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
   setT: t => { if (gRig) { gRig.t = t; } }, setGallery: (i, team) => { gIdx = i; gTeam = team; buildGalleryRig(); }, get busy() { return busy; }, pose: p => { if (gRig) setPose(gRig, p); }, dc: { transmit, episode, rollCredits, get txBusy() { return txBusy; } }, get music() { return musicEl && { paused: musicEl.paused, src: musicEl.dataset.src, vol: musicEl.volume }; } };
 </script>
