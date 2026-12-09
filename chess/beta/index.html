@@ -1639,7 +1639,7 @@
   body.atelier :is(.wordmark, #boot .bw, #press .bw) { font-family: var(--sans); font-weight: 600; font-stretch: 100%; text-transform: uppercase; letter-spacing: 0; line-height: .8; color: var(--ink); }
   body.atelier .wordmark { font-size: clamp(48px, min(14vw, 17vh), 170px); }
   /* the game stands in a sunlit travertine hall: the corner mark is inked dark, with a soft halo so it reads on the stone */
-  body.atelier header #bMenu, body.atelier header #bMenu .wm, body.atelier header #bMenu .wm em { color: #1e1812; text-shadow: 0 0 16px rgba(255, 246, 230, .75); }
+  body.atelier header #bMenu, body.atelier header #bMenu .wm, body.atelier header #bMenu .wm em { color: #f1e6d2; text-shadow: 0 1px 14px rgba(0, 0, 0, .7); }
   body.atelier :is(.wordmark, #boot .bw, #press .bw) span + span { font-style: normal; font-weight: 400; font-stretch: 100%; color: var(--ink); font-size: .56em; letter-spacing: .01em; margin-top: .12em; padding-left: 0; }
   body.atelier .tagline { color: var(--grey); }
   body.atelier .tagline b { background: var(--brass) !important; }
@@ -2259,7 +2259,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '207', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '208', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -9687,13 +9687,13 @@ function atelierWorld() {
   const tx = (f, rep) => { const t = new THREE.TextureLoader().load(`assets/${f}`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     if (rep) { t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(rep, rep); } return t; };
   const floor = new THREE.Group(); floor.visible = false;
-  const stone = new THREE.Mesh(new THREE.CircleGeometry(72, 64).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: tx('at_trav.webp', 30), color: 0xd2c0a2, roughness: .34, metalness: 0, envMapIntensity: .45 }));
+  const stone = new THREE.Mesh(new THREE.CircleGeometry(72, 64).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: tx('at_trav.webp', 30), color: 0x3b3329, roughness: .62, metalness: 0, envMapIntensity: .1 }));
   stone.position.y = -.374; stone.receiveShadow = true;
-  const med = new THREE.Mesh(new THREE.PlaneGeometry(27, 27).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: tx('at_floor.webp'), color: 0xe2d2b8, transparent: true, roughness: .26, metalness: 0, envMapIntensity: .55, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+  const med = new THREE.Mesh(new THREE.PlaneGeometry(27, 27).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: tx('at_floor.webp'), color: 0x54473a, transparent: true, roughness: .5, metalness: 0, envMapIntensity: .16, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
   med.position.y = -.372; med.receiveShadow = true; med.renderOrder = -1;
   floor.add(stone, med); floor.traverse(o => { o.raycast = () => {}; }); scene.add(floor);
   const hall = tx('at_hall.webp');
-  return atWorld = { floor, hall, yaw: -PI / 2, fog: new THREE.Fog(0xcdb48e, 24, 92) };
+  return atWorld = { floor, mats: [stone.material, med.material], hall, yaw: -PI / 2, fog: new THREE.Fog(0x1e1813, 14, 60) };
 }
 const skyDome = new THREE.Mesh(new THREE.SphereGeometry(100, 48, 24), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false }));
 skyDome.renderOrder = -10; skyDome.visible = false; skyDome.raycast = () => {};
@@ -10275,7 +10275,10 @@ function applyGfx(rebuild = true) {
     const W = atelierWorld();
     skyDome.visible = true; skyDome.material.map = W.hall; skyDome.rotation.y = W.yaw; skyDome.material.needsUpdate = true;
     W.floor.visible = true; scene.fog = W.fog;
+    // own envMap so the per-material envMapIntensity applies (scene.environment alone ignores it and lit the stone near white)
+    W.mats.forEach(m => { if (m.envMap !== scene.environment) { m.envMap = scene.environment; m.needsUpdate = true; } });
   } else if (atWorld) atWorld.floor.visible = false;
+  skyDome.material.color.setHex(ATELIER ? 0x3a3128 : 0xffffff);   // atelier: the hall at dusk, dimmed so the gold pieces lead
   document.body.classList.toggle('monolith', ab && BWED);
   document.body.classList.toggle('glow', (GLOW() || CHROME()) && BWED);
   applyQuality();
