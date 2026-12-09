@@ -1634,9 +1634,11 @@
   /* title */
   body.atelier #title { background: var(--paper); }
   body.atelier #title .left { border-right: 1px solid var(--edge); }
-  body.atelier #title .right { background: var(--white); }
-  body.atelier .wordmark { font-family: var(--sans); font-weight: 500; font-stretch: 100%; text-transform: none; letter-spacing: -.01em; line-height: .9; font-size: clamp(58px, 9.5vw, 150px); }
-  body.atelier .wordmark span + span { font-style: italic; font-weight: 400; color: var(--brass); font-size: .74em; letter-spacing: 0; margin-top: .02em; padding-left: .5em; }
+  body.atelier #title .right { background: var(--white); grid-template-rows: 1fr auto; }   /* its meta row is hidden: the artwork takes the height */
+  /* the logo: one serif mark everywhere — CHESS in capitals over a lighter FANTASIA, as on the start screen */
+  body.atelier :is(.wordmark, #boot .bw, #press .bw) { font-family: var(--sans); font-weight: 600; font-stretch: 100%; text-transform: uppercase; letter-spacing: 0; line-height: .8; color: var(--ink); }
+  body.atelier .wordmark { font-size: clamp(48px, min(14vw, 17vh), 170px); }
+  body.atelier :is(.wordmark, #boot .bw, #press .bw) span + span { font-style: normal; font-weight: 400; font-stretch: 100%; color: var(--ink); font-size: .56em; letter-spacing: .01em; margin-top: .12em; padding-left: 0; }
   body.atelier .tagline { color: var(--grey); }
   body.atelier .tagline b { background: var(--brass) !important; }
   body.atelier #title nav { border-top: 1px solid var(--edge); }
@@ -1656,8 +1658,8 @@
   #panel .psetSw .btn { flex: 1; }
   body.atelier .psetSw .btn[aria-pressed="true"] { background: var(--ink); color: var(--white); }
   /* game */
-  body.atelier header .wm { font-family: var(--sans); font-weight: 500; font-stretch: 100%; text-transform: none; font-size: 30px; letter-spacing: 0; }
-  body.atelier header .wm em { font-style: italic; font-weight: 400; color: var(--brass); font-size: .8em; }
+  body.atelier header .wm { font-family: var(--sans); font-weight: 600; font-stretch: 100%; text-transform: uppercase; font-size: 30px; letter-spacing: 0; color: var(--ink); }
+  body.atelier header .wm em { font-style: normal; font-weight: 400; color: var(--ink); font-size: .56em; margin-left: 7px; letter-spacing: .01em; }
   body.atelier #panel { background: rgba(20,17,14,.8); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1);
     box-shadow: 0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(236,227,211,.05); border: 1px solid var(--edge); }
   body.atelier .player { background: transparent; }
@@ -2254,7 +2256,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '203', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '204', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
