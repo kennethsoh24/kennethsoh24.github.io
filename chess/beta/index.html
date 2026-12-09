@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,500;0,600;1,600;1,800;1,900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,500;0,600;1,600;1,800;1,900&family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper: #f2f1ed;
@@ -1614,6 +1614,76 @@
     body.moon #fab .t { font-size: 18px; }
   }
 
+
+  /* ---------- Atelier: the Sculpture set's gallery — cream, ebony, brass hairlines, a serif voice ---------- */
+  body.atelier { --paper: #e9e1d4; --white: #f4eee4; --ink: #1c1915; --grey: #8b8173; --rule: rgba(28,25,21,.08); --brass: #a7834e;
+    --edge: rgba(28,25,21,.2); --sans: "Cormorant Garamond", Georgia, "Times New Roman", serif; --mono: "Jost", "Helvetica Neue", Arial, sans-serif;
+    background: var(--paper); color: var(--ink); font-family: var(--sans); }
+  body.atelier .mono, body.atelier select, body.atelier .btn { font-family: var(--mono); font-weight: 400; letter-spacing: .16em; text-transform: uppercase; }
+  body.atelier #grid, body.atelier #scan, body.atelier #tfx, body.atelier .ticker, body.atelier #lines, body.atelier #cutin,
+  body.atelier #title .meta .live, body.atelier #clock, body.atelier .screen .tc, body.atelier .screen .ch, body.atelier .screen .castimg,
+  body.atelier .screen .castname, body.atelier .screen .castbg, body.atelier #hudtop .live,
+  body.atelier .finish-row, body.atelier .skin-row, body.atelier .theme-row, body.atelier #styles, body.atelier #cpTog, body.atelier #skinStrip,
+  body.atelier .field:has(#gfx), body.atelier .field:has(#theme), body.atelier .field:has(#optSkin), body.atelier #finPrev,
+  body.atelier .moonlogo, body.atelier .dc-quote, body.atelier .wordmark.glitch::after, body.atelier #title .meta { display: none !important; }
+  body.atelier :is(.btn, select, #panel, #panel section, .player, .card, .mi, #title nav, .screen, #title .left, .meta) { border-color: var(--edge) !important; }
+  body.atelier .btn, body.atelier select { background: transparent; color: var(--ink); font-size: 10.5px; border-radius: 0; }
+  body.atelier .btn::before, body.atelier .mi::before { background: var(--ink); }
+  body.atelier .btn:hover, body.atelier .btn[aria-pressed="true"], body.atelier .mi:hover, body.atelier .mi:focus-visible { color: var(--white); }
+  body.atelier select option { background: var(--white); color: var(--ink); }
+  /* title */
+  body.atelier #title { background: var(--paper); }
+  body.atelier #title .left { border-right: 1px solid var(--edge); }
+  body.atelier #title .right { background: var(--white); }
+  body.atelier .wordmark { font-family: var(--sans); font-weight: 500; font-stretch: 100%; text-transform: none; letter-spacing: -.01em; line-height: .9; font-size: clamp(58px, 9.5vw, 150px); }
+  body.atelier .wordmark span + span { font-style: italic; font-weight: 400; color: var(--brass); font-size: .74em; letter-spacing: 0; margin-top: .02em; padding-left: .5em; }
+  body.atelier .tagline { color: var(--grey); }
+  body.atelier .tagline b { background: var(--brass) !important; }
+  body.atelier #title nav { border-top: 1px solid var(--edge); }
+  body.atelier .mi { font-family: var(--sans); }
+  body.atelier .mi .t { font-family: var(--sans); font-weight: 500; font-stretch: 100%; text-transform: none; letter-spacing: 0; }
+  body.atelier .mi .n, body.atelier .mi .a { font-family: var(--mono); font-weight: 300; letter-spacing: .14em; color: var(--brass); }
+  body.atelier .mi:hover .n, body.atelier .mi:hover .a { color: inherit; }
+  body.atelier .screen { background: #efe8dc url(assets/atelier_kqb.webp) center 42% / cover no-repeat; border: 1px solid var(--edge); }
+  body.atelier .screen::before { background: none; }
+  body.atelier .screen::after { box-shadow: inset 0 0 0 10px var(--white), inset 0 0 0 11px var(--edge); }
+  body.atelier .credits, body.atelier #title .right .meta { color: var(--grey); }
+  /* the mode switch */
+  .psetSw { display: flex; }
+  .psetSw .btn + .btn { margin-left: -1px; }
+  .psetSw .btn[aria-pressed="true"] { pointer-events: none; }
+  #panel .psetSw { margin-top: 10px; }
+  #panel .psetSw .btn { flex: 1; }
+  body.atelier .psetSw .btn[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+  /* game */
+  body.atelier header .wm { font-family: var(--sans); font-weight: 500; font-stretch: 100%; text-transform: none; font-size: 30px; letter-spacing: 0; }
+  body.atelier header .wm em { font-style: italic; font-weight: 400; color: var(--brass); font-size: .8em; }
+  body.atelier #panel { background: rgba(244,238,228,.78); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    box-shadow: 0 24px 60px rgba(60,45,25,.14); border: 1px solid var(--edge); }
+  body.atelier .player { background: transparent; }
+  body.atelier .player .name { font-family: var(--sans); font-weight: 500; font-stretch: 100%; text-transform: none; font-size: 24px; }
+  body.atelier .player.active { background: var(--ink); color: var(--white); }
+  body.atelier .player.active .name::after { content: " ·"; color: var(--brass); animation: none; }
+  body.atelier .sec { color: var(--grey); }
+  body.atelier #status { font-family: var(--sans); font-style: italic; font-size: 17px; }
+  body.atelier #fab { background: var(--ink) !important; color: var(--white) !important; border: 1px solid var(--ink) !important; border-radius: 50%;
+    display: grid; place-items: center; align-content: center; gap: 2px; text-align: center; box-shadow: 0 14px 36px rgba(40,30,15,.25); }
+  body.atelier #fab .t { font-family: var(--sans); font-weight: 500; font-stretch: 100%; font-style: italic; text-transform: none; font-size: 22px; line-height: .95; }
+  body.atelier #fab .mono { display: none; }
+  body.atelier #fab.on { background: var(--brass) !important; border-color: var(--brass) !important; }
+  body.atelier #toast .bar, body.atelier #winBand .bar { background: rgba(28,25,21,.9); }
+  body.atelier #toast .txt, body.atelier #winBand .txt { font-family: var(--sans); font-weight: 500; font-style: italic; font-stretch: 100%; text-transform: none; letter-spacing: 0; color: #f3e6cf; }
+  body.atelier #boot, body.atelier #press { background: var(--paper); color: var(--ink); }
+  body.atelier #pressBtn { background: transparent; color: var(--ink); border: 1px solid var(--edge); letter-spacing: .4em; font-weight: 300; animation: breathe 2.4s ease-in-out infinite; }
+  body.atelier #gallery { background: var(--paper) !important; color: var(--ink); }
+  body.atelier #sideTools button { background: rgba(244,238,228,.82); color: var(--ink); border-color: var(--edge); font-family: var(--mono); font-weight: 400; }
+  body.atelier #sideTools button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+  body.atelier #hintBtn { background: rgba(244,238,228,.82); border-color: var(--edge); font-family: var(--mono); }
+  body.atelier #hintBtn .hi { background: var(--ink); color: #f3e6cf; font: italic 500 18px var(--sans); }
+  body.atelier #hintBox { background: rgba(244,238,228,.8); border-color: var(--edge); font-family: var(--sans); font-size: 15px; }
+  body.atelier #miniMap { box-shadow: 0 8px 24px rgba(60,45,25,.22); }
+  body.atelier #advCard { background: rgba(244,238,228,.95); color: var(--ink); border-color: var(--edge); }
+
   /* ---------- Monolith: dark glass interface, cold light, fog ---------- */
   body.monolith { --paper: #07080a; --white: #0e1013; --ink: #d9dee4; --grey: #6c727a; --rule: rgba(217,222,228,.07);
     --edge: rgba(217,222,228,.18); --glass: rgba(10,12,15,.66); --glow: 0 0 18px rgba(220,232,255,.35); color: var(--ink); }
@@ -1943,7 +2013,8 @@
       <div class="opts mono finish-row"><span>Finish —</span><span style="display:flex" class="finish"><button class="btn" data-gfx="monolith">Mono</button><button class="btn" data-gfx="monolithglow" style="margin-left:-1px">Glow</button><button class="btn" data-gfx="monolithchrome" style="margin-left:-1px">Chrome</button><button class="btn" data-gfx="monolithmetal" style="margin-left:-1px">Metal</button></span></div>
       <div class="opts mono skin-row"><span class="ghost" aria-hidden="true">Finish —</span><span class="skrow" id="tSkins"></span></div>
       <div class="opts mono"><span>Music —</span><span style="display:flex"><button class="btn" data-music="1">On</button><button class="btn" data-music="0" style="margin-left:-1px">Off</button></span></div>
-      <div class="opts mono"><span>Theme —</span><span style="display:flex"><button class="btn" data-theme="mono">Mono</button><button class="btn" data-theme="moon" style="margin-left:-1px">Moonlit</button></span></div>
+      <div class="opts mono pset-row"><span>Style —</span><span class="psetSw"><button class="btn" data-pset="classic">Mech</button><button class="btn" data-pset="sculpt">Atelier</button></span></div>
+      <div class="opts mono theme-row"><span>Theme —</span><span style="display:flex"><button class="btn" data-theme="mono">Mono</button><button class="btn" data-theme="moon" style="margin-left:-1px">Moonlit</button></span></div>
       <div class="loadbar mono"><span id="loadText">Loading models</span><div class="track"><div class="fill" id="loadFill"></div></div></div>
     </div>
   </div>
@@ -1981,6 +2052,7 @@
     </div>
     <button class="cpTog" id="cpTog" aria-expanded="false" aria-controls="skinStrip"><img id="cpImg" alt="" draggable="false"><span class="cpL" id="cpL">Colour</span><b id="cpName"></b><i>▾</i></button>
     <div class="skinStrip" id="skinStrip" role="group" aria-label="Skins"></div>
+    <div class="psetSw mono" role="group" aria-label="Style"><button class="btn" data-pset="classic">Mech</button><button class="btn" data-pset="sculpt">Atelier</button></div>
   </section>
   <section>
     <details id="settings">
@@ -2010,7 +2082,7 @@
       <label class="field mono">Advisor
         <select id="optAdv"><option value="1">On</option><option value="0">Off</option></select></label>
       <label class="field mono">Pieces
-        <select id="optSet"><option value="classic">Classic</option><option value="sculpt">Sculpture</option></select></label>
+        <select id="optSet"><option value="classic">Mech</option><option value="sculpt">Atelier</option></select></label>
       <label class="field mono">Skin
         <select id="optSkin"></select></label>
       <label class="field mono">Board
@@ -2170,7 +2242,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '197', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '198', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -2254,8 +2326,8 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 const V3 = THREE.Vector3, PI = Math.PI;
 const $ = id => document.getElementById(id);
 const isMobile = matchMedia('(max-width: 760px)').matches;
-const I18N = { zh: {"Pieces": "棋款", "Sculpture": "雕塑", "Commentary": "旁述", "Trap buttons": "陷阱掣", "Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Siege": "推塔戰", "Play": "對戰", "Collection": "收藏", "Single play": "單人對戰", "Resign": "認輸", "Threefold repetition": "三次重複局面", "{who} resigns": "{who}認輸", "View": "視角", "Map": "地圖", "Advisor": "顧問", "Skin": "外觀", "Board": "棋盤", "Continue": "繼續上一局", "Auto": "自動", "Traps": "意外陷阱", "Tournament": "錦標賽", "Cards": "收藏卡", "Shop": "商店", "RPG": "RPG 冒險", "Skin —": "顏色 —", "Color": "顏色", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "03 — Log": "03 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
-  ja: {"Pieces": "駒セット", "Sculpture": "彫刻", "Commentary": "実況", "Trap buttons": "トラップボタン", "Loading models": "モデル読み込み中", "Every piece transforms": "すべての駒が変形する", "Every piece transforms.": "すべての駒が変形する。", "Pawn 2": "ポーン 2", "Bishop 2.0": "ビショップ 2.0", "King": "キング", "Queen": "クイーン", "Knight": "ナイト", "Rook": "ルーク", "Bishop": "ビショップ", "Pawn": "ポーン", "On air — Channel 01": "オンエア — チャンネル 01", "Gear up": "全軍変形", "On air": "オンエア", "Channel 01": "チャンネル 01", "Tutorial": "チュートリアル", "Play White": "白で対戦", "Play Black": "黒で対戦", "Siege": "攻城戦", "Play": "対戦", "Collection": "コレクション", "Single play": "ひとりで対戦", "Resign": "投了", "Threefold repetition": "千日手（3回同一局面）", "{who} resigns": "{who}が投了", "View": "視点", "Map": "マップ", "Advisor": "アドバイス", "Skin": "スキン", "Board": "盤", "Continue": "続きから", "Auto": "オート", "Traps": "ハプニング", "Tournament": "トーナメント", "Cards": "カード", "Shop": "ショップ", "RPG": "RPG 冒険", "Skin —": "カラー —", "Color": "カラー", "Moves first": "先手", "vs AI": "対 AI", "Versus": "二人対戦", "COM vs COM": "COM 対 COM", "Gallery": "ギャラリー", "Config": "設定", "AI —": "AI —", "Easy": "やさしい", "Normal": "ふつう", "Hard": "むずかしい", "Finish —": "仕上げ —", "Mono": "モノ", "Glow": "グロウ", "Chrome": "クローム", "Metal": "メタル", "Music —": "音楽 —", "On": "オン", "Off": "オフ", "Theme —": "テーマ —", "Moonlit": "月夜", "Language —": "言語 —", "Cast — 4": "キャスト — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "ポーン 2 / ビショップ 2.0 / キング / クイーン", "3D via Higgsfield": "3D 制作：Higgsfield", "♪ Tap anywhere for sound": "♪ タップでサウンド", "← Menu": "← メニュー", "Live": "ライブ", "01 — Players": "01 — プレイヤー", "vs AI": "対 AI", "Black": "黒", "White": "白", "YOU": "あなた", "Your move": "あなたの番", "Undo": "待った", "Flip": "反転", "Cast": "キャスト", "Retry": "やり直し", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "変形", "Every move": "毎手", "On capture": "駒取り時", "Always mech": "常にメカ", "Never": "しない", "Battle": "バトル", "Full": "フル", "Quick": "クイック", "Graphics": "グラフィック", "Cinema": "シネマ", "Anime 2.5D": "アニメ 2.5D", "Anime 2.5D · Fine line": "アニメ 2.5D · 細線", "Monolith": "モノリス", "Monolith · Glow": "モノリス · グロウ", "Monolith · Chrome": "モノリス · クローム", "Monolith · Metal": "モノリス · メタル", "High": "高", "Classic": "クラシック", "Camera": "カメラ", "Cinematic": "シネマティック", "Fixed": "固定", "Music": "音楽", "Theme": "テーマ", "Speed": "速度", "Sound": "効果音", "Language": "言語", "Graphics quality": "画質", "Preset": "プリセット", "Ultra": "最高", "Medium": "中", "Low": "低", "Custom": "カスタム", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "フレームレート", "Max": "最大", "UI blur": "UIぼかし", "FPS meter": "FPS表示", "GPU bench": "GPU ベンチマーク", "Performance record": "パフォーマンス記録", "Shadows": "影", "AO": "AO", "Bloom": "ブルーム", "Fog": "霧", "Particles": "パーティクル", "Reflect": "反射", "Outlines": "輪郭線", "03 — Log": "03 — 棋譜", "Hint": "ヒント", "Gear": "全軍", "Up": "変形", "All units": "全ユニット", "Origin": "原画", "sketch → 3D": "原画 → 3D", "Hand-drawn sketch": "手描きスケッチ", "Higgsfield render": "Higgsfield レンダー", "3D model": "3D モデル", "Rigged mech in game": "ゲーム内のリグ付きメカ", "Close": "閉じる", "Skin": "スキン", "Chess": "駒", "Mech": "メカ", "Transform": "変形", "Attack": "攻撃", "Team": "チーム", "Spin": "回転", "Back": "戻る", "Pawn reached the last rank": "ポーンが最終段に到達", "Promotion": "プロモーション", "CH.02 — Battle feed": "CH.02 — バトル映像", "Skip ›": "スキップ ›", "Press start": "スタート", "Click, tap or press any key — sound on": "クリック・タップ・任意のキーで開始（音声あり）", "Done": "完了", "Checkmate": "チェックメイト", "Check": "チェック", "DRAW": "引き分け", "Game Start": "ゲームスタート", "Next Match": "次の対局", "Demo": "デモ", "Gear Up": "全軍変形", "Stalemate": "ステイルメイト", "50-move rule": "50手ルール", "Insufficient material": "駒不足", "Demo move limit": "デモ手数上限", "Draw — move limit": "引き分け — 手数上限", "Demo — auto play": "デモ — 自動対局", "Player 1": "プレイヤー 1", "Player 2": "プレイヤー 2", "EASY": "やさしい", "NORMAL": "ふつう", "HARD": "むずかしい", "Skip ✕": "スキップ ✕", "Close ✕": "閉じる ✕", "Lessons": "レッスン", "Next": "次へ", "Lesson complete ✓": "レッスン完了 ✓", "Play vs AI": "AI と対戦", "Next lesson": "次のレッスン", "New here? — 新手？": "はじめて？", "Start tutorial": "チュートリアル開始", "Skip": "スキップ", "Tutorial — 教學": "チュートリアル", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "1分チュートリアル：遊び方と、クイーンズ・ギャンビットなどの定跡。", "Moves": "手数", "Sector": "マス", "{who} to move": "{who}の番", "{who} is in check": "{who}がチェック", "{who} is plotting…": "{who}が思考中…", "{who} is thinking…": "{who}が思考中…", "Checkmate — {who} wins": "チェックメイト — {who}の勝ち", "{who} wins": "{who}の勝ち", "Draw — {why}": "引き分け — {why}", "{who} king": "{who}のキング", "Move {n}": "{n} 手目", "Cast {n} / 06 — {team}": "キャスト {n} / 06 — {team}", "{side} plays {san}.": "{side}：{san}。", "Nice. Next up: {name}.": "お見事！次は：{name}。", "Hint · {san}": "ヒント · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"} };
+const I18N = { zh: {"Style —": "風格 —", "Style": "風格", "Atelier": "藝廊", "Pieces": "棋款", "Sculpture": "雕塑", "Commentary": "旁述", "Trap buttons": "陷阱掣", "Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Siege": "推塔戰", "Play": "對戰", "Collection": "收藏", "Single play": "單人對戰", "Resign": "認輸", "Threefold repetition": "三次重複局面", "{who} resigns": "{who}認輸", "View": "視角", "Map": "地圖", "Advisor": "顧問", "Skin": "外觀", "Board": "棋盤", "Continue": "繼續上一局", "Auto": "自動", "Traps": "意外陷阱", "Tournament": "錦標賽", "Cards": "收藏卡", "Shop": "商店", "RPG": "RPG 冒險", "Skin —": "顏色 —", "Color": "顏色", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "03 — Log": "03 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
+  ja: {"Style —": "スタイル —", "Style": "スタイル", "Atelier": "アトリエ", "Pieces": "駒セット", "Sculpture": "彫刻", "Commentary": "実況", "Trap buttons": "トラップボタン", "Loading models": "モデル読み込み中", "Every piece transforms": "すべての駒が変形する", "Every piece transforms.": "すべての駒が変形する。", "Pawn 2": "ポーン 2", "Bishop 2.0": "ビショップ 2.0", "King": "キング", "Queen": "クイーン", "Knight": "ナイト", "Rook": "ルーク", "Bishop": "ビショップ", "Pawn": "ポーン", "On air — Channel 01": "オンエア — チャンネル 01", "Gear up": "全軍変形", "On air": "オンエア", "Channel 01": "チャンネル 01", "Tutorial": "チュートリアル", "Play White": "白で対戦", "Play Black": "黒で対戦", "Siege": "攻城戦", "Play": "対戦", "Collection": "コレクション", "Single play": "ひとりで対戦", "Resign": "投了", "Threefold repetition": "千日手（3回同一局面）", "{who} resigns": "{who}が投了", "View": "視点", "Map": "マップ", "Advisor": "アドバイス", "Skin": "スキン", "Board": "盤", "Continue": "続きから", "Auto": "オート", "Traps": "ハプニング", "Tournament": "トーナメント", "Cards": "カード", "Shop": "ショップ", "RPG": "RPG 冒険", "Skin —": "カラー —", "Color": "カラー", "Moves first": "先手", "vs AI": "対 AI", "Versus": "二人対戦", "COM vs COM": "COM 対 COM", "Gallery": "ギャラリー", "Config": "設定", "AI —": "AI —", "Easy": "やさしい", "Normal": "ふつう", "Hard": "むずかしい", "Finish —": "仕上げ —", "Mono": "モノ", "Glow": "グロウ", "Chrome": "クローム", "Metal": "メタル", "Music —": "音楽 —", "On": "オン", "Off": "オフ", "Theme —": "テーマ —", "Moonlit": "月夜", "Language —": "言語 —", "Cast — 4": "キャスト — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "ポーン 2 / ビショップ 2.0 / キング / クイーン", "3D via Higgsfield": "3D 制作：Higgsfield", "♪ Tap anywhere for sound": "♪ タップでサウンド", "← Menu": "← メニュー", "Live": "ライブ", "01 — Players": "01 — プレイヤー", "vs AI": "対 AI", "Black": "黒", "White": "白", "YOU": "あなた", "Your move": "あなたの番", "Undo": "待った", "Flip": "反転", "Cast": "キャスト", "Retry": "やり直し", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "変形", "Every move": "毎手", "On capture": "駒取り時", "Always mech": "常にメカ", "Never": "しない", "Battle": "バトル", "Full": "フル", "Quick": "クイック", "Graphics": "グラフィック", "Cinema": "シネマ", "Anime 2.5D": "アニメ 2.5D", "Anime 2.5D · Fine line": "アニメ 2.5D · 細線", "Monolith": "モノリス", "Monolith · Glow": "モノリス · グロウ", "Monolith · Chrome": "モノリス · クローム", "Monolith · Metal": "モノリス · メタル", "High": "高", "Classic": "クラシック", "Camera": "カメラ", "Cinematic": "シネマティック", "Fixed": "固定", "Music": "音楽", "Theme": "テーマ", "Speed": "速度", "Sound": "効果音", "Language": "言語", "Graphics quality": "画質", "Preset": "プリセット", "Ultra": "最高", "Medium": "中", "Low": "低", "Custom": "カスタム", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "フレームレート", "Max": "最大", "UI blur": "UIぼかし", "FPS meter": "FPS表示", "GPU bench": "GPU ベンチマーク", "Performance record": "パフォーマンス記録", "Shadows": "影", "AO": "AO", "Bloom": "ブルーム", "Fog": "霧", "Particles": "パーティクル", "Reflect": "反射", "Outlines": "輪郭線", "03 — Log": "03 — 棋譜", "Hint": "ヒント", "Gear": "全軍", "Up": "変形", "All units": "全ユニット", "Origin": "原画", "sketch → 3D": "原画 → 3D", "Hand-drawn sketch": "手描きスケッチ", "Higgsfield render": "Higgsfield レンダー", "3D model": "3D モデル", "Rigged mech in game": "ゲーム内のリグ付きメカ", "Close": "閉じる", "Skin": "スキン", "Chess": "駒", "Mech": "メカ", "Transform": "変形", "Attack": "攻撃", "Team": "チーム", "Spin": "回転", "Back": "戻る", "Pawn reached the last rank": "ポーンが最終段に到達", "Promotion": "プロモーション", "CH.02 — Battle feed": "CH.02 — バトル映像", "Skip ›": "スキップ ›", "Press start": "スタート", "Click, tap or press any key — sound on": "クリック・タップ・任意のキーで開始（音声あり）", "Done": "完了", "Checkmate": "チェックメイト", "Check": "チェック", "DRAW": "引き分け", "Game Start": "ゲームスタート", "Next Match": "次の対局", "Demo": "デモ", "Gear Up": "全軍変形", "Stalemate": "ステイルメイト", "50-move rule": "50手ルール", "Insufficient material": "駒不足", "Demo move limit": "デモ手数上限", "Draw — move limit": "引き分け — 手数上限", "Demo — auto play": "デモ — 自動対局", "Player 1": "プレイヤー 1", "Player 2": "プレイヤー 2", "EASY": "やさしい", "NORMAL": "ふつう", "HARD": "むずかしい", "Skip ✕": "スキップ ✕", "Close ✕": "閉じる ✕", "Lessons": "レッスン", "Next": "次へ", "Lesson complete ✓": "レッスン完了 ✓", "Play vs AI": "AI と対戦", "Next lesson": "次のレッスン", "New here? — 新手？": "はじめて？", "Start tutorial": "チュートリアル開始", "Skip": "スキップ", "Tutorial — 教學": "チュートリアル", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "1分チュートリアル：遊び方と、クイーンズ・ギャンビットなどの定跡。", "Moves": "手数", "Sector": "マス", "{who} to move": "{who}の番", "{who} is in check": "{who}がチェック", "{who} is plotting…": "{who}が思考中…", "{who} is thinking…": "{who}が思考中…", "Checkmate — {who} wins": "チェックメイト — {who}の勝ち", "{who} wins": "{who}の勝ち", "Draw — {why}": "引き分け — {why}", "{who} king": "{who}のキング", "Move {n}": "{n} 手目", "Cast {n} / 06 — {team}": "キャスト {n} / 06 — {team}", "{side} plays {san}.": "{side}：{san}。", "Nice. Next up: {name}.": "お見事！次は：{name}。", "Hint · {san}": "ヒント · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"} };
 // one language at a time: English, Traditional Chinese or Japanese
 let LANG = 'en';
 let LANG_SAVED = null; try { LANG_SAVED = localStorage.getItem('cf-lang2'); } catch (e) { /* storage blocked */ }
@@ -2317,6 +2389,11 @@ if (GFX === 'ink') GFX = 'cinema';
 const BWED = (new URLSearchParams(location.search).get('edition') || 'bw') === 'bw';
 const QGFX = new URLSearchParams(location.search).get('gfx');
 if (QGFX) GFX = QGFX;
+// the two modes: Mech (the transforming mechs, the Monolith world and its HUD) or Atelier (the Sculpture set: split shells
+// that open on bronze figures, in a warm gallery with a quiet, editorial interface). The mode carries its own render.
+const PSET = (() => { try { return new URLSearchParams(location.search).get('pset') || localStorage.getItem('cf-pset'); } catch (e) { return null; } })() === 'sculpt' ? 'sculpt' : 'classic';
+const ATELIER = PSET === 'sculpt';
+if (ATELIER) { GFX = 'high'; document.body.classList.add('atelier'); }
 if (BWED && GFX === 'cinema') GFX = 'high';
 if (!BWED && GFX.startsWith('anime')) GFX = 'cinema';   // the anime render belongs to the Black & White edition
 const ANIME = () => GFX === 'anime' || GFX === 'animefine';
@@ -3098,8 +3175,6 @@ const MODEL_SPEC = {
   N: { chess: 'knight_chess', robot: 'knight', ch: 1.12, rh: 2.15, cn: 'b', rn: 'b' },
   R: { chess: 'rook_chess', robot: 'rook', ch: 1.0, rh: 1.65, cn: 'b', rn: 'b', muzzle: [0, 1.5, .3] },
 };
-// the piece set: Classic (the transforming mechs) or Sculpture (a split shell that opens on a bronze figure inside)
-const PSET = (() => { try { return new URLSearchParams(location.search).get('pset') || localStorage.getItem('cf-pset'); } catch (e) { return null; } })() === 'sculpt' ? 'sculpt' : 'classic';
 // sh/fh: height of the closed shell / the figure; head: the figure's head and crown stand above the shell (King, Queen);
 // tilt / sw: how far each half leans out / swings toward the front as it opens; pz: hinge depth (behind the centre); ry: model turn
 const SC_SPEC = {
@@ -3141,7 +3216,8 @@ function scSplit(geo) {
 }
 // the shell: matte black (or ivory) outside, its brass trim kept from the texture, and a gold lining inside (the back faces)
 function scShellMat(pt, dark) {
-  const m = new THREE.MeshPhysicalMaterial({ map: pt.map, normalMap: pt.normalMap || null, side: THREE.DoubleSide, roughness: dark ? .55 : .4, metalness: 0, clearcoat: dark ? .12 : .3, clearcoatRoughness: .5, envMapIntensity: dark ? .35 : .7 });
+  // piano lacquer: a near-black base under a mirror clear coat, so the studio's reflections draw the form (White: ivory lacquer)
+  const m = new THREE.MeshPhysicalMaterial({ map: pt.map, side: THREE.DoubleSide, roughness: dark ? .22 : .3, metalness: 0, clearcoat: 1, clearcoatRoughness: dark ? .04 : .08, envMapIntensity: dark ? 1.25 : .8, specularIntensity: dark ? 1 : .6 });
   m.onBeforeCompile = sh => {
     sh.uniforms.uLift = PIECE_LIFT;
     sh.fragmentShader = 'uniform float uLift;\n' + sh.fragmentShader
@@ -3153,7 +3229,7 @@ function scShellMat(pt, dark) {
           scG = s.r > s.b * 1.25 && mx > 0.22 ? smoothstep( 0.18, 0.38, sat ) : 0.0;
         #endif
         if ( !gl_FrontFacing ) scG = 1.0;
-        diffuseColor.rgb = mix( ${dark ? 'vec3( 0.03 )' : 'vec3( 0.78, 0.76, 0.72 )'}, vec3( 0.66, 0.47, 0.22 ), scG );`)
+        diffuseColor.rgb = mix( ${dark ? 'vec3( 0.012, 0.011, 0.01 )' : 'vec3( 0.80, 0.76, 0.69 )'}, vec3( 0.66, 0.47, 0.22 ), scG );`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix( roughnessFactor, 0.26, scG );')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = mix( metalnessFactor, 1.0, scG );')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -3415,6 +3491,11 @@ boardGroup.add(piecesGroup);
 
 /* two looks: Mono (black & white broadcast) and Moonlit (navy & cyan) */
 const SCENE = {
+  // Atelier: ebony and cream lacquer, brass hairlines, a serif hand for the coordinates
+  atelier: { frame: '#16130f', light: '#efe7da', dark: 'rgba(22,19,15,.97)', blot: (c, a) => `rgba(${c + 10},${c + 6},${c},${a * .25})`,
+    lightBlot: 'rgba(120,90,50,.035)', grid: '#a7834e', gridW: 2, coord: '#c9a46a', font: cs => `italic 500 ${cs * .3}px "Cormorant Garamond", Georgia, serif`,
+    side: 0x16130f, hemi: [0xfff3e2, 0x6a5a48, 1.45], rim: [0xffe2bd, .8], shadow: .26, mark: 0xa7834e, last: [0xb8935a, .4],
+    plinthTop: '#efe7da', plinthRing: '#a7834e', fx: 0x2a241d, spark: () => (Math.random() < .5 ? 0xf3dcaf : 0xa7834e), ink: 0x16130f, ring: 0xa7834e },
   mono: { frame: '#0d0d0d', light: '#f7f6f2', dark: 'rgba(18,18,18,.97)', blot: (c, a) => `rgba(${c},${c},${c},${a * .35})`,
     lightBlot: 'rgba(0,0,0,.03)', grid: '#0d0d0d', gridW: 3, coord: '#f7f6f2', font: cs => `500 ${cs * .24}px "IBM Plex Mono", monospace`,
     side: 0x0d0d0d, hemi: [0xffffff, 0x555555, 1.6], rim: [0xffffff, .9], shadow: .28, mark: 0x7a7a7a, last: [0x9a9a96, .45],
@@ -3435,6 +3516,7 @@ const DC = EDITION === 'dc';   // Director's Cut: the cinematic, story-driven ed
 try { THEME = (DC ? 'mono' : EDITION) || new URLSearchParams(location.search).get('theme') || localStorage.getItem('cf-theme') || 'mono'; } catch (e) { /* storage blocked */ }
 if (EDITION) document.body.classList.add('locked');
 if (!SCENE[THEME]) THEME = 'mono';
+if (ATELIER) THEME = 'atelier';
 if (THEME === 'ops') { ACCENT_SRGB.w.set(.95, .52, .14); ACCENT_SRGB.b.set(.86, .8, .66); }
 const SC = () => SCENE[THEME];
 
@@ -5345,18 +5427,19 @@ function drawMap() {
   if (el.hidden) return;
   const c = 14, fl = flipped, last = history.length ? history[history.length - 1].move : null;
   const xy = sq => [(fl ? 7 - E.fileOf(sq) : E.fileOf(sq)) * c, (fl ? E.rankOf(sq) : 7 - E.rankOf(sq)) * c];
-  let g = `<rect width="${8 * c}" height="${8 * c}" fill="#d8dce1"/>`;
+  const A = ATELIER, lt = A ? '#efe7da' : '#d8dce1', dk = A ? '#2a241d' : '#5b616a', frm = A ? '#a7834e' : '#0a0b0d';
+  let g = `<rect width="${8 * c}" height="${8 * c}" fill="${lt}"/>`;
   for (let sq = 0; sq < 64; sq++) {
     const [x, y] = xy(sq), dark = (E.fileOf(sq) + E.rankOf(sq)) % 2 === 0;
     const hl = last && (sq === last.from || sq === last.to);
-    if (dark || hl) g += `<rect x="${x}" y="${y}" width="${c}" height="${c}" fill="${hl ? (dark ? '#9a7a2a' : '#f2d27a') : '#5b616a'}"/>`;
+    if (dark || hl) g += `<rect x="${x}" y="${y}" width="${c}" height="${c}" fill="${hl ? (dark ? '#9a7a2a' : '#e6cf9c') : dk}"/>`;
     const p = state.board[sq];
     if (p) {
       const white = p === p.toUpperCase();
       g += `<text x="${x + c / 2}" y="${y + c * .8}" text-anchor="middle" font-size="${c * .92}" fill="${white ? '#ffffff' : '#0a0b0d'}" stroke="${white ? '#0a0b0d' : '#ffffff'}" stroke-width=".55" paint-order="stroke">${'♚♛♜♝♞♟'['kqrbnp'.indexOf(p.toLowerCase())]}</text>`;
     }
   }
-  el.innerHTML = `<svg viewBox="-1 -1 ${8 * c + 2} ${8 * c + 2}"><rect x="-1" y="-1" width="${8 * c + 2}" height="${8 * c + 2}" fill="#0a0b0d"/>${g}</svg>`;
+  el.innerHTML = `<svg viewBox="-1 -1 ${8 * c + 2} ${8 * c + 2}"><rect x="-1" y="-1" width="${8 * c + 2}" height="${8 * c + 2}" fill="${frm}"/>${g}</svg>`;
 }
 $('stMap').onclick = () => { mapOn = !mapOn; setPref('cf-map', mapOn); drawMap(); };
 $('optHint').value = hintOn ? '1' : '0'; $('optAdv').value = advShow ? '1' : '0';
@@ -7871,6 +7954,7 @@ function cutImg(key) {
   return i;
 }
 function cutIn(rig) {
+  if (ATELIER) return;   // the comic mech portraits belong to the Mech mode
   const c = $('cutin'), proto = c.querySelector('img');
   proto.style.display = 'none';
   const key = `${THEME === 'mono' ? 'cut' : 'cutc'}_${rig.type}`, img = cutImg(key);
@@ -8245,6 +8329,7 @@ $('tContinue').onclick = () => { const sv = savedGame(); if (!sv) return syncCon
 // title screen
 const staticCv = $('static'), sctx = staticCv.getContext('2d');
 function tvStatic(ms = 320) {
+  if (ATELIER) return;   // no broadcast noise in the gallery
   const img = sctx.createImageData(160, 90), end = performance.now() + ms;
   staticCv.style.opacity = 1; staticCv.style.visibility = 'visible';
   (function tick() {
@@ -9076,7 +9161,14 @@ $('gfx').onchange = e => {
 };
 $('theme').onchange = e => { tvStatic(220); applyTheme(e.target.value); };
 $('optSet').value = PSET;
-$('optSet').onchange = e => { try { localStorage.setItem('cf-pset', e.target.value); } catch (er) { /* storage */ } tvStatic(400); setTimeout(() => location.reload(), 350); };   // the models load at boot
+function setPset(v) {   // the models and the whole look load at boot: save and reload
+  if (v === PSET) return;
+  try { localStorage.setItem('cf-pset', v); } catch (er) { /* storage */ }
+  const u = new URL(location.href); if (u.searchParams.has('pset')) { u.searchParams.delete('pset'); history.replaceState(null, '', u); }
+  document.body.style.transition = 'opacity .35s'; document.body.style.opacity = '0'; setTimeout(() => location.reload(), 360);
+}
+$('optSet').onchange = e => setPset(e.target.value);
+document.querySelectorAll('[data-pset]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.pset === PSET)); b.onclick = () => setPset(b.dataset.pset); });
 $('sound').onchange = e => { soundOn = e.target.value === '1'; };
 $('tmode').onchange = e => {
   settings.tmode = e.target.value;
@@ -9752,7 +9844,7 @@ function buildComposer() {
   inkPass.enabled = INK();
   composer.addPass(inkPass);
 }
-function usePost() { return ABYSS() || (HIGH() && (THEME === 'mono' || THEME === 'ops')); }
+function usePost() { return ABYSS() || (HIGH() && (THEME === 'mono' || THEME === 'ops' || THEME === 'atelier')); }
 function applyGfx(rebuild = true) {
   const yaw = worldYaw; setWorldYaw(0);   // lights back to their base positions while this sets them
   const hi = HIGH();
@@ -9771,12 +9863,12 @@ function applyGfx(rebuild = true) {
   ground.material.opacity = INK() ? .6 : hi ? .38 : SC().shadow;
   if (inkPass) inkPass.enabled = INK();
   // matte board in Ink: no sheen, no reflections
-  const matte = INK() || (BWED && !ABYSS());   // the Black & White edition has a fully matte board
+  const matte = INK() || (BWED && !ABYSS() && !ATELIER);   // the Black & White edition has a fully matte board
   boardMatHi.roughness = matte ? 1 : .6; boardMatHi.clearcoat = matte ? 0 : .35; boardMatHi.envMapIntensity = matte ? 0 : .25;
   boardSideHi.roughness = matte ? 1 : .45; boardSideHi.clearcoat = matte ? 0 : .4; boardSideHi.envMapIntensity = matte ? 0 : .3;
   boardMatHi.needsUpdate = boardSideHi.needsUpdate = true;
   let top = hi ? boardMatHi : boardMat, side = hi ? boardSideHi : boardSide;
-  if (BWED && !ABYSS()) {
+  if (BWED && !ABYSS() && !ATELIER) {
     // Black & White: purely diffuse board, no specular term at all
     boardMatLam ??= new THREE.MeshLambertMaterial();
     boardSideLam ??= new THREE.MeshLambertMaterial();
@@ -9807,7 +9899,7 @@ function applyGfx(rebuild = true) {
   plinthTop.envMapIntensity = .6;
   if (plinthTex.dk !== GFX.startsWith('monolith')) { plinthTop.map?.dispose(); plinthTop.map = plinthTex(); plinthTop.needsUpdate = true; }
   // the post chain needs an opaque background; Mono's paper colour
-  if (usePost()) { if (!composer) buildComposer(); scene.background = new THREE.Color(0xf2f1ed); }
+  if (usePost()) { if (!composer) buildComposer(); scene.background = new THREE.Color(ATELIER ? 0xe6ddcf : 0xf2f1ed); }
   else scene.background = null;
   // Cinema: overcast world, fog, wet ground, rain, mist, soft light, film grade
   const cine = CINE();
@@ -9870,10 +9962,20 @@ function applyGfx(rebuild = true) {
     boardSideHi.color.setHex(0x121315); boardSideHi.roughness = .6; boardSideHi.clearcoat = .4;
     boardMatHi.needsUpdate = boardSideHi.needsUpdate = true;
   } else { dust.material.color.setHex(0xe8c99a); dust.material.opacity = .55; dust.material.size = .05; dust.material.sizeAttenuation = true; dust.material.needsUpdate = true; rim.position.set(6, 5, -8); }
+  if (ATELIER) {   // a warm gallery: soft skylight, a low warm key, lacquered ebony and cream board
+    renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.02;
+    hemi.color.setHex(0xfff3e2); hemi.groundColor.setHex(0x5e5042); hemi.intensity = .9;
+    sun.color.setHex(0xfff0db); sun.intensity = 2.5; sun.position.set(-6, 11, 7); sun.shadow.radius = 4;
+    rim.color.setHex(0xffe2bd); rim.intensity = 1.1;
+    boardMatHi.color.setHex(0xffffff); boardMatHi.roughness = .55; boardMatHi.clearcoat = .3; boardMatHi.clearcoatRoughness = .1; boardMatHi.envMapIntensity = .08; boardMatHi.specularIntensity = .35;
+    boardSideHi.color.setHex(0x16130f); boardSideHi.roughness = .3; boardSideHi.clearcoat = .9; boardSideHi.clearcoatRoughness = .08; boardSideHi.envMapIntensity = .6;
+    boardMatHi.needsUpdate = boardSideHi.needsUpdate = true;
+    ground.material.opacity = .22;
+  }
   document.body.classList.toggle('monolith', ab && BWED);
   document.body.classList.toggle('glow', (GLOW() || CHROME()) && BWED);
   applyQuality();
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', ab && BWED ? '#08090b' : '#f2f1ed');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', ATELIER ? '#e6ddcf' : ab && BWED ? '#08090b' : '#f2f1ed');
   document.querySelectorAll('[data-gfx]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gfx === GFX && !SKIN_ID));   // a colour skin is the look: no finish button lit
   if (typeof cpSync === 'function') cpSync();
   if ($('gfx')) $('gfx').value = GFX;
@@ -10677,6 +10779,7 @@ modelsReady.then(() => setTimeout(() => { try { gmPreload(); } catch (e) { /* no
     try { ac().resume(); } catch (e) { /* audio blocked */ }
     musicUnlocked = true; soundReady = true; document.body.classList.add('sound-ready');
     primeMusic();
+    if (ATELIER) { toTitle(); return; }   // the mech intro film belongs to the Mech mode: the gallery opens straight on its title
     intro.hidden = false;
     vid.muted = false; vid.volume = .85;
     vid.onended = () => setTimeout(toTitle, 900);
@@ -10712,8 +10815,8 @@ modelsReady.then(() => setTimeout(() => { try { gmPreload(); } catch (e) { /* no
   const TRAILER = false;   // the new portrait trailer (assets/intro_trailer.mp4) is parked: the original intro plays everywhere
   // const TRAILER = !DC && THEME !== 'moon' && innerHeight > innerWidth;
   if (TRAILER) intro.classList.add('trailer');
-  vid.src = TRAILER ? 'assets/intro_trailer.mp4' : `assets/intro_${THEME === 'ops' ? 'mono' : THEME}.mp4`;
-  const videoReady = new Promise(res => { vid.addEventListener('canplaythrough', res, { once: true }); vid.addEventListener('error', res, { once: true }); setTimeout(res, 8000); });
+  if (!ATELIER) vid.src = TRAILER ? 'assets/intro_trailer.mp4' : `assets/intro_${THEME === 'ops' ? 'mono' : THEME}.mp4`;
+  const videoReady = ATELIER ? Promise.resolve() : new Promise(res => { vid.addEventListener('canplaythrough', res, { once: true }); vid.addEventListener('error', res, { once: true }); setTimeout(res, 8000); });
   Promise.all([modelsReady, videoReady]).then(() => setTimeout(play, 350));
   $('soundOn').onclick = e => { e.stopPropagation(); vid.muted = false; vid.play().catch(() => {}); $('soundOn').hidden = true; };
   $('skip').onclick = toTitle;
