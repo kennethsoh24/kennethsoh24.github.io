@@ -1677,6 +1677,7 @@
   body.atelier #boot, body.atelier #press { background: var(--paper); color: var(--ink); }
   body.atelier #pressBtn { background: transparent; color: var(--ink); border: 1px solid var(--edge); letter-spacing: .4em; font-weight: 300; animation: breathe 2.4s ease-in-out infinite; }
   body.atelier #gallery { background: var(--paper) !important; color: var(--ink); }
+  body.atelier.gallery #fab, body.atelier #gOrigin, body.atelier #gNote { display: none !important; }
   body.atelier #sideTools button { background: rgba(20,17,14,.82); color: var(--ink); border-color: var(--edge); font-family: var(--mono); font-weight: 400; }
   body.atelier #sideTools button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
   body.atelier #hintBtn { background: rgba(20,17,14,.82); border-color: var(--edge); font-family: var(--mono); }
@@ -2243,7 +2244,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '199', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '200', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -2712,27 +2713,39 @@ class Rig {
   // Sculpture set: the shell splits down its seam and the two halves swing open on hinges at the back, showing the figure
   sculptAttach(src) {
     const sp = SC_SPEC[this.type], dark = this.team === 'b', U = { uBend: { value: new THREE.Vector2() }, uTw: { value: 0 } };
-    const hinge = (g, x) => { const p = new THREE.Group(); p.position.set(x, 0, -sp.pz); g.position.set(-x, 0, sp.pz); p.add(g); return p; };
+    // each half hangs on a hinge at the foot of its outer side: it falls open outward about that edge, like a cast being opened
+    const hinge = (g, x) => { const p = new THREE.Group(); p.position.set(x, 0, 0); g.position.set(-x, 0, 0); p.add(g); return p; };
     const gl = new THREE.Group(), gr = new THREE.Group(), fig = new THREE.Group();
     for (const pt of src.shell.parts) { const [a, b] = scSplit(pt.geo), m = scShellMat(pt, dark); for (const [geo, g] of [[a, gl], [b, gr]]) { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; g.add(o); } }
     for (const pt of src.fig.parts) { const o = new THREE.Mesh(pt.geo, scFigMat(pt, dark)); o.castShadow = o.receiveShadow = true; fig.add(o); }
-    const L = hinge(gl, 0), Rr = hinge(gr, 0);
+    // the hinge sits on the outer rim of the shell's foot (the widest point in its lowest tenth)
+    let foot = 0, hMax = 0;
+    for (const o of gl.children) hMax = Math.max(hMax, o.geometry.boundingBox.max.y);
+    for (const o of [...gl.children, ...gr.children]) { const P = o.geometry.attributes.position; for (let q = 0; q < P.count; q++) if (P.getY(q) < hMax * .1) foot = Math.max(foot, Math.abs(P.getX(q))); }
+    const L = hinge(gl, -foot), Rr = hinge(gr, foot);
     this.chess = new THREE.Group(); this.chess.add(L, Rr); this.robot = fig;
     this.chess.userData.U = this.robot.userData.U = U;
     this.yaw.add(this.chess, this.robot);
     this.proc.visible = false;
-    this.sc = { L, R: Rr, fig, sp };
+    this.scu = { L, R: Rr, fig, sp, h: hMax };
     this.apply();
   }
   sculptPose() {
-    const t = this.t, S = this.sc, sp = S.sp, o = easeIO(clamp01((t - .04) / .62)), f = this.fade ?? 1;
-    S.L.rotation.set(0, sp.sw * o, sp.tilt * o); S.R.rotation.set(0, -sp.sw * o, -sp.tilt * o);
+    const t = this.t, S = this.scu, sp = S.sp, f = this.fade ?? 1;
+    // a rigid body falling open about its hinge: it eases off the latch, gathers speed (gravity), meets the hinge stop and
+    // settles with a small damped bounce. The right half follows a beat behind the left. Played backwards it lifts and shuts.
+    const fall = k => k < .62 ? (k / .62) ** 2 * (1.5 - .5 * (k / .62)) / 1 : 1 - .09 * Math.exp(-5 * (k - .62) / .38) * Math.abs(Math.sin(11 * (k - .62) / .38)) * (1 - (k - .62) / .38);
+    const oL = fall(clamp01((t - .04) / .62)), oR = fall(clamp01((t - .1) / .62));
+    const a = Math.min(.82, sp.tilt * 1.35 + .12);   // how far each half lies back (a pawn would otherwise fall flat)
+    S.L.rotation.set(0, sp.sw * .35 * oL, a * oL); S.R.rotation.set(0, -sp.sw * .35 * oR, -a * oR);
+    const latch = clamp01(t / .05) * (1 - clamp01((t - .05) / .1));   // the cast lifts a hair as it unlatches
+    S.L.position.y = S.R.position.y = latch * .015;
     S.fig.visible = sp.head || t > .03;
     this.chess.visible = f > .02; this.chess.scale.setScalar(Math.max(.001, f)); S.fig.scale.setScalar(Math.max(.001, f));   // a captured piece shrinks away
     this.lift = Math.sin(clamp01(t) * PI) * .12;
   }
   morphModels() {
-    if (this.sc) { this.sculptPose(); return; }
+    if (this.scu) { this.sculptPose(); return; }
     const t = this.t, C = this.chess.userData.U, Rb = this.robot.userData.U;
     const unlock = easeIO(clamp01(t / .42));
     const visC = 1 - clamp01((t - .32) / .3);
@@ -3208,12 +3221,32 @@ const PIECE_LIFT = { value: 0 };
 const ACCENT_SRGB = { w: new THREE.Vector3(.2, .42, .95), b: new THREE.Vector3(.96, .78, .12) };
 
 /* ---------- Sculpture set ---------- */
-// splits a shell down its front seam (x = 0): each triangle goes to the half its centre lies in
+// splits a shell down its front seam with a true cut along the plane x = 0: triangles that cross the seam are clipped
+// (every attribute interpolated), so each half ends in one clean, straight edge instead of a saw-tooth of whole triangles
 function scSplit(geo) {
-  const P = geo.attributes.position, I = geo.index ? geo.index.array : null, n = I ? I.length : P.count, a = [], b = [];
-  for (let i = 0; i < n; i += 3) { const i0 = I ? I[i] : i, i1 = I ? I[i + 1] : i + 1, i2 = I ? I[i + 2] : i + 2; (P.getX(i0) + P.getX(i1) + P.getX(i2) < 0 ? a : b).push(i0, i1, i2); }
-  const mk = idx => { const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(idx); g.computeBoundingSphere(); return g; };
-  return [mk(a), mk(b)];
+  const g = geo.index ? geo.toNonIndexed() : geo, names = Object.keys(g.attributes), A = names.map(k => g.attributes[k]);
+  const P = g.attributes.position, out = [names.map(() => []), names.map(() => [])];
+  const vert = (i, j, k) => A.map(at => { const v = []; for (let c = 0; c < at.itemSize; c++) v.push(at.getComponent(i, c) * (1 - k) + (j < 0 ? 0 : at.getComponent(j, c) * k)); return v; });
+  const emit = (side, poly) => { for (let t = 1; t + 1 < poly.length; t++) for (const v of [poly[0], poly[t], poly[t + 1]]) v.forEach((a, n) => out[side][n].push(...a)); };
+  for (let i = 0; i < P.count; i += 3) {
+    const id = [i, i + 1, i + 2], x = id.map(v => P.getX(v));
+    if (x[0] <= 0 && x[1] <= 0 && x[2] <= 0) { emit(0, id.map(v => vert(v, -1, 0))); continue; }
+    if (x[0] >= 0 && x[1] >= 0 && x[2] >= 0) { emit(1, id.map(v => vert(v, -1, 0))); continue; }
+    const neg = [], pos = [];
+    for (let e = 0; e < 3; e++) {
+      const a = id[e], b = id[(e + 1) % 3], xa = x[e], xb = x[(e + 1) % 3], va = vert(a, -1, 0);
+      if (xa <= 0) neg.push(va); if (xa >= 0) pos.push(va);
+      if ((xa < 0 && xb > 0) || (xa > 0 && xb < 0)) { const c = vert(a, b, xa / (xa - xb)); neg.push(c); pos.push(c); }
+    }
+    emit(0, neg); emit(1, pos);
+  }
+  const ni = names.indexOf('normal');
+  return out.map(arrs => {
+    const r = new THREE.BufferGeometry();
+    names.forEach((k, n) => r.setAttribute(k, new THREE.Float32BufferAttribute(arrs[n], A[n].itemSize)));
+    if (ni >= 0) { const N = r.attributes.normal, v = new V3(); for (let q = 0; q < N.count; q++) { v.fromBufferAttribute(N, q).normalize(); N.setXYZ(q, v.x, v.y, v.z); } }
+    r.computeBoundingBox(); r.computeBoundingSphere(); return r;
+  });
 }
 // the shell: matte black (or ivory) outside, its brass trim kept from the texture, and a gold lining inside (the back faces)
 function scShellMat(pt, dark) {
