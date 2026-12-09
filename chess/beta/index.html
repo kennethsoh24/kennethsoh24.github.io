@@ -2256,7 +2256,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '204', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '205', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -2743,51 +2743,46 @@ class Rig {
        0.30-0.68  the chess shell burns away while the mech burns in
        0.55-0.95  the mech's rings spin back and lock into place, with a final clank
      Played backwards it folds the mech back into a chess piece. */
-  /* Sculpture set, built like an articulated ceramic: the shell is sectioned into plates (two halves, cut into bands),
-     joined by gold-inlaid seams. Each half is a chain of hinges along its outer edge, so it unfurls foot first, band by
-     band, like a petal. The figure is never inside the closed shell (that is what made it poke through): it waits below
-     the floor and rises through the opened base once the plates have cleared; a King's or Queen's head (with its crown)
-     sits on the closed shell as its finial and rejoins the body as it rises. */
+  /* Sculpture set, after the design sheets: each shell is split down its seam and opens its own way, its two halves
+     bending smoothly (a vertex deformation, so the lacquer stays one continuous surface with its gold lining showing):
+       King   — the halves bow out from the joined foot into a tall arch round the figure, tips flared
+       Queen  — the halves unwind round the figure as two ribbons, one low and one high
+       Bishop — the mitre stays whole on top; below it the halves bow out into a cage, joined at foot and mitre
+       Knight — the head and mane stay; the body below opens as two petals
+       Rook   — the halves part straight, sliding apart on the base, battlements and all
+       Pawn   — the ball and the top of the cone fold away; the lower halves open into two cups
+     The figure is never inside the closed shell: it rises out of the base once the shell has opened (a King's or Queen's
+     head with its crown sits on the closed shell as its finial and rejoins the body as it rises). */
   sculptAttach(src) {
     const sp = SC_SPEC[this.type], dark = this.team === 'b', U = { uBend: { value: new THREE.Vector2() }, uTw: { value: 0 } };
-    const P = src.prep ??= scPrep(src, sp), mats = new Map();
-    const mat = pt => { if (!mats.has(pt)) mats.set(pt, scShellMat(pt, dark, P.cutY, P.hS)); return mats.get(pt); };
-    const shell = new THREE.Group(), halves = [];
-    for (const si of [0, 1]) {
-      const sgn = si ? 1 : -1, joints = []; let parent = shell, prev = new V3();
-      P.seg[si].forEach((list, k) => {
-        const piv = P.piv[si][k], j = new THREE.Group(); j.position.copy(piv).sub(prev); parent.add(j);
-        for (const { geo, pt } of list) { const o = new THREE.Mesh(geo, mat(pt)); o.position.copy(piv).negate(); o.castShadow = o.receiveShadow = true; j.add(o); }
-        joints.push(j); parent = j; prev = piv;
-      });
-      halves.push({ s: sgn, joints, foot: P.piv[si][0].x });
+    const P = src.prep ??= scPrep(src, sp), uO = { value: 0 };
+    const shell = new THREE.Group(), cap = new THREE.Group();
+    for (const si of [0, 1]) for (const { geo, pt } of P.half[si]) {
+      const [m, dm] = scShellMat(pt, dark, sp, P, si ? 1 : -1, uO), o = new THREE.Mesh(geo, m);
+      o.customDepthMaterial = dm; o.castShadow = o.receiveShadow = true; shell.add(o);
     }
+    for (const { geo, pt } of P.cap) { const [m] = scShellMat(pt, dark, null, P, 0, uO), o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; cap.add(o); }
+    cap.position.y = P.capY; for (const o of cap.children) o.position.y = -P.capY;   // the cap scales about its own foot
+    shell.add(cap);
     const uB = { value: -9 }, uH = { value: 0 }, fig = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
-    for (const { geo, pt } of P.body) { const o = new THREE.Mesh(geo, scFigMat(pt, dark, uB)); o.castShadow = o.receiveShadow = true; body.add(o); }
-    for (const { geo, pt } of P.head) { const o = new THREE.Mesh(geo, scFigMat(pt, dark, uH)); o.castShadow = o.receiveShadow = true; head.add(o); }
+    for (const { geo, pt } of P.body) { const o = new THREE.Mesh(geo, scFigMat(pt, dark, uB, P.base)); o.castShadow = o.receiveShadow = true; body.add(o); }
+    for (const { geo, pt } of P.head) { const o = new THREE.Mesh(geo, scFigMat(pt, dark, uH, -1)); o.castShadow = o.receiveShadow = true; head.add(o); }
     fig.add(body, head);
     this.chess = shell; this.robot = fig;
     this.chess.userData.U = this.robot.userData.U = U;
     this.yaw.add(this.chess, this.robot);
     this.proc.visible = false;
-    this.scu = { halves, fig, body, head, uB, uH, sp, P };
+    this.scu = { cap, fig, body, head, uB, uH, uO, sp, P };
     this.apply();
   }
   sculptPose() {
     const t = this.t, S = this.scu, sp = S.sp, P = S.P, f = this.fade ?? 1;
-    // each hinge is a rigid body falling open: it eases off its latch, gathers speed, meets its stop and settles with a
-    // small damped bounce. The joints follow one another up the chain; the right half a beat behind the left.
-    const fall = k => k < .62 ? (k / .62) ** 2 * (1.5 - .5 * (k / .62)) : 1 - .08 * Math.exp(-5 * (k - .62) / .38) * Math.abs(Math.sin(11 * (k - .62) / .38)) * (1 - (k - .62) / .38);
-    // full bloom on the gallery stand; on the board the plates open tighter so neighbours do not reach into each other
-    const bloom = typeof gRig !== 'undefined' && gRig === this ? 1 : .62;
-    for (const h of S.halves) {
-      const d = h.s > 0 ? .035 : 0;
-      h.joints.forEach((j, k) => { const o = fall(clamp01((t - .04 - k * .07 - d) / .42)); j.rotation.z = -h.s * sp.curl[k] * bloom * o; });
-      // the foot slides out on the base as it unlatches, clearing room for the figure's plinth
-      h.joints[0].position.x = h.foot * (1 + .3 * easeIO(clamp01((t - .02 - d) / .3)));
-    }
-    // the figure rises through the floor once the plates have cleared (and sinks back before they close)
-    const r = easeIO(clamp01((t - .36) / .52)), top = P.head.length ? P.neck : P.fh;
+    // the shell opens with a little overshoot and settles back, like lacquered panels on a sprung hinge
+    const k = clamp01((t - .04) / .5), o = k < .72 ? easeIO(k / .72) * 1.05 : 1.05 - .05 * easeIO((k - .72) / .28);
+    S.uO.value = o * (typeof gRig !== 'undefined' && gRig === this ? 1 : .78);   // a touch tighter on the board
+    if (sp.shrink) { const q = 1 - easeIO(clamp01((t - .02) / .3)); S.cap.scale.setScalar(Math.max(.001, q)); S.cap.visible = q > .01; S.cap.position.y = P.capY - .04 * (1 - q); }
+    // the figure rises out of the base once the shell has opened (and sinks back before it closes)
+    const r = easeIO(clamp01((t - .3) / .55)), top = P.head.length ? P.neck : P.fh;
     const ob = -(top + .02) * (1 - r);
     S.body.position.y = ob; S.uB.value = ob;
     if (P.head.length) {   // the head waits on the shell as its finial until the rising body reaches it, then rides up with it
@@ -2796,7 +2791,7 @@ class Rig {
     }
     S.body.visible = r > 0;
     this.chess.visible = f > .02; this.chess.scale.setScalar(Math.max(.001, f)); S.fig.scale.setScalar(Math.max(.001, f));   // a captured piece shrinks away
-    this.lift = Math.sin(clamp01(t) * PI) * .1;
+    this.lift = Math.sin(clamp01(t) * PI) * .08;
   }
   morphModels() {
     if (this.scu) { this.sculptPose(); return; }
@@ -3246,13 +3241,16 @@ const MODEL_SPEC = {
 // sh/fh: height of the closed shell / the figure; head: the figure's head and crown stand above the shell (King, Queen);
 // tilt / sw: how far each half leans out / swings toward the front as it opens; pz: hinge depth (behind the centre); ry: model turn
 const SC_SPEC = {
-  // cuts: where the shell is sectioned into plates (fractions of its height); curl: each joint's angle, foot first
-  K: { sh: 1.1, fh: 1.62, head: true, ry: 0, cuts: [.34, .66], curl: [.3, .34, .42] },
-  Q: { sh: 1.06, fh: 1.56, head: true, ry: 0, cuts: [.34, .66], curl: [.3, .34, .42] },
-  B: { sh: 1.42, fh: 1.12, ry: 0, cuts: [.33, .64], curl: [.26, .32, .4] },
-  N: { sh: 1.22, fh: .98, ry: PI / 2, cuts: [.36, .68], curl: [.28, .34, .4] },
-  R: { sh: 1.18, fh: 1.02, ry: 0, cuts: [.36, .7], curl: [.28, .32, .38] },
-  P: { sh: .92, fh: .72, ry: 0, cuts: [.5], curl: [.4, .5] },
+  // after the design sheets, each piece opens its own way. wx: the shell's width (the sheets' proportions);
+  // cap: the part above this height stays whole (Bishop's mitre, Knight's head) or folds away (Pawn's ball, shrink);
+  // open: how far each half moves out (in its own half-widths) along the height u (0 foot .. 1 top), GLSL;
+  // turn: how far it winds round the axis (radians, Queen's ribbon)
+  K: { sh: 1.1, fh: 1.62, head: true, ry: 0, wx: 1.5, open: '1.05 * sin( 2.35 * u )', turn: '0.0' },
+  Q: { sh: 1.06, fh: 1.56, head: true, ry: 0, wx: 1.45, open: 'uS < 0.0 ? 1.3 * sin( 3.1416 * clamp( u * 1.2, 0.0, 1.0 ) ) : 1.1 * sin( 2.1 * u )', turn: '-0.75 * u * u' },
+  B: { sh: 1.42, fh: 1.12, ry: 0, wx: 1.5, cap: .76, open: '1.15 * sin( 3.1416 * clamp( u / 0.76, 0.0, 1.0 ) )', turn: '0.0' },
+  N: { sh: 1.22, fh: .98, ry: PI / 2, wx: 1.1, cap: .58, open: '1.05 * sin( 3.1416 * clamp( u / 0.58, 0.0, 1.0 ) )', turn: '0.0' },
+  R: { sh: 1.18, fh: 1.02, ry: 0, wx: 1.25, open: '0.75 + 0.1 * u', turn: '0.0' },
+  P: { sh: .92, fh: .72, ry: 0, wx: 1.1, cap: .5, shrink: true, open: '1.5 * pow( clamp( u / 0.5, 0.0, 1.0 ), 1.7 )', turn: '0.0' },
 };
 if (PSET === 'sculpt') for (const [k, sp] of Object.entries(SC_SPEC)) { const m = MODEL_SPEC[k]; m.chess = `sc_${k.toLowerCase()}`; m.robot = `sc_${k.toLowerCase()}_f`; m.ch = sp.head ? sp.fh : sp.sh; m.rh = Math.max(sp.sh, sp.fh); if (m.eye) m.eye = [0, sp.fh * .9, .05]; }   // battle effects aim at the figure's head
 const MODELS = {};
@@ -3303,44 +3301,61 @@ function scSplit(geo, axis = 0, v = 0) {
     r.computeBoundingBox(); r.computeBoundingSphere(); return r;
   });
 }
-// sections a Sculpture model once (shared by every piece of that type): the shell into two halves of hinged bands with
-// their hinge points, and the figure into body and (for King / Queen) the head, cut at the neck
+// prepares a Sculpture model once (shared by every piece of that type): the shell widened to the sheets' proportions and
+// split into its two halves (plus the whole cap on top, if it has one), the figure into body and, for King / Queen, head
 function scPrep(src, sp) {
   const ys = (geos, fn) => { let m = -1e9; for (const g of geos) { const p = g.attributes.position; for (let q = 0; q < p.count; q++) m = Math.max(m, fn(p, q)); } return m; };
-  const hS = ys(src.shell.parts.map(p => p.geo), (p, q) => p.getY(q)), cutY = sp.cuts.map(c => c * hS);
-  const seg = [[], []];
-  for (const pt of src.shell.parts) scSplit(pt.geo, 0, 0).forEach((half, si) => {
-    let rest = half;
-    cutY.forEach((c, k) => { const [lo, hi] = scSplit(rest, 1, c); (seg[si][k] ??= []).push({ geo: lo, pt }); rest = hi; });
-    (seg[si][cutY.length] ??= []).push({ geo: rest, pt });
-  });
-  // hinges sit on the outer edge: at the foot for the first band, at each seam for the next
-  const piv = seg.map((bands, si) => bands.map((_, k) => {
-    const y = k ? cutY[k - 1] : 0, near = (k ? [...bands[k - 1], ...bands[k]] : bands[0]).map(b => b.geo), band = .05 * hS;
-    let e = ys(near, (p, q) => Math.abs(p.getY(q) - y) < band ? Math.abs(p.getX(q)) : 0);
-    return new V3((si ? 1 : -1) * e, y, 0);
-  }));
+  const wide = new THREE.Matrix4().makeScale(sp.wx || 1, 1, sp.wx || 1);
+  const parts = src.shell.parts.map(pt => ({ geo: pt.geo.clone().applyMatrix4(wide), pt }));
+  const hS = ys(parts.map(p => p.geo), (p, q) => p.getY(q)), capY = sp.cap ? sp.cap * hS : hS + 1;
+  const half = [[], []], cap = [];
+  for (const { geo, pt } of parts) {
+    let low = geo;
+    if (sp.cap) { const [lo, hi] = scSplit(geo, 1, capY); low = lo; cap.push({ geo: hi, pt }); }
+    scSplit(low, 0, 0).forEach((h, si) => half[si].push({ geo: h, pt }));
+  }
+  const rW = ys(half.flat().map(h => h.geo), (p, q) => Math.abs(p.getX(q)));
   const fgeo = src.fig.parts.map(p => p.geo), fh = ys(fgeo, (p, q) => p.getY(q));
+  const wAt = y => ys(fgeo, (p, q) => Math.abs(p.getY(q) - y) < fh * .006 ? Math.hypot(p.getX(q), p.getZ(q)) : 0);
+  // the figure's own plinth is dropped: it stands on the shell's base (the first height where it narrows to the feet)
+  let base = 0; const w0 = wAt(fh * .004);
+  for (let y = fh * .004; y < fh * .12; y += fh * .003) if (wAt(y) < w0 * .45) { base = y; break; }
   let neck = fh, body = src.fig.parts.map(pt => ({ geo: pt.geo, pt })), head = [];
   if (sp.head) {   // the neck: the narrowest slice between the shoulders and the crown
     let best = 1e9;
-    for (let y = fh * .62; y < fh * .9; y += fh * .01) {
-      const w = ys(fgeo, (p, q) => Math.abs(p.getY(q) - y) < fh * .006 ? Math.hypot(p.getX(q), p.getZ(q)) : 0);
-      if (w > 0 && w < best) { best = w; neck = y; }
-    }
+    for (let y = fh * .62; y < fh * .9; y += fh * .01) { const w = wAt(y); if (w > 0 && w < best) { best = w; neck = y; } }
     body = []; head = [];
     for (const pt of src.fig.parts) { const [lo, hi] = scSplit(pt.geo, 1, neck); body.push({ geo: lo, pt }); head.push({ geo: hi, pt }); }
   }
-  return { hS, cutY, seg, piv, fh, neck, body, head };
+  return { hS, capY, half, cap, rW, fh, neck, base, body, head };
 }
 // the shell: matte black (or ivory) outside, its brass trim kept from the texture, and a gold lining inside (the back faces)
-function scShellMat(pt, dark, cutY = [], hS = 1) {
+function scShellMat(pt, dark, sp, P, side, uO) {
   // piano lacquer: a near-black base under a mirror clear coat, so the studio's reflections draw the form (White: ivory lacquer)
   const m = new THREE.MeshPhysicalMaterial({ map: pt.map, side: THREE.DoubleSide, roughness: dark ? .22 : .3, metalness: 0, clearcoat: 1, clearcoatRoughness: dark ? .04 : .08, envMapIntensity: dark ? 1.25 : .8, specularIntensity: dark ? 1 : .6 });
-  const sw = (hS * .0045).toFixed(5), seams = cutY.map(c => `seam = max( seam, 1.0 - smoothstep( ${sw} * 0.35, ${sw}, abs( vScP.y - ${c.toFixed(5)} ) ) );`).join('\n');
+  // the opening: each horizontal slice of a half slides out by open(u) half-widths and winds turn(u) round the axis
+  const deform = sp ? `
+    float u = clamp( position.y / ${P.hS.toFixed(5)}, 0.0, 1.0 ), uS = ${side.toFixed(1)};
+    float dx = ( ${sp.open} ) * ${P.rW.toFixed(5)} * uO;
+    float ph = ( ${sp.turn} ) * uO;
+    float c = cos( ph ), s = sin( ph );
+    vec3 scQ = position; scQ.x += uS * dx;
+    scQ = vec3( c * scQ.x + s * scQ.z, scQ.y, -s * scQ.x + c * scQ.z );` : '';
+  const vert = sh => {
+    sh.uniforms.uO = uO;
+    sh.vertexShader = 'uniform float uO;\nvarying vec3 vScP;\n' + sh.vertexShader
+      .replace('#include <beginnormal_vertex>', sp ? `#include <beginnormal_vertex>
+        { float u0 = clamp( position.y / ${P.hS.toFixed(5)}, 0.0, 1.0 ), uS = ${side.toFixed(1)};
+          float e = 0.01, u = u0 + e; float a1 = ( ${sp.open} ); u = u0 - e; float a0 = ( ${sp.open} ); u = u0;
+          float sl = uS * ( a1 - a0 ) / ( 2.0 * e ) * ${(P.rW / P.hS).toFixed(5)} * uO;   // the bend tilts the normals
+          objectNormal = normalize( vec3( objectNormal.x, objectNormal.y - sl * objectNormal.x, objectNormal.z ) );
+          float ph = ( ${sp.turn} ) * uO, c = cos( ph ), s = sin( ph );
+          objectNormal = vec3( c * objectNormal.x + s * objectNormal.z, objectNormal.y, -s * objectNormal.x + c * objectNormal.z ); }` : '#include <beginnormal_vertex>')
+      .replace('#include <begin_vertex>', sp ? `#include <begin_vertex>\n vScP = position;\n {${deform}\n transformed = scQ; }` : '#include <begin_vertex>\n vScP = position;');
+  };
   m.onBeforeCompile = sh => {
+    vert(sh);
     sh.uniforms.uLift = PIECE_LIFT;
-    sh.vertexShader = 'varying vec3 vScP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vScP = position;');
     sh.fragmentShader = 'uniform float uLift;\nvarying vec3 vScP;\n' + sh.fragmentShader
       .replace('#include <map_fragment>', `
         float scG = 0.0;
@@ -3350,10 +3365,6 @@ function scShellMat(pt, dark, cutY = [], hS = 1) {
           scG = s.r > s.b * 1.25 && mx > 0.22 ? smoothstep( 0.18, 0.38, sat ) : 0.0;
         #endif
         if ( !gl_FrontFacing ) scG = 1.0;
-        // the seams between the plates are inlaid with a gold line, like the joins of an articulated ceramic
-        float seam = 1.0 - smoothstep( ${sw} * 0.35, ${sw}, abs( vScP.x ) );
-        ${seams}
-        scG = max( scG, seam );
         diffuseColor.rgb = mix( ${dark ? 'vec3( 0.012, 0.011, 0.01 )' : 'vec3( 0.80, 0.76, 0.69 )'}, vec3( 0.66, 0.47, 0.22 ), scG );`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix( roughnessFactor, 0.26, scG );')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = mix( metalnessFactor, 1.0, scG );')
@@ -3361,11 +3372,18 @@ function scShellMat(pt, dark, cutY = [], hS = 1) {
         { float pr = 1.0 - max( dot( normalize( vViewPosition ), normal ), 0.0 );
           totalEmissiveRadiance += vec3( 0.5, 0.54, 0.62 ) * uLift * ( 1.0 - scG ) * ( ${dark ? '0.45' : '0.2'} * smoothstep( 0.45, 0.95, pr ) + ${dark ? '0.03' : '0.0'} ); }`);
   };
-  m.customProgramCacheKey = () => 'sc-shell' + (dark ? 'b' : 'w') + cutY.map(c => c.toFixed(4)).join(',');
-  return m;
+  const key = 'sc-shell' + (dark ? 'b' : 'w') + (sp ? SC_KEY(sp) + side + P.hS.toFixed(4) : 'cap');
+  m.customProgramCacheKey = () => key;
+  let dm = null;
+  if (sp) {   // the shadow follows the opening shell
+    dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+    dm.onBeforeCompile = vert; dm.customProgramCacheKey = () => key + 'd';
+  }
+  return [m, dm];
 }
+const SC_KEY = sp => Object.keys(SC_SPEC).find(k => SC_SPEC[k] === sp);
 // the figure: polished bronze (Black) or pale gold (White)
-function scFigMat(pt, dark, uOff) {
+function scFigMat(pt, dark, uOff, base = 0) {
   const m = new THREE.MeshPhysicalMaterial({ map: pt.map, normalMap: pt.normalMap || null, color: dark ? 0xffd9a0 : 0xfff0d0, roughness: .22, metalness: .95, envMapIntensity: 2.2, side: THREE.DoubleSide });
   m.emissive.setRGB(.035, .022, .008);   // a warm glow so the bronze reads on the dark board
   // the figure waits below the floor: nothing of it under the floor line is ever drawn
@@ -3373,9 +3391,9 @@ function scFigMat(pt, dark, uOff) {
     m.onBeforeCompile = sh => {
       sh.uniforms.uOff = uOff;
       sh.vertexShader = 'varying float vFy;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vFy = position.y;');
-      sh.fragmentShader = 'uniform float uOff;\nvarying float vFy;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n if ( vFy + uOff < 0.0 ) discard;');
+      sh.fragmentShader = 'uniform float uOff;\nvarying float vFy;\n' + sh.fragmentShader.replace('void main() {', `void main() {\n if ( vFy + uOff < 0.0 || vFy < ${Math.max(0, base).toFixed(5)} ) discard;`);
     };
-    m.customProgramCacheKey = () => 'sc-fig';
+    m.customProgramCacheKey = () => 'sc-fig' + base.toFixed(5);
   }
   return m;
 }
