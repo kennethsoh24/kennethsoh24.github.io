@@ -2244,7 +2244,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '200', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '201', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -10144,7 +10144,7 @@ function openGallery(fromTitle = false) {
   $('gallery').hidden = false; $('gOrigin').hidden = false;
   $('gSkin').before($('cpTog'), $('skinStrip'));   // the same look picker as in game
   // a battle camera may still be holding the controls: release it so the gallery can orbit and zoom
-  camFollow = null; camHome = null; camReturning = false; controls.enabled = true; controls.minDistance = 2; controls.maxDistance = 30; controls.enablePan = false;   // the gallery only orbits
+  camFollow = null; camHome = null; camReturning = false; controls.enabled = true; controls.minDistance = 2; controls.maxDistance = 30; controls.enablePan = true;   // one finger orbits; two fingers pinch to zoom and drag to pan
   gSaved = { pos: camera.position.clone(), target: controls.target.clone() };
   frameGallery();
   controls.autoRotate = true; controls.autoRotateSpeed = 1.4;
