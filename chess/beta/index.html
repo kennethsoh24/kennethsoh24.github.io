@@ -1616,8 +1616,8 @@
 
 
   /* ---------- Atelier: the Sculpture set's gallery — cream, ebony, brass hairlines, a serif voice ---------- */
-  body.atelier { --paper: #e9e1d4; --white: #f4eee4; --ink: #1c1915; --grey: #8b8173; --rule: rgba(28,25,21,.08); --brass: #a7834e;
-    --edge: rgba(28,25,21,.2); --sans: "Cormorant Garamond", Georgia, "Times New Roman", serif; --mono: "Jost", "Helvetica Neue", Arial, sans-serif;
+  body.atelier { --paper: #100e0c; --white: #1a1714; --ink: #ece3d3; --grey: #8d8272; --rule: rgba(236,227,211,.07); --brass: #c29b5f;
+    --edge: rgba(236,227,211,.16); --sans: "Cormorant Garamond", Georgia, "Times New Roman", serif; --mono: "Jost", "Helvetica Neue", Arial, sans-serif;
     background: var(--paper); color: var(--ink); font-family: var(--sans); }
   body.atelier .mono, body.atelier select, body.atelier .btn { font-family: var(--mono); font-weight: 400; letter-spacing: .16em; text-transform: uppercase; }
   body.atelier #grid, body.atelier #scan, body.atelier #tfx, body.atelier .ticker, body.atelier #lines, body.atelier #cutin,
@@ -1644,9 +1644,9 @@
   body.atelier .mi .t { font-family: var(--sans); font-weight: 500; font-stretch: 100%; text-transform: none; letter-spacing: 0; }
   body.atelier .mi .n, body.atelier .mi .a { font-family: var(--mono); font-weight: 300; letter-spacing: .14em; color: var(--brass); }
   body.atelier .mi:hover .n, body.atelier .mi:hover .a { color: inherit; }
-  body.atelier .screen { background: #efe8dc url(assets/atelier_kqb.webp) center 42% / cover no-repeat; border: 1px solid var(--edge); }
+  body.atelier .screen { background: #1a1714 url(assets/atelier_kqb.webp) center 42% / cover no-repeat; border: 1px solid var(--edge); }
   body.atelier .screen::before { background: none; }
-  body.atelier .screen::after { box-shadow: inset 0 0 0 10px var(--white), inset 0 0 0 11px var(--edge); }
+  body.atelier .screen::after { box-shadow: inset 0 0 0 10px var(--white), inset 0 0 0 11px var(--brass), inset 0 0 80px 10px rgba(0,0,0,.35); }
   body.atelier .credits, body.atelier #title .right .meta { color: var(--grey); }
   /* the mode switch */
   .psetSw { display: flex; }
@@ -1658,31 +1658,32 @@
   /* game */
   body.atelier header .wm { font-family: var(--sans); font-weight: 500; font-stretch: 100%; text-transform: none; font-size: 30px; letter-spacing: 0; }
   body.atelier header .wm em { font-style: italic; font-weight: 400; color: var(--brass); font-size: .8em; }
-  body.atelier #panel { background: rgba(244,238,228,.78); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1);
-    box-shadow: 0 24px 60px rgba(60,45,25,.14); border: 1px solid var(--edge); }
+  body.atelier #panel { background: rgba(20,17,14,.8); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    box-shadow: 0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(236,227,211,.05); border: 1px solid var(--edge); }
   body.atelier .player { background: transparent; }
   body.atelier .player .name { font-family: var(--sans); font-weight: 500; font-stretch: 100%; text-transform: none; font-size: 24px; }
-  body.atelier .player.active { background: var(--ink); color: var(--white); }
+  body.atelier .player.active { background: var(--ink); color: #100e0c; }
+  body.atelier .player.active .name small { color: #6b604f; }
   body.atelier .player.active .name::after { content: " ·"; color: var(--brass); animation: none; }
   body.atelier .sec { color: var(--grey); }
   body.atelier #status { font-family: var(--sans); font-style: italic; font-size: 17px; }
-  body.atelier #fab { background: var(--ink) !important; color: var(--white) !important; border: 1px solid var(--ink) !important; border-radius: 50%;
-    display: grid; place-items: center; align-content: center; gap: 2px; text-align: center; box-shadow: 0 14px 36px rgba(40,30,15,.25); }
+  body.atelier #fab { background: rgba(20,17,14,.85) !important; color: var(--ink) !important; border: 1px solid var(--brass) !important; border-radius: 50%;
+    display: grid; place-items: center; align-content: center; gap: 2px; text-align: center; box-shadow: 0 14px 36px rgba(0,0,0,.5), 0 0 0 4px rgba(194,155,95,.12); }
   body.atelier #fab .t { font-family: var(--sans); font-weight: 500; font-stretch: 100%; font-style: italic; text-transform: none; font-size: 22px; line-height: .95; }
   body.atelier #fab .mono { display: none; }
-  body.atelier #fab.on { background: var(--brass) !important; border-color: var(--brass) !important; }
-  body.atelier #toast .bar, body.atelier #winBand .bar { background: rgba(28,25,21,.9); }
+  body.atelier #fab.on { background: var(--brass) !important; border-color: var(--brass) !important; color: #100e0c !important; }
+  body.atelier #toast .bar, body.atelier #winBand .bar { background: rgba(12,10,8,.9); box-shadow: inset 0 1px 0 var(--brass), inset 0 -1px 0 var(--brass); }
   body.atelier #toast .txt, body.atelier #winBand .txt { font-family: var(--sans); font-weight: 500; font-style: italic; font-stretch: 100%; text-transform: none; letter-spacing: 0; color: #f3e6cf; }
   body.atelier #boot, body.atelier #press { background: var(--paper); color: var(--ink); }
   body.atelier #pressBtn { background: transparent; color: var(--ink); border: 1px solid var(--edge); letter-spacing: .4em; font-weight: 300; animation: breathe 2.4s ease-in-out infinite; }
   body.atelier #gallery { background: var(--paper) !important; color: var(--ink); }
-  body.atelier #sideTools button { background: rgba(244,238,228,.82); color: var(--ink); border-color: var(--edge); font-family: var(--mono); font-weight: 400; }
+  body.atelier #sideTools button { background: rgba(20,17,14,.82); color: var(--ink); border-color: var(--edge); font-family: var(--mono); font-weight: 400; }
   body.atelier #sideTools button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
-  body.atelier #hintBtn { background: rgba(244,238,228,.82); border-color: var(--edge); font-family: var(--mono); }
-  body.atelier #hintBtn .hi { background: var(--ink); color: #f3e6cf; font: italic 500 18px var(--sans); }
-  body.atelier #hintBox { background: rgba(244,238,228,.8); border-color: var(--edge); font-family: var(--sans); font-size: 15px; }
+  body.atelier #hintBtn { background: rgba(20,17,14,.82); border-color: var(--edge); font-family: var(--mono); }
+  body.atelier #hintBtn .hi { background: var(--brass); color: #100e0c; font: italic 500 18px var(--sans); }
+  body.atelier #hintBox { background: rgba(20,17,14,.78) !important; border-color: var(--edge); font-family: var(--sans); font-size: 15px; }
   body.atelier #miniMap { box-shadow: 0 8px 24px rgba(60,45,25,.22); }
-  body.atelier #advCard { background: rgba(244,238,228,.95); color: var(--ink); border-color: var(--edge); }
+  body.atelier #advCard { background: rgba(20,17,14,.95); color: var(--ink); border-color: var(--edge); }
 
   /* ---------- Monolith: dark glass interface, cold light, fog ---------- */
   body.monolith { --paper: #07080a; --white: #0e1013; --ink: #d9dee4; --grey: #6c727a; --rule: rgba(217,222,228,.07);
@@ -2242,7 +2243,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '198', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '199', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -9899,7 +9900,7 @@ function applyGfx(rebuild = true) {
   plinthTop.envMapIntensity = .6;
   if (plinthTex.dk !== GFX.startsWith('monolith')) { plinthTop.map?.dispose(); plinthTop.map = plinthTex(); plinthTop.needsUpdate = true; }
   // the post chain needs an opaque background; Mono's paper colour
-  if (usePost()) { if (!composer) buildComposer(); scene.background = new THREE.Color(ATELIER ? 0xe6ddcf : 0xf2f1ed); }
+  if (usePost()) { if (!composer) buildComposer(); scene.background = new THREE.Color(ATELIER ? 0x100e0c : 0xf2f1ed); }
   else scene.background = null;
   // Cinema: overcast world, fog, wet ground, rain, mist, soft light, film grade
   const cine = CINE();
@@ -9964,18 +9965,18 @@ function applyGfx(rebuild = true) {
   } else { dust.material.color.setHex(0xe8c99a); dust.material.opacity = .55; dust.material.size = .05; dust.material.sizeAttenuation = true; dust.material.needsUpdate = true; rim.position.set(6, 5, -8); }
   if (ATELIER) {   // a warm gallery: soft skylight, a low warm key, lacquered ebony and cream board
     renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.02;
-    hemi.color.setHex(0xfff3e2); hemi.groundColor.setHex(0x5e5042); hemi.intensity = .9;
+    hemi.color.setHex(0xfff0dc); hemi.groundColor.setHex(0x2a221a); hemi.intensity = .75;
     sun.color.setHex(0xfff0db); sun.intensity = 2.5; sun.position.set(-6, 11, 7); sun.shadow.radius = 4;
-    rim.color.setHex(0xffe2bd); rim.intensity = 1.1;
+    rim.color.setHex(0xffe2bd); rim.intensity = 1.8;
     boardMatHi.color.setHex(0xffffff); boardMatHi.roughness = .55; boardMatHi.clearcoat = .3; boardMatHi.clearcoatRoughness = .1; boardMatHi.envMapIntensity = .08; boardMatHi.specularIntensity = .35;
     boardSideHi.color.setHex(0x16130f); boardSideHi.roughness = .3; boardSideHi.clearcoat = .9; boardSideHi.clearcoatRoughness = .08; boardSideHi.envMapIntensity = .6;
     boardMatHi.needsUpdate = boardSideHi.needsUpdate = true;
-    ground.material.opacity = .22;
+    ground.material.opacity = .5;
   }
   document.body.classList.toggle('monolith', ab && BWED);
   document.body.classList.toggle('glow', (GLOW() || CHROME()) && BWED);
   applyQuality();
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', ATELIER ? '#e6ddcf' : ab && BWED ? '#08090b' : '#f2f1ed');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', ATELIER ? '#100e0c' : ab && BWED ? '#08090b' : '#f2f1ed');
   document.querySelectorAll('[data-gfx]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gfx === GFX && !SKIN_ID));   // a colour skin is the look: no finish button lit
   if (typeof cpSync === 'function') cpSync();
   if ($('gfx')) $('gfx').value = GFX;
