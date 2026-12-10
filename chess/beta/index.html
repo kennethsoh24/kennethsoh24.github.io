@@ -2259,7 +2259,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '208', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '209', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -2793,7 +2793,7 @@ class Rig {
     const t = this.t, S = this.scu, sp = S.sp, P = S.P, f = this.fade ?? 1;
     // the shell opens with a little overshoot and settles back, like lacquered panels on a sprung hinge
     const k = clamp01((t - .04) / .5), o = k < .72 ? easeIO(k / .72) * 1.05 : 1.05 - .05 * easeIO((k - .72) / .28);
-    S.uO.value = o * (typeof gRig !== 'undefined' && gRig === this ? 1 : .78);   // a touch tighter on the board
+    S.uO.value = o * (typeof gRig !== 'undefined' && gRig === this ? 1 : .9);   // a touch tighter on the board (open enough that no arm meets the lacquer)
     if (sp.shrink) { const q = 1 - easeIO(clamp01((t - .02) / .3)); S.cap.scale.setScalar(Math.max(.001, q)); S.cap.visible = q > .01; S.cap.position.y = P.capY - .04 * (1 - q); }
     // the figure rises out of the base once the shell has opened (and sinks back before it closes)
     const r = easeIO(clamp01((t - .3) / .55)), top = P.head.length ? P.neck : P.fh;
@@ -3264,11 +3264,11 @@ const SC_SPEC = {
   // cap: the part above this height stays whole (Bishop's mitre, Knight's head) or folds away (Pawn's ball, shrink);
   // open: how far each half moves out (in its own half-widths) along the height u (0 foot .. 1 top), GLSL;
   // turn: how far it winds round the axis (radians, Queen's ribbon)
-  K: { sh: 1.1, fh: 1.62, head: true, ry: 0, wx: 1.5, open: '1.05 * sin( 2.35 * u )', turn: '0.0' },
-  Q: { sh: 1.06, fh: 1.56, head: true, ry: 0, wx: 1.45, open: 'uS < 0.0 ? 1.3 * sin( 3.1416 * clamp( u * 1.2, 0.0, 1.0 ) ) : 1.1 * sin( 2.1 * u )', turn: '-0.75 * u * u' },
-  B: { sh: 1.42, fh: 1.12, ry: 0, wx: 1.5, cap: .76, open: '1.15 * sin( 3.1416 * clamp( u / 0.76, 0.0, 1.0 ) )', turn: '0.0' },
-  N: { sh: 1.22, fh: .98, ry: PI / 2, wx: 1.1, cap: .58, open: '1.05 * sin( 3.1416 * clamp( u / 0.58, 0.0, 1.0 ) )', turn: '0.0' },
-  R: { sh: 1.18, fh: 1.02, ry: 0, wx: 1.25, open: '0.75 + 0.1 * u', turn: '0.0' },
+  K: { sh: 1.1, fh: 1.62, head: true, ry: 0, wx: 1.5, open: '1.2 * sin( 2.35 * u )', turn: '0.0' },
+  Q: { sh: 1.06, fh: 1.56, head: true, ry: 0, wx: 1.45, open: 'uS < 0.0 ? 1.3 * sin( 3.1416 * clamp( u * 1.2, 0.0, 1.0 ) ) : 1.45 * sin( 2.1 * u )', turn: '-0.75 * u * u' },
+  B: { sh: 1.42, fh: .98, ry: 0, wx: 1.5, cap: .76, open: '1.15 * sin( 3.1416 * clamp( u / 0.76, 0.0, 1.0 ) )', turn: '0.0' },
+  N: { sh: 1.22, fh: .64, ry: PI / 2, wx: 1.1, cap: .58, open: '1.05 * sin( 3.1416 * clamp( u / 0.58, 0.0, 1.0 ) )', turn: '0.0' },
+  R: { sh: 1.18, fh: 1.02, ry: 0, wx: 1.25, plinth: true, open: '0.75 + 0.1 * u', turn: '0.0' },
   P: { sh: .92, fh: .72, ry: 0, wx: 1.1, cap: .5, shrink: true, open: '1.5 * pow( clamp( u / 0.5, 0.0, 1.0 ), 1.7 )', turn: '0.0' },
 };
 if (PSET === 'sculpt') for (const [k, sp] of Object.entries(SC_SPEC)) { const m = MODEL_SPEC[k]; m.chess = `sc_${k.toLowerCase()}`; m.robot = `sc_${k.toLowerCase()}_f`; m.ch = sp.head ? sp.fh : sp.sh; m.rh = Math.max(sp.sh, sp.fh); if (m.eye) m.eye = [0, sp.fh * .9, .05]; }   // battle effects aim at the figure's head
@@ -3338,7 +3338,7 @@ function scPrep(src, sp) {
   const wAt = y => ys(fgeo, (p, q) => Math.abs(p.getY(q) - y) < fh * .006 ? Math.hypot(p.getX(q), p.getZ(q)) : 0);
   // the figure's own plinth is dropped: it stands on the shell's base (the first height where it narrows to the feet)
   let base = 0; const w0 = wAt(fh * .004);
-  for (let y = fh * .004; y < fh * .12; y += fh * .003) if (wAt(y) < w0 * .45) { base = y; break; }
+  if (!sp.plinth) for (let y = fh * .004; y < fh * .05; y += fh * .002) if (wAt(y) < w0 * .45) { base = y; break; }
   // the figure stays whole (no separate head): it is skinned to its skeleton and moves as one cast body
   const body = src.fig.parts.map(pt => ({ geo: pt.geo, pt })), bones = src.fig.parts.find(pt => pt.bones)?.bones || null;
   return { hS, capY, half, cap, rW, fh, neck: fh, base, body, head: [], bones, joints: bones && scJoints(body.map(b => b.geo), bones, fh) };
@@ -3432,8 +3432,8 @@ function scJoints(geos, bones, fh) {
     const A = at['arm' + s], F = at['fore' + s], H = at['hand' + s]; if (!A || !F || !H) continue;
     const da = F.p.clone().sub(A.p).normalize(), df = H.p.clone().sub(F.p).normalize();
     const ra = radius(['arm' + s], A.p, da, .035 * fh, .8), rf = radius(['arm' + s, 'fore' + s], F.p, df, .025 * fh, .8);
-    out.push({ bone: 'arm' + s, kind: 'ball', r: THREE.MathUtils.clamp(ra * 1.45, .007 * fh, .022 * fh) });
-    out.push({ bone: 'fore' + s, kind: 'ball', r: THREE.MathUtils.clamp(rf * 1.4, .006 * fh, .018 * fh) });
+    out.push({ bone: 'arm' + s, kind: 'ball', r: THREE.MathUtils.clamp(ra * 1.12, .006 * fh, .016 * fh) });
+    out.push({ bone: 'fore' + s, kind: 'ball', r: THREE.MathUtils.clamp(rf * 1.1, .005 * fh, .013 * fh) });
   }
   if (at.neck) out.push({ bone: 'neck', kind: 'ring', r: Math.max(.008 * fh, radius(['neck', 'head', 'chest'], at.neck.p, up, .01 * fh, .85) * 1.12) });
   if (at.waist) out.push({ bone: 'waist', kind: 'ring', r: Math.max(.01 * fh, radius(['gown', 'waist', 'torso'], at.waist.p, up, .01 * fh, .55) * 1.12) });
@@ -3463,7 +3463,7 @@ const scActions = () => scActP ??= fetch(`models/sc_actions.json?v=${MODEL_V}`).
 const SC_ACTS = ['bow', 'raise', 'cast', 'push', 'cheer', 'greet'];
 // a cast sculpture moves like one: each clip is played as a restrained version of itself (the stem hardly leans, the arms
 // gesture rather than flail), so the fused bronze never tears
-const SC_AMP = { gown: .15, waist: .5, torso: .6, chest: .6, neck: .7, head: .75, sh: .4, arm: .5, fore: .6, hand: .6 };
+const SC_AMP = { gown: .15, waist: .5, torso: .6, chest: .6, neck: .7, head: .75, sh: .3, arm: .36, fore: .5, hand: .5 };
 const scAmp = n => SC_AMP[n] ?? SC_AMP[n.slice(0, -1)] ?? .6, _qI = new THREE.Quaternion();
 function scPlay(r, name, { speed = 1, from = 0, to = 1, blend = .25, back = .45, amp = 1 } = {}) {
   const A = SC_ACT?.[name]; if (!A || !r.mech) return Promise.resolve();
@@ -3472,7 +3472,7 @@ function scPlay(r, name, { speed = 1, from = 0, to = 1, blend = .25, back = .45,
   return tween(dur, k => {
     if (r._bp !== id) return;
     const ft = Math.min(last, (t0 + (t1 - t0) * k) * A.fps), i = Math.floor(ft), j = Math.min(last, i + 1), f = ft - i, bl = easeIO(clamp01(k * dur / blend));
-    B.forEach((b, n) => { if (!b) return; q.fromArray(A.f[i][n]); q2.fromArray(A.f[j][n]); q.slerp(q2, f); q.slerpQuaternions(_qI, q, scAmp(b.name) * amp); if (bl < 1) q.slerpQuaternions(start.q[b.name], q, bl); b.quaternion.copy(q); });
+    B.forEach((b, n) => { if (!b) return; q.fromArray(A.f[i][n]); q2.fromArray(A.f[j][n]); q.slerp(q2, f); q2.copy(_qI).slerp(q, scAmp(b.name) * amp); b.quaternion.copy(bl < 1 ? q.copy(start.q[b.name]).slerp(q2, bl) : q2); });   // (never slerpQuaternions into its own argument: it reads back identity)
   }).then(() => { if (r._bp === id && back) return bonePose(r, {}, back); });
 }
 // the figure's own part in the transformation: it emerges curled from the base, presses the opening shell apart with its
@@ -3483,12 +3483,12 @@ function scTfPose(r, t) {
   const push = Math.pow(Math.sin(PI * clamp01((t - .42) / .54)), 1.4), bow = 1 - easeIO(clamp01((t - .8) / .2));
   if (r.type !== 'P') { add('waist', .32 * curl); add('chest', .12 * curl); add('neck', .3 * curl); }
   switch (r.type) {
-    case 'K': add('armN', -.1 * push, 0, -.7 * push); add('armP', -.1 * push, 0, .7 * push); add('foreN', 0, 0, -.35 * push); add('foreP', 0, 0, .35 * push); add('chest', -.1 * push); add('head', -.3 * push); break;
-    case 'Q': add('waist', 0, -.8 * curl); add('torso', 0, -.4 * curl); add('armP', 0, 0, .8 * push); add('foreP', 0, 0, .3 * push); add('armN', 0, 0, -.45 * push); add('head', -.2 * push, .3 * push); break;
-    case 'B': add('armN', -.2 * push, 0, -.5 * push); add('armP', -.2 * push, 0, .5 * push); add('head', -.25 * push); break;
-    case 'N': add('armN', -.35 * push, 0, -.5 * push); add('armP', -.35 * push, 0, .5 * push); add('foreN', -.35 * push); add('foreP', -.35 * push); add('chest', .08 * push); break;
-    case 'R': add('armN', 0, 0, -.65 * push); add('armP', 0, 0, .65 * push); add('foreN', 0, 0, -.25 * push); add('foreP', 0, 0, .25 * push); add('chest', -.06 * push); add('head', -.12 * push); break;
-    case 'P': add('waist', .42 * bow); add('torso', .32 * bow); add('neck', .3 * bow); add('head', .25 * bow); add('armN', -.3 * bow, 0, -.08 * bow); add('armP', -.3 * bow, 0, .08 * bow); break;
+    case 'K': add('armN', -.1 * push, 0, -.42 * push); add('armP', -.1 * push, 0, .42 * push); add('foreN', 0, 0, -.25 * push); add('foreP', 0, 0, .25 * push); add('chest', -.1 * push); add('head', -.3 * push); break;
+    case 'Q': add('waist', 0, -.8 * curl); add('torso', 0, -.4 * curl); add('armP', -.25 * push, 0, .45 * push); add('foreP', -.3 * push, 0, .2 * push); add('armN', 0, 0, -.2 * push); add('head', -.2 * push, .3 * push); break;
+    case 'B': add('armN', -.25 * push, 0, -.25 * push); add('armP', -.25 * push, 0, .25 * push); add('head', -.25 * push); break;
+    case 'N': add('armN', -.35 * push, 0, -.25 * push); add('armP', -.35 * push, 0, .25 * push); add('foreN', -.35 * push); add('foreP', -.35 * push); add('chest', .08 * push); break;
+    case 'R': add('armN', 0, 0, -.45 * push); add('armP', 0, 0, .45 * push); add('foreN', 0, 0, -.2 * push); add('foreP', 0, 0, .2 * push); add('chest', -.06 * push); add('head', -.12 * push); break;
+    case 'P': add('waist', .42 * bow); add('torso', .32 * bow); add('neck', .3 * bow); add('head', .25 * bow); add('armN', -.3 * bow, 0, .15 * bow); add('armP', -.3 * bow, 0, -.15 * bow); break;
   }
   for (const b of r.mech.list) { const a = acc[b.name]; if (a) b.rotation.set(a[0], a[1], a[2], 'YXZ'); else b.quaternion.identity(); b.position.copy(r.mech.rest[b.name]); }
 }
@@ -3512,7 +3512,7 @@ function scFigMat(pt, dark, uOff, base = 0) {
  #else
  vArm = 0.0;
  #endif`);
-      sh.fragmentShader = 'uniform float uOff;\nvarying float vFy;\nvarying float vArm;\n' + sh.fragmentShader.replace('void main() {', `void main() {\n if ( vFy + uOff < 0.0 || vFy < ${Math.max(0, base).toFixed(5)} || ( vArm > 0.03 && vArm < 0.97 ) ) discard;`);
+      sh.fragmentShader = 'uniform float uOff;\nvarying float vFy;\nvarying float vArm;\n' + sh.fragmentShader.replace('void main() {', `void main() {\n if ( vFy + uOff < 0.0 || vFy < ${Math.max(0, base).toFixed(5)} ) discard;`);
     };
     m.onBeforeCompile = hook;
     m.customProgramCacheKey = () => 'sc-fig' + base.toFixed(5);
@@ -3710,7 +3710,7 @@ function loadProgress() {
     : `Ready ${MODEL_TOTAL}/${MODEL_TOTAL} ✓`;
 }
 // bump whenever a .glb in models/ changes, so browsers drop their cached copies (and only then re-download 5 MB)
-const MODEL_V = '116';
+const MODEL_V = '117';
 async function loadModels() {
   const loader = new GLTFLoader();
   // a failed download is tried again (a phone dropping a request mid-load would otherwise leave that piece missing)
