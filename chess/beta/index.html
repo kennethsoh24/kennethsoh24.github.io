@@ -2259,7 +2259,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '209', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '210', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -2796,17 +2796,18 @@ class Rig {
     S.uO.value = o * (typeof gRig !== 'undefined' && gRig === this ? 1 : .9);   // a touch tighter on the board (open enough that no arm meets the lacquer)
     if (sp.shrink) { const q = 1 - easeIO(clamp01((t - .02) / .3)); S.cap.scale.setScalar(Math.max(.001, q)); S.cap.visible = q > .01; S.cap.position.y = P.capY - .04 * (1 - q); }
     // the figure rises out of the base once the shell has opened (and sinks back before it closes)
-    const r = easeIO(clamp01((t - .3) / .55)), top = P.head.length ? P.neck : P.fh;
-    const ob = -(top + .02) * (1 - r);
+    // the figure stands inside the shell the whole time (it never climbs out of the floor): it is revealed as the shell
+    // opens (each figure is cast to fit wholly inside its closed shell). Hidden while the shell is shut
+    const ob = 0;
     S.body.position.y = ob; S.uB.value = ob;
     if (P.head.length) {   // the head waits on the shell as its finial until the rising body reaches it, then rides up with it
       const oh = Math.max(ob, P.hS - .015 * P.fh - P.neck);
       S.head.position.y = oh; S.uH.value = oh;
     }
-    S.body.visible = r > 0;
-    for (const j of S.joints) j.m.visible = j.y + ob > .01;   // a joint shows once it has risen out of the base
+    S.body.visible = t > .001;
+    for (const j of S.joints) j.m.visible = S.body.visible;
     if (this.mech) {   // the skeleton plays its part while the piece transforms; at rest it belongs to the battle code
-      if (t > .001 && t < .999) { scTfPose(this, t); this._scTf = true; }
+      if (t < .999) { if (t > .001 || !this._scTf || this._scTf0 !== t) { scTfPose(this, t); this._scTf = true; this._scTf0 = t; } }
       else if (this._scTf) { this._scTf = false; for (const b of this.mech.list) { b.quaternion.identity(); b.position.copy(this.mech.rest[b.name]); } }
     }
     this.chess.visible = f > .02; this.chess.scale.setScalar(Math.max(.001, f)); S.fig.scale.setScalar(Math.max(.001, f));   // a captured piece shrinks away
@@ -3264,8 +3265,8 @@ const SC_SPEC = {
   // cap: the part above this height stays whole (Bishop's mitre, Knight's head) or folds away (Pawn's ball, shrink);
   // open: how far each half moves out (in its own half-widths) along the height u (0 foot .. 1 top), GLSL;
   // turn: how far it winds round the axis (radians, Queen's ribbon)
-  K: { sh: 1.1, fh: 1.62, head: true, ry: 0, wx: 1.5, open: '1.2 * sin( 2.35 * u )', turn: '0.0' },
-  Q: { sh: 1.06, fh: 1.56, head: true, ry: 0, wx: 1.45, open: 'uS < 0.0 ? 1.3 * sin( 3.1416 * clamp( u * 1.2, 0.0, 1.0 ) ) : 1.45 * sin( 2.1 * u )', turn: '-0.75 * u * u' },
+  K: { sh: 1.1, fh: 1.04, ry: 0, wx: 1.5, open: '1.2 * sin( 2.35 * u )', turn: '0.0' },
+  Q: { sh: 1.06, fh: 1.0, ry: 0, wx: 1.45, open: 'uS < 0.0 ? 1.3 * sin( 3.1416 * clamp( u * 1.2, 0.0, 1.0 ) ) : 1.45 * sin( 2.1 * u )', turn: '-0.75 * u * u' },
   B: { sh: 1.42, fh: .98, ry: 0, wx: 1.5, cap: .76, open: '1.15 * sin( 3.1416 * clamp( u / 0.76, 0.0, 1.0 ) )', turn: '0.0' },
   N: { sh: 1.22, fh: .64, ry: PI / 2, wx: 1.1, cap: .58, open: '1.05 * sin( 3.1416 * clamp( u / 0.58, 0.0, 1.0 ) )', turn: '0.0' },
   R: { sh: 1.18, fh: 1.02, ry: 0, wx: 1.25, plinth: true, open: '0.75 + 0.1 * u', turn: '0.0' },
@@ -3475,13 +3476,15 @@ function scPlay(r, name, { speed = 1, from = 0, to = 1, blend = .25, back = .45,
     B.forEach((b, n) => { if (!b) return; q.fromArray(A.f[i][n]); q2.fromArray(A.f[j][n]); q.slerp(q2, f); q2.copy(_qI).slerp(q, scAmp(b.name) * amp); b.quaternion.copy(bl < 1 ? q.copy(start.q[b.name]).slerp(q2, bl) : q2); });   // (never slerpQuaternions into its own argument: it reads back identity)
   }).then(() => { if (r._bp === id && back) return bonePose(r, {}, back); });
 }
-// the figure's own part in the transformation: it emerges curled from the base, presses the opening shell apart with its
+// the figure's own part in the transformation: it waits inside the shell, arms at its sides, presses the opening shell apart with its
 // hands (each piece the way its shell opens), then settles into its cast pose
 function scTfPose(r, t) {
   const B = r.mech.bones, acc = {}, add = (n, x = 0, y = 0, z = 0) => { const a = acc[n] ??= [0, 0, 0]; a[0] += x; a[1] += y; a[2] += z; };
   const e = easeIO(clamp01((t - .3) / .55)), curl = 1 - e;
   const push = Math.pow(Math.sin(PI * clamp01((t - .42) / .54)), 1.4), bow = 1 - easeIO(clamp01((t - .8) / .2));
-  if (r.type !== 'P') { add('waist', .32 * curl); add('chest', .12 * curl); add('neck', .3 * curl); }
+  // shut in its shell the figure holds its arms close to its sides; they part as the lacquer opens round it
+  const tuck = 1 - easeIO(clamp01((t - .12) / .4));
+  add('armN', 0, 0, .4 * tuck); add('armP', 0, 0, -.4 * tuck); add('foreN', 0, 0, .12 * tuck); add('foreP', 0, 0, -.12 * tuck);
   switch (r.type) {
     case 'K': add('armN', -.1 * push, 0, -.42 * push); add('armP', -.1 * push, 0, .42 * push); add('foreN', 0, 0, -.25 * push); add('foreP', 0, 0, .25 * push); add('chest', -.1 * push); add('head', -.3 * push); break;
     case 'Q': add('waist', 0, -.8 * curl); add('torso', 0, -.4 * curl); add('armP', -.25 * push, 0, .45 * push); add('foreP', -.3 * push, 0, .2 * push); add('armN', 0, 0, -.2 * push); add('head', -.2 * push, .3 * push); break;
