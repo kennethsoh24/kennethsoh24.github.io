@@ -2259,7 +2259,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '210', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '211', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -2754,8 +2754,8 @@ class Rig {
        Knight — the head and mane stay; the body below opens as two petals
        Rook   — the halves part straight, sliding apart on the base, battlements and all
        Pawn   — the ball and the top of the cone fold away; the lower halves open into two cups
-     The figure is never inside the closed shell: it rises out of the base once the shell has opened (a King's or Queen's
-     head with its crown sits on the closed shell as its finial and rejoins the body as it rises). */
+     The figure stands inside the shell the whole time and is revealed as it opens. A King's or Queen's closed shell is
+     crowned by a lacquer finial (head with halo and cross / crown and ring) that lifts away as the shell parts. */
   sculptAttach(src) {
     const sp = SC_SPEC[this.type], dark = this.team === 'b', U = { uBend: { value: new THREE.Vector2() }, uTw: { value: 0 } };
     const P = src.prep ??= scPrep(src, sp), uO = { value: 0 };
@@ -2767,6 +2767,9 @@ class Rig {
     for (const { geo, pt } of P.cap) { const [m] = scShellMat(pt, dark, null, P, 0, uO), o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; cap.add(o); }
     cap.position.y = P.capY; for (const o of cap.children) o.position.y = -P.capY;   // the cap scales about its own foot
     shell.add(cap);
+    const top = new THREE.Group();   // the finial (King, Queen): sits in the shell's mouth while it is shut
+    if (src.top) for (const pt of src.top.parts) { const [m] = scShellMat(pt, dark, null, P, 0, uO), o = new THREE.Mesh(pt.geo, m); o.castShadow = o.receiveShadow = true; top.add(o); }
+    top.position.y = P.hS - (sp.topIn || .05) * sp.sh; shell.add(top);
     const uB = { value: -9 }, uH = { value: 0 }, fig = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
     // the whole cast figure, skinned to its own skeleton (one per piece, so each moves on its own)
     const mech = P.bones ? makeSkeleton({ bones: P.bones.map(([n, parent, x, y, z]) => ({ n, parent, pivot: [x, y, z] })) }) : null;
@@ -2786,7 +2789,7 @@ class Rig {
     this.chess.userData.U = this.robot.userData.U = U;
     this.yaw.add(this.chess, this.robot);
     this.proc.visible = false;
-    this.scu = { cap, fig, body, head, uB, uH, uO, sp, P, joints };
+    this.scu = { cap, top, fig, body, head, uB, uH, uO, sp, P, joints };
     this.apply();
   }
   sculptPose() {
@@ -2794,6 +2797,11 @@ class Rig {
     // the shell opens with a little overshoot and settles back, like lacquered panels on a sprung hinge
     const k = clamp01((t - .04) / .5), o = k < .72 ? easeIO(k / .72) * 1.05 : 1.05 - .05 * easeIO((k - .72) / .28);
     S.uO.value = o * (typeof gRig !== 'undefined' && gRig === this ? 1 : .9);   // a touch tighter on the board (open enough that no arm meets the lacquer)
+    if (S.top.children.length) {   // the finial lifts off and dissolves into the air as the shell parts (and settles back as it shuts)
+      const q = 1 - easeIO(clamp01((t - .02) / .18)); S.top.visible = q > .01;
+      S.top.scale.setScalar(Math.max(.001, .4 + .6 * q)); S.top.position.y = P.hS - (sp.topIn || .05) * sp.sh + .22 * sp.sh * (1 - q);
+      for (const o of S.top.children) { o.material.transparent = q < .999; o.material.opacity = q; }
+    }
     if (sp.shrink) { const q = 1 - easeIO(clamp01((t - .02) / .3)); S.cap.scale.setScalar(Math.max(.001, q)); S.cap.visible = q > .01; S.cap.position.y = P.capY - .04 * (1 - q); }
     // the figure rises out of the base once the shell has opened (and sinks back before it closes)
     // the figure stands inside the shell the whole time (it never climbs out of the floor): it is revealed as the shell
@@ -3264,15 +3272,16 @@ const SC_SPEC = {
   // after the design sheets, each piece opens its own way. wx: the shell's width (the sheets' proportions);
   // cap: the part above this height stays whole (Bishop's mitre, Knight's head) or folds away (Pawn's ball, shrink);
   // open: how far each half moves out (in its own half-widths) along the height u (0 foot .. 1 top), GLSL;
-  // turn: how far it winds round the axis (radians, Queen's ribbon)
-  K: { sh: 1.1, fh: 1.04, ry: 0, wx: 1.5, open: '1.2 * sin( 2.35 * u )', turn: '0.0' },
-  Q: { sh: 1.06, fh: 1.0, ry: 0, wx: 1.45, open: 'uS < 0.0 ? 1.3 * sin( 3.1416 * clamp( u * 1.2, 0.0, 1.0 ) ) : 1.45 * sin( 2.1 * u )', turn: '-0.75 * u * u' },
+  // turn: how far it winds round the axis (radians, Queen's ribbon); top: height of the lacquer finial that crowns the
+  // closed shell (King: halo and cross, Queen: crown and ring), lifted away as the shell opens
+  K: { sh: 1.1, fh: 1.04, ry: 0, wx: 1.5, top: .44, open: '1.2 * sin( 2.35 * u )', turn: '0.0' },
+  Q: { sh: 1.06, fh: 1.0, ry: 0, wx: 1.45, top: .42, open: 'uS < 0.0 ? 1.3 * sin( 3.1416 * clamp( u * 1.2, 0.0, 1.0 ) ) : 1.45 * sin( 2.1 * u )', turn: '-0.75 * u * u' },
   B: { sh: 1.42, fh: .98, ry: 0, wx: 1.5, cap: .76, open: '1.15 * sin( 3.1416 * clamp( u / 0.76, 0.0, 1.0 ) )', turn: '0.0' },
   N: { sh: 1.22, fh: .64, ry: PI / 2, wx: 1.1, cap: .58, open: '1.05 * sin( 3.1416 * clamp( u / 0.58, 0.0, 1.0 ) )', turn: '0.0' },
   R: { sh: 1.18, fh: 1.02, ry: 0, wx: 1.25, plinth: true, open: '0.75 + 0.1 * u', turn: '0.0' },
   P: { sh: .92, fh: .72, ry: 0, wx: 1.1, cap: .5, shrink: true, open: '1.5 * pow( clamp( u / 0.5, 0.0, 1.0 ), 1.7 )', turn: '0.0' },
 };
-if (PSET === 'sculpt') for (const [k, sp] of Object.entries(SC_SPEC)) { const m = MODEL_SPEC[k]; m.chess = `sc_${k.toLowerCase()}`; m.robot = `sc_${k.toLowerCase()}_f`; m.ch = sp.head ? sp.fh : sp.sh; m.rh = Math.max(sp.sh, sp.fh); if (m.eye) m.eye = [0, sp.fh * .9, .05]; }   // battle effects aim at the figure's head
+if (PSET === 'sculpt') for (const [k, sp] of Object.entries(SC_SPEC)) { const m = MODEL_SPEC[k]; m.chess = `sc_${k.toLowerCase()}`; m.robot = `sc_${k.toLowerCase()}_f`; m.ch = sp.sh + (sp.top || 0) * .8; m.rh = Math.max(sp.sh, sp.fh); if (m.eye) m.eye = [0, sp.fh * .9, .05]; }   // battle effects aim at the figure's head
 const MODELS = {};
 // skinning reads a bone matrix (4 texture fetches) only where its weight is non-zero: the mech rigs bind one or two
 // bones per vertex, so three.js's fixed four lookups did 2-3x the work in the main and the shadow pass
@@ -3713,7 +3722,7 @@ function loadProgress() {
     : `Ready ${MODEL_TOTAL}/${MODEL_TOTAL} ✓`;
 }
 // bump whenever a .glb in models/ changes, so browsers drop their cached copies (and only then re-download 5 MB)
-const MODEL_V = '117';
+const MODEL_V = '118';
 async function loadModels() {
   const loader = new GLTFLoader();
   // a failed download is tried again (a phone dropping a request mid-load would otherwise leave that piece missing)
@@ -3721,8 +3730,9 @@ async function loadModels() {
   const one = async (file, h, ry) => { const g = await get(`models/${file}.glb?v=${MODEL_V}`); modelsLoaded++; loadProgress(); return normaliseModel(g, h, null, ry); };
   await Promise.all(Object.entries(MODEL_SPEC).map(async ([type, spec]) => {
     if (PSET === 'sculpt') try {   // the Sculpture set: shell + figure, no board-distance versions
-      const sp = SC_SPEC[type], [shell, fig] = await Promise.all([one(spec.chess, sp.sh, sp.ry), one(spec.robot, sp.fh, 0), ATELIER ? scActions() : null]);
-      MODELS[type] = { sculpt: true, shell, fig };
+      const sp = SC_SPEC[type], [shell, fig, , top] = await Promise.all([one(spec.chess, sp.sh, sp.ry), one(spec.robot, sp.fh, 0), ATELIER ? scActions() : null,
+        sp.top ? get(`models/${spec.chess}_top.glb?v=${MODEL_V}`, 2).then(g => normaliseModel(g, sp.top, null, sp.topRy ?? -PI / 2)).catch(() => null) : null]);
+      MODELS[type] = { sculpt: true, shell, fig, top };
       for (const r of allRigs()) if (r.type === type) r.attachModels(MODELS[type]);
       if (gRig && gRig.type === type) gRig.attachModels(MODELS[type]);
       return;
@@ -9690,13 +9700,13 @@ function atelierWorld() {
   const tx = (f, rep) => { const t = new THREE.TextureLoader().load(`assets/${f}`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     if (rep) { t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(rep, rep); } return t; };
   const floor = new THREE.Group(); floor.visible = false;
-  const stone = new THREE.Mesh(new THREE.CircleGeometry(72, 64).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: tx('at_trav.webp', 30), color: 0x3b3329, roughness: .62, metalness: 0, envMapIntensity: .1 }));
+  const stone = new THREE.Mesh(new THREE.CircleGeometry(72, 64).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: tx('at_trav.webp', 30), color: 0x110e0b, roughness: .8, metalness: 0, envMapIntensity: .05 }));
   stone.position.y = -.374; stone.receiveShadow = true;
-  const med = new THREE.Mesh(new THREE.PlaneGeometry(27, 27).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: tx('at_floor.webp'), color: 0x54473a, transparent: true, roughness: .5, metalness: 0, envMapIntensity: .16, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+  const med = new THREE.Mesh(new THREE.PlaneGeometry(27, 27).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: tx('at_floor.webp'), color: 0x16120e, transparent: true, roughness: .78, metalness: 0, envMapIntensity: .06, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
   med.position.y = -.372; med.receiveShadow = true; med.renderOrder = -1;
   floor.add(stone, med); floor.traverse(o => { o.raycast = () => {}; }); scene.add(floor);
   const hall = tx('at_hall.webp');
-  return atWorld = { floor, mats: [stone.material, med.material], hall, yaw: -PI / 2, fog: new THREE.Fog(0x1e1813, 14, 60) };
+  return atWorld = { floor, mats: [stone.material, med.material], hall, yaw: -PI / 2, fog: new THREE.Fog(0x0d0b09, 11, 46) };
 }
 const skyDome = new THREE.Mesh(new THREE.SphereGeometry(100, 48, 24), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false }));
 skyDome.renderOrder = -10; skyDome.visible = false; skyDome.raycast = () => {};
@@ -10201,7 +10211,7 @@ function applyGfx(rebuild = true) {
   plinthTop.envMapIntensity = .6;
   if (plinthTex.dk !== GFX.startsWith('monolith')) { plinthTop.map?.dispose(); plinthTop.map = plinthTex(); plinthTop.needsUpdate = true; }
   // the post chain needs an opaque background; Mono's paper colour
-  if (usePost()) { if (!composer) buildComposer(); scene.background = new THREE.Color(ATELIER ? 0x100e0c : 0xf2f1ed); }
+  if (usePost()) { if (!composer) buildComposer(); scene.background = new THREE.Color(ATELIER ? 0x080706 : 0xf2f1ed); }
   else scene.background = null;
   // Cinema: overcast world, fog, wet ground, rain, mist, soft light, film grade
   const cine = CINE();
@@ -10281,7 +10291,7 @@ function applyGfx(rebuild = true) {
     // own envMap so the per-material envMapIntensity applies (scene.environment alone ignores it and lit the stone near white)
     W.mats.forEach(m => { if (m.envMap !== scene.environment) { m.envMap = scene.environment; m.needsUpdate = true; } });
   } else if (atWorld) atWorld.floor.visible = false;
-  skyDome.material.color.setHex(ATELIER ? 0x3a3128 : 0xffffff);   // atelier: the hall at dusk, dimmed so the gold pieces lead
+  skyDome.material.color.setHex(ATELIER ? 0x0f0c0a : 0xffffff);   // atelier: the hall after dark, dimmed so the gold pieces lead
   document.body.classList.toggle('monolith', ab && BWED);
   document.body.classList.toggle('glow', (GLOW() || CHROME()) && BWED);
   applyQuality();
