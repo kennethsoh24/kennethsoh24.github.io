@@ -2237,6 +2237,22 @@
   html body.tsig:not(.uix) :is(.iitem .ic, #powerBar button i) { background: transparent !important; border: 0 !important; overflow: visible !important; }
   html body.tsig:not(.uix) :is(.iitem .ic, #powerBar button i) .tic { width: 100% !important; height: 100% !important; margin: 0 !important; filter: none !important; }
   @media (orientation: landscape) and (max-height: 520px) { html body.tsig:not(.uix) #trapBan { left: calc(50% - 150px); top: 16%; } }
+  /* Atelier's trap UI follows Dot & circle (sheet 5): a pill bar with the ( ● ) mark and •••, glyphs in thin rings with a dotted inner ring */
+  body.tsig.atelier:not(.uix) { --u-font: "IBM Plex Mono", ui-monospace, Menlo, monospace; --u-fg: #f6ecd8; --u-dim: #a89a85; --u-acc: #f0b43c; --u-panel: rgba(18,12,8,.84); }
+  html body.tsig.atelier:not(.uix) #trapBan { padding: 9px 26px 9px 14px; }
+  html body.tsig.atelier:not(.uix) #trapBan::before { background: var(--u-panel) !important; border: 1.5px solid var(--u-fg) !important; border-radius: 999px !important; box-shadow: none !important; }
+  html body.tsig.atelier:not(.uix) #trapBan > i { width: auto !important; height: 30px !important; padding-right: 14px; background: none !important; box-shadow: none !important;
+    border-right: 1.5px solid color-mix(in srgb, var(--u-fg) 60%, transparent) !important; color: var(--u-acc) !important; }
+  html body.tsig.atelier:not(.uix) #trapBan .umark svg { display: none; }
+  html body.tsig.atelier:not(.uix) #trapBan .umark .dm { display: block; }
+  html body.tsig.atelier:not(.uix) #trapBan > b { font: 500 19px/1.15 var(--u-font) !important; letter-spacing: .1em; color: var(--u-fg) !important; }
+  html body.tsig.atelier:not(.uix) #trapBan > b::after { content: "  •••"; letter-spacing: .1em; }
+  html body.tsig.atelier:not(.uix) #trapBan > span { color: var(--u-dim) !important; }
+  html body.tsig.atelier:not(.uix) .uti { border-radius: 50%; background: var(--u-panel); color: var(--u-fg); box-shadow: none; border: 1.3px solid var(--u-fg); }
+  html body.tsig.atelier:not(.uix) .uti::after { content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 1.5px dotted color-mix(in srgb, var(--u-fg) 55%, transparent);
+    clip-path: polygon(0 0, 18% 0, 18% 100%, 0 100%, 0 0, 100% 0, 100% 100%, 82% 100%, 82% 0); }
+  html body.tsig.atelier:not(.uix) .uti > i { width: 74%; height: 74%; }
+
   .uiSw { display: flex; flex-wrap: wrap; }
   .uiSw .btn { flex: 1; padding-left: 4px !important; padding-right: 4px !important; min-width: 0; }
   .uiSw .btn + .btn { margin-left: -1px; }
@@ -2556,7 +2572,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '215', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '216', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -8135,7 +8151,7 @@ const TRAP_ICON = Object.fromEntries(['hand', 'mine', 'hole', 'banana', 'revive'
 // the minimal UI styles draw the traps as pictograms (one line drawing; CSS makes it hairline, solid, glass, engraved or dotted)
 // the minimal UI styles use the trap glyphs drawn on their Higgsfield design sheets (white masks, tinted and framed by CSS)
 let UI_N = document.body.classList.contains('ui6') ? '6' : (document.body.className.match(/\bui([1-5])\b/) || [])[1] || '';
-const trIcon = k => TT_KEY[k] ? `<span class="tic uti"><i style="--m:url(assets/ui/u${UI_N || '6'}_${k}.webp)"></i></span>` : TRAP_ICON[k] || '';   // trap glyphs: Signal unless a UI style has its own
+const trIcon = k => TT_KEY[k] ? `<span class="tic uti"><i style="--m:url(assets/ui/u${UI_N || (document.body.classList.contains('atelier') ? '5' : '6')}_${k}.webp)"></i></span>` : TRAP_ICON[k] || '';   // trap glyphs: Signal in Mech, Dot & circle in Atelier, unless a UI style has its own
 // the alert's mark, as each sheet draws it: a warning triangle (Dot & circle: a ringed dot)
 const UI_MARK = '<em class="umark"><svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 2.5L28 25.5H2z"/><path class="ex" d="M15 10.5v7.5M15 21.2v.3"/></svg><s class="dm">(<u></u>)</s></em>';
 /* ---------- VFX sheets (Higgsfield-rendered 4×3 animations on black, played additively) ---------- */
