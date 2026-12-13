@@ -2212,6 +2212,31 @@
   html body.ui6 #hintBtn .hi { color: var(--u-railfg) !important; }
   @media (prefers-reduced-motion: reduce) { html body.ui6 #fab.busy .g6 .a { animation: none; } }
   @media (orientation: landscape) and (max-height: 520px) { html body.ui6 #fab { width: 70px !important; height: 82px !important; } html body.ui6 #fab .g6 { width: 52px; height: 52px; } html body.ui6 #fab .gt { font-size: 11.5px !important; } }
+  /* the trap UI in Swiss Signal (sheet D) over the original look (no UI style picked): the alert bar and the trap pictograms.
+     Mech: see-through black and white; Atelier: black, ivory and gold */
+  body.tsig:not(.uix) { --u-font: "Barlow Condensed", "Archivo", sans-serif; --u-fg: #f4f4f2; --u-tile: rgba(10,10,10,.62); --u-tilefg: #f4f4f2; --u-frame: rgba(244,244,242,.92);
+    --u-stripe: #f4f4f2; --u-stripe2: rgba(10,10,10,.75); --u-mark: #f4f4f2; --u-markex: #0a0a0a; --u-blur: blur(10px) saturate(1.1); }
+  body.tsig.atelier:not(.uix) { --u-fg: #f3ead6; --u-tile: #f3ead6; --u-tilefg: #0b0b0b; --u-frame: #f3ead6; --u-stripe: #c9a43f; --u-stripe2: #0b0b0b; --u-mark: #0b0b0b; --u-markex: #f3ead6; --u-blur: none; }
+  html body.tsig:not(.uix) #trapBan { transform: translateX(-110%) !important; background: none !important; border: 0 !important; left: 12px; top: 22%; padding: 0 92px 0 0; grid-template-columns: auto auto; column-gap: 14px; }
+  html body.tsig:not(.uix) #trapBan.on { transform: translateX(0) !important; }
+  html body.tsig:not(.uix) #trapBan::before { opacity: 1 !important; inset: 0 !important; border: 0 !important; border-radius: 0 !important; filter: none !important;
+    background: repeating-linear-gradient(-55deg, var(--u-stripe2) 0 7px, transparent 7px 15px) right 12px center / 68px 58% no-repeat, var(--u-tile) !important;
+    box-shadow: inset 0 0 0 2px var(--u-frame) !important; backdrop-filter: var(--u-blur); -webkit-backdrop-filter: var(--u-blur); }
+  html body.tsig:not(.uix) #trapBan:not(.on)::before { visibility: hidden; }
+  html body.tsig:not(.uix) #trapBan::after { display: none !important; }
+  html body.tsig.atelier:not(.uix) #trapBan::before { background: repeating-linear-gradient(-55deg, var(--u-stripe) 0 2px, transparent 2px 9px) right 12px center / 68px 58% no-repeat, var(--u-tile) !important; box-shadow: none !important; }
+  html body.tsig:not(.uix) #trapBan > i { width: 52px !important; height: 52px !important; padding: 0; border: 0 !important; border-radius: 0 !important; transform: none !important; animation: none !important; display: grid !important; place-items: center;
+    background: repeating-linear-gradient(-45deg, var(--u-stripe) 0 6px, var(--u-stripe2) 6px 12px) !important; color: var(--u-mark) !important; box-shadow: inset 0 0 0 2.5px var(--u-frame) !important; }
+  html body.tsig:not(.uix) #trapBan .umark svg { width: 34px; height: 32px; }
+  html body.tsig:not(.uix) #trapBan .umark svg path:first-child { fill: var(--u-mark); stroke: var(--u-markex); stroke-width: 2.2; paint-order: stroke; stroke-linejoin: round; }
+  html body.tsig:not(.uix) #trapBan .umark svg .ex { fill: none; stroke: var(--u-markex); stroke-width: 3; stroke-linecap: round; }
+  html body.tsig:not(.uix) #trapBan > b { font: 800 24px/1.15 var(--u-font) !important; font-style: normal !important; letter-spacing: .02em; color: var(--u-tilefg) !important; text-shadow: none !important; text-transform: uppercase; }
+  html body.tsig:not(.uix) #trapBan > span { font: 400 11.5px/1.35 var(--u-font) !important; color: color-mix(in srgb, var(--u-tilefg) 70%, transparent) !important; text-shadow: none !important; letter-spacing: .06em; }
+  html body.tsig:not(.uix) .uti { border-radius: 0; background: var(--u-tile); color: var(--u-tilefg); box-shadow: inset 0 0 0 2px var(--u-frame); }
+  html body.tsig:not(.uix) .uti > i { width: 78%; height: 78%; }
+  html body.tsig:not(.uix) :is(.iitem .ic, #powerBar button i) { background: transparent !important; border: 0 !important; overflow: visible !important; }
+  html body.tsig:not(.uix) :is(.iitem .ic, #powerBar button i) .tic { width: 100% !important; height: 100% !important; margin: 0 !important; filter: none !important; }
+  @media (orientation: landscape) and (max-height: 520px) { html body.tsig:not(.uix) #trapBan { left: calc(50% - 150px); top: 16%; } }
   .uiSw { display: flex; flex-wrap: wrap; }
   .uiSw .btn { flex: 1; padding-left: 4px !important; padding-right: 4px !important; min-width: 0; }
   .uiSw .btn + .btn { margin-left: -1px; }
@@ -2240,10 +2265,11 @@
     // the Atelier mode carries its own look from the first frame: none of the Mech mode's classes
     var ps = q.get('pset'); try { ps = ps || localStorage.getItem('cf-pset'); } catch (x) {}
     if (ps === 'sculpt') { document.body.classList.remove('monolith', 'glow', 'strand', 'moon', 'ops'); document.body.classList.add('atelier'); document.querySelector('meta[name=theme-color]').setAttribute('content', '#100e0c'); }
-    // UI style 1-6 (minimal looks over the whole interface), from ?ui= or the saved choice; 6 (Swiss Signal) is the default
-    // and is drawn on top of the Swiss (2) rules
-    var u = q.get('ui'); try { if (u === null) u = localStorage.getItem('cf-ui2'); } catch (x) {}
-    if (u === null) u = '6';
+    // UI style 1-6 (minimal looks over the whole interface), from ?ui= or the saved choice; the original look is the default.
+    // 6 (Swiss Signal) is drawn on top of the Swiss (2) rules. The trap UI wears Signal in every look (tsig)
+    document.body.classList.add('tsig');
+    var u = q.get('ui'); try { if (u === null) u = localStorage.getItem('cf-ui3'); } catch (x) {}
+    if (u === null) u = '';
     if (/^[1-6]$/.test(u)) document.body.classList.add('uix', 'ui' + u);
     if (u === '6') document.body.classList.add('ui2');
   })();
@@ -2530,7 +2556,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '214', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '215', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -8109,7 +8135,7 @@ const TRAP_ICON = Object.fromEntries(['hand', 'mine', 'hole', 'banana', 'revive'
 // the minimal UI styles draw the traps as pictograms (one line drawing; CSS makes it hairline, solid, glass, engraved or dotted)
 // the minimal UI styles use the trap glyphs drawn on their Higgsfield design sheets (white masks, tinted and framed by CSS)
 let UI_N = document.body.classList.contains('ui6') ? '6' : (document.body.className.match(/\bui([1-5])\b/) || [])[1] || '';
-const trIcon = k => UI_N && TT_KEY[k] ? `<span class="tic uti"><i style="--m:url(assets/ui/u${UI_N}_${k}.webp)"></i></span>` : TRAP_ICON[k] || '';
+const trIcon = k => TT_KEY[k] ? `<span class="tic uti"><i style="--m:url(assets/ui/u${UI_N || '6'}_${k}.webp)"></i></span>` : TRAP_ICON[k] || '';   // trap glyphs: Signal unless a UI style has its own
 // the alert's mark, as each sheet draws it: a warning triangle (Dot & circle: a ringed dot)
 const UI_MARK = '<em class="umark"><svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 2.5L28 25.5H2z"/><path class="ex" d="M15 10.5v7.5M15 21.2v.3"/></svg><s class="dm">(<u></u>)</s></em>';
 /* ---------- VFX sheets (Higgsfield-rendered 4×3 animations on black, played additively) ---------- */
@@ -8157,9 +8183,8 @@ const ttImg = (k, alt, cls = 'ttx') => ATELIER ? `<span class="${cls} ttT">${alt
 const TT_KEY = { banana: 'slip', hole: 'hole', hand: 'hand', mine: 'mine', revive: 'revive' };
 function trapSay(kind, en, zh, ja, sub) {
   if (typeof replayCut !== 'undefined' && replayCut === 'cancel') return;   // a replay being cancelled shows nothing
-  trapBan.querySelector('i').innerHTML = UI_N ? UI_MARK : trIcon(kind);
-  const txt = tl({ en, zh, ja }); if (UI_N) trapBan.querySelector(':scope > b').textContent = txt; else trapBan.querySelector(':scope > b').innerHTML = TT_KEY[kind] ? ttImg(TT_KEY[kind], txt.replace(/"/g, '')) : '';
-  if (!TT_KEY[kind]) trapBan.querySelector(':scope > b').textContent = txt;
+  trapBan.querySelector('i').innerHTML = UI_MARK;
+  const txt = tl({ en, zh, ja }); trapBan.querySelector(':scope > b').textContent = txt;
   trapBan.querySelector(':scope > span').textContent = sub ? tl(sub) : '';
   trapBan.className = 'k-' + kind; void trapBan.offsetWidth; trapBan.classList.add('on');
   clearTimeout(trapBanT); trapBanT = setTimeout(() => trapBan.classList.remove('on'), 2300);
@@ -9749,7 +9774,7 @@ $('optSet').onchange = e => setPset(e.target.value);
 document.querySelectorAll('[data-pset]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.pset === PSET)); b.onclick = () => setPset(b.dataset.pset); });
 // UI style: switches live (no reload); the trap pictograms in the power bar follow
 function setUi(n) {
-  UI_N = n; try { localStorage.setItem('cf-ui2', n); } catch (e) {}
+  UI_N = n; try { localStorage.setItem('cf-ui3', n); } catch (e) {}
   document.body.classList.remove('uix', 'ui1', 'ui2', 'ui3', 'ui4', 'ui5', 'ui6'); if (n) document.body.classList.add('uix', 'ui' + n);
   if (n === '6') document.body.classList.add('ui2');
   document.querySelectorAll('[data-ui]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ui === n)));
