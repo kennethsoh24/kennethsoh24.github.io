@@ -1955,149 +1955,206 @@
     #hintBox { top: calc(30% - 4px); right: 52px; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important; } }
-  /* ---------- UI styles 1-5: five minimal looks over the whole interface. Each is one design language for both modes;
-     Mech and Atelier differ only in their accent and warmth. ui1 Monoline · ui2 Swiss grid · ui3 Smoked glass · ui4 Engraved · ui5 Dot ---------- */
-  body.uix { --u-bg: #08090a; --u-fg: #eef0f2; --u-dim: #8a9097; --u-line: rgba(238,240,242,.2); --u-panel: rgba(8,9,10,.72); --u-solid: #111214;
-    --u-acc: #ff3b30; --u-on: #08090a; --u-rad: 0px; --u-brad: 0px; --u-bw: 1px; --u-bs: solid; --u-head: "Archivo", "Helvetica Neue", Arial, sans-serif;
-    --u-hw: 300; --u-body: var(--u-head); --u-ls: .18em; --u-shadow: none; --u-blur: none; --u-tx: none;
-    --paper: var(--u-bg); --white: var(--u-solid); --ink: var(--u-fg); --grey: var(--u-dim); --rule: rgba(238,240,242,.06); --edge: var(--u-line); --brass: var(--u-acc); }
-  body.uix.atelier { --u-bg: #0b0907; --u-fg: #efe6d6; --u-dim: #8d8272; --u-line: rgba(239,230,214,.2); --u-panel: rgba(11,9,7,.74); --u-solid: #14110e; --u-acc: #c9a46a; --u-on: #0b0907; --rule: rgba(239,230,214,.06); }
-  body.ui2 { --u-acc: #ff5a1f; --u-brad: 0px; --u-bw: 2px; --u-hw: 900; --u-ls: .04em; --u-line: rgba(238,240,242,.85); --u-panel: #0d0e10; }
-  body.ui2.atelier { --u-acc: #d1a54a; --u-line: rgba(239,230,214,.85); --u-panel: #0e0c0a; }
-  body.ui3 { --u-acc: #5ad8ff; --u-rad: 18px; --u-brad: 11px; --u-hw: 500; --u-ls: .06em; --u-line: rgba(255,255,255,.14); --u-panel: rgba(30,34,40,.42); --u-blur: blur(18px) saturate(1.3);
-    --u-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 12px 32px rgba(0,0,0,.35); }
-  body.ui3.atelier { --u-acc: #e2c38c; --u-line: rgba(255,240,220,.14); --u-panel: rgba(40,32,24,.42); }
-  body.ui4 { --u-acc: #c9d1d9; --u-rad: 4px; --u-brad: 3px; --u-hw: 600; --u-ls: .22em; --u-line: rgba(0,0,0,.7);
-    --u-panel: repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px), linear-gradient(180deg, #2b2f34, #1c1f23);
-    --u-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -1px 0 rgba(0,0,0,.6), 0 6px 18px rgba(0,0,0,.5); --u-tx: 0 1px 0 rgba(255,255,255,.14), 0 -1px 0 rgba(0,0,0,.8); }
-  body.ui4.atelier { --u-acc: #c9a046; --u-line: rgba(201,160,70,.45); --u-panel: linear-gradient(180deg, #14110e, #0b0907);
-    --u-shadow: inset 0 0 0 1px rgba(201,160,70,.35), inset 0 0 0 4px #0b0907, inset 0 0 0 5px rgba(201,160,70,.18), 0 6px 18px rgba(0,0,0,.5); }
-  body.ui5 { --u-acc: #ff3b30; --u-rad: 22px; --u-brad: 999px; --u-bs: dotted; --u-bw: 2px; --u-hw: 400; --u-ls: .14em; --u-head: "IBM Plex Mono", ui-monospace, Menlo, monospace; --u-line: rgba(238,240,242,.38); }
-  body.ui5.atelier { --u-acc: #d8b56a; --u-line: rgba(239,230,214,.38); }
-  body.ui1 { --u-brad: 999px; --u-rad: 2px; }
-  body.ui1.atelier { --u-acc: #c9a46a; }
+  /* ---------- UI styles 1-5, after the five Higgsfield design sheets (Monoline, Swiss grid, Smoked glass, Engraved, Dot & circle).
+     Each sheet draws Mech and Atelier in one language; they differ in palette only. Trap glyphs: assets/ui/u{n}_{trap}.webp masks ---------- */
+  body.uix { --u-bg: #000; --u-fg: #f4f4f4; --u-dim: #9a9a9a; --u-line: rgba(244,244,244,.85); --u-acc: #e8352b; --u-on: #000; --u-panel: rgba(0,0,0,.82);
+    --u-font: "Jost", "Helvetica Neue", Arial, sans-serif; --u-ls: .2em; --u-rad: 14px; --u-brad: 999px;
+    --paper: var(--u-bg); --white: #0c0c0c; --ink: var(--u-fg); --grey: var(--u-dim); --rule: rgba(255,255,255,.05); --edge: var(--u-line); --brass: var(--u-acc); }
+  body.uix.atelier { --u-bg: #120c08; --u-fg: #f3ead9; --u-dim: #a89a85; --u-line: rgba(243,234,217,.85); --u-acc: #e2a93b; --u-on: #120c08; --u-panel: rgba(18,12,8,.84); --white: #170f0a; }
+  body.ui2 { --u-bg: #ebebe8; --u-fg: #1c1c1c; --u-dim: #555; --u-line: #1c1c1c; --u-acc: #ff5a00; --u-on: #fff; --u-panel: #ebebe8; --u-tile: #222; --u-tilefg: #fff;
+    --u-font: "Barlow Condensed", "Archivo", sans-serif; --u-ls: .02em; --u-rad: 0px; --u-brad: 0px; --white: #f6f6f4; }
+  body.ui2.atelier { --u-bg: #0b0b0b; --u-fg: #f2e9d6; --u-dim: #b5a98f; --u-line: #f2e9d6; --u-acc: #c9a43f; --u-on: #0b0b0b; --u-panel: #0b0b0b; --u-tile: #f2e9d6; --u-tilefg: #0b0b0b; --white: #141414; }
+  body.ui3 { --u-bg: #0d1418; --u-fg: #eef5f7; --u-dim: #9fb0b7; --u-line: rgba(255,255,255,.16); --u-acc: #4cc3d4; --u-acc2: #1f7e8e; --u-on: #fff; --u-panel: rgba(24,33,39,.6);
+    --u-font: "Jost", "Helvetica Neue", Arial, sans-serif; --u-ls: .06em; --u-rad: 18px; --u-brad: 12px; }
+  body.ui3.atelier { --u-bg: #17110c; --u-fg: #f6efe4; --u-dim: #b9a991; --u-line: rgba(255,240,220,.16); --u-acc: #d9b47a; --u-acc2: #9a733f; --u-on: #1b140d; --u-panel: rgba(40,30,22,.6); }
+  body.ui4 { --u-bg: #2a2d31; --u-fg: #e6e9ec; --u-dim: #a3a9b0; --u-line: #9aa1a8; --u-acc: #d7dce1; --u-acc2: #8e959c; --u-on: #1c1f22; --u-font: "Jost", "Helvetica Neue", Arial, sans-serif; --u-ls: .2em; --u-rad: 6px; --u-brad: 4px;
+    --u-panel: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, rgba(0,0,0,.05) 1px 2px), linear-gradient(180deg, #5a5f65, #3c4046 45%, #2c3035); --white: #33373c; }
+  body.ui4.atelier { --u-bg: #0e0c0a; --u-fg: #e9cf8e; --u-dim: #a8925d; --u-line: #b8913f; --u-acc: #e9c675; --u-acc2: #9b7330; --u-on: #1a1408;
+    --u-panel: radial-gradient(ellipse at 50% 0%, #1d1a17, #100e0c 70%); --white: #15120f; }
+  body.ui5 { --u-acc: #ff2b2b; --u-font: "IBM Plex Mono", ui-monospace, Menlo, monospace; --u-ls: .1em; --u-rad: 18px; --u-brad: 999px; }
+  body.ui5.atelier { --u-acc: #f0b43c; --u-fg: #f6ecd8; --u-line: rgba(246,236,216,.9); }
 
-  /* the shared frame: every surface takes the style's panel, line, radius and accent */
-  html body.uix, html body.uix.atelier { background: var(--u-bg); color: var(--u-fg); font-family: var(--u-body); }
+  /* shared frame */
+  html body.uix, html body.uix.atelier { background: var(--u-bg); color: var(--u-fg); font-family: var(--u-font); }
   html body.uix :is(#grid, #scan) { display: none !important; }
-  html body.uix :is(.mono, select, .btn) { font-family: var(--u-head) !important; letter-spacing: var(--u-ls); }
-  html body.uix #panel { background: var(--u-panel) !important; border: var(--u-bw) var(--u-bs) var(--u-line) !important; border-radius: var(--u-rad) !important;
-    box-shadow: var(--u-shadow) !important; backdrop-filter: var(--u-blur) !important; -webkit-backdrop-filter: var(--u-blur) !important; color: var(--u-fg) !important; }
-  html body.uix #panel section { border-color: var(--u-line) !important; border-bottom-style: var(--u-bs) !important; }
-  html body.uix .sec { color: var(--u-dim) !important; text-shadow: var(--u-tx); }
-  html body.uix .btn, html body.uix select { background: transparent !important; color: var(--u-fg) !important; border: var(--u-bw) var(--u-bs) var(--u-line) !important;
-    border-radius: var(--u-brad) !important; box-shadow: none !important; text-shadow: var(--u-tx); font-weight: 500; }
-  html body.uix .btn::before { background: var(--u-acc) !important; border-radius: var(--u-brad); }
-  html body.uix .btn:hover, html body.uix .btn[aria-pressed="true"] { color: var(--u-on) !important; border-color: var(--u-acc) !important; text-shadow: none; }
-  html body.uix select option { background: var(--u-solid); color: var(--u-fg); }
-  html body.uix input[type=range] { accent-color: var(--u-acc) !important; }
-  html body.uix .player { border: var(--u-bw) var(--u-bs) var(--u-line) !important; border-radius: var(--u-brad) !important; background: transparent !important; color: var(--u-fg) !important; margin-top: 4px; }
-  html body.uix .player.active { background: var(--u-acc) !important; color: var(--u-on) !important; border-color: var(--u-acc) !important; }
-  html body.uix .player .name { font-family: var(--u-head) !important; font-weight: var(--u-hw) !important; font-style: normal !important; font-stretch: 100%; letter-spacing: .02em; text-shadow: var(--u-tx); }
-  html body.uix .player.active .name { text-shadow: none; }
-  html body.uix .player .name small, html body.uix .player.active .name small { color: inherit !important; opacity: .65; }
-  html body.uix :is(#sideTools button, #powerBar button, #hintBtn) { background: var(--u-panel) !important; color: var(--u-fg) !important; border: var(--u-bw) var(--u-bs) var(--u-line) !important;
-    border-right: 0 !important; border-radius: var(--u-brad) 0 0 var(--u-brad) !important; box-shadow: var(--u-shadow) !important; backdrop-filter: var(--u-blur); -webkit-backdrop-filter: var(--u-blur);
-    font-family: var(--u-head) !important; text-shadow: var(--u-tx); }
-  html body.uix #powerBar button { border-radius: 0 var(--u-brad) var(--u-brad) 0 !important; border-right: var(--u-bw) var(--u-bs) var(--u-line) !important; border-left: 0 !important; }
-  html body.uix #sideTools button[aria-pressed="true"] { background: var(--u-acc) !important; color: var(--u-on) !important; text-shadow: none; }
-  html body.uix #hintBtn .hi { background: transparent !important; color: var(--u-acc) !important; border: var(--u-bw) var(--u-bs) var(--u-acc); font: 500 15px var(--u-head) !important; }
-  html body.uix #hintBox { background: var(--u-panel) !important; border: var(--u-bw) var(--u-bs) var(--u-line) !important; border-radius: var(--u-rad); color: var(--u-fg) !important;
-    backdrop-filter: var(--u-blur) !important; -webkit-backdrop-filter: var(--u-blur) !important; font-family: var(--u-head) !important; }
+  html body.uix :is(.mono, select, .btn, #panel, .player, #sideTools, #powerBar, #hintBox, #langSw, .mi, #fab) { font-family: var(--u-font) !important; letter-spacing: var(--u-ls); }
+  html body.uix #panel { background: var(--u-panel) !important; color: var(--u-fg) !important; border: 1.5px solid var(--u-line) !important; border-radius: var(--u-rad) !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  html body.uix #panel section { border-bottom: 1px solid color-mix(in srgb, var(--u-line) 35%, transparent) !important; }
+  html body.uix .sec { color: var(--u-dim) !important; font-weight: 500; }
+  html body.uix .btn, html body.uix select { background: transparent !important; color: var(--u-fg) !important; border: 1.5px solid var(--u-line) !important; border-radius: var(--u-brad) !important;
+    box-shadow: none !important; font-weight: 500 !important; text-transform: uppercase; }
+  html body.uix .btn::before { display: none !important; }
+  html body.uix select option { background: var(--white); color: var(--u-fg); }
+  html body.uix input[type=range] { accent-color: var(--u-fg) !important; }
+  html body.uix .player { background: transparent !important; color: var(--u-fg) !important; border: 1.5px solid var(--u-line) !important; border-radius: var(--u-rad) !important; margin-top: 6px; }
+  html body.uix .player .name { font-family: var(--u-font) !important; font-style: normal !important; font-stretch: 100% !important; font-weight: 500 !important; letter-spacing: .06em; }
+  html body.uix .player .name small { color: inherit !important; opacity: .6; }
+  html body.uix :is(#sideTools button, #powerBar button, #hintBtn) { background: var(--u-panel) !important; color: var(--u-fg) !important; border: 1.5px solid var(--u-line) !important; border-right: 0 !important;
+    border-radius: var(--u-rad) 0 0 var(--u-rad) !important; box-shadow: none !important; backdrop-filter: none !important; }
+  html body.uix #powerBar button { border-radius: 0 var(--u-rad) var(--u-rad) 0 !important; border-right: 1.5px solid var(--u-line) !important; border-left: 0 !important; }
   html body.uix #powerBar button em { background: var(--u-acc); color: var(--u-on); border-radius: 999px; }
-  html body.uix #langSw { background: var(--u-panel) !important; border: var(--u-bw) var(--u-bs) var(--u-line) !important; border-radius: var(--u-brad) !important; overflow: hidden;
-    backdrop-filter: var(--u-blur); -webkit-backdrop-filter: var(--u-blur); }
-  html body.uix #langSw button { font-family: var(--u-head) !important; color: var(--u-fg) !important; }
-  html body.uix #langSw button[aria-pressed="true"] { background: var(--u-acc) !important; color: var(--u-on) !important; }
-  html body.uix #fps { color: var(--u-dim) !important; font-family: var(--u-head) !important; }
-  html body.uix #hudtop .tcode { background: transparent !important; color: var(--u-fg) !important; border: var(--u-bw) var(--u-bs) var(--u-line); border-radius: var(--u-brad); }
-  /* Gear Up: one ring (a square in Swiss) with the words; no mech emblem */
-  html body.uix #fab { width: 84px !important; height: 84px !important; padding: 0 !important; display: grid !important; place-content: center; text-align: center;
-    background: var(--u-panel) !important; color: var(--u-fg) !important; border: var(--u-bw) var(--u-bs) var(--u-acc) !important; border-radius: 50% !important;
-    box-shadow: var(--u-shadow) !important; backdrop-filter: var(--u-blur) !important; -webkit-backdrop-filter: var(--u-blur) !important; }
-  html body.uix #fab::before, html body.uix #fab::after, html body.uix #fab .gi, html body.uix #fab .mono { display: none !important; }
-  html body.uix #fab .gt { display: block !important; margin: 0 !important; font: var(--u-hw) 13px/1.15 var(--u-head) !important; letter-spacing: var(--u-ls) !important; color: inherit !important; text-shadow: var(--u-tx) !important; }
+  html body.uix #hintBtn .hi { background: transparent !important; color: var(--u-fg) !important; border: 1.5px solid var(--u-line); font: 500 15px var(--u-font) !important; }
+  html body.uix #hintBox { background: var(--u-panel) !important; color: var(--u-fg) !important; border: 1.5px solid var(--u-line) !important; border-radius: var(--u-rad); font-family: var(--u-font) !important; backdrop-filter: none !important; }
+  html body.uix #langSw { background: var(--u-panel) !important; border: 1.5px solid var(--u-line) !important; border-radius: var(--u-brad) !important; overflow: hidden; backdrop-filter: none !important; }
+  html body.uix #langSw button { color: var(--u-fg) !important; font-family: var(--u-font) !important; }
+  html body.uix #langSw button + button { border-left: 1px solid color-mix(in srgb, var(--u-line) 40%, transparent) !important; }
+  html body.uix #fps { color: var(--u-dim) !important; border-color: color-mix(in srgb, var(--u-line) 40%, transparent) !important; }
+  html body.uix #hudtop .tcode { background: transparent !important; color: var(--u-fg) !important; border: 1.5px solid var(--u-line); border-radius: var(--u-brad); }
+  html body.uix #fab { width: 84px !important; height: 84px !important; padding: 0 !important; display: grid !important; place-content: center; text-align: center; background: var(--u-panel) !important; color: var(--u-fg) !important;
+    border: 1.5px solid var(--u-line) !important; border-radius: 50% !important; box-shadow: none !important; backdrop-filter: none !important; }
+  html body.uix #fab::before, html body.uix #fab::after, html body.uix #fab .gi, html body.uix #fab .mono, html body.uix #fab .t { display: none !important; }
+  html body.uix #fab .gt { display: block !important; margin: 0 !important; font: 500 13px/1.15 var(--u-font) !important; letter-spacing: var(--u-ls) !important; color: inherit !important; text-shadow: none !important; }
   html body.uix #fab .gt b { color: var(--u-acc) !important; text-shadow: none !important; animation: none !important; }
-  html body.uix #fab .t { display: none !important; }
-  html body.uix #fab.on { background: var(--u-acc) !important; color: var(--u-on) !important; }
-  html body.uix #fab.on .gt b { color: var(--u-on) !important; }
-  html body.ui2 #fab { border-radius: 0 !important; }
-  /* title screen */
   html body.uix #title, html body.uix #title .right { background: var(--u-bg) !important; }
-  html body.uix #title .left { border-color: var(--u-line) !important; }
-  html body.uix :is(#title nav, .meta) { border-color: var(--u-line) !important; }
-  html body.uix .mi { border-bottom: var(--u-bw) var(--u-bs) var(--u-line) !important; color: var(--u-fg); }
-  html body.uix .mi::before { background: var(--u-acc) !important; }
-  html body.uix .mi:hover, html body.uix .mi:focus-visible { color: var(--u-on) !important; }
-  html body.uix .mi .t { font-family: var(--u-head) !important; font-weight: var(--u-hw) !important; font-style: normal !important; font-stretch: 100% !important; letter-spacing: .02em !important; text-shadow: var(--u-tx); }
-  html body.uix .mi .n { color: var(--u-acc); }
-  html body.uix .wordmark { font-family: var(--u-head) !important; font-weight: var(--u-hw) !important; font-stretch: 100% !important; letter-spacing: .02em; }
-  html body.uix .sidepick button { border: var(--u-bw) var(--u-bs) var(--u-line) !important; border-radius: var(--u-brad) !important; background: transparent !important; color: var(--u-fg) !important; }
-  html body.uix .sidepick .sp-b { background: var(--u-acc) !important; color: var(--u-on) !important; border-color: var(--u-acc) !important; }
-  html body.uix .screen::after { box-shadow: inset 0 0 0 1px var(--u-line) !important; }
-  html body.uix .tagline b { background: var(--u-acc) !important; }
-  html body.uix .loadbar .fill, html body.uix #bootFill { background: var(--u-acc) !important; }
-  /* dialogs, toasts */
-  html body.uix .modal { background: rgba(0,0,0,.55) !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-  html body.uix .modal > * { background: var(--u-panel) !important; border: var(--u-bw) var(--u-bs) var(--u-line) !important; border-radius: var(--u-rad) !important; color: var(--u-fg) !important;
-    box-shadow: var(--u-shadow) !important; backdrop-filter: var(--u-blur); -webkit-backdrop-filter: var(--u-blur); }
-  html body.uix :is(#toast, #winBand) .bar { background: var(--u-panel) !important; backdrop-filter: var(--u-blur); }
-  html body.uix :is(#toast, #winBand).show .bar { border-top: var(--u-bw) var(--u-bs) var(--u-line); border-bottom: var(--u-bw) var(--u-bs) var(--u-acc); }
-  html body.uix :is(#toast, #winBand) .txt { color: var(--u-fg) !important; font-family: var(--u-head) !important; font-weight: var(--u-hw) !important; font-style: normal !important; font-stretch: 100% !important; letter-spacing: var(--u-ls); text-shadow: var(--u-tx) !important; }
+  html body.uix :is(#title .left, #title nav, .meta) { border-color: color-mix(in srgb, var(--u-line) 45%, transparent) !important; }
+  html body.uix .mi { border-bottom: 1px solid color-mix(in srgb, var(--u-line) 45%, transparent) !important; color: var(--u-fg) !important; }
+  html body.uix .mi::before { background: color-mix(in srgb, var(--u-fg) 10%, transparent) !important; }
+  html body.uix .mi:hover, html body.uix .mi:focus-visible { color: var(--u-fg) !important; }
+  html body.uix .mi .t { font-family: var(--u-font) !important; font-style: normal !important; font-stretch: 100% !important; font-weight: 400 !important; letter-spacing: .08em !important; }
+  html body.uix .wordmark { font-family: var(--u-font) !important; font-stretch: 100% !important; font-weight: 400 !important; letter-spacing: .12em; }
+  html body.uix .wordmark span + span { color: var(--u-fg) !important; }
+  html body.uix .tagline b, html body.uix .loadbar .fill, html body.uix #bootFill { background: var(--u-acc) !important; }
+  html body.uix .sidepick button { border: 1.5px solid var(--u-line) !important; border-radius: var(--u-brad) !important; background: transparent !important; color: var(--u-fg) !important; }
+  html body.uix .screen::after { box-shadow: inset 0 0 0 1.5px var(--u-line) !important; }
+  html body.uix .modal { background: rgba(0,0,0,.55) !important; }
+  html body.uix .modal > * { background: var(--u-panel) !important; color: var(--u-fg) !important; border: 1.5px solid var(--u-line) !important; border-radius: var(--u-rad) !important; box-shadow: none !important; }
+  html body.uix :is(#toast, #winBand) .bar { background: var(--u-panel) !important; }
+  html body.uix :is(#toast, #winBand):not(.show) .bar { visibility: hidden; }
+  html body.uix :is(#toast, #winBand).show .bar { border-top: 1.5px solid var(--u-line); border-bottom: 1.5px solid var(--u-line); }
+  html body.uix :is(#toast, #winBand) .txt { color: var(--u-fg) !important; font-family: var(--u-font) !important; font-style: normal !important; font-stretch: 100% !important; font-weight: 500 !important; letter-spacing: .14em; text-shadow: none !important; }
   html body.uix :is(#toast, #winBand) .sub { color: var(--u-acc) !important; }
-  /* the trap alert: a slim bar, no slant; the icon sits in the style's frame */
-  html body.uix #trapBan { transform: translateX(-110%) !important; background: none !important; border: 0 !important; padding: 10px 22px 10px 14px; grid-template-columns: 52px auto; left: 12px; top: 22%; }
+  /* the trap alert: a bar with the sheet's warning mark, a divider and the line */
+  html body.uix #trapBan { transform: translateX(-110%) !important; background: none !important; border: 0 !important; left: 12px; top: 22%; padding: 9px 26px 9px 14px; grid-template-columns: auto auto; column-gap: 14px; }
   html body.uix #trapBan.on { transform: translateX(0) !important; }
-  html body.uix #trapBan::before { opacity: 1 !important; inset: 0 !important; background: var(--u-panel) !important; border: var(--u-bw) var(--u-bs) var(--u-line) !important;
-    border-left: 3px solid var(--u-acc) !important; border-radius: var(--u-brad) !important; box-shadow: var(--u-shadow) !important; filter: none !important;
-    backdrop-filter: var(--u-blur); -webkit-backdrop-filter: var(--u-blur); }
-  html body.ui1 #trapBan::before, html body.ui5 #trapBan::before { border-left: var(--u-bw) var(--u-bs) var(--u-acc) !important; }
-  html body.uix #trapBan i { width: 52px !important; height: 52px !important; transform: none !important; background: none !important; box-shadow: none !important; color: var(--u-acc); animation: none !important; }
-  html body.uix #trapBan i .tic { width: 52px !important; height: 52px !important; filter: none !important; }
-  html body.uix #trapBan b { font: var(--u-hw) 22px/1.1 var(--u-head) !important; font-style: normal !important; letter-spacing: var(--u-ls); color: var(--u-fg) !important; text-shadow: var(--u-tx) !important; text-transform: uppercase; }
-  html body.uix #trapBan span { font: 400 12px/1.35 var(--u-head) !important; color: var(--u-dim) !important; text-shadow: none !important; letter-spacing: .04em; }
+  html body.uix #trapBan::before { opacity: 1 !important; inset: 0 !important; background: var(--u-panel) !important; border: 1.5px solid var(--u-acc) !important; border-radius: var(--u-brad) !important; box-shadow: none !important; filter: none !important; }
+  html body.uix #trapBan > i { width: auto !important; height: 30px !important; padding-right: 14px; border-right: 1.5px solid color-mix(in srgb, var(--u-fg) 60%, transparent); border-radius: 0 !important; transform: none !important; background: none !important; box-shadow: none !important; animation: none !important; color: var(--u-acc); }
+  html body.uix #trapBan > b { font: 500 19px/1.15 var(--u-font) !important; font-style: normal !important; letter-spacing: var(--u-ls); color: var(--u-fg) !important; text-shadow: none !important; text-transform: uppercase; }
+  html body.uix #trapBan > span { font: 400 11.5px/1.35 var(--u-font) !important; color: var(--u-dim) !important; text-shadow: none !important; letter-spacing: .06em; }
+  .umark { display: grid; place-items: center; height: 30px; }
+  .umark svg { width: 30px; height: 28px; overflow: visible; }
+  .umark svg path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  .umark .dm { display: none; font: 500 22px/1 "IBM Plex Mono", monospace; color: var(--u-fg); white-space: nowrap; text-decoration: none; }
+  html body.uix #trapBan .umark svg { width: 30px; height: 28px; }
+  .umark { font-style: normal; }
+  .umark .dm u { display: inline-block; width: 9px; height: 9px; margin: 0 6px; border-radius: 50%; background: var(--u-acc); vertical-align: 3px; }
   html body.uix #trapFx::before { border: 2px solid var(--u-acc) !important; box-shadow: inset 0 0 60px rgba(0,0,0,.45) !important; animation: none !important; opacity: .7; }
   html body.uix #trapFx .flash { background: radial-gradient(ellipse at 50% 50%, transparent, rgba(0,0,0,.55)) !important; }
   html body.uix #trapFx .warn { display: none !important; }
-  html body.uix #trapFx .bang { color: var(--u-acc) !important; -webkit-text-stroke: 0 !important; font-family: var(--u-head) !important; font-weight: var(--u-hw) !important; }
-  /* the five trap pictograms (inline SVG): line, solid, glass, engraved or dotted */
-  .usv { overflow: visible; }
-  .usv :is(path, circle, rect, line) { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-  .usv .f { fill: currentColor; }
-  .usv .sq { display: none; }
-  .usv .ring { stroke-width: 1; opacity: .7; }
-  body.ui1 .usv :is(path, circle, rect, line) { stroke-width: 1.1; }
-  body.ui2 .usv .ring { display: none; } body.ui2 .usv .sq { display: block; fill: currentColor; stroke: none; }
-  body.ui2 .usv .g :is(path, circle, rect, line) { stroke: var(--u-on, #000); stroke-width: 3.2; }
-  body.ui2 .usv .g .f { fill: var(--u-on, #000); }
-  body.ui3 .usv .ring { fill: rgba(255,255,255,.08); stroke: rgba(255,255,255,.3); opacity: 1; }
-  body.ui3 .usv { filter: drop-shadow(0 0 5px color-mix(in srgb, currentColor 45%, transparent)); }
-  body.ui4 .usv .ring { fill: rgba(0,0,0,.35); stroke-width: 1.2; opacity: 1; }
-  body.ui4 .usv { filter: drop-shadow(0 1px 0 rgba(255,255,255,.18)) drop-shadow(0 -1px 0 rgba(0,0,0,.9)); }
-  body.ui5 .usv .g :is(path, circle, rect, line) { stroke-dasharray: .1 3.4; stroke-width: 2.4; }
-  body.ui5 .usv .ring { stroke-dasharray: .1 4; stroke-width: 2; opacity: .8; }
-  body.uix .iitem .ic { background: transparent !important; border: var(--u-bw) var(--u-bs) var(--u-line) !important; color: var(--u-acc); border-radius: var(--u-brad); }
+  html body.uix #trapFx .bang { color: var(--u-acc) !important; -webkit-text-stroke: 0 !important; font-family: var(--u-font) !important; }
+  /* trap glyphs: the sheet's own drawings (white masks), each in the sheet's frame */
+  .uti { display: grid !important; place-items: center; width: 100%; height: 100%; aspect-ratio: 1; border-radius: 50%; color: var(--u-fg); position: relative; }
+  .uti > i { display: block; width: 74%; height: 74%; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+  body.uix .iitem .ic, body.uix #powerBar button i { background: transparent !important; border: 0 !important; overflow: visible !important; }
   body.uix .iitem .ic .tic, body.uix #powerBar button i .tic { width: 100% !important; height: 100% !important; }
-  body.uix #powerBar button i { color: var(--u-acc); }
-  /* Monoline and Dot never fill: the chosen item is drawn in the accent instead */
-  html body:is(.ui1, .ui5) :is(.player.active, #sideTools button[aria-pressed="true"], #langSw button[aria-pressed="true"], .sidepick .sp-b) { background: transparent !important; color: var(--u-acc) !important; border-color: var(--u-acc) !important; }
-  html body:is(.ui1, .ui5) :is(.btn:hover, .btn[aria-pressed="true"]) { color: var(--u-acc) !important; }
-  html body:is(.ui1, .ui5) .btn::before { background: color-mix(in srgb, var(--u-acc) 14%, transparent) !important; }
-  html body:is(.ui1, .ui5) #fab.on { background: transparent !important; color: var(--u-acc) !important; }
-  /* Glass: frosted keys; Engraved: keys pressed into the plate */
-  html body.ui3 :is(.btn, select, .player) { background: rgba(255,255,255,.06) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.1) !important; }
-  html body.ui3 :is(.btn:hover, .btn[aria-pressed="true"]) { box-shadow: 0 0 14px color-mix(in srgb, var(--u-acc) 45%, transparent) !important; }
-  html body.ui4 :is(.btn, select, .player) { background: rgba(0,0,0,.28) !important; box-shadow: inset 0 1px 3px rgba(0,0,0,.75), 0 1px 0 rgba(255,255,255,.08) !important; }
-  html body.ui4.atelier :is(.btn, select, .player) { box-shadow: inset 0 1px 3px rgba(0,0,0,.85), 0 1px 0 rgba(201,160,70,.14) !important; }
-  html body.ui4 :is(.btn[aria-pressed="true"], .player.active) { background: linear-gradient(180deg, color-mix(in srgb, var(--u-acc) 92%, #fff), color-mix(in srgb, var(--u-acc) 70%, #000)) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 1px 2px rgba(0,0,0,.6) !important; }
-  html body.ui4 .btn[aria-pressed="true"]::before { display: none; }
-  @media (orientation: landscape) and (max-height: 520px) { html body.uix #trapBan { left: calc(50% - 150px); top: 16%; } html body.uix #fab { width: 64px !important; height: 64px !important; right: 66px !important; } html body.uix #fab .gt { font-size: 10.5px !important; } }
+  body.ui1 .uti, body.ui5 .uti { border: 1.3px solid var(--u-fg); }
+  body.ui5 .uti::after { content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 1.5px dotted color-mix(in srgb, var(--u-fg) 55%, transparent); clip-path: polygon(0 0, 18% 0, 18% 100%, 0 100%, 0 0, 100% 0, 100% 100%, 82% 100%, 82% 0); }
+  body.ui2 .uti { border-radius: 0; background: var(--u-tile); color: var(--u-tilefg); }
+  body.ui2 .uti > i { width: 78%; height: 78%; }
+  body.ui3 .uti { background: radial-gradient(circle at 38% 28%, rgba(255,255,255,.26), rgba(255,255,255,.06) 55%, rgba(0,0,0,.2)); border: 1px solid rgba(255,255,255,.24);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.3), 0 4px 10px rgba(0,0,0,.35); }
+  body.ui3 .uti > i { width: 62%; height: 62%; }
+  body.ui4 .uti { border: 1.5px solid var(--u-line); background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.07), rgba(0,0,0,.25)); box-shadow: inset 0 2px 4px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.18); }
+  body.ui4 .uti > i { background: linear-gradient(180deg, #fff, var(--u-acc) 50%, var(--u-acc2)); filter: drop-shadow(0 1px 0 rgba(0,0,0,.8)); }
+
+  /* 1 · Monoline: hairline pills, the chosen item underlined in the accent */
+  html body.ui1 .btn[aria-pressed="true"], html body.ui1 .player.active, html body.ui1 #sideTools button[aria-pressed="true"] { border-width: 2.2px !important; font-weight: 600 !important; color: var(--u-fg) !important; background: transparent !important; }
+  html body.ui1 .btn[aria-pressed="true"]::after, html body.ui1 .player.active::after { content: ""; position: absolute; left: 32%; right: 32%; bottom: 3px; height: 2px; border-radius: 2px; background: var(--u-acc); }
+  html body.ui1 .player { position: relative; }
+  html body.ui1 #sideTools button[aria-pressed="true"] i { color: var(--u-acc); }
+  html body.ui1 #langSw button[aria-pressed="true"] { background: transparent !important; color: var(--u-acc) !important; }
+  html body.ui1 .wordmark, html body.ui1 .mi .t { font-weight: 300 !important; letter-spacing: .14em !important; text-transform: uppercase; }
+  html body.ui1 .player .name small::after { content: none; }
+
+  /* 2 · Swiss grid: hard blocks, bold condensed caps; Mech on paper white, Atelier on black */
+  html body.ui2 :is(.mono, select, .btn, .sec, #sideTools button, #langSw button) { font-weight: 700 !important; text-transform: uppercase; }
+  html body.ui2 #panel, html body.ui2 .modal > * { border-width: 2px !important; }
+  html body.ui2 .sec { color: var(--u-fg) !important; }
+  html body.ui2 .btn, html body.ui2 select { border-width: 2px !important; font-size: 13px !important; background: var(--u-bg) !important; }
+  html body.ui2 :is(.btn[aria-pressed="true"], .player.active, #sideTools button[aria-pressed="true"], #langSw button[aria-pressed="true"], .sidepick .sp-b) { background: var(--u-acc) !important; color: var(--u-on) !important; border-color: var(--u-acc) !important; }
+  html body.ui2 :is(#sideTools button, #powerBar button, #hintBtn) { background: var(--u-tile) !important; color: var(--u-tilefg) !important; border-color: var(--u-tile) !important; }
+  html body.ui2 #hintBtn .hi { color: var(--u-tilefg) !important; border-color: var(--u-tilefg); border-radius: 0; }
+  html body.ui2 .player .name { font-weight: 800 !important; letter-spacing: .01em; font-size: 24px; }
+  html body.ui2 .player { border-width: 2px !important; }
+  html body.ui2 #fab { border-radius: 0 !important; background: var(--u-acc) !important; color: var(--u-on) !important; border: 0 !important; }
+  html body.ui2 #fab .gt { font-weight: 800 !important; font-size: 17px !important; }
+  html body.ui2 #fab .gt b { color: var(--u-on) !important; }
+  html body.ui2 .wordmark, html body.ui2 .mi .t { font-weight: 800 !important; letter-spacing: .01em !important; text-transform: uppercase; }
+  html body.ui2 #langSw, html body.ui2 #hudtop .tcode { border-width: 2px !important; background: var(--u-bg) !important; }
+  html body.ui2 .mi { border-bottom: 2px solid var(--u-line) !important; }
+  html body.ui2 #trapBan { padding: 0 22px 0 0; column-gap: 14px; }
+  html body.ui2 #trapBan::before { border: 0 !important; background: var(--u-tile) !important; }
+  html body.ui2 #trapBan > i { height: 46px !important; width: 46px !important; padding: 0; border: 0; background: var(--u-acc) !important; display: grid !important; place-items: center; color: var(--u-on); }
+  html body.ui2.atelier #trapBan > i { color: #0b0b0b; }
+  html body.ui2 .umark svg path { fill: currentColor; stroke-width: 1; }
+  html body.ui2 .umark svg .ex { stroke: var(--u-acc); fill: var(--u-acc); stroke-width: 2.6; }
+  html body.ui2 #trapBan > b { font-weight: 800 !important; font-size: 22px !important; color: var(--u-tilefg) !important; letter-spacing: .02em; }
+  html body.ui2 #trapBan > span { color: color-mix(in srgb, var(--u-tilefg) 70%, transparent) !important; }
+
+  /* 3 · Smoked glass: frosted panels, the chosen key a lit gradient */
+  html body.ui3 :is(#panel, #sideTools button, #powerBar button, #hintBtn, #hintBox, #langSw, #fab, .modal > *, #trapBan::before) {
+    border: 1px solid var(--u-line) !important; backdrop-filter: blur(18px) saturate(1.3) !important; -webkit-backdrop-filter: blur(18px) saturate(1.3) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 10px 28px rgba(0,0,0,.35) !important; }
+  html body.ui3 :is(.btn, select, .player) { background: rgba(255,255,255,.07) !important; border: 1px solid rgba(255,255,255,.14) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.1) !important; }
+  html body.ui3 :is(.btn[aria-pressed="true"], .player.active, #sideTools button[aria-pressed="true"], #langSw button[aria-pressed="true"], .sidepick .sp-b) {
+    background: linear-gradient(180deg, var(--u-acc), var(--u-acc2)) !important; color: var(--u-on) !important; border-color: color-mix(in srgb, var(--u-acc) 70%, #fff) !important;
+    box-shadow: 0 0 16px color-mix(in srgb, var(--u-acc) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.35) !important; }
+  html body.ui3 .btn { text-transform: uppercase; font-weight: 500 !important; }
+  html body.ui3 input[type=range] { accent-color: var(--u-acc) !important; }
+  html body.ui3 #trapBan::before { background: rgba(14,22,27,.74) !important; }
+  html body.ui3.atelier #trapBan::before { background: rgba(30,22,15,.74) !important; }
+  html body.ui3 #trapBan::before { border-radius: 14px !important; border-color: color-mix(in srgb, var(--u-acc) 55%, transparent) !important; }
+  html body.ui3 #trapBan > b { text-transform: none; letter-spacing: .04em; font-weight: 500 !important; }
+  html body.ui3 .wordmark, html body.ui3 .mi .t { font-weight: 500 !important; letter-spacing: .1em !important; }
+  html body.ui3 #fab .gt b { color: var(--u-acc) !important; }
+
+  /* 4 · Engraved: brushed steel (Mech) / black and gold (Atelier); keys are bevelled plates, the chosen one polished */
+  html body.ui4 :is(#panel, .modal > *) { border: 2px solid #17191c !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px rgba(255,255,255,.05), 0 8px 24px rgba(0,0,0,.55) !important;
+    background-image: radial-gradient(circle, #c7ccd1 0 2px, #6d7379 2.5px 4px, transparent 4.5px), radial-gradient(circle, #c7ccd1 0 2px, #6d7379 2.5px 4px, transparent 4.5px), radial-gradient(circle, #c7ccd1 0 2px, #6d7379 2.5px 4px, transparent 4.5px), radial-gradient(circle, #c7ccd1 0 2px, #6d7379 2.5px 4px, transparent 4.5px), var(--u-panel) !important;
+    background-size: 14px 14px, 14px 14px, 14px 14px, 14px 14px, auto !important; background-repeat: no-repeat !important; background-position: 5px 5px, calc(100% - 5px) 5px, 5px calc(100% - 5px), calc(100% - 5px) calc(100% - 5px), 0 0 !important; }
+  html body.ui4.atelier :is(#panel, .modal > *) { border: 1px solid var(--u-line) !important; box-shadow: inset 0 0 0 4px #0e0c0a, inset 0 0 0 5px color-mix(in srgb, var(--u-line) 55%, transparent), 0 8px 24px rgba(0,0,0,.6) !important;
+    background-image: var(--u-panel) !important; background-size: auto !important; }
+  html body.ui4 :is(.btn, select, .player, #sideTools button, #powerBar button, #hintBtn, #langSw, #hudtop .tcode) { background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.18)), #34383d !important; border: 1.5px solid var(--u-line) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.6) !important; color: var(--u-fg) !important; text-shadow: 0 -1px 0 rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.12); }
+  html body.ui4.atelier :is(.btn, select, .player, #sideTools button, #powerBar button, #hintBtn, #langSw, #hudtop .tcode) { background: linear-gradient(180deg, #1a1612, #0e0c0a) !important; box-shadow: inset 0 1px 0 rgba(233,198,117,.18), 0 1px 2px rgba(0,0,0,.7) !important; text-shadow: 0 -1px 0 #000; }
+  html body.ui4.uix :is(.btn[aria-pressed="true"], .player.active, #sideTools button[aria-pressed="true"], #langSw button[aria-pressed="true"]) {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--u-acc) 80%, #fff), var(--u-acc) 45%, var(--u-acc2)) !important; color: var(--u-on) !important; text-shadow: 0 1px 0 rgba(255,255,255,.4) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,0,0,.35), 0 2px 4px rgba(0,0,0,.6) !important; border-color: color-mix(in srgb, var(--u-acc2) 80%, #000) !important; }
+  html body.ui4 :is(.btn, select, .sec, .mi .t, .wordmark, .player .name, #sideTools button) { text-transform: uppercase; }
+  html body.ui4 .sec { color: var(--u-dim) !important; text-shadow: 0 -1px 0 rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.1); }
+  html body.ui4 input[type=range] { accent-color: var(--u-acc) !important; }
+  html body.ui4 #fab { background: linear-gradient(180deg, color-mix(in srgb, var(--u-acc) 75%, #fff), var(--u-acc) 45%, var(--u-acc2)) !important; color: var(--u-on) !important; border: 2px solid color-mix(in srgb, var(--u-acc2) 70%, #000) !important;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.55), 0 4px 10px rgba(0,0,0,.6) !important; }
+  html body.ui4 #fab .gt { font-weight: 600 !important; text-shadow: 0 1px 0 rgba(255,255,255,.4) !important; }
+  html body.ui4 #fab .gt b { color: var(--u-on) !important; }
+  html body.ui4 #title, html body.ui4 #title .right { background: var(--u-panel) !important; }
+  html body.ui4 .wordmark, html body.ui4 .mi .t { font-weight: 500 !important; letter-spacing: .2em !important; color: var(--u-fg); text-shadow: 0 -1px 0 rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.15); }
+  html body.ui4 #trapBan { padding: 10px 34px 10px 22px; }
+  html body.ui4 #trapBan::before { border-radius: 0 !important; border: 0 !important; background: linear-gradient(180deg, color-mix(in srgb, var(--u-line) 90%, #fff), var(--u-acc2)) !important;
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%); }
+  html body.ui4 #trapBan::after { content: ""; position: absolute; inset: 2px; z-index: -1; background: var(--u-panel); clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 13px 100%, 0 50%); }
+  html body.ui4 #trapBan > i { color: var(--u-fg); }
+  html body.ui4 #trapBan > b { text-shadow: 0 -1px 0 rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.15) !important; letter-spacing: .2em; }
+
+  /* 5 · Dot & circle: mono type, pills, the chosen key filled, small accent dots */
+  html body.ui5 :is(.btn[aria-pressed="true"], .player.active, #langSw button[aria-pressed="true"], #sideTools button[aria-pressed="true"], .sidepick .sp-b) { background: var(--u-fg) !important; color: var(--u-on) !important; border-color: var(--u-fg) !important; }
+  html body.ui5 .player.active .name::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--u-acc); vertical-align: 4px; }
+  html body.ui5 .player.active .name::after { content: none !important; }
+  html body.ui5 .btn { font-size: 10.5px !important; }
+  html body.ui5 .wordmark, html body.ui5 .mi .t { font-weight: 500 !important; letter-spacing: .14em !important; text-transform: uppercase; }
+  html body.ui5 .mi .n { border: 1.3px solid var(--u-fg); border-radius: 999px; padding: 1px 6px; font-size: 10px; justify-self: start; }
+  html body.ui5 #fab::after { display: block !important; content: "" !important; position: absolute; inset: 6px; margin: 0 !important; width: auto !important; height: auto !important; left: 6px !important; top: 6px !important; border-radius: 50%; border: 1.5px dotted color-mix(in srgb, var(--u-fg) 50%, transparent); background: none !important; animation: none !important; opacity: 1 !important; }
+  html body.ui5 #trapBan::before { border-color: var(--u-fg) !important; }
+  html body.ui5 #trapBan .umark svg { display: none; }
+  html body.ui5 #trapBan .umark .dm { display: block; }
+  html body.ui5 #trapBan > b::after { content: "  •••"; letter-spacing: .1em; }
+
   /* the UI picker rows */
   .uiSw { display: flex; flex-wrap: wrap; }
   .uiSw .btn { flex: 1; padding-left: 4px !important; padding-right: 4px !important; min-width: 0; }
   .uiSw .btn + .btn { margin-left: -1px; }
   body.uix .uiSw .btn + .btn { margin-left: 3px; }
   #panel .uiSw { margin-top: 8px; }
+  @media (orientation: landscape) and (max-height: 520px) { html body.uix #trapBan { left: calc(50% - 150px); top: 16%; } html body.uix #fab { width: 64px !important; height: 64px !important; right: 66px !important; } html body.uix #fab .gt { font-size: 10.5px !important; } }
 </style>
 </head>
 <body class="intro">
@@ -2407,7 +2464,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '212', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '213', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -7984,15 +8041,11 @@ function noteKO(kind, arg, s2) {
 const okAfter = st => E.kingSquare(st.board, 'w') < 0 || E.kingSquare(st.board, 'b') < 0 || !E.inCheck(st, otherSide(st.turn));   // kings can die to traps (the game then ends)
 const TRAP_ICON = Object.fromEntries(['hand', 'mine', 'hole', 'banana', 'revive'].map(k => [k, `<img class="tic" src="assets/fx/tr_${k}.webp" alt="" draggable="false">`]));
 // the minimal UI styles draw the traps as pictograms (one line drawing; CSS makes it hairline, solid, glass, engraved or dotted)
-const TR_SVG = {
-  banana: '<path d="M11 31c5 7 17 8 25-1"/><path d="M24 30c-1-7 1-13 5-17"/><path d="M24 30c4-5 9-7 14-6"/><path d="M24 30c-6-3-10-9-10-15"/><path d="M8 38h32"/>',
-  hand: '<path d="M8 38h32"/><path d="M17 38v-9c0-2 1-3 3-3h9c2 0 3 1 3 3v9"/><path d="M19 26V15"/><path d="M23 26V12"/><path d="M27 26V13"/><path d="M31 27V17"/><path d="M17 31l-4-5"/>',
-  hole: '<path d="M24 24m-2.5 0a2.5 2.5 0 1 0 5 0a5.5 5.5 0 1 0-11 0a8.5 8.5 0 1 0 17 0a11.5 11.5 0 1 0-23 0"/>',
-  mine: '<path d="M11 33h26"/><path d="M15 33a9 9 0 0 1 18 0"/><path d="M24 24v-5"/><path d="M17.2 26.2l-3.4-3.4"/><path d="M30.8 26.2l3.4-3.4"/><circle class="f" cx="24" cy="16.5" r="1.6"/>',
-  revive: '<circle cx="23" cy="15" r="4"/><path d="M18.5 34l2-10h5l2 10z"/><path d="M15 37.5h16"/><path d="M36 9v7"/><path d="M32.5 12.5h7"/>',
-};
+// the minimal UI styles use the trap glyphs drawn on their Higgsfield design sheets (white masks, tinted and framed by CSS)
 let UI_N = (document.body.className.match(/\bui([1-5])\b/) || [])[1] || '';
-const trIcon = k => UI_N && TR_SVG[k] ? `<svg class="tic usv" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="22"/><rect class="sq" x="1" y="1" width="46" height="46"/><g class="g">${TR_SVG[k]}</g></svg>` : TRAP_ICON[k] || '';
+const trIcon = k => UI_N && TT_KEY[k] ? `<span class="tic uti"><i style="--m:url(assets/ui/u${UI_N}_${k}.webp)"></i></span>` : TRAP_ICON[k] || '';
+// the alert's mark, as each sheet draws it: a warning triangle (Dot & circle: a ringed dot)
+const UI_MARK = '<em class="umark"><svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 2.5L28 25.5H2z"/><path class="ex" d="M15 10.5v7.5M15 21.2v.3"/></svg><s class="dm">(<u></u>)</s></em>';
 /* ---------- VFX sheets (Higgsfield-rendered 4×3 animations on black, played additively) ---------- */
 const VX = { bolt: [128, 256, 12], fire: [192, 192, 12], boom: [192, 192, 12], hole: [192, 192, 12], ice: [192, 192, 12], dust: [192, 192, 12], pillar: [128, 256, 12], beam: [256, 128, 12], slip: [192, 192, 10] };
 const vxTex = {};
@@ -8038,10 +8091,10 @@ const ttImg = (k, alt, cls = 'ttx') => ATELIER ? `<span class="${cls} ttT">${alt
 const TT_KEY = { banana: 'slip', hole: 'hole', hand: 'hand', mine: 'mine', revive: 'revive' };
 function trapSay(kind, en, zh, ja, sub) {
   if (typeof replayCut !== 'undefined' && replayCut === 'cancel') return;   // a replay being cancelled shows nothing
-  trapBan.querySelector('i').innerHTML = trIcon(kind);
-  const txt = tl({ en, zh, ja }); if (UI_N) trapBan.querySelector('b').textContent = txt; else trapBan.querySelector('b').innerHTML = TT_KEY[kind] ? ttImg(TT_KEY[kind], txt.replace(/"/g, '')) : '';
-  if (!TT_KEY[kind]) trapBan.querySelector('b').textContent = txt;
-  trapBan.querySelector('span').textContent = sub ? tl(sub) : '';
+  trapBan.querySelector('i').innerHTML = UI_N ? UI_MARK : trIcon(kind);
+  const txt = tl({ en, zh, ja }); if (UI_N) trapBan.querySelector(':scope > b').textContent = txt; else trapBan.querySelector(':scope > b').innerHTML = TT_KEY[kind] ? ttImg(TT_KEY[kind], txt.replace(/"/g, '')) : '';
+  if (!TT_KEY[kind]) trapBan.querySelector(':scope > b').textContent = txt;
+  trapBan.querySelector(':scope > span').textContent = sub ? tl(sub) : '';
   trapBan.className = 'k-' + kind; void trapBan.offsetWidth; trapBan.classList.add('on');
   clearTimeout(trapBanT); trapBanT = setTimeout(() => trapBan.classList.remove('on'), 2300);
 }
@@ -11330,7 +11383,7 @@ frame();
 // small hook for automated checks
 window.__refit = () => refitBoard(true);
 window.__gal = () => ({ gRig, SKINS, GFX, SKIN_ID, gAnimating });   // test hook
-window.__chess = { tapSq: s => onSquare(s), trapSay: (...a) => trapSay(...a), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
+window.__chess = { tapSq: s => onSquare(s), trapSay: (...a) => trapSay(...a), trIcon: k => trIcon(k), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
   setT: t => { if (gRig) { gRig.t = t; } }, setGallery: (i, team) => { gIdx = i; gTeam = team; buildGalleryRig(); }, get busy() { return busy; }, pose: p => { if (gRig) setPose(gRig, p); }, dc: { transmit, episode, rollCredits, get txBusy() { return txBusy; } }, get music() { return musicEl && { paused: musicEl.paused, src: musicEl.dataset.src, vol: musicEl.volume }; } };
 </script>
 <script>
