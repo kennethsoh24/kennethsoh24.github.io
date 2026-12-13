@@ -2044,8 +2044,9 @@
   /* trap glyphs: the sheet's own drawings (white masks), each in the sheet's frame */
   .uti { display: grid !important; place-items: center; width: 100%; height: 100%; aspect-ratio: 1; border-radius: 50%; color: var(--u-fg); position: relative; }
   .uti > i { display: block; width: 74%; height: 74%; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
-  body.uix .iitem .ic, body.uix #powerBar button i { background: transparent !important; border: 0 !important; overflow: visible !important; }
-  body.uix .iitem .ic .tic, body.uix #powerBar button i .tic { width: 100% !important; height: 100% !important; }
+  body.uix .iitem .ic, body.uix #powerBar button > i { background: transparent !important; border: 0 !important; overflow: visible !important; }
+  body.uix .iitem .ic .tic, body.uix #powerBar button > i .tic { width: 100% !important; height: 100% !important; }
+  #powerBar button .uti > i { width: auto; height: auto; position: absolute; inset: 12%; display: block; }   /* the glyph layer, not a power-bar icon slot */
   body.ui1 .uti, body.ui5 .uti { border: 1.3px solid var(--u-fg); }
   body.ui5 .uti::after { content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 1.5px dotted color-mix(in srgb, var(--u-fg) 55%, transparent); clip-path: polygon(0 0, 18% 0, 18% 100%, 0 100%, 0 0, 100% 0, 100% 100%, 82% 100%, 82% 0); }
   body.ui2 .uti { border-radius: 0; background: var(--u-tile); color: var(--u-tilefg); }
@@ -2234,8 +2235,8 @@
   html body.tsig:not(.uix) #trapBan > span { font: 400 11.5px/1.35 var(--u-font) !important; color: color-mix(in srgb, var(--u-tilefg) 70%, transparent) !important; text-shadow: none !important; letter-spacing: .06em; }
   html body.tsig:not(.uix) .uti { border-radius: 0; background: var(--u-tile); color: var(--u-tilefg); box-shadow: inset 0 0 0 2px var(--u-frame); }
   html body.tsig:not(.uix) .uti > i { width: 78%; height: 78%; }
-  html body.tsig:not(.uix) :is(.iitem .ic, #powerBar button i) { background: transparent !important; border: 0 !important; overflow: visible !important; }
-  html body.tsig:not(.uix) :is(.iitem .ic, #powerBar button i) .tic { width: 100% !important; height: 100% !important; margin: 0 !important; filter: none !important; }
+  html body.tsig:not(.uix) :is(.iitem .ic, #powerBar button > i) { background: transparent !important; border: 0 !important; overflow: visible !important; }
+  html body.tsig:not(.uix) :is(.iitem .ic, #powerBar button > i) .tic { width: 100% !important; height: 100% !important; margin: 0 !important; filter: none !important; }
   @media (orientation: landscape) and (max-height: 520px) { html body.tsig:not(.uix) #trapBan { left: calc(50% - 150px); top: 16%; } }
   /* Atelier's trap UI follows Dot & circle (sheet 5): a pill bar with the ( ● ) mark and •••, glyphs in thin rings with a dotted inner ring */
   body.tsig.atelier:not(.uix) { --u-font: "IBM Plex Mono", ui-monospace, Menlo, monospace; --u-fg: #f6ecd8; --u-dim: #a89a85; --u-acc: #f0b43c; --u-panel: rgba(18,12,8,.84); }
