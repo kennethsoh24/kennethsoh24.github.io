@@ -2158,7 +2158,9 @@
     --u-rail: #f3ead6; --u-railfg: #0b0b0b; --u-frame: #f3ead6; --u-blur: none; --u-stripe: #c9a43f; --u-stripe2: #0b0b0b; --u-mark: #0b0b0b; --u-markex: #f3ead6; --white: #141414; }
   html body.ui6 :is(.btn, select, .player, #panel, .modal > *) { border-width: 2.5px !important; }
   html body.ui6 :is(#panel, .modal > *, #hintBox, #langSw, #powerBar button, #sideTools button, #hintBtn, #fab) { backdrop-filter: var(--u-blur) !important; -webkit-backdrop-filter: var(--u-blur) !important; }
-  html body.ui6:not(.atelier) :is(.btn, select, #langSw, #hudtop .tcode) { background: transparent !important; }
+  html body.ui6:not(.atelier) :is(.btn, select) { background: transparent !important; }
+  html body.ui6:not(.atelier) #langSw, html body.ui6:not(.atelier) #hudtop .tcode { background: transparent !important; }
+  html body.ui6.uix :is(.btn[aria-pressed="true"], .sidepick .sp-b) { background: var(--u-acc) !important; color: var(--u-on) !important; border-color: var(--u-acc) !important; }
   html body.ui6:not(.atelier) .uti { box-shadow: inset 0 0 0 2px var(--u-frame); }
   html body.ui6 .player.active { position: relative; }
   html body.ui6 .player.active::after { content: ""; position: absolute; right: 6px; top: 6px; width: 14px; height: 14px;
@@ -2185,7 +2187,7 @@
   html body.ui6:not(.atelier) #trapBan::before { box-shadow: inset 0 0 0 2px var(--u-frame) !important; backdrop-filter: var(--u-blur); -webkit-backdrop-filter: var(--u-blur); }
   /* GEAR UP: the transformation pictogram (pawn half, mech half, arrows) in a framed square; while the army morphs the arrows
      turn and the striped strip fills, so the button shows the change happening */
-  html body.ui6 #fab { width: 92px !important; height: 108px !important; border-radius: 0 !important; padding: 6px 0 4px !important; display: grid !important; grid-template-rows: 1fr auto; place-items: center; gap: 0;
+  html body.ui6 #fab { min-width: 92px; width: auto !important; height: 108px !important; border-radius: 0 !important; padding: 6px 7px 4px !important; display: grid !important; grid-template-rows: 1fr auto; place-items: center; gap: 0;
     background: var(--u-rail) !important; color: var(--u-railfg) !important; border: 2.5px solid var(--u-frame) !important; box-shadow: 4px 4px 0 var(--u-frame) !important; overflow: hidden; transition: transform .08s, box-shadow .08s; }
   html body.ui6 #fab.on { background: var(--u-acc) !important; color: var(--u-on) !important; border-color: var(--u-acc) !important; }
   html body.ui6 #fab.press { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--u-frame) !important; }
@@ -2204,6 +2206,7 @@
   html body.ui6 #fab.on .g6p { background: repeating-linear-gradient(-45deg, var(--u-on) 0 4px, var(--u-acc) 4px 8px); }
   html body.ui6 #fab.busy .g6p { animation: g6fill var(--gd, 2s) linear both; }
   @keyframes g6fill { 0% { transform: scaleX(0); opacity: 1; } 92% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+  html body.ui6 #fab.on .gt { font-size: 12.5px !important; }
   html body.ui6 #fab .gt { font: 800 15px/1 var(--u-font) !important; letter-spacing: .02em !important; margin-bottom: 4px !important; white-space: nowrap; }
   html body.ui6 #fab .gt b { display: inline-block; width: 0; margin: 0 2.5px; font-size: 0; }
   html body.ui6 #hintBtn .hi { color: var(--u-railfg) !important; }
