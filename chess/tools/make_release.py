@@ -5,7 +5,7 @@ The flag turns on the playbook's first-run polish: positioning line, Quick match
 import pathlib, re
 root = pathlib.Path(__file__).resolve().parents[1]
 s = (root / 'beta/index.html').read_text()
-POS = 'Chess, but your pieces transform into mecha — and the board fights back.'
+POS = 'Your pawns are mechs. The board is a trap.'
 URL = 'https://kennethsoh24.github.io/chess/release/'
 def rep(a, b):
     global s
