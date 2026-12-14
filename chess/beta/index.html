@@ -367,7 +367,7 @@
   .sgt { pointer-events: auto; touch-action: none; position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; height: 38px; padding: 0 4px; background: linear-gradient(180deg, rgba(70,40,20,.92), rgba(16,10,8,.95)); border: 1px solid rgba(255,150,80,.6); color: #fff; overflow: hidden; --cd: 0deg; }
   .sgt i { font-style: normal; font-size: 18px; width: 30px; height: 30px; flex: none; } .sgt i .tic { filter: drop-shadow(0 0 3px rgba(255,170,60,.6)); }
   .sgt.frz i .tic { filter: drop-shadow(0 0 5px rgba(140,220,255,.9)); }
-  #sgCan b { width: 50px; height: 50px; display: block; } #sgCan b .tic { border-radius: 50%; } .sgt b { font: 800 11px var(--sans); white-space: nowrap; } .sgt small { font-size: 10.5px; color: #ffd23a; font-weight: 700; }
+  #sgCan b { width: 50px; height: 50px; display: block; } #sgCan b.cs { display: grid; place-items: center; color: #fff; } #sgCan b.cs svg { width: 62%; height: 62%; display: block; }   /* a plain line cannon */ #sgCan b .tic { border-radius: 50%; } .sgt b { font: 800 11px var(--sans); white-space: nowrap; } .sgt small { font-size: 10.5px; color: #ffd23a; font-weight: 700; }
   .sgt.cool::after { content: ""; position: absolute; inset: 0; background: conic-gradient(rgba(0,0,0,.7) var(--cd), transparent 0); }
   .sgt.poor { filter: grayscale(.8) brightness(.6); } .sgt:active { transform: scale(.94); } .sgt.no { animation: sgNo .3s; }
   @media (max-width: 480px) { .sgt[data-t] b { display: none; } .sgt[data-t] i { width: 32px; height: 32px; } }   /* narrow portrait: icon + cost */
@@ -2014,7 +2014,7 @@
   html body.uix .mi:hover, html body.uix .mi:focus-visible { color: var(--u-fg) !important; }
   html body.uix .mi .t { font-family: var(--u-font) !important; font-style: normal !important; font-stretch: 100% !important; font-weight: 400 !important; letter-spacing: .08em !important; }
   html body.uix .wordmark { font-family: var(--u-font) !important; font-stretch: 100% !important; font-weight: 400 !important; letter-spacing: .12em; }
-  html body.uix .wordmark span + span { color: var(--u-fg) !important; }
+  html body.uix .wordmark, html body.uix .wordmark span { color: var(--u-fg) !important; text-shadow: none !important; }   /* the dark-theme white logo never sits on a light UI */
   html body.uix .tagline b, html body.uix .loadbar .fill, html body.uix #bootFill { background: var(--u-acc) !important; }
   html body.uix .sidepick button { border: 1.5px solid var(--u-line) !important; border-radius: var(--u-brad) !important; background: transparent !important; color: var(--u-fg) !important; }
   html body.uix .screen::after { box-shadow: inset 0 0 0 1.5px var(--u-line) !important; }
@@ -2266,6 +2266,9 @@
   html body:is(.uix, .tsig) #trapBan:not(.on) { visibility: hidden; transition: transform .3s, visibility 0s .3s; }
   @media (max-width: 760px) {
     #title .right { padding-top: 50px !important; }   /* the key art starts below the language switch */
+    #title { grid-template-rows: minmax(min(36vh, 320px), 1fr) minmax(0, max-content) !important; }   /* a long menu scrolls in its pane: the key art never collapses */
+    #title .right { padding-bottom: 10px !important; }
+    #title .left { overflow-y: auto; }
     .tagline { margin-top: 10px !important; }   /* the bar under the wordmark never touches its letters */
     body:has(#sideTools:not([hidden])) #panel { padding-right: 52px; }   /* the tool rail on the right never covers the panel */
   }
@@ -2586,7 +2589,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '219', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '220', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -7148,7 +7151,7 @@ const sgSkin = team => sgCol === 'b' ? (team === 'w' ? 'b' : 'w') : team;   // y
 const sgEl = document.createElement('div'); sgEl.id = 'sgHud'; sgEl.hidden = true;
 sgEl.innerHTML = `<div class="sgTop"><div class="sgBase me"><b></b><i><s></s></i></div><span class="sgMid"><button id="sgAuto" class="mono">AUTO</button><button id="sgZo" class="sgZ" aria-label="zoom out">−</button><button id="sgZi" class="sgZ" aria-label="zoom in">＋</button><button id="sgQuit" class="mono">✕</button></span><div class="sgBase foe"><b></b><i><s></s></i></div></div>
   <div class="sgMap"><i class="tw me"></i><i class="tw foe"></i><div id="sgDots"></div><u id="sgView"></u></div>
-  <div class="sgBot"><div class="sgTraps">${SG_TRAPS.map((T, i) => `<button class="sgt" data-t="${i}"><em class="wf"></em><i><img class="tic" src="assets/fx/q1_t_${T.k}.webp" alt="${T.ic}"></i><b></b><small class="mono">${T.cost}</small></button>`).join('')}<button class="sgt frz" id="sgFrz"><em class="wf"></em><i><img class="tic" src="assets/fx/q1_t_clock.webp" alt="❄"></i><b></b><small class="mono"></small><u></u></button></div><div class="sgEn"><div class="sgEnBar"><s></s><span class="mono"></span></div><button id="sgUp" class="mono"></button><button id="sgCan"><i></i><b><img class="tic" src="assets/fx/sg_cannon.webp" alt="👑"></b><small></small></button></div>
+  <div class="sgBot"><div class="sgTraps">${SG_TRAPS.map((T, i) => `<button class="sgt" data-t="${i}"><em class="wf"></em><i><img class="tic" src="assets/fx/q1_t_${T.k}.webp" alt="${T.ic}"></i><b></b><small class="mono">${T.cost}</small></button>`).join('')}<button class="sgt frz" id="sgFrz"><em class="wf"></em><i><img class="tic" src="assets/fx/q1_t_clock.webp" alt="❄"></i><b></b><small class="mono"></small><u></u></button></div><div class="sgEn"><div class="sgEnBar"><s></s><span class="mono"></span></div><button id="sgUp" class="mono"></button><button id="sgCan"><i></i><b class="cs"><svg viewBox="0 0 48 48" aria-label="cannon" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 27 L33 14 L37 21 L13 34 Z"/><path d="M37 21 L41 19"/><circle cx="17" cy="35" r="6.5"/><circle cx="17" cy="35" r="1.6" fill="currentColor"/><path d="M8 41 H34"/></svg></b><small></small></button></div>
   <div class="sgCards">${SG_UNITS.map((u, i) => `<button class="sgc${u.sz >= 1.5 ? ' big' : ''}" data-i="${i}" data-t="${u.T}"><span class="pt"><img src="assets/fx/q1_${u.T}.webp" alt="${PT_GLYPH[u.T]}" draggable="false"></span><i>${PT_GLYPH[u.T]}</i><b></b><em class="lv"></em><small class="mono">${u.cost}</small></button>`).join('')}</div></div>
   <div id="sgMsg"></div>`;
 document.body.appendChild(sgEl);
