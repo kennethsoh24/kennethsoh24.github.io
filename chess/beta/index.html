@@ -338,6 +338,16 @@
   #sgModal .boss.now { box-shadow: inset 0 0 0 1px #fff; } #sgModal .boss.lock { filter: grayscale(1) brightness(.55); }
   .sgSide { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; font-size: 12px; } .sgSide button { padding: 7px 14px; font-size: 13px; background: rgba(0,0,0,.35); color: inherit; border: 1px solid rgba(255,255,255,.35); }
   .sgSide button.on { background: #fff; color: #000; border-color: #fff; font-weight: 800; }
+  /* the Siege stage sheet in Atelier: smoked black, brass hairlines, ivory serif, the fortress plates toned warm */
+  body.atelier #sgModal .sgwrap { background: linear-gradient(180deg, #1a1714, #0e0c0a 180px) !important; color: #ece3d3 !important; border: 1px solid rgba(194,155,95,.6) !important; }
+  body.atelier #sgModal h2 { color: #ece3d3; font-family: var(--sans); font-weight: 500; letter-spacing: .04em; }
+  body.atelier #sgModal .rlv { color: #c29b5f; } body.atelier #sgModal .rlv b { color: #ece3d3; font-family: var(--sans); font-weight: 500; }
+  body.atelier #sgModal .boss { background: linear-gradient(90deg, rgba(14,12,10,.95) 30%, rgba(14,12,10,.35) 75%, rgba(14,12,10,.08)), linear-gradient(rgba(194,155,95,.5), rgba(194,155,95,.5)), var(--sgbg) right center / cover no-repeat;
+    background-blend-mode: normal, color, normal; border-color: rgba(194,155,95,.35); }
+  body.atelier #sgModal .boss.now { box-shadow: inset 0 0 0 1px #c29b5f; }
+  body.atelier #sgModal .boss .bg, body.atelier #sgModal .boss .bs { color: #c29b5f !important; }
+  body.atelier #sgModal .boss .bt b { font-family: var(--sans); font-weight: 600; letter-spacing: .02em; }
+  body.atelier .sgSide button { border-color: rgba(194,155,95,.5); border-radius: 999px; } body.atelier .sgSide button.on { background: #ece3d3; color: #100e0c; border-color: #ece3d3; }
   body.siege #panel, body.siege #fab, body.siege #hintBtn, body.siege #sideTools, body.siege #miniMap, body.siege header, body.siege #bossBar, body.siege #powerBar, body.siege #toast, body.siege #langSw, body.siege #hudtop { visibility: hidden !important; }
   #sgHud { position: fixed; inset: 0; z-index: 40; pointer-events: none; font-family: var(--sans); color: #fff; }
   #sgHud[hidden] { display: none; }
@@ -498,6 +508,51 @@
     #sgHud .sgTraps > :nth-child(4) { clip-path: polygon(197.5px 124.2px, 273.0px 83.2px, 281.3px 101.5px, 286.9px 120.9px, 289.7px 140.8px, 289.6px 161.0px, 203.8px 154.2px); --cx: 258px; --cy: 127px; --ix: 221px; --iy: 135px; } #sgHud .sgTraps > :nth-child(4) .wf { clip-path: polygon(200.7px 123.9px, 271.7px 87.2px, 279.0px 103.9px, 284.0px 121.5px, 286.6px 139.6px, 286.8px 157.9px, 206.9px 153.3px); }
     #sgMsg b { font-size: 46px; }
   }
+  /* Siege in Atelier: the gallery's own dress — no slant, hairline brass frames on smoked black, ivory serif numerals, soft light instead of hard comic shadows */
+  body.sgAt #sgHud { --sk: 0deg; --cy: #c29b5f; --cn: "Cormorant Garamond", Georgia, serif; --gold: #c29b5f; --iv: #ece3d3; --pan: rgba(16,13,11,.82); --hl: 1px solid rgba(194,155,95,.75); font-family: var(--sans); }
+  body.sgAt #sgHud .sgTop::before { background: linear-gradient(180deg, rgba(10,8,7,.88), rgba(10,8,7,.55) 70%, transparent) !important; border: 0 !important; box-shadow: none !important; }
+  body.sgAt #sgHud .sgBase b { font: 500 26px/1 var(--cn); letter-spacing: .02em; color: var(--iv); text-shadow: 0 1px 10px rgba(0,0,0,.8); }
+  body.sgAt #sgHud .sgBase b small { font: 400 14px var(--cn); }
+  body.sgAt #sgHud .sgBase b em, body.sgAt #sgHud .sgBase.foe b em { color: var(--gold); }
+  body.sgAt #sgHud .sgBase::before { filter: drop-shadow(0 0 8px rgba(194,155,95,.45)) !important; }
+  body.sgAt #sgHud .sgBase i { height: 6px; margin-top: 8px; background: rgba(236,227,211,.1); border: 0; box-shadow: none; border-radius: 3px; }
+  body.sgAt #sgHud .sgBase.me s { background: linear-gradient(90deg, #8d8272, var(--iv)); border-radius: 3px; } body.sgAt #sgHud .sgBase.foe s { background: linear-gradient(90deg, var(--gold), #7a5a2c); border-radius: 3px; }
+  body.sgAt #sgHud :is(#sgAuto, #sgQuit, .sgZ, #sgUp) { background: var(--pan); color: var(--iv); border: var(--hl); box-shadow: none; border-radius: 999px; font: 500 12px/1 var(--mono); letter-spacing: .14em; padding: 6px 12px; }
+  body.sgAt #sgHud .sgZ { min-width: 30px; padding: 5px 8px; font-size: 14px; }
+  body.sgAt #sgHud #sgAuto.on { background: var(--iv); color: #100e0c; box-shadow: 0 0 14px rgba(236,227,211,.35); }
+  body.sgAt #sgHud .sgMap { background: rgba(16,13,11,.6); border: 0; border-top: var(--hl); border-bottom: var(--hl); }
+  body.sgAt #sgHud #sgView { border: 1px solid var(--iv); box-shadow: none; border-radius: 2px; }
+  body.sgAt #sgHud .sgMap .tw.me, body.sgAt #sgHud #sgDots i.w { background: var(--iv); } body.sgAt #sgHud .sgMap .tw.foe, body.sgAt #sgHud #sgDots i.b { background: var(--gold); }
+  body.sgAt #sgHud .sgEnBar { background: var(--pan); border: var(--hl); box-shadow: none; border-radius: 999px; }
+  body.sgAt #sgHud .sgEnBar s { background: linear-gradient(90deg, rgba(194,155,95,.35), rgba(194,155,95,.8)); box-shadow: inset -1px 0 0 var(--iv); }
+  body.sgAt #sgHud .sgEnBar span { font: 500 19px/1 var(--cn); color: var(--iv); text-shadow: 0 1px 6px #000; letter-spacing: .04em; }
+  body.sgAt #sgHud .sgEnBar span::before { font: 500 10px var(--mono); letter-spacing: .2em; color: var(--gold); }
+  body.sgAt #sgHud #sgCan { border: 1px solid var(--gold); background: radial-gradient(circle at 50% 40%, #1d1915, #0b0908 72%); box-shadow: 0 0 0 5px rgba(16,13,11,.7); outline: 1.5px dotted rgba(194,155,95,.8); outline-offset: 6px; }
+  body.sgAt #sgHud #sgCan i { background: conic-gradient(rgba(194,155,95,.42) var(--c), transparent 0); }
+  body.sgAt #sgHud #sgCan.ready { box-shadow: 0 0 0 5px rgba(16,13,11,.7), 0 0 26px rgba(217,169,92,.55); animation: sgAtGlow 1.6s ease-in-out infinite; } @keyframes sgAtGlow { 50% { outline-color: var(--iv); } }
+  body.sgAt #sgHud #sgCan b.cs { color: var(--iv); } body.sgAt #sgHud #sgCan small { font: 500 12px/1 var(--mono); letter-spacing: .12em; color: var(--gold); text-shadow: 0 1px 4px #000; }
+  body.sgAt #sgHud .sgt { background: var(--gold); border-color: var(--gold); box-shadow: none; }
+  body.sgAt #sgHud .sgt .wf { background: radial-gradient(circle at 150px 150px, #0b0908 40%, #1d1915 78%, #0b0908); }
+  body.sgAt #sgHud .sgt b { font: 600 13px/1 var(--sans); color: var(--iv); text-shadow: 0 1px 6px #000; }
+  body.sgAt #sgHud .sgt small { font: 500 18px/1 var(--cn); color: var(--gold); text-shadow: 0 1px 6px #000; }
+  body.sgAt #sgHud .sgt i .tic { filter: sepia(.5) saturate(.7) brightness(1.05); }
+  body.sgAt #sgHud .sgt.frz { background: var(--iv); } body.sgAt #sgHud .sgt.frz.ready .wf { background: radial-gradient(circle at 150px 150px, #0b0908 40%, #3a3024 80%, #0b0908); }
+  body.sgAt #sgHud .sgt.frz.on .wf { background: var(--iv); }
+  body.sgAt #sgHud .sgc, body.sgAt #sgHud .sgc.big { background: linear-gradient(180deg, rgba(29,25,21,.92), rgba(11,9,8,.95)); border: var(--hl); box-shadow: none; }
+  body.sgAt #sgHud .sgc + .sgc { border-left-width: 0; }
+  body.sgAt #sgHud .sgc.big { border-color: var(--iv); }
+  body.sgAt #sgHud .sgc small { font: 500 24px/1 var(--cn); color: var(--gold); text-shadow: 0 1px 6px #000; }
+  body.sgAt #sgHud .sgc b { font-family: var(--sans); font-weight: 600; color: var(--iv); background: none; }
+  body.sgAt #sgHud .sgc::before, body.sgAt #sgHud .sgc b::after { height: 1px !important; background: var(--gold) !important; }
+  body.sgAt #sgHud .sgc .lv { font: 500 11px/15px var(--mono); color: #100e0c; background: var(--gold); box-shadow: none; border-radius: 999px; padding: 0 6px; }
+  body.sgAt #sgHud .sgc .pt img { filter: drop-shadow(0 0 4px rgba(194,155,95,.35)) !important; }
+  body.sgAt #sgHud .sgCards { filter: none; }
+  body.sgAt #sgMsg b { font: 500 56px/1 var(--cn); letter-spacing: .06em; color: var(--iv); text-shadow: 0 2px 24px rgba(0,0,0,.9); }
+  body.sgAt #sgMsg.win b { color: #e6c88e; } body.sgAt #sgMsg.lose b { color: #b9a58a; }
+  body.sgAt #sgMsg::before { transform: none; background: linear-gradient(90deg, transparent, rgba(10,8,7,.86) 18%, rgba(10,8,7,.92) 50%, rgba(10,8,7,.86) 82%, transparent); border-top: var(--hl); border-bottom: var(--hl); }
+  body.sgAt #sgMsg span { font: 500 13px var(--mono); letter-spacing: .18em; text-transform: uppercase; background: none; border: 0; color: var(--gold); }
+  body.sgAt .sgRes .btn { background: rgba(16,13,11,.82); border: 1px solid #c29b5f; color: #ece3d3; border-radius: 999px; }
+  body.sgAt #sgHud.frozen::before { box-shadow: inset 0 0 60px rgba(236,227,211,.35); background: radial-gradient(ellipse at center, transparent 45%, rgba(236,227,211,.18)); }
   .sgRes { display: flex; gap: 8px; justify-content: center; margin-top: 16px; } .sgRes .btn { padding: 10px 16px; background: rgba(0,0,0,.75); color: #fff; border: 1px solid #fff; }
   /* RPG duel HUD */
   body.duel #panel, body.duel #fab, body.duel #hintBtn, body.duel #sideTools, body.duel #miniMap, body.duel header, body.duel #bossBar, body.duel #powerBar, body.duel #toast, body.duel #langSw { visibility: hidden !important; }
@@ -987,6 +1042,7 @@
   #tfx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
   #title .left, #title .right { padding-bottom: 46px !important; }
   .brand { position: relative; overflow: hidden; transform: translate(calc(var(--mx, 0) * 7px), calc(var(--my, 0) * 5px)); transition: transform .2s ease-out; }
+  body:not(.selOn) :is(.pset-row, .ui-row, .psetSw, .uiSw) { display: none !important; }   /* the look pickers are hidden: five quick taps anywhere bring them back */
   #title .left > .brand { overflow: clip; min-height: max-content; }   /* hidden made it a scroll box the grid could squeeze when the options below are tall: never cut FANTASIA */
   #title .left { grid-template-rows: max-content max-content 1fr auto; }
   .brand::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 26%; background: #fff; mix-blend-mode: difference;
@@ -2248,6 +2304,11 @@
     border-right: 1.5px solid color-mix(in srgb, var(--u-fg) 60%, transparent) !important; color: var(--u-acc) !important; }
   html body.tsig.atelier:not(.uix) #trapBan .umark svg { display: none; }
   html body.tsig.atelier:not(.uix) #trapBan .umark .dm { display: block; }
+  #trapBan > i > .uti { display: none !important; }
+  html body #trapBan > i > .uti > i { display: block !important; position: static !important; width: 70% !important; height: 70% !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; animation: none !important; background: currentColor !important; grid-row: auto !important; }   /* the glyph layer, not the banner's own <i> slot */
+  html body.tsig.atelier:not(.uix) #trapBan > i:has(.uti) .umark, html body.ui5 #trapBan > i:has(.uti) .umark { display: none !important; }
+  html body.tsig.atelier:not(.uix) #trapBan > i > .uti, html body.ui5 #trapBan > i > .uti { display: grid !important; width: 46px; height: 46px; color: var(--u-fg); }
+  html body.tsig.atelier:not(.uix) #trapBan > i:has(.uti), html body.ui5 #trapBan > i:has(.uti) { height: 46px !important; }
   html body.tsig.atelier:not(.uix) #trapBan > b { font: 500 19px/1.15 var(--u-font) !important; letter-spacing: .1em; color: var(--u-fg) !important; }
   html body.tsig.atelier:not(.uix) #trapBan > b::after { content: "  •••"; letter-spacing: .1em; }
   html body.tsig.atelier:not(.uix) #trapBan > span { color: var(--u-dim) !important; }
@@ -2265,10 +2326,8 @@
   /* a hidden trap alert never peeks in: in landscape it slides out only part of the way */
   html body:is(.uix, .tsig) #trapBan:not(.on) { visibility: hidden; transition: transform .3s, visibility 0s .3s; }
   @media (max-width: 760px) {
-    #title .right { padding-top: 50px !important; }   /* the key art starts below the language switch */
-    #title { grid-template-rows: minmax(min(36vh, 320px), 1fr) minmax(0, max-content) !important; }   /* a long menu scrolls in its pane: the key art never collapses */
-    #title .right { padding-bottom: 10px !important; }
-    #title .left { overflow-y: auto; }
+    #title .right { padding-top: 44px !important; padding-bottom: 6px !important; }   /* the key art starts below the language switch */
+    #title { grid-template-rows: minmax(84px, 1fr) max-content !important; }   /* the whole menu always shows (no scrolling); the key art takes what is left */
     .tagline { margin-top: 10px !important; }   /* the bar under the wordmark never touches its letters */
     body:has(#sideTools:not([hidden])) #panel { padding-right: 52px; }   /* the tool rail on the right never covers the panel */
   }
@@ -2589,7 +2648,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '220', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '221', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -5856,7 +5915,13 @@ const winFx = document.createElement('div'); winFx.id = 'winFx'; document.body.a
 // the end of a game: an instant replay of the winner's last kill (slow motion, camera in close, letterbox,
 // REPLAY tag), then the result in the same black band as the TRAP KO banner, with Retry / Menu
 // the replay can always be cut short: a tap skips to the result; Retry / Menu / Undo cancel it and go
-var replayOn = false, replayCut = null, gmKO = null;   // gmKO: the Berserker kill that ended the game
+var replayOn = false, replayCut = null, gmKO = null, LAST_END = null;
+// safety net: a game that is over always reaches its result band (Retry / Review / Menu), however the ending went
+setInterval(() => {
+  const L = LAST_END; if (!L || !gameOver || replayOn || REV || document.body.classList.contains('intro')) return;
+  if ($('winBand').classList.contains('show') || performance.now() - L.t < 11000 || L.shown) return;
+  L.shown = true; busy = false; winFx.className = ''; winFx.innerHTML = ''; winBandUp(L.win, L.why);
+}, 1000);   // gmKO: the Berserker kill that ended the game
 var pendingCard = null, pendingCardOn = false;   // a collection card waiting for the end-of-game replay to finish
 function givePendingCard(delay = 900) {
   if (!pendingCardOn) return;
@@ -5877,6 +5942,7 @@ async function skipReplay(how = 'skip') {
 }
 async function showWin(win, why) {
   if (settings.mode === 'demo' || settings.mode === 'tutor' || DC) return;   // COM vs COM rolls on by itself; a lesson's mate is part of the lesson
+  LAST_END = { win, why, st: state, t: performance.now() };
   const end = state, hist = history.slice();
   const ko = trapKO && E.kingSquare(end.board, win === 'w' ? 'b' : 'w') < 0 ? trapKO : null;   // lost to a trap: replay the trap
   let h = null;
@@ -5889,6 +5955,7 @@ async function showWin(win, why) {
     await realWait(900);
     if (state !== end || document.body.classList.contains('intro')) { givePendingCard(600); return; }   // a new game / the menu meanwhile
     busy = true; replayOn = true; replayCut = null;
+    const rpDog = setTimeout(() => { if (replayOn && !replayCut) skipReplay('skip'); }, 9000);   // a replay that hangs never blocks the result
     winFx.className = 'slow'; winFx.innerHTML = '<div class="rp">REPLAY</div>'; sfx('heart');
     if (h.gm) { const b = h.gm.before.board.slice(); h.gm.prior.forEach(s => { b[s] = null; }); state = { ...h.gm.before, board: b }; }
     else state = h.trap ? h.trap.before : h.state;
@@ -5909,10 +5976,13 @@ async function showWin(win, why) {
     state = end; syncAll();
     allRigs().filter(r => r.team === win).forEach((r, i) => setTimeout(() => morph(r, 1, .9), i * 60));   // the winners stand in mech form
     winFx.className = ''; winFx.innerHTML = '';
-    busy = false; replayOn = false;
+    busy = false; replayOn = false; clearTimeout(rpDog);
     if (replayCut === 'cancel') { givePendingCard(600); return; }   // Retry / Menu / Undo was pressed: no result band, the card still comes
   }
   if (state !== end || document.body.classList.contains('intro')) { givePendingCard(600); return; }
+  winBandUp(win, why);
+}
+function winBandUp(win, why) {
   const band = $('winBand');
   band.querySelector('.txt').textContent = t('{who} wins', { who: t(NAME[win]) });
   band.querySelector('.sub').textContent = (why || '') + rateTxt() + payTxt() + rpgTxt();
@@ -7219,7 +7289,7 @@ function sgTower(team) {
   if (!at) g.add(sgThrone(team));   // Atelier: each side's king is its own sculpture, standing (no throne, no seated king)
   const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.35, .7, 8), new THREE.MeshStandardMaterial({ color: sgSkin(team) === 'w' ? 0xd8dde4 : 0x15171b, roughness: .5, metalness: .3 }));
   ped.visible = false;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.2, .05, 8, 40).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: team === 'w' ? 0x5fb6ff : 0xffc23a }));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.2, .05, 8, 40).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: team === 'w' ? (ATELIER ? 0xece3d3 : 0x5fb6ff) : (ATELIER ? 0xc29b5f : 0xffc23a) }));
   ring.position.y = .06; ring.scale.setScalar(1.3); g.add(ring);
   g.position.set(x, 0, 0); SG.stage.add(g);
   const k = makeRig('K', sgSkin(team)); k.t = at ? 0 : 1; k.apply(); k.root.scale.setScalar(PIECE_SCALE * (at ? 1.3 : 1)); k.sc = at ? 1.3 : 1; k.root.position.set(x + SG_THR.back * Math.cos(SG_THR.turn) * (team === 'w' ? 1 : -1), 0, SG_THR.back * Math.sin(SG_THR.turn)); k.yaw.rotation.y = (team === 'w' ? 1 : -1) * (PI / 2 - SG_THR.turn); SG.stage.add(k.root);   // on the throne, facing the lane
@@ -7239,17 +7309,21 @@ function sgStart(i) {
   SG = { i, S, stage: new THREE.Group(), units: [], shots: [], t: 0, en: 150, lvl: 1, can: 0, cd: {}, foeEn: 120, foeNext: 2, tcd: {}, zones: [], fzT: 0, fzN: 0, frz: 0, camX: -4, drag: 0, over: false, zoom: 1, zt: 1, fov0: camera.fov };
   scene.add(SG.stage);
   // the lane: a long dark causeway with a light centre stripe
-  const lane = new THREE.Mesh(new THREE.BoxGeometry(SG_X * 2 + 6, .2, 3.2), new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: .8, metalness: .15 }));
+  const AT = ATELIER;   // Atelier: the battle is staged in the gallery hall — piano-black causeway, brass rails, warm light
+  SG_HB.w.color.set(AT ? 0xece3d3 : 0x22d3ee); SG_HB.b.color.set(AT ? 0xc29b5f : 0xff4d64);
+  document.body.classList.toggle('sgAt', AT);
+  const lane = new THREE.Mesh(new THREE.BoxGeometry(SG_X * 2 + 6, .2, 3.2), new THREE.MeshStandardMaterial({ color: AT ? 0x0c0a09 : 0x24272c, roughness: AT ? .25 : .8, metalness: .15 }));
   lane.position.y = -.1; lane.receiveShadow = true; SG.stage.add(lane);
   // the ground the causeway runs across: it reaches the bottom of the screen (behind the cards), so the lane never floats in a void
-  const gTex = new THREE.TextureLoader().load('assets/fx/sg_ground2.webp'); gTex.wrapS = gTex.wrapT = THREE.RepeatWrapping; gTex.repeat.set((SG_X * 2 + 60) / 6, 80 / 6); gTex.colorSpace = THREE.SRGBColorSpace; gTex.anisotropy = 8;
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(SG_X * 2 + 60, 80).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: gTex, color: 0xc4c8d0, roughness: .85, metalness: .05 }));
+  const gTex = new THREE.TextureLoader().load(AT ? 'assets/at_trav.webp' : 'assets/fx/sg_ground2.webp'); gTex.wrapS = gTex.wrapT = THREE.RepeatWrapping; gTex.repeat.set((SG_X * 2 + 60) / (AT ? 3 : 6), 80 / (AT ? 3 : 6)); gTex.colorSpace = THREE.SRGBColorSpace; gTex.anisotropy = 8;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(SG_X * 2 + 60, 80).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: gTex, color: AT ? 0x2c241c : 0xc4c8d0, roughness: AT ? .45 : .85, metalness: .05 }));
   // Higgsfield backdrop: a ruined fortress skyline behind the lane (unlit, it keeps its own storm light)
-  const bgTex = new THREE.TextureLoader().load('assets/fx/sg_bg.webp'); bgTex.colorSpace = THREE.SRGBColorSpace;
-  const bgm = new THREE.Mesh(new THREE.PlaneGeometry(46, 19.7), new THREE.MeshBasicMaterial({ map: bgTex, toneMapped: false, fog: false, color: 0xffffff }));
-  bgm.position.set(0, 4.4, -7); SG.stage.add(bgm);
+  const bgTex = new THREE.TextureLoader().load(AT ? 'assets/at_hall.webp' : 'assets/fx/sg_bg.webp'); bgTex.colorSpace = THREE.SRGBColorSpace;
+  if (AT) { bgTex.repeat.set(1, .6); bgTex.offset.set(0, .4); }   // the gallery's arches and windows, without its mirrored floor
+  const bgm = new THREE.Mesh(new THREE.PlaneGeometry(46, AT ? 13.8 : 19.7), new THREE.MeshBasicMaterial({ map: bgTex, toneMapped: false, fog: false, color: AT ? 0x8f8172 : 0xffffff }));
+  bgm.position.set(0, AT ? 3.9 : 4.4, -7); SG.stage.add(bgm);
   floor.position.set(0, -.205, 8); floor.receiveShadow = true; SG.stage.add(floor);
-  const curb = new THREE.Mesh(new THREE.BoxGeometry(SG_X * 2 + 6, .06, .12), new THREE.MeshStandardMaterial({ color: 0x6a7280, roughness: .4, metalness: .5 }));
+  const curb = new THREE.Mesh(new THREE.BoxGeometry(SG_X * 2 + 6, .06, .12), new THREE.MeshStandardMaterial({ color: AT ? 0xc29b5f : 0x6a7280, roughness: AT ? .28 : .4, metalness: AT ? .95 : .5 }));
   curb.position.set(0, -.02, 1.62); SG.stage.add(curb); const curb2 = curb.clone(); curb2.position.z = -1.62; SG.stage.add(curb2);
   // the causeway: a two-row chessboard of polished marble (Higgsfield textures), each square a different cut of the slab
   const mW = sgMarble('w'), mB = sgMarble('b'), tg = new THREE.BoxGeometry(.98, .04, 1.48);
@@ -7257,9 +7331,9 @@ function sgStart(i) {
     const m = ((k + r + 100) % 2 ? mW : mB)[(k * 3 + r * 7 + 100) % 4], tile = new THREE.Mesh(tg, m);
     tile.position.set(k + .5, 0, r ? -.75 : .75); tile.receiveShadow = true; SG.stage.add(tile); }
   // its own light: the lane is lit like a stage (the board's lights are set up for the 8×8 squares)
-  const hemi2 = new THREE.HemisphereLight(0xcfdcff, 0x1a1b20, 1.4); SG.stage.add(hemi2);
-  const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(2, 9, 8); SG.stage.add(key); SG.stage.add(key.target);
-  const back = new THREE.DirectionalLight(0x9fc0ff, 1.2); back.position.set(-4, 5, -8); SG.stage.add(back);
+  const hemi2 = new THREE.HemisphereLight(AT ? 0xffe6c4 : 0xcfdcff, AT ? 0x1a130c : 0x1a1b20, AT ? 1.2 : 1.4); SG.stage.add(hemi2);
+  const key = new THREE.DirectionalLight(AT ? 0xfff0da : 0xffffff, 2.4); key.position.set(2, 9, 8); SG.stage.add(key); SG.stage.add(key.target);
+  const back = new THREE.DirectionalLight(AT ? 0xd9a95c : 0x9fc0ff, AT ? 1.6 : 1.2); back.position.set(-4, 5, -8); SG.stage.add(back);
   SG.me = sgTower('w'); SG.foe = sgTower('b');
   SG.me.hp = SG.me.max = 2000; SG.foe.hp = SG.foe.max = S.hp;
   sgEl.hidden = false; sgHud(); setMusic('game'); sgFrame();
@@ -7276,7 +7350,7 @@ function sgEnd(result, idx) {
   sgEl.hidden = true;
   if (result !== 'retry') sgLandscape(false);
   resize();   // the board's own lens (fov + framing offset) comes back $('sgMsg').className = ''; $('sgMsg').innerHTML = '';
-  document.body.classList.remove('siege'); boardGroup.visible = true; controls.enabled = true;
+  document.body.classList.remove('siege', 'sgAt'); boardGroup.visible = true; controls.enabled = true;
   if (result === 'retry') return sgStart(idx);
   $('bMenu').click();
 }
@@ -7496,7 +7570,7 @@ function sgAttack(u, tg) {
   u.cd = D.as;
   if (D.shell || D.shot) {   // a shell (arcing, splash) or a bolt (straight)
     const to = tg.tower ? new V3(tg.tower.x, 1.4, 0) : tg.unit.r.root.position.clone().setY(.9);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: D.shell ? 0xff8a30 : (u.team === 'w' ? 0x6fb6ff : 0xffd060), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: D.shell ? (ATELIER ? 0xffc98a : 0xff8a30) : (u.team === 'w' ? (ATELIER ? 0xfff1d6 : 0x6fb6ff) : (ATELIER ? 0xd9a95c : 0xffd060)), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
     sp.scale.setScalar(D.shell ? 1.1 : .7); const from = p.clone().setY(1.3 * D.sz); sp.position.copy(from); SG.stage.add(sp);
     SG.shots.push({ sp, from, to, t: 0, dur: D.shell ? 1.1 : .35, arc: D.shell ? 2.6 : 0, tg, dmg: u.atk, splash: D.shell || 0, team: u.team });
     if (D.shell) { try { thud(true); } catch (e) { /* audio */ } pulseLight(from, 0xff8a30, 6, 4, .25); bonePose(u.r, { turret: [0, 0, 0], cannon: [-.5, 0, 0], torso: [-.3, 0, 0] }, .1).then(() => bonePose(u.r, {}, .4)); }
@@ -8217,7 +8291,8 @@ const ttImg = (k, alt, cls = 'ttx') => ATELIER ? `<span class="${cls} ttT">${alt
 const TT_KEY = { banana: 'slip', hole: 'hole', hand: 'hand', mine: 'mine', revive: 'revive' };
 function trapSay(kind, en, zh, ja, sub) {
   if (typeof replayCut !== 'undefined' && replayCut === 'cancel') return;   // a replay being cancelled shows nothing
-  trapBan.querySelector('i').innerHTML = UI_MARK;
+  const ik = kind === 'boom' ? 'mine' : kind;
+  trapBan.querySelector('i').innerHTML = UI_MARK + (TT_KEY[ik] ? trIcon(ik) : '');   // Dot & circle shows the trap's own glyph in its ring
   const txt = tl({ en, zh, ja }); trapBan.querySelector(':scope > b').textContent = txt;
   trapBan.querySelector(':scope > span').textContent = sub ? tl(sub) : '';
   trapBan.className = 'k-' + kind; void trapBan.offsetWidth; trapBan.classList.add('on');
@@ -11510,6 +11585,13 @@ refreshStatus();
 frame();
 
 // small hook for automated checks
+// five quick taps anywhere show (or hide again) the Mech / Atelier and UI-style pickers
+try { if (localStorage.getItem('cf-selOn') === '1') document.body.classList.add('selOn'); } catch (e) { /* none */ }
+{ let n = 0, last = 0;
+  addEventListener('pointerdown', () => { const t = performance.now(); n = t - last < 380 ? n + 1 : 1; last = t;
+    if (n < 5) return; n = 0; const on = document.body.classList.toggle('selOn');
+    try { localStorage.setItem('cf-selOn', on ? '1' : '0'); } catch (e) { /* none */ }
+    toast(on ? tl({ en: 'Style pickers shown', zh: '已顯示風格選擇', ja: 'スタイル選択を表示' }) : tl({ en: 'Style pickers hidden', zh: '已隱藏風格選擇', ja: 'スタイル選択を非表示' }), 1600); }, true); }
 window.__refit = () => refitBoard(true);
 window.__gal = () => ({ gRig, SKINS, GFX, SKIN_ID, gAnimating });   // test hook
 window.__chess = { tapSq: s => onSquare(s), trapSay: (...a) => trapSay(...a), trIcon: k => trIcon(k), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
