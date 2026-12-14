@@ -2656,7 +2656,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '223', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '224', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -9321,7 +9321,7 @@ document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => {
   $('optTraps').value = String(lv); $('optTraps').onchange({ target: $('optTraps') }); relUI(); });
 $('optTraps').addEventListener('change', relUI);
 $('tShare').onclick = async () => {
-  const url = location.origin + location.pathname, text = t('Your pawns are mechs. The board is a trap.');
+  const url = location.origin + location.pathname, text = t('Gear up. Watch your step.');
   try { if (navigator.share) { await navigator.share({ title: 'Chess Fantasia', text, url }); return; } } catch (e) { return; }
   try { await navigator.clipboard.writeText(url); toast(t('Share'), 1500, url); } catch (e) { toast(url, 2500); } };
 ['gfx', 'theme', 'optSet', 'qRes', 'qFps', 'qAuto', 'tmode', 'battle', 'speed'].forEach(id => { const l = $(id) && $(id).closest('label'); if (l) l.classList.add('adv'); });
