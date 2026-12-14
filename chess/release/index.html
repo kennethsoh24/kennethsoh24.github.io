@@ -1057,8 +1057,28 @@
   #tfx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
   #title .left, #title .right { padding-bottom: 46px !important; }
   .brand { position: relative; overflow: hidden; transform: translate(calc(var(--mx, 0) * 7px), calc(var(--my, 0) * 5px)); transition: transform .2s ease-out; }
+  body.rel #settings label:has([data-q="fpsShow"]), body.rel #settings label:has([data-q="blur"]),
   body:not(.rel) .rel-only, body.rel #betaTag, body.rel #fps, body.rel #qRec, body.rel #qBench { display: none !important; }
   body.rel #miniMap { pointer-events: auto; cursor: pointer; }
+  #title nav > .qrow { display: flex; align-items: center; gap: 5px; margin: -2px 0 8px; padding-left: 26px; flex-wrap: nowrap; }
+  body:not(.rel) #title nav > .qrow, #title nav[data-g] > .qrow { display: none !important; }
+  #title .qrow .btn { font-size: 10px; padding: 6px 7px; min-height: 30px; letter-spacing: .03em; white-space: nowrap; }
+  #title .qrow .qm { display: flex; } #title .qrow .qm .btn + .btn { margin-left: -1px; }
+  #title .qrow .qhelp { width: 30px; padding: 0; border-radius: 50%; font-weight: 700; font-size: 13px; }
+  #title .qrow .qside { white-space: nowrap; }
+  .tourcard .mhelp { display: grid; gap: 8px; margin-bottom: 12px; } .tourcard .mhelp > div { padding: 10px 12px; border: 1px solid rgba(217,222,228,.22); }
+  .tourcard .mhelp b { display: block; font-size: 15px; margin-bottom: 3px; } .tourcard .mhelp span { font-size: 12.5px; opacity: .85; line-height: 1.45; }
+  /* release: nothing floats over the board — no piece read-out card, icon-only side buttons, solid panels */
+  body.rel #tag { display: none !important; }
+  @media (orientation: portrait) { body.rel #sideTools button { width: 36px; padding: 7px 0 6px; } body.rel #sideTools button span { display: none; } body.rel #sideTools button i { font-size: 14px; } }
+  body.rel.monolith #panel, body.rel.strand #panel { background: rgba(8,9,11,.97); }
+  body.rel.atelier #panel { background: rgba(20,17,14,.97); }
+  body.rel.moon #panel { background: linear-gradient(160deg, rgba(11,58,140,.97), rgba(3,11,31,.98)); }
+  .tipCard.soft { pointer-events: none; } .tipCard.soft button { pointer-events: auto; }
+  #bResign.arm { background: #c8102e !important; color: #fff !important; }
+  #gmBox { display: none !important; } body.selOn #title:not(.hide) #gmBox { display: flex !important; }
+  #gmBox { position: fixed; right: 10px; bottom: 34px; z-index: 30; gap: 6px; } #gmBox button { font: 600 10.5px var(--mono); letter-spacing: .08em; padding: 7px 10px; background: rgba(10,12,15,.92); color: #e9edf2; border: 1px solid rgba(233,237,242,.4); }
+  #gmBox button.on { background: #f2c14e; color: #07080a; border-color: #f2c14e; } #gmBox button.arm { background: #c8102e; border-color: #c8102e; }
   /* 2D view: the map becomes the main board, large and tappable (the 3D board keeps playing the transformations and battles) */
   html body.map2d #miniMap { left: 50%; transform: translateX(-50%); top: 66px; width: min(94vw, calc(100vh - 340px), 560px); height: auto; aspect-ratio: 1; opacity: 1; pointer-events: auto; cursor: pointer; z-index: 7; box-shadow: 0 10px 40px rgba(0,0,0,.7); }
   html body.map2d #miniMap svg { display: block; width: 100%; height: 100%; }
@@ -2406,7 +2426,7 @@
     <div class="bootload mono"><span id="bootText">Loading 00/12</span><div class="track"><div class="fill" id="bootFill"></div></div></div>
   </div>
   <div class="bootcredit mono">A Kenneth So Production</div>
-  <div class="build mono">Build 166</div>
+  <div class="build mono" id="bootBuild">Build</div>
 </section>
 <div id="grid"></div>
 <div id="sea" aria-hidden="true"></div>
@@ -2426,6 +2446,7 @@
     <nav aria-label="Main menu">
       <button class="mi" id="tContinue" hidden><span class="n">▶</span><span class="t">Continue</span><span class="a" id="tContinueN"></span></button>
       <button class="mi rel-only" id="tQuick"><span class="n">⚡</span><span class="t">Quick match</span><span class="a" id="tQuickN"></span></button>
+      <div class="qrow mono rel-only" id="qRow"><span class="qm"><button class="btn" data-play="pure">Pure chess</button><button class="btn" data-play="cards">Trap cards</button><button class="btn" data-play="party">Party</button></span><button class="btn qhelp" id="modeHelp" aria-label="?">?</button><button class="btn qside" id="qSide"></button></div>
       <button class="mi rel-only" id="tDaily"><span class="n">☀</span><span class="t">Daily challenge</span><span class="a" id="tDailyN"></span></button>
       <button class="mi mi-back" id="tBack"><span class="n">←</span><span class="t">Back</span><span class="a"></span></button>
       <button class="mi grp" data-grp="play"><span class="n">01</span><span class="t">Play</span><span class="a">→</span></button>
@@ -2452,7 +2473,6 @@
       <div class="opts mono finish-row"><span>Finish —</span><span style="display:flex" class="finish"><button class="btn" data-gfx="monolith">Mono</button><button class="btn" data-gfx="monolithglow" style="margin-left:-1px">Glow</button><button class="btn" data-gfx="monolithchrome" style="margin-left:-1px">Chrome</button><button class="btn" data-gfx="monolithmetal" style="margin-left:-1px">Metal</button></span></div>
       <div class="opts mono skin-row"><span class="ghost" aria-hidden="true">Finish —</span><span class="skrow" id="tSkins"></span></div>
       <div class="opts mono"><span>Music —</span><span style="display:flex"><button class="btn" data-music="1">On</button><button class="btn" data-music="0" style="margin-left:-1px">Off</button></span></div>
-      <div class="opts mono mode-row rel-only"><span>Mode —</span><span style="display:flex"><button class="btn" data-play="pure">Pure chess</button><button class="btn" data-play="cards" style="margin-left:-1px">Trap cards</button><button class="btn" data-play="party" style="margin-left:-1px">Party</button></span></div>
       <div class="opts mono share-row rel-only"><span>Share —</span><span style="display:flex"><button class="btn" id="tShare">Share</button></span></div>
       <div class="opts mono pset-row"><span>Style —</span><span class="psetSw"><button class="btn" data-pset="classic">Mech</button><button class="btn" data-pset="sculpt">Atelier</button></span></div>
       <div class="opts mono ui-row"><span>UI —</span><span class="uiSw"><button class="btn" data-ui="">Orig</button><button class="btn" data-ui="6">Signal</button><button class="btn" data-ui="1">Line</button><button class="btn" data-ui="2">Swiss</button><button class="btn" data-ui="3">Glass</button><button class="btn" data-ui="4">Engrave</button><button class="btn" data-ui="5">Dot</button></span></div>
@@ -2576,6 +2596,7 @@
 <button id="hintBtn" class="mono" hidden title="Suggest a move"><span class="hi">?</span><span>Hint</span></button>
 <div id="sideTools" class="mono" hidden><button id="stView" title="View"><i>⟲</i><span>View</span></button><button id="stMap" title="Map"><i>▦</i><span>Map</span></button><button id="stAdv" title="Advisor"><i>✦</i><span>Advisor</span></button><button id="stAuto" title="Auto"><i>▶▶</i><span>Auto</span></button><button id="stCom" title="Commentary" hidden><i>🎙</i><span>Commentary</span></button></div>
 <div id="miniMap" hidden aria-hidden="true"></div>
+<div id="gmBox"><button id="gmTog" type="button">GM MODE</button><button id="gmReset" type="button">RESET ALL</button></div>
 <div id="advCard" class="mono" hidden></div>
 <div id="hintBox" hidden></div>
 <section id="tutCard" hidden aria-live="polite"></section>
@@ -2687,7 +2708,8 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '227', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '228', last = 0, toast = null;
+  try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -5715,12 +5737,13 @@ let rigs = new Array(64).fill(null);
 let selected = -1, legalCache = [], busy = false, gameOver = false, flipped = false;
 const settings = { mode: 'ai-b', level: 2, tmode: 'move', battle: 'full', cam: 'cine' };
 
+function formTarget(r) { return settings.tmode === 'always' || (geared && (!REL || !['ai-w', 'ai-b'].includes(settings.mode) || r.team === mySide())) ? 1 : 0; }
 function spawn(piece, s) {
   const rig = makeRig(piece.toUpperCase(), E.colorOf(piece));
   rig.root.position.copy(sqPos(s));
   rig.root.scale.setScalar(PIECE_SCALE);
   rig.yaw.rotation.y = homeYaw(rig.team, rig.type);
-  rig.t = settings.tmode === 'always' ? 1 : 0;
+  rig.t = (() => { try { return formTarget(rig); } catch (e) { return settings.tmode === 'always' ? 1 : 0; } })();
   rig.apply();
   if (RPG) rpgDress(rig, s);
   piecesGroup.add(rig.root);
@@ -6012,6 +6035,7 @@ async function showWin(win, why) {
   if (ko) h = { trap: ko };
   if (gmKO && hist.length && /^Q[⚔✹]/.test(hist[hist.length - 1].san || '')) h = { gm: gmKO };   // the game ended on a Berserker kill: replay that
   if (h && !h.trap && h.san && /^Q[⚔✹]/.test(h.san)) h = gmKO && hist.length && hist[hist.length - 1] === h ? { gm: gmKO } : null;   // the Berserker final kill, else no replay
+  if (why === t('Resign')) h = null;   // a resignation goes straight to the result
   if (h) {
     await realWait(900);
     if (state !== end || document.body.classList.contains('intro')) { givePendingCard(600); return; }   // a new game / the menu meanwhile
@@ -6233,7 +6257,7 @@ $('optHint').onchange = e => { hintOn = e.target.value === '1'; setPref('cf-hint
 $('optAdv').onchange = e => { advShow = e.target.value === '1'; setPref('cf-advshow', advShow); };
 // trap level 0 off, 1 low, 2 medium, 3 high (default), 4 every move   (declared with the traps further down; read here, where Config is wired)
 trapLv = (() => { try { const v = localStorage.getItem('cf-trapLv'); if (v !== null) return Math.max(0, Math.min(4, +v || 0)); return localStorage.getItem('cf-traps') === '0' ? 0 : (window.CF_RELEASE ? 1 : 3); } catch (e) { return window.CF_RELEASE ? 1 : 3; } })();   // default: High
-if (REL) { let pm = 'cards'; try { pm = localStorage.getItem('cf-playMode') || 'cards'; } catch (e) { /* storage */ } if (pm !== 'party') trapLv = 0; else if (!trapLv) trapLv = 1; }
+if (REL) { let pm = 'pure'; try { pm = localStorage.getItem('cf-playMode') || 'pure'; } catch (e) { /* storage */ } if (pm !== 'party') trapLv = 0; else if (!trapLv) trapLv = 1; }
 trapsOn = trapLv > 0;
 $('optTraps').value = String(trapLv);
 $('optTraps').onchange = e => { trapLv = +e.target.value; trapsOn = trapLv > 0; try { localStorage.setItem('cf-trapLv', trapLv); } catch (er) { /* storage blocked */ } if (!trapsOn) mineSq = -1;
@@ -6448,13 +6472,19 @@ function tiltCard(root) {
 }
 const cardModal = document.createElement('div'); cardModal.className = 'modal'; cardModal.id = 'cardModal'; cardModal.hidden = true; document.body.appendChild(cardModal);
 // a win draws a card you do not own yet (rarer ones are less likely; a harder AI improves the odds)
+function packOdds() {   // the chance of each rarity in the next pack, from the cards still missing
+  let left = CARDS.filter(c => !myCards.includes(c.id)); if (!left.length) left = CARDS.slice();
+  const W = { C: 50, R: 28, E: 14, L: 6, M: 1.5 }, tot = left.reduce((a, x) => a + W[x.r], 0), o = {};
+  for (const x of left) o[x.r] = (o[x.r] || 0) + W[x.r] / tot * 100;
+  for (const k in o) o[k] = o[k] < 1 ? o[k].toFixed(1) : Math.round(o[k]); return o;
+}
 function awardCard(forceId, src = 'win') {
   let left = CARDS.filter(c => !myCards.includes(c.id));
   const dup = !left.length;   // collection complete: the card is a duplicate and cashes in for coins
   if (dup) left = CARDS.slice();
   let c = forceId && left.find(x => x.id === forceId);
   if (!c) {
-    const hard = settings.level >= 4 || (TOUR && TOUR.round >= 3);
+    const hard = src !== 'pack' && (settings.level >= 4 || (TOUR && TOUR.round >= 3));   // packs always use the odds shown in the Shop
     const W = { C: 50, R: hard ? 34 : 28, E: hard ? 20 : 14, L: hard ? 9 : 6, M: forceId ? 0 : hard ? 2.5 : 1.5 };
     const pool = left.filter(x => W[x.r] > 0), tot = pool.reduce((a, x) => a + W[x.r], 0);
     let r = Math.random() * tot; c = pool.find(x => (r -= W[x.r]) < 0) || pool[0];
@@ -6491,6 +6521,7 @@ $('tCards').onclick = showCollection;
 window.__awardCard = awardCard;   // test hook
 /* ---------- coins: wins, the cup and above all the collection cards pay out; the Shop sells skins, boards and card packs;
    Money Match stakes coins on one game against the AI (a harder level pays more) ---------- */
+var GMON = (() => { try { return localStorage.getItem('cf-gmOn') === '1'; } catch (e) { return false; } })();
 var COINS = 0, OWN = { s: [0], b: [0] }, MONEY = null, lastPay = null, bandMM = false, WELCOME = 0;
 var shopModal = document.createElement('div'); shopModal.className = 'modal'; shopModal.id = 'shopModal'; shopModal.hidden = true; document.body.appendChild(shopModal);
 var CARD_COIN = { C: 300, R: 600, E: 1000, L: 1500, M: 5000 };
@@ -6536,7 +6567,7 @@ function popCoins(n, label = '') {
   if (n > 0) try { sfx('coin'); } catch (e) { /* audio */ }
 }
 function addCoins(n, label, pop = true) {
-  COINS = Math.max(0, COINS + Math.round(n)); saveWallet();
+  COINS = Math.max(0, COINS + Math.round(n)); if (GMON) COINS = Math.max(COINS, 9999999); saveWallet();
   if (pop) popCoins(Math.round(n), label);
 }
 // a game against the AI: a win pays by level, a draw a little, a loss a token; a Money Match settles its stake instead
@@ -6618,7 +6649,7 @@ function renderShop() {
     body = `<div class="spack"><div class="pk"><span>CHESS<br>FANTASIA</span><small>${tl({ en: 'card pack', zh: '卡包', ja: 'カードパック' })}</small></div>
       <p class="mono">${done ? tl({ en: 'Collection complete — every pack is a duplicate that cashes in for coins.', zh: '已經集齊 — 每包都係重複卡，自動換做金幣。', ja: 'コンプリート済み — 中身はすべてコインに換金されます。' })
         : tl({ en: 'One random card you do not own yet — and it pays its coins too.', zh: '隨機一張未有嘅卡 — 仲會即刻換到金幣。', ja: '未所持のカード1枚 — コインももらえる。' })}</p>
-      <div class="rates mono">${Object.entries(CARD_COIN).map(([r, v]) => `<span data-r="${r}">${tl({ en: RARITY[r][0], zh: RARITY[r][1], ja: RARITY[r][2] })} ${COIN}${fmtC(v)}</span>`).join('')}</div>
+      <div class="rates mono">${Object.entries(CARD_COIN).map(([r, v]) => `<span data-r="${r}">${tl({ en: RARITY[r][0], zh: RARITY[r][1], ja: RARITY[r][2] })} ${packOdds()[r] || 0}% · ${COIN}${fmtC(v)}</span>`).join('')}</div>
       <button class="sbtn buy big${shopArm === 'pack' ? ' arm' : ''}${COINS < PACK_PRICE ? ' poor' : ''}" data-act="buy" data-id="pack">${shopArm === 'pack' ? tl(SH.sure) : tl({ en: 'Open a pack', zh: '開卡包', ja: 'パックを開ける' }) + ' · ' + COIN + fmtC(PACK_PRICE)}</button>
       <p class="mono dim">${tl({ en: `Collection ${myCards.length} / ${CARDS.length}`, zh: `收藏 ${myCards.length} / ${CARDS.length}`, ja: `コレクション ${myCards.length} / ${CARDS.length}` })}</p></div>`;
   }
@@ -6692,7 +6723,7 @@ window.__eco = { get coins() { return COINS; }, set coins(v) { COINS = v; saveWa
 /* ---------- powers: the traps as buttons you fire at the opponent (bought in the Shop, or RPG skills);
    the Berserker Queen is the Shop's top prize (5 seconds of rampage) ---------- */
 var ITEMS = [
-  { id: 'gm', price: 50000, en: 'Berserker Queen', zh: '狂戰士女王', ja: 'バーサーカー・クイーン', d: { en: 'Tap your queen 5 times: 5 seconds of free rampage', zh: '連撳自己隻后 5 下：5 秒任斬', ja: 'クイーンを5回タップ：5秒間の暴走' } },
+  { id: 'gm', price: 12000, en: 'Berserker Queen', zh: '狂戰士女王', ja: 'バーサーカー・クイーン', d: { en: 'Tap your queen 5 times: 5 seconds of free rampage', zh: '連撳自己隻后 5 下：5 秒任斬', ja: 'クイーンを5回タップ：5秒間の暴走' } },
   { id: 'hand', price: 9000, en: 'The Hand', zh: '神之手', ja: '神の手', d: { en: 'Sweeps the three rows where the enemy is thickest', zh: '一掌掃走對手最多棋嗰三行', ja: '敵の多い三列を払い飛ばす' } },
   { id: 'mine', price: 7000, en: 'Landmine', zh: '地雷', ja: '地雷', d: { en: '16-square blast where the enemy is thickest', zh: '喺對手最密嘅地方十六格大爆炸', ja: '敵の密集地で4×4大爆発' } },
   { id: 'hole', price: 5000, en: 'Black Hole', zh: '黑洞', ja: 'ブラックホール', d: { en: "Swallows the enemy's best piece (never the king)", zh: '吞走對手最強嗰隻棋（王除外）', ja: '敵の最強の駒を飲み込む（キング以外）' } },
@@ -6729,24 +6760,28 @@ function skillUse(m) {
   const c = E.colorOf(m.piece), T = m.piece.toUpperCase(); TC.sk[c][T] = Math.max(0, TC.sk[c][T] - 1); ach('skill');
   toast(tl({ en: 'MECH SKILL', zh: '機甲技能', ja: 'メカスキル' }), 1600, tl(SKILL_NAME[T]) + ' · ' + (TC.sk[c][T] ? tl({ en: `${TC.sk[c][T]} left`, zh: `仲有 ${TC.sk[c][T]} 次`, ja: `残り ${TC.sk[c][T]}` }) : tl({ en: 'used for this game', zh: '今局已用', ja: 'この対局で使用済み' })));
 }
-var TC = { w: { left: 3, sq: [] }, b: { left: 3, sq: [] }, arming: false, sk: { w: { P: 1, N: 1, B: 1, R: 1, Q: 1 }, b: { P: 1, N: 1, B: 1, R: 1, Q: 1 } } };
-const playMode = () => { try { return localStorage.getItem('cf-playMode') || 'cards'; } catch (e) { return 'cards'; } };
+var TC = { w: { left: 3, sq: [] }, b: { left: 3, sq: [] }, arming: false, placed: false, sus: [], aiLast: -99, sk: { w: { P: 1, N: 1, B: 1, R: 1, Q: 1 }, b: { P: 1, N: 1, B: 1, R: 1, Q: 1 } } };
+const playMode = () => { try { return localStorage.getItem('cf-playMode') || 'pure'; } catch (e) { return 'pure'; } };
 const cardsOn = () => REL && (DLY ? DLY.tw === 'traps' : playMode() === 'cards' || TOWER()) && (settings.mode === 'ai-w' || settings.mode === 'ai-b') && !RPG && !PRACTICE && !DC && !GM && !(TOUR && TOUR.live && !TOWER());
-const tcSnap = () => JSON.stringify({ w: TC.w, b: TC.b, sk: TC.sk });
-function tcReset() { TC = { w: { left: 3, sq: [] }, b: { left: 3, sq: [] }, arming: false, sk: { w: { P: 1, N: 1, B: 1, R: 1, Q: 1 }, b: { P: 1, N: 1, B: 1, R: 1, Q: 1 } } }; tcDraw(); }
+const tcSnap = () => JSON.stringify({ w: TC.w, b: TC.b, sk: TC.sk, sus: TC.sus, aiLast: TC.aiLast });
+const tcLoad = j => { TC = Object.assign({ sus: [], aiLast: -99 }, JSON.parse(j)); TC.arming = false; TC.placed = false; };
+function tcReset() { TC = { w: { left: 3, sq: [] }, b: { left: 3, sq: [] }, arming: false, placed: false, sus: [], aiLast: -99, sk: { w: { P: 1, N: 1, B: 1, R: 1, Q: 1 }, b: { P: 1, N: 1, B: 1, R: 1, Q: 1 } } }; tcDraw(); }
 const tcMarkTex = canvasTex(256, (g, S) => { g.setLineDash([S * .07, S * .05]); g.beginPath(); g.arc(S / 2, S / 2, S * .4, 0, Math.PI * 2); g.lineWidth = S * .06; g.strokeStyle = '#ffb02e'; g.stroke();
   g.setLineDash([]); g.font = `900 ${S * .42}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffb02e'; g.fillText('!', S / 2, S / 2 + S * .02); });
+const tcSusTex = canvasTex(256, (g, S) => { g.font = `700 ${S * .5}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,176,46,.85)'; g.fillText('?', S / 2, S / 2 + S * .03);
+  g.setLineDash([S * .04, S * .06]); g.beginPath(); g.arc(S / 2, S / 2, S * .38, 0, Math.PI * 2); g.lineWidth = S * .03; g.strokeStyle = 'rgba(255,176,46,.6)'; g.stroke(); });
 let tcMarks = [];
 function tcDraw() {   // your own hidden traps are marked for you; the opponent's never are
   tcMarks.forEach(m => m.removeFromParent()); tcMarks = [];
   if (!cardsOn()) return;
   const me = mySide();
+  for (const q of TC.sus) if (!state.board[q] && !TC[me].sq.includes(q)) { const d = flatSprite(tcSusTex, 0xffffff, .62, .75); d.position.copy(sqPos(q)).setY(.024); d.renderOrder = 5; d.material.depthTest = false; markGroup.add(d); tcMarks.push(d); }   // the opponent may have hidden a trap here
   for (const q of TC[me].sq) { const d = flatSprite(tcMarkTex, 0xffffff, .8, .85); d.position.copy(sqPos(q)).setY(.025); d.renderOrder = 5; d.material.depthTest = false; markGroup.add(d); tcMarks.push(d); }
   if (typeof powerUI === 'function') powerUI();
 }
 function tcArm() {
   if (busy || gameOver || !isHuman(state.turn) || TC[state.turn].left <= 0) return;
-  if (E.inCheck(state)) { toast(tl({ en: 'In check', zh: '被將軍中', ja: '王手中' }), 1400, tl({ en: 'Deal with the check first', zh: '先解將', ja: '先に王手を解除' })); return; }
+  if (TC.placed) { toast(tl({ en: 'One trap per turn', zh: '每回合只可以佈一個陷阱', ja: '罠は1ターン1つまで' }), 1400, tl({ en: 'Now make your move', zh: '而家行棋啦', ja: '次は指し手を' })); return; }
   TC.arming = !TC.arming; deselect();
   if (TC.arming) setStatus(tl({ en: 'Tap an empty square to hide a trap', zh: '撳一格空位收埋陷阱', ja: '空いているマスをタップして罠を仕掛ける' })); else updateTurnUI();
   powerUI();
@@ -6760,24 +6795,31 @@ function tcPass(side, sq, label) {   // setting a trap is the whole move
   sfx('beep', 1);
   if (!gameOver && !isHuman(state.turn)) setTimeout(aiTurn, 300);
 }
-function tcPlace(s) {
+function tcPlace(s) {   // setting a trap is a free action (one per turn): you still make your move; nothing goes into the public log
   if (state.board[s] || TC.w.sq.includes(s) || TC.b.sq.includes(s)) { toast(tl({ en: 'Pick an empty square', zh: '要揀空格', ja: '空きマスを選んで' }), 1200); return; }
-  tcPass(state.turn, s, '⚑' + E.sqName(s)); ach('trapset');
-  toast(tl({ en: 'TRAP SET', zh: '陷阱已佈置', ja: '罠を設置' }), 1500, E.sqName(s).toUpperCase());
+  const side = state.turn; TC[side].left--; TC[side].sq.push(s); TC.arming = false; TC.placed = true;
+  tcDraw(); updateTurnUI(); saveGame(); sfx('beep', 1); ach('trapset');
+  toast(tl({ en: 'TRAP SET', zh: '陷阱已佈置', ja: '罠を設置' }), 1500, E.sqName(s).toUpperCase() + ' · ' + tl({ en: 'now make your move', zh: '而家行棋', ja: '続けて指す' }));
 }
 async function tcAiMaybe() {   // the AI hides a trap now and then, on a square your strong pieces want
   const me = state.turn, foe = otherSide(me);
-  if (TC[me].left <= 0 || history.length < 4 || E.inCheck(state) || Math.random() > .16) return false;
+  if (TC[me].left <= 0 || history.length < 4 || history.length - TC.aiLast < 6 || Math.random() > .12) return false;
   const theirs = E.legalMoves({ ...state, turn: foe, ep: -1 }).filter(m => !m.captured && m.piece.toUpperCase() !== 'K' && !state.board[m.to] && !TC[me].sq.includes(m.to));
   if (!theirs.length) return false;
   theirs.sort((a, b) => pval(b.piece) - pval(a.piece) + (Math.random() - .5) * 2.5);
   const sq = theirs[0].to;
-  await new Promise(r => setTimeout(r, 500));
-  tcPass(me, sq, '⚑?');
-  toast(tl({ en: 'TRAP SET', zh: '對手佈咗陷阱', ja: '相手が罠を設置' }), 1800, tl({ en: 'Somewhere on the board…', zh: '唔知喺邊……', ja: 'どこかに……' }));
-  return true;
+  // the squares it was choosing between are marked "?" for you: the trap is on one of them
+  for (const m of theirs.slice(0, 5)) if (!TC.sus.includes(m.to)) TC.sus.push(m.to);
+  if (!TC.sus.includes(sq)) TC.sus.push(sq);
+  TC.sus = TC.sus.slice(-12);
+  TC[me].left--; TC[me].sq.push(sq); TC.aiLast = history.length;
+  tcDraw(); sfx('beep', 1);
+  toast(tl({ en: 'TRAP HIDDEN', zh: '對手收埋咗陷阱', ja: '相手が罠を隠した' }), 2000, tl({ en: 'On one of the “?” squares', zh: '喺其中一格「?」', ja: '「?」マスのどれか' }));
+  await new Promise(r => setTimeout(r, 600));
+  return false;   // and it still moves
 }
 async function tcTrigger(m) {
+  TC.placed = false; { const k = TC.sus.indexOf(m.to); if (k >= 0) TC.sus.splice(k, 1); }
   const mover = E.colorOf(m.piece), foe = otherSide(mover), i = TC[foe].sq.indexOf(m.to);
   if (i < 0) return;
   TC[foe].sq.splice(i, 1); tcDraw();
@@ -6864,7 +6906,7 @@ async function firePower(k, foe, byBoss = false) {
       vfx('pillar', at.clone().setY(0), 3.4, { anchor: 'bottom', dur: 1.1, color: 0xd8ffe8 }); vfx('ice', at.clone().setY(.6), 2.2, { dur: .8, color: 0x9fffc8 });
       trapSay('revive', 'REVIVE!', '復活！', '復活！', { en: 'A fallen piece returns', zh: '陣亡嘅棋返嚟喇', ja: '倒れた駒が帰還' });
       for (let n = 0; n < 40; n++) emitSpark(at.clone().setY(.2 + Math.random()), new V3((Math.random() - .5) * 2, 1 + Math.random() * 3, (Math.random() - .5) * 2), 0x9fe8ff, .9);
-      state = s2; rigs[sq] = spawn(p, sq); morph(rigs[sq], geared ? 1 : 0, .01); sfx('whoosh'); syncLook(); trapDone();
+      state = s2; rigs[sq] = spawn(p, sq); morph(rigs[sq], formTarget(rigs[sq]), .01); sfx('whoosh'); syncLook(); trapDone();
       return true;
     }
     return false;
@@ -8810,6 +8852,7 @@ function tipNext() {
   const close = () => { c.classList.remove('on'); if (done) done(); setTimeout(() => { c.remove(); setTimeout(tipNext, 350); }, 400); };
   c.querySelector('.ok').onclick = close;
   c.querySelector('.off').onclick = () => { onOff(); close(); };
+  if (REL) { c.classList.add('soft'); setTimeout(() => { if (c.isConnected && c.classList.contains('on')) close(); }, 9000); }   // release: the game never waits on a tip
 }
 function trapTip() {
   if ((PW && PW.firing) || RPG) return;   // a power you fired is not a random trap: no 'switch traps off' tip
@@ -8969,7 +9012,7 @@ async function aiTurn() {
   setStatus(t('{who} is thinking…', { who: t(NAME[state.turn]) }));
   await new Promise(r => setTimeout(r, 30));
   if (RPG && !isHumanBase(state.turn)) { await rpgCast(); if (gameOver || isHuman(state.turn)) { busy = false; updateTurnUI(); return; } }
-  if (cardsOn() && !isHumanBase(state.turn) && await tcAiMaybe()) { busy = false; return; }
+  if (cardsOn() && !isHumanBase(state.turn)) { await tcAiMaybe(); if (gameOver || isHuman(state.turn)) { busy = false; return; } }
   const mine = isHumanBase(state.turn);   // AUTO playing the player's own side: a solid engine, never the tournament opponent's
   const demo = settings.mode === 'demo', tAI = TOUR && TOUR.live && !mine ? tourAI() : null;
   const L = practiceOn() ? LEVELS[0] : LV();
@@ -9061,7 +9104,7 @@ function saveGame() {
     if (!['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || (TOUR && TOUR.live) || DC || PRACTICE || RPG) return;
     if (gameOver) { localStorage.removeItem('cf-save'); return; }
     if (!history.length) return;   // a fresh board never replaces a saved game until a move is made
-    localStorage.setItem('cf-save', JSON.stringify({ mode: settings.mode, level: settings.level, state, history, t: Date.now(), money: MONEY ? { ...MONEY, armed: false } : null }));
+    localStorage.setItem('cf-save', JSON.stringify({ mode: settings.mode, level: settings.level, state, history, t: Date.now(), money: MONEY ? { ...MONEY, armed: false } : null, tc: tcSnap(), geared }));
   } catch (e) { /* storage full or blocked */ }
 }
 function savedGame() { try { const v = JSON.parse(localStorage.getItem('cf-save') || 'null'); return v && v.state && v.state.board ? v : null; } catch (e) { return null; } }
@@ -9075,7 +9118,8 @@ function newGame() {
   const gameOverPrev = gameOver || !history.length; lastPay = null; bandMM = false;
   hideWinBand(); if (REV) { REV = null; $('reviewCard').hidden = true; clearRoutes(); }
   state = E.initialState(); history = []; gameOver = false; autoUsed = autoMode(); mineSq = -1; tcReset(); trapCool = 2; trapKO = null; gmKO = null;
-  if (RESUME) { const sv = RESUME; RESUME = null; state = sv.state; history = sv.history; if (sv.level) { settings.level = sv.level; syncLevelUI(); } MONEY = sv.money || null; }
+  if (RESUME) { const sv = RESUME; RESUME = null; state = sv.state; history = sv.history; if (sv.level) { settings.level = sv.level; syncLevelUI(); } MONEY = sv.money || null;
+    if (sv.tc) tcLoad(sv.tc); if (typeof sv.geared === 'boolean') { geared = sv.geared; setFab(); } setTimeout(() => { allRigs().forEach(r => morph(r, formTarget(r), .3)); tcDraw(); }, 60); }
   else if (MONEY && MONEY.armed) MONEY.armed = false;   // the Money Match just staked
   else if (MONEY) { if (!gameOverPrev) toast('MONEY MATCH', 2200, tl({ en: 'stake forfeited', zh: '注碼沒收', ja: '賭け金没収' })); MONEY = null; }
   if (RPG && !history.length) rpgSetup();
@@ -9100,7 +9144,7 @@ function undo() {
     if (n > history.length) n = history.length;
   }
   let hx = null; for (let i = 0; i < n; i++) { hx = history.pop(); state = hx.state; }
-  if (hx && hx.tc) { TC = JSON.parse(hx.tc); TC.arming = false; } tcDraw();
+  if (hx && hx.tc) tcLoad(hx.tc); tcDraw();
   gameOver = false;
   deselect(); syncAll(); renderMoves(); refreshStatus();
   if (!isHuman(state.turn)) setTimeout(aiTurn, 300);
@@ -9161,7 +9205,7 @@ async function gearUp() {
   geared = !geared; if (geared && settings.mode !== 'demo') ach('gear');
   setFab();
   const list = allRigs().sort((a, b) => a.root.position.z - b.root.position.z);
-  list.forEach((r, i) => setTimeout(() => morph(r, geared ? 1 : 0, .9), i * 45));
+  list.forEach((r, i) => setTimeout(() => morph(r, formTarget(r), .9), i * 45));
   // the button plays the transformation alongside the army: arrows turn, the strip fills, for as long as the morph runs
   const f = $('fab'), dur = list.length * 45 + 900; f.style.setProperty('--gd', dur + 'ms');
   f.classList.remove('busy'); void f.offsetWidth; f.classList.add('busy'); clearTimeout(f._bt); f._bt = setTimeout(() => f.classList.remove('busy'), dur);
@@ -9175,9 +9219,14 @@ $('bNew').onclick = async () => { if (replayOn) await skipReplay('cancel');
   if (TOWER() && history.length && !gameOver) { toast(tl({ en: 'No restarts', zh: '唔可以重新開始', ja: 'やり直し不可' }), 1400, t('Tower')); return; }
   newGame(); };
 $('bResign').onclick = () => {
+  if (busy && !gameOver && history.length) { toast(t('Resign'), 1400, tl({ en: 'Wait for this move to finish', zh: '等呢步行完先', ja: 'この手が終わるまで待って' })); return; }
   if (busy || gameOver || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || !history.length) return;
   const loser = settings.mode === 'pvp' ? state.turn : settings.mode === 'ai-w' ? 'w' : 'b', win = loser === 'w' ? 'b' : 'w';
-  if (!confirm(tl({ en: 'Resign this game?', zh: '確定認輸？', ja: '投了しますか？' }))) return;
+  const rb = $('bResign');
+  if (!rb.classList.contains('arm')) { rb.classList.add('arm'); rb.dataset.t = rb.textContent; rb.textContent = tl({ en: 'Sure?', zh: '確定？', ja: '本当に？' });
+    toast(t('Resign'), 1800, tl({ en: 'Tap again to resign', zh: '再撳一下確認認輸', ja: 'もう一度タップで投了' }));
+    clearTimeout(rb._t); rb._t = setTimeout(() => { rb.classList.remove('arm'); rb.textContent = rb.dataset.t; }, 3000); return; }
+  clearTimeout(rb._t); rb.classList.remove('arm'); rb.textContent = rb.dataset.t;
   gameOver = true;
   setStatus(t('{who} resigns', { who: t(NAME[loser]) }) + ' — ' + t('{who} wins', { who: t(NAME[win]) }), 'over');
   toast(t('Resign'), 2600, t('{who} wins', { who: t(NAME[win]) }));
@@ -9390,13 +9439,15 @@ try { TOUR = JSON.parse(localStorage.getItem('cf-tour') || 'null'); if (TOUR) TO
 function tourSave() { try { localStorage.setItem('cf-tour', JSON.stringify(TOUR)); } catch (e) { /* storage blocked */ } }
 const tourAI = () => TOUR_ROUNDS[TOUR.round];
 const ME = 19;   // index of the player in the entrant list
-function tourEntrant(i) { return i === ME ? { name: tl({ en: 'You', zh: '你', ja: 'あなた' }), rating: 1600 } : { name: TOUR_FIELD[i][0], rating: TOUR_FIELD[i][1], line: tl({ en: TOUR_FIELD[i][2], zh: TOUR_FIELD[i][3], ja: TOUR_FIELD[i][4] }) }; }
+const myRating = () => { try { return +localStorage.getItem('cf-rating') || 800; } catch (e) { return 800; } };
+const fieldRating = i => Math.round(myRating() + 40 + (TOUR_FIELD[i][1] - 1640) * .55);   // the field is scaled around you: the first opponent is a little stronger, the final boss far stronger
+function tourEntrant(i) { return i === ME ? { name: tl({ en: 'You', zh: '你', ja: 'あなた' }), rating: myRating() } : { name: TOUR_FIELD[i][0], rating: fieldRating(i), line: tl({ en: TOUR_FIELD[i][2], zh: TOUR_FIELD[i][3], ja: TOUR_FIELD[i][4] }) }; }
 function tourNew() {
   // seeds 0..11 get byes; 12..19 (the player is seed 20) play the prelim: 12-19, 13-18, 14-17, 15-16
-  TOUR = { round: 0, alive: [...Array(20).keys()], pairs: [[12, 19], [13, 18], [14, 17], [15, 16]], log: [], out: null, champion: false, live: false, color: 'b' };
+  TOUR = { round: 0, alive: [...Array(20).keys()], pairs: [[12, 17], [13, 16], [14, 15], [18, 19]], log: [], out: null, champion: false, live: false, color: 'b' };
   tourSave();
 }
-const tourRating = i => i === ME ? 1600 + TOUR.round * 120 : TOUR_FIELD[i][1];
+const tourRating = i => i === ME ? myRating() + 60 + TOUR.round * 90 : fieldRating(i);
 function tourSim(a, b) { const p = 1 / (1 + Math.pow(10, (tourRating(b) - tourRating(a)) / 400)); return Math.random() < p ? a : b; }
 function tourMyPair() { return TOUR.pairs.find(p => p.includes(ME)); }
 function tourAdvance(myWin) {
@@ -9456,7 +9507,7 @@ function tourShow(kind, playedRound, byArmageddon) {
   } else {
     const [a, b] = tourMyPair(), opp = a === ME ? b : a, O = tourEntrant(opp), R = TOUR_ROUNDS[T.round];
     T.color = T.round % 2 === 0 ? 'b' : 'w';   // you open each cup as Black
-    const you = `<div class="who">${tl({ en: 'You', zh: '你', ja: 'あなた' })}<small>${t(T.color === 'w' ? 'White' : 'Black')} · #20</small></div>`;
+    const you = `<div class="who">${tl({ en: 'You', zh: '你', ja: 'あなた' })}<small>${t(T.color === 'w' ? 'White' : 'Black')} · ${myRating()}</small></div>`;
     const them = `<div class="who r">${O.name}<small>${t(T.color === 'w' ? 'Black' : 'White')} · ${O.rating}</small></div>`;
     body = `${tourRoundsBar()}${kind === 'won' ? `<p class="note">✓ ${tl({ en: 'You advance', zh: '你晉級', ja: '勝ち上がり' })}${byArmageddon ? ' — ' + tl({ en: 'draw, Black advances (Armageddon)', zh: '和局，黑方晉級（Armageddon）', ja: '引き分け、黒の勝ち上がり（アルマゲドン）' }) : ''}</p>` : ''}
       <div class="vs">${you}<span class="x">VS</span>${them}</div><p class="quote">“${O.line}”</p>
@@ -9717,7 +9768,18 @@ function relUI() {
   const pm = playMode();
   $('tQuickN').textContent = (lastSide() === 'ai-w' ? '♔ ' : '♚ ') + t({ pure: 'Pure chess', cards: 'Trap cards', party: 'Party' }[pm]);
   document.querySelectorAll('[data-play]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.play === pm)));
+  $('qSide').textContent = lastSide() === 'ai-w' ? '♔ ' + t('White') : '♚ ' + t('Black');
 }
+$('qSide').onclick = () => { try { localStorage.setItem('cf-lastSide', lastSide() === 'ai-w' ? 'ai-b' : 'ai-w'); } catch (e) { /* storage */ } relUI(); };
+$('modeHelp').onclick = () => {
+  const M = [['pure', { en: 'Pure chess', zh: '純棋藝', ja: '純粋チェス' }, { en: 'Real chess, nothing random. The only mode that counts for your rating. Pieces still transform for the show.', zh: '真正嘅國際象棋，冇任何隨機。唯一計棋力分嘅模式。棋子照樣會變身做演出。', ja: '本物のチェス。ランダム要素なし。レートに反映される唯一のモード。変形演出はあり。' }],
+    ['cards', { en: 'Trap cards', zh: '陷阱卡', ja: '罠カード' }, { en: 'Strategy. Each side holds 3 trap cards: once per turn, hide one on an empty square (free — you still move). An enemy piece that lands there falls. Squares where the AI may have hidden one show “?”. GEAR UP gives your pieces mech skills.', zh: '策略玩法。每邊 3 張陷阱卡：每回合可以喺空格收埋一張（唔使用一手，放完照行棋）。對手隻棋踩中就跌落去。AI 可能收咗陷阱嘅格會顯示「?」。GEAR UP 之後你啲棋有機甲技能。', ja: '戦略モード。各3枚の罠カード：1ターンに1回、空きマスに隠せる（手番は消費しない）。敵の駒が乗ると落下。AIが隠したかもしれないマスは「?」。GEAR UPでメカスキル。' }],
+    ['party', { en: 'Party', zh: '派對', ja: 'パーティー' }, { en: 'Chaos for fun: random accident traps (giant hands, holes, banana peels, mines) can hit anyone, any move. Not rated.', zh: '純粹搞笑：隨機意外陷阱（巨手、窿、蕉皮、地雷）隨時打中任何一方。唔計棋力分。', ja: 'お祭りモード：巨大な手・穴・バナナ・地雷がランダムに誰にでも起こる。レート対象外。' }]];
+  twModal.innerHTML = `<div class="card tourcard"><button class="mback mono" id="mhBack">← ${tl({ en: 'Back', zh: '返回', ja: '戻る' })}</button><h2>${tl({ en: 'Modes', zh: '模式', ja: 'モード' })}</h2>
+    <div class="mhelp">${M.map(([k, n, d]) => `<div><b>${k === playMode() ? '● ' : ''}${tl(n)}</b><span>${tl(d)}</span></div>`).join('')}</div>
+    <p class="note">${tl({ en: '♚ / ♔ next to it picks your side for Quick match.', zh: '旁邊嘅 ♚ / ♔ 揀快速對局執黑定執白。', ja: '横の ♚ / ♔ でクイック対戦の手番を選べます。' })}</p></div>`;
+  twModal.hidden = false; $('mhBack').onclick = () => { twModal.hidden = true; };
+};
 document.querySelectorAll('#sidePick .sp').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('cf-lastSide', b.dataset.mode); } catch (e) { /* storage */ } }));
 $('tQuick').onclick = () => { sidePick(false); if (TOUR) TOUR.live = false; startGame(lastSide()); coach('start'); };
 // release: the first game teaches as it goes — how to move, then GEAR UP (the button pulses), traps when the first one strikes
@@ -9729,7 +9791,9 @@ function coach(step) {
   const away = () => gameOver || document.body.classList.contains('intro') || !$('title').classList.contains('hide') || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode);
   if (step === 'moved') setTimeout(() => { if (away()) return; const f = $('fab'); f.classList.add('coach');
     tipOnce('c-gear', tl({ en: 'GEAR UP', zh: '變身', ja: 'ギアアップ' }),
-      tl({ en: 'Every piece is a mech in disguise. Tap GEAR UP (the round button) to transform your whole army — captures become battles.', zh: '每隻棋都係變裝嘅機甲。撳圓形嘅 GEAR UP 掣，成隊軍隊即刻變身 — 食子會變成對決。', ja: 'すべての駒は変装したメカ。丸い GEAR UP ボタンで全軍が変形し、駒取りがバトルになります。' }), skip, off)
+      REL && playMode() !== 'pure'
+        ? tl({ en: 'Tap GEAR UP (round button) to turn YOUR army into mechs — the AI\'s stays as chess pieces. In mech form each piece type gets ONE special move per game (cyan dots): pawn sidestep, knight dashes one square straight, bishop / rook / queen vault over a piece. Choose the moment.', zh: '撳圓形 GEAR UP 掣，只係你嘅軍隊變機甲 — AI 嗰邊仍然係棋子。機甲形態下每種棋每局有一次特殊步（青色圓點）：兵橫移、馬直衝一格、象／車／后飛越一隻棋。揀啱時機先變。', ja: '丸い GEAR UP で自軍だけがメカに（AI は駒のまま）。メカ形態では駒の種類ごとに1局1回の特殊移動（シアンの点）：ポーンは横移動、ナイトは直進1マス、ビショップ/ルーク/クイーンは駒を跳び越える。使い時を選ぼう。' })
+        : tl({ en: 'Every piece is a mech in disguise. Tap GEAR UP (the round button) to transform your army — captures become battles.', zh: '每隻棋都係變裝嘅機甲。撳圓形嘅 GEAR UP 掣，你嘅軍隊即刻變身 — 食子會變成對決。', ja: 'すべての駒は変装したメカ。丸い GEAR UP ボタンで軍が変形し、駒取りがバトルになります。' }), skip, off)
       .then(() => f.classList.remove('coach')); }, 900);
 }
 // three ways to play: Pure chess (rated), Trap cards (you place them), Party (random accident traps)
@@ -9742,7 +9806,7 @@ $('tShare').onclick = async () => {
   const url = location.origin + location.pathname, text = t('Gear up. Watch your step.');
   try { if (navigator.share) { await navigator.share({ title: 'Chess Fantasia', text, url }); return; } } catch (e) { return; }
   try { await navigator.clipboard.writeText(url); toast(t('Share'), 1500, url); } catch (e) { toast(url, 2500); } };
-['gfx', 'theme', 'optSet', 'qRes', 'qFps', 'qAuto', 'tmode', 'battle', 'speed'].forEach(id => { const l = $(id) && $(id).closest('label'); if (l) l.classList.add('adv'); });
+['gfx', 'theme', 'optSet', 'qRes', 'qFps', 'qAuto', 'tmode', 'battle', 'speed', 'optTraps', 'optPowers', 'optBoard'].forEach(id => { const l = $(id) && $(id).closest('label'); if (l) l.classList.add('adv'); });
 document.querySelectorAll('#settings [data-q], #settings .qhead').forEach(e => (e.closest('label') || e).classList.add('adv'));
 $('advTog').onclick = () => { const on = document.body.classList.toggle('advOn'); $('advTog').textContent = t(on ? 'Advanced −' : 'Advanced +'); };
 relUI();
@@ -10214,8 +10278,14 @@ hintBtn.onclick = async () => {
   if (busy || gameOver || !isHuman(state.turn)) return;
   clearHint();
   const asked = state, my = ++hintSeq;
-  const m = await searchMove(state, Math.max(2, LV().depth), 0);
+  let m = await searchMove(state, Math.max(2, LV().depth), 0);
   if (!m || state !== asked || my !== hintSeq) return;   // a newer tap or a move made meanwhile wins
+  let trapWarn = false;
+  if (cardsOn() && TC.sus.includes(m.to) && m.piece.toUpperCase() !== 'K') {   // the best move lands on a "?" square: prefer a nearly-as-good safe one
+    const list = await scoreAll(state, 2); if (state !== asked || my !== hintSeq) return;
+    const alt = list.find(x => !TC.sus.includes(x.m.to) || x.m.piece.toUpperCase() === 'K');
+    if (alt && list[0].v - alt.v < 150) m = alt.m; else trapWarn = true;
+  }
   clearHint();
   select(m.from);
   // a glowing ribbon from the piece to its best square
@@ -10224,7 +10294,7 @@ hintBtn.onclick = async () => {
     color: ABYSS() ? hintColor(state.turn, 1.4) : new THREE.Color(SC().mark), transparent: true, opacity: .85, depthWrite: false, toneMapped: !ABYSS(), blending: ABYSS() ? THREE.AdditiveBlending : THREE.NormalBlending }));
   hintArrow.position.copy(a); hintArrow.rotation.y = Math.atan2(d.x, d.z); hintArrow.renderOrder = 3; hintArrow.raycast = () => {}; hintArrow.userData.hint = true;
   markGroup.add(hintArrow);
-  hintBox.innerHTML = `<b class="mono">${t('Hint · {san}', { san: E.toSAN(state, m) })}</b><span>${whyMove(state, m)}</span>`;
+  hintBox.innerHTML = `<b class="mono">${t('Hint · {san}', { san: E.toSAN(state, m) })}</b><span>${whyMove(state, m)}${trapWarn ? ' ⚠ ' + tl({ en: 'Careful: that square may hold a trap.', zh: '小心：呢格可能有陷阱。', ja: '注意：このマスに罠があるかも。' }) : ''}</span>`;
   hintBox.style.left = hintBox.style.top = ''; hintBox.style.right = '';
   hintBox.hidden = false;
   // keep the glowing piece and its target square (and the ribbon between them) clear of the box
@@ -10287,7 +10357,9 @@ $('speed').onchange = e => { SPEED = +e.target.value; };
 $('lang').onchange = e => setLang(e.target.value);
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
 $('battle').onchange = e => { settings.battle = e.target.value; };
-$('cam').onchange = e => { settings.cam = e.target.value; };
+$('cam').onchange = e => { settings.cam = e.target.value; try { localStorage.setItem('cf-cam', settings.cam); } catch (er) { /* storage */ } };
+try { settings.cam = localStorage.getItem('cf-cam') || (window.CF_RELEASE ? 'fixed' : 'cine'); } catch (e) { /* storage */ } $('cam').value = settings.cam;
+if (window.CF_RELEASE) { let tm = null; try { tm = localStorage.getItem('cf-tmode'); } catch (e) { /* storage */ } settings.tmode = tm || 'capture'; $('tmode').value = settings.tmode; }
 let pendingGfx = null;
 // one look at a time: a finish (Mono / Glow / Chrome / Metal) or a colour skin; picking a finish takes the colour off
 function clearSkin() {
@@ -10344,7 +10416,7 @@ function setUi(n) {
 document.querySelectorAll('[data-ui]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.ui === UI_N)); b.onclick = () => setUi(b.dataset.ui); });
 $('sound').onchange = e => { soundOn = e.target.value === '1'; };
 $('tmode').onchange = e => {
-  settings.tmode = e.target.value;
+  settings.tmode = e.target.value; try { localStorage.setItem('cf-tmode', settings.tmode); } catch (er) { /* storage */ }
   const target = settings.tmode === 'always' ? 1 : 0;
   geared = target === 1;
   setFab();
@@ -10389,9 +10461,14 @@ canvas.addEventListener('pointerup', e => {
   const cand = [...new Set(hits.map(h => { let o = h.object; while (o && !o.userData.rig) o = o.parent; return o && o.userData.rig; }).filter(Boolean))];
   if (cand.length > 1) {
     let best = null, bd = 1e9;
+    const asp = innerHeight / innerWidth, bb = new THREE.Box3();
     for (const r of cand) {
-      const v = r.root.position.clone().setY(.45).project(camera);
-      const d = Math.hypot(v.x - ndc.x, (v.y - ndc.y) * innerHeight / innerWidth);
+      bb.setFromObject(r.root); const top = Math.max(.3, bb.max.y);
+      const a = r.root.position.clone().setY(.05).project(camera), b = r.root.position.clone().setY(top * .8).project(camera);
+      const ax = a.x, ay = a.y * asp, bx = b.x, by = b.y * asp, px = ndc.x, py = ndc.y * asp;   // distance from the tap to the piece's screen segment
+      const L = (bx - ax) ** 2 + (by - ay) ** 2, k = L ? Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / L)) : 0;
+      let d = Math.hypot(px - (ax + k * (bx - ax)), py - (ay + k * (by - ay)));
+      if (k > .55) d *= 1.35;   // a tap high on a tall body is weaker evidence than a tap at a piece's base
       if (d < bd) { bd = d; best = r; }
     }
     const s = rigs.indexOf(best);
@@ -12041,10 +12118,27 @@ frame();
 // five quick taps anywhere show (or hide again) the Mech / Atelier and UI-style pickers
 try { if (localStorage.getItem('cf-selOn') === '1') document.body.classList.add('selOn'); } catch (e) { /* none */ }
 { let n = 0, last = 0;
-  addEventListener('pointerdown', () => { const t = performance.now(); n = t - last < 380 ? n + 1 : 1; last = t;
+  addEventListener('pointerdown', e => { if ($('title').classList.contains('hide') || !$('intro').hidden || (e.target.closest && e.target.closest('#gmBox, .modal:not([hidden])'))) return;
+    const t = performance.now(); n = t - last < 380 ? n + 1 : 1; last = t;
     if (n < 5) return; n = 0; const on = document.body.classList.toggle('selOn');
     try { localStorage.setItem('cf-selOn', on ? '1' : '0'); } catch (e) { /* none */ }
-    toast(on ? tl({ en: 'Style pickers shown', zh: '已顯示風格選擇', ja: 'スタイル選択を表示' }) : tl({ en: 'Style pickers hidden', zh: '已隱藏風格選擇', ja: 'スタイル選択を非表示' }), 1600); }, true); }
+    toast(on ? tl({ en: 'Style pickers + GM shown', zh: '已顯示風格選擇同 GM', ja: 'スタイル選択と GM を表示' }) : tl({ en: 'Style pickers hidden', zh: '已隱藏風格選擇', ja: 'スタイル選択を非表示' }), 1600); }, true); }
+// GM mode: unlimited coins (your real balance comes back when it is switched off) · RESET ALL wipes every record on this device
+function gmSync() { $('gmTog').classList.toggle('on', GMON); $('gmTog').textContent = 'GM MODE · ' + (GMON ? 'ON' : 'OFF'); }
+$('title').appendChild($('gmBox'));
+$('gmTog').onclick = () => {
+  GMON = !GMON;
+  try { if (GMON) { localStorage.setItem('cf-coinsReal', COINS); localStorage.setItem('cf-gmOn', '1'); COINS = 9999999; }
+    else { localStorage.removeItem('cf-gmOn'); COINS = Math.max(0, +localStorage.getItem('cf-coinsReal') || 0); localStorage.removeItem('cf-coinsReal'); } } catch (e) { /* storage */ }
+  saveWallet(); gmSync(); toast('GM MODE', 1600, GMON ? tl({ en: 'Unlimited coins', zh: '無限金幣', ja: 'コイン無限' }) : tl({ en: 'Off — real balance back', zh: '關 — 返回真實金幣', ja: 'オフ — 元の残高' }));
+};
+$('gmReset').onclick = () => {
+  const b = $('gmReset');
+  if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = tl({ en: 'TAP AGAIN TO WIPE', zh: '再撳一下清除所有紀錄', ja: 'もう一度で全消去' }); setTimeout(() => { b.classList.remove('arm'); b.textContent = 'RESET ALL'; }, 3500); return; }
+  try { Object.keys(localStorage).filter(k => k.startsWith('cf-')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage */ }
+  location.reload();
+};
+if (GMON) { COINS = Math.max(COINS, 9999999); saveWallet(); } gmSync();
 window.__refit = () => refitBoard(true);
 window.__gal = () => ({ gRig, SKINS, GFX, SKIN_ID, gAnimating });   // test hook
 window.__chess = { tapSq: s => onSquare(s), trapSay: (...a) => trapSay(...a), trIcon: k => trIcon(k), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
