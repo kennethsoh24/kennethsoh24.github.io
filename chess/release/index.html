@@ -1049,6 +1049,9 @@
   #title .left, #title .right { padding-bottom: 46px !important; }
   .brand { position: relative; overflow: hidden; transform: translate(calc(var(--mx, 0) * 7px), calc(var(--my, 0) * 5px)); transition: transform .2s ease-out; }
   body:not(.rel) .rel-only, body.rel #betaTag, body.rel #fps, body.rel #qRec, body.rel #qBench { display: none !important; }
+  body.rel #miniMap { pointer-events: auto; cursor: pointer; }
+  #powerBar button.tcb.on { outline: 2px solid #ffb02e; outline-offset: 2px; }
+  #fab.coach { animation: coachPulse 1.1s ease-in-out infinite; } @keyframes coachPulse { 50% { box-shadow: 0 0 0 10px rgba(255,210,58,.45), 0 0 30px rgba(255,210,58,.6); transform: scale(1.06); } }
   body.rel:not(.advOn) #settings .adv { display: none !important; }   /* release: everyday settings first, the rest behind Advanced */
   #advTog { margin-top: 10px; padding: 8px 10px; width: 100%; background: transparent; color: inherit; border: 1px solid currentColor; font: inherit; letter-spacing: .1em; opacity: .8; }
   body:not(.selOn) :is(.pset-row, .ui-row, .psetSw, .uiSw) { display: none !important; }   /* the look pickers are hidden: five quick taps anywhere bring them back */
@@ -2426,7 +2429,7 @@
       <div class="opts mono finish-row"><span>Finish —</span><span style="display:flex" class="finish"><button class="btn" data-gfx="monolith">Mono</button><button class="btn" data-gfx="monolithglow" style="margin-left:-1px">Glow</button><button class="btn" data-gfx="monolithchrome" style="margin-left:-1px">Chrome</button><button class="btn" data-gfx="monolithmetal" style="margin-left:-1px">Metal</button></span></div>
       <div class="opts mono skin-row"><span class="ghost" aria-hidden="true">Finish —</span><span class="skrow" id="tSkins"></span></div>
       <div class="opts mono"><span>Music —</span><span style="display:flex"><button class="btn" data-music="1">On</button><button class="btn" data-music="0" style="margin-left:-1px">Off</button></span></div>
-      <div class="opts mono mode-row rel-only"><span>Mode —</span><span style="display:flex"><button class="btn" data-play="pure">Pure chess</button><button class="btn" data-play="fantasy" style="margin-left:-1px">Fantasy traps</button></span></div>
+      <div class="opts mono mode-row rel-only"><span>Mode —</span><span style="display:flex"><button class="btn" data-play="pure">Pure chess</button><button class="btn" data-play="cards" style="margin-left:-1px">Trap cards</button><button class="btn" data-play="party" style="margin-left:-1px">Party</button></span></div>
       <div class="opts mono share-row rel-only"><span>Share —</span><span style="display:flex"><button class="btn" id="tShare">Share</button></span></div>
       <div class="opts mono pset-row"><span>Style —</span><span class="psetSw"><button class="btn" data-pset="classic">Mech</button><button class="btn" data-pset="sculpt">Atelier</button></span></div>
       <div class="opts mono ui-row"><span>UI —</span><span class="uiSw"><button class="btn" data-ui="">Orig</button><button class="btn" data-ui="6">Signal</button><button class="btn" data-ui="1">Line</button><button class="btn" data-ui="2">Swiss</button><button class="btn" data-ui="3">Glass</button><button class="btn" data-ui="4">Engrave</button><button class="btn" data-ui="5">Dot</button></span></div>
@@ -2661,7 +2664,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '224', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '225', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -2745,10 +2748,11 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 const V3 = THREE.Vector3, PI = Math.PI;
 const $ = id => document.getElementById(id);
 const isMobile = matchMedia('(max-width: 760px)').matches;
-const I18N = { zh: {"Quick match": "快速對局", "Mode —": "模式 —", "Pure chess": "純棋藝", "Fantasy traps": "奇幻陷阱", "Share —": "分享 —", "Share": "分享", "Advanced +": "進階 +", "Advanced −": "進階 −", "UI —": "介面 —", "Orig": "原版", "Signal": "警示", "Line": "單線", "Swiss": "瑞士", "Glass": "玻璃", "Engrave": "雕刻", "Dot": "圓點", "Figure": "雕像", "Style —": "風格 —", "Style": "風格", "Atelier": "藝廊", "Pieces": "棋款", "Sculpture": "雕塑", "Commentary": "旁述", "Trap buttons": "陷阱掣", "Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Siege": "推塔戰", "Play": "對戰", "Collection": "收藏", "Single play": "單人對戰", "Resign": "認輸", "Threefold repetition": "三次重複局面", "{who} resigns": "{who}認輸", "View": "視角", "Map": "地圖", "Advisor": "顧問", "Skin": "外觀", "Board": "棋盤", "Continue": "繼續上一局", "Auto": "自動", "Traps": "意外陷阱", "Tournament": "錦標賽", "Cards": "收藏卡", "Shop": "商店", "RPG": "RPG 冒險", "Skin —": "顏色 —", "Color": "顏色", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "03 — Log": "03 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Action": "動作", "act_bow": "鞠躬", "act_raise": "舉手", "act_cast": "施法", "act_push": "推掌", "act_cheer": "歡呼", "act_greet": "行禮", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
-  ja: {"Quick match": "クイック対戦", "Mode —": "モード —", "Pure chess": "純粋チェス", "Fantasy traps": "ファンタジー罠", "Share —": "シェア —", "Share": "シェア", "Advanced +": "詳細 +", "Advanced −": "詳細 −", "UI —": "UI —", "Orig": "標準", "Signal": "シグナル", "Line": "ライン", "Swiss": "スイス", "Glass": "グラス", "Engrave": "彫刻", "Dot": "ドット", "Figure": "彫像", "Style —": "スタイル —", "Style": "スタイル", "Atelier": "アトリエ", "Pieces": "駒セット", "Sculpture": "彫刻", "Commentary": "実況", "Trap buttons": "トラップボタン", "Loading models": "モデル読み込み中", "Every piece transforms": "すべての駒が変形する", "Every piece transforms.": "すべての駒が変形する。", "Pawn 2": "ポーン 2", "Bishop 2.0": "ビショップ 2.0", "King": "キング", "Queen": "クイーン", "Knight": "ナイト", "Rook": "ルーク", "Bishop": "ビショップ", "Pawn": "ポーン", "On air — Channel 01": "オンエア — チャンネル 01", "Gear up": "全軍変形", "On air": "オンエア", "Channel 01": "チャンネル 01", "Tutorial": "チュートリアル", "Play White": "白で対戦", "Play Black": "黒で対戦", "Siege": "攻城戦", "Play": "対戦", "Collection": "コレクション", "Single play": "ひとりで対戦", "Resign": "投了", "Threefold repetition": "千日手（3回同一局面）", "{who} resigns": "{who}が投了", "View": "視点", "Map": "マップ", "Advisor": "アドバイス", "Skin": "スキン", "Board": "盤", "Continue": "続きから", "Auto": "オート", "Traps": "ハプニング", "Tournament": "トーナメント", "Cards": "カード", "Shop": "ショップ", "RPG": "RPG 冒険", "Skin —": "カラー —", "Color": "カラー", "Moves first": "先手", "vs AI": "対 AI", "Versus": "二人対戦", "COM vs COM": "COM 対 COM", "Gallery": "ギャラリー", "Config": "設定", "AI —": "AI —", "Easy": "やさしい", "Normal": "ふつう", "Hard": "むずかしい", "Finish —": "仕上げ —", "Mono": "モノ", "Glow": "グロウ", "Chrome": "クローム", "Metal": "メタル", "Music —": "音楽 —", "On": "オン", "Off": "オフ", "Theme —": "テーマ —", "Moonlit": "月夜", "Language —": "言語 —", "Cast — 4": "キャスト — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "ポーン 2 / ビショップ 2.0 / キング / クイーン", "3D via Higgsfield": "3D 制作：Higgsfield", "♪ Tap anywhere for sound": "♪ タップでサウンド", "← Menu": "← メニュー", "Live": "ライブ", "01 — Players": "01 — プレイヤー", "vs AI": "対 AI", "Black": "黒", "White": "白", "YOU": "あなた", "Your move": "あなたの番", "Undo": "待った", "Flip": "反転", "Cast": "キャスト", "Retry": "やり直し", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "変形", "Every move": "毎手", "On capture": "駒取り時", "Always mech": "常にメカ", "Never": "しない", "Battle": "バトル", "Full": "フル", "Quick": "クイック", "Graphics": "グラフィック", "Cinema": "シネマ", "Anime 2.5D": "アニメ 2.5D", "Anime 2.5D · Fine line": "アニメ 2.5D · 細線", "Monolith": "モノリス", "Monolith · Glow": "モノリス · グロウ", "Monolith · Chrome": "モノリス · クローム", "Monolith · Metal": "モノリス · メタル", "High": "高", "Classic": "クラシック", "Camera": "カメラ", "Cinematic": "シネマティック", "Fixed": "固定", "Music": "音楽", "Theme": "テーマ", "Speed": "速度", "Sound": "効果音", "Language": "言語", "Graphics quality": "画質", "Preset": "プリセット", "Ultra": "最高", "Medium": "中", "Low": "低", "Custom": "カスタム", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "フレームレート", "Max": "最大", "UI blur": "UIぼかし", "FPS meter": "FPS表示", "GPU bench": "GPU ベンチマーク", "Performance record": "パフォーマンス記録", "Shadows": "影", "AO": "AO", "Bloom": "ブルーム", "Fog": "霧", "Particles": "パーティクル", "Reflect": "反射", "Outlines": "輪郭線", "03 — Log": "03 — 棋譜", "Hint": "ヒント", "Gear": "全軍", "Up": "変形", "All units": "全ユニット", "Origin": "原画", "sketch → 3D": "原画 → 3D", "Hand-drawn sketch": "手描きスケッチ", "Higgsfield render": "Higgsfield レンダー", "3D model": "3D モデル", "Rigged mech in game": "ゲーム内のリグ付きメカ", "Close": "閉じる", "Skin": "スキン", "Chess": "駒", "Mech": "メカ", "Transform": "変形", "Attack": "攻撃", "Action": "アクション", "act_bow": "お辞儀", "act_raise": "手を上げる", "act_cast": "詠唱", "act_push": "押す", "act_cheer": "喝采", "act_greet": "挨拶", "Team": "チーム", "Spin": "回転", "Back": "戻る", "Pawn reached the last rank": "ポーンが最終段に到達", "Promotion": "プロモーション", "CH.02 — Battle feed": "CH.02 — バトル映像", "Skip ›": "スキップ ›", "Press start": "スタート", "Click, tap or press any key — sound on": "クリック・タップ・任意のキーで開始（音声あり）", "Done": "完了", "Checkmate": "チェックメイト", "Check": "チェック", "DRAW": "引き分け", "Game Start": "ゲームスタート", "Next Match": "次の対局", "Demo": "デモ", "Gear Up": "全軍変形", "Stalemate": "ステイルメイト", "50-move rule": "50手ルール", "Insufficient material": "駒不足", "Demo move limit": "デモ手数上限", "Draw — move limit": "引き分け — 手数上限", "Demo — auto play": "デモ — 自動対局", "Player 1": "プレイヤー 1", "Player 2": "プレイヤー 2", "EASY": "やさしい", "NORMAL": "ふつう", "HARD": "むずかしい", "Skip ✕": "スキップ ✕", "Close ✕": "閉じる ✕", "Lessons": "レッスン", "Next": "次へ", "Lesson complete ✓": "レッスン完了 ✓", "Play vs AI": "AI と対戦", "Next lesson": "次のレッスン", "New here? — 新手？": "はじめて？", "Start tutorial": "チュートリアル開始", "Skip": "スキップ", "Tutorial — 教學": "チュートリアル", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "1分チュートリアル：遊び方と、クイーンズ・ギャンビットなどの定跡。", "Moves": "手数", "Sector": "マス", "{who} to move": "{who}の番", "{who} is in check": "{who}がチェック", "{who} is plotting…": "{who}が思考中…", "{who} is thinking…": "{who}が思考中…", "Checkmate — {who} wins": "チェックメイト — {who}の勝ち", "{who} wins": "{who}の勝ち", "Draw — {why}": "引き分け — {why}", "{who} king": "{who}のキング", "Move {n}": "{n} 手目", "Cast {n} / 06 — {team}": "キャスト {n} / 06 — {team}", "{side} plays {san}.": "{side}：{san}。", "Nice. Next up: {name}.": "お見事！次は：{name}。", "Hint · {san}": "ヒント · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"} };
+const I18N = { zh: {"Quick match": "快速對局", "Mode —": "模式 —", "Pure chess": "純棋藝", "Fantasy traps": "奇幻陷阱", "Trap cards": "陷阱卡", "Party": "派對", "Share —": "分享 —", "Share": "分享", "Advanced +": "進階 +", "Advanced −": "進階 −", "UI —": "介面 —", "Orig": "原版", "Signal": "警示", "Line": "單線", "Swiss": "瑞士", "Glass": "玻璃", "Engrave": "雕刻", "Dot": "圓點", "Figure": "雕像", "Style —": "風格 —", "Style": "風格", "Atelier": "藝廊", "Pieces": "棋款", "Sculpture": "雕塑", "Commentary": "旁述", "Trap buttons": "陷阱掣", "Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Siege": "推塔戰", "Play": "對戰", "Collection": "收藏", "Single play": "單人對戰", "Resign": "認輸", "Threefold repetition": "三次重複局面", "{who} resigns": "{who}認輸", "View": "視角", "Map": "地圖", "Advisor": "顧問", "Skin": "外觀", "Board": "棋盤", "Continue": "繼續上一局", "Auto": "自動", "Traps": "意外陷阱", "Tournament": "錦標賽", "Cards": "收藏卡", "Shop": "商店", "RPG": "RPG 冒險", "Skin —": "顏色 —", "Color": "顏色", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "03 — Log": "03 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Action": "動作", "act_bow": "鞠躬", "act_raise": "舉手", "act_cast": "施法", "act_push": "推掌", "act_cheer": "歡呼", "act_greet": "行禮", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
+  ja: {"Quick match": "クイック対戦", "Mode —": "モード —", "Pure chess": "純粋チェス", "Fantasy traps": "ファンタジー罠", "Trap cards": "罠カード", "Party": "パーティー", "Share —": "シェア —", "Share": "シェア", "Advanced +": "詳細 +", "Advanced −": "詳細 −", "UI —": "UI —", "Orig": "標準", "Signal": "シグナル", "Line": "ライン", "Swiss": "スイス", "Glass": "グラス", "Engrave": "彫刻", "Dot": "ドット", "Figure": "彫像", "Style —": "スタイル —", "Style": "スタイル", "Atelier": "アトリエ", "Pieces": "駒セット", "Sculpture": "彫刻", "Commentary": "実況", "Trap buttons": "トラップボタン", "Loading models": "モデル読み込み中", "Every piece transforms": "すべての駒が変形する", "Every piece transforms.": "すべての駒が変形する。", "Pawn 2": "ポーン 2", "Bishop 2.0": "ビショップ 2.0", "King": "キング", "Queen": "クイーン", "Knight": "ナイト", "Rook": "ルーク", "Bishop": "ビショップ", "Pawn": "ポーン", "On air — Channel 01": "オンエア — チャンネル 01", "Gear up": "全軍変形", "On air": "オンエア", "Channel 01": "チャンネル 01", "Tutorial": "チュートリアル", "Play White": "白で対戦", "Play Black": "黒で対戦", "Siege": "攻城戦", "Play": "対戦", "Collection": "コレクション", "Single play": "ひとりで対戦", "Resign": "投了", "Threefold repetition": "千日手（3回同一局面）", "{who} resigns": "{who}が投了", "View": "視点", "Map": "マップ", "Advisor": "アドバイス", "Skin": "スキン", "Board": "盤", "Continue": "続きから", "Auto": "オート", "Traps": "ハプニング", "Tournament": "トーナメント", "Cards": "カード", "Shop": "ショップ", "RPG": "RPG 冒険", "Skin —": "カラー —", "Color": "カラー", "Moves first": "先手", "vs AI": "対 AI", "Versus": "二人対戦", "COM vs COM": "COM 対 COM", "Gallery": "ギャラリー", "Config": "設定", "AI —": "AI —", "Easy": "やさしい", "Normal": "ふつう", "Hard": "むずかしい", "Finish —": "仕上げ —", "Mono": "モノ", "Glow": "グロウ", "Chrome": "クローム", "Metal": "メタル", "Music —": "音楽 —", "On": "オン", "Off": "オフ", "Theme —": "テーマ —", "Moonlit": "月夜", "Language —": "言語 —", "Cast — 4": "キャスト — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "ポーン 2 / ビショップ 2.0 / キング / クイーン", "3D via Higgsfield": "3D 制作：Higgsfield", "♪ Tap anywhere for sound": "♪ タップでサウンド", "← Menu": "← メニュー", "Live": "ライブ", "01 — Players": "01 — プレイヤー", "vs AI": "対 AI", "Black": "黒", "White": "白", "YOU": "あなた", "Your move": "あなたの番", "Undo": "待った", "Flip": "反転", "Cast": "キャスト", "Retry": "やり直し", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "変形", "Every move": "毎手", "On capture": "駒取り時", "Always mech": "常にメカ", "Never": "しない", "Battle": "バトル", "Full": "フル", "Quick": "クイック", "Graphics": "グラフィック", "Cinema": "シネマ", "Anime 2.5D": "アニメ 2.5D", "Anime 2.5D · Fine line": "アニメ 2.5D · 細線", "Monolith": "モノリス", "Monolith · Glow": "モノリス · グロウ", "Monolith · Chrome": "モノリス · クローム", "Monolith · Metal": "モノリス · メタル", "High": "高", "Classic": "クラシック", "Camera": "カメラ", "Cinematic": "シネマティック", "Fixed": "固定", "Music": "音楽", "Theme": "テーマ", "Speed": "速度", "Sound": "効果音", "Language": "言語", "Graphics quality": "画質", "Preset": "プリセット", "Ultra": "最高", "Medium": "中", "Low": "低", "Custom": "カスタム", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "フレームレート", "Max": "最大", "UI blur": "UIぼかし", "FPS meter": "FPS表示", "GPU bench": "GPU ベンチマーク", "Performance record": "パフォーマンス記録", "Shadows": "影", "AO": "AO", "Bloom": "ブルーム", "Fog": "霧", "Particles": "パーティクル", "Reflect": "反射", "Outlines": "輪郭線", "03 — Log": "03 — 棋譜", "Hint": "ヒント", "Gear": "全軍", "Up": "変形", "All units": "全ユニット", "Origin": "原画", "sketch → 3D": "原画 → 3D", "Hand-drawn sketch": "手描きスケッチ", "Higgsfield render": "Higgsfield レンダー", "3D model": "3D モデル", "Rigged mech in game": "ゲーム内のリグ付きメカ", "Close": "閉じる", "Skin": "スキン", "Chess": "駒", "Mech": "メカ", "Transform": "変形", "Attack": "攻撃", "Action": "アクション", "act_bow": "お辞儀", "act_raise": "手を上げる", "act_cast": "詠唱", "act_push": "押す", "act_cheer": "喝采", "act_greet": "挨拶", "Team": "チーム", "Spin": "回転", "Back": "戻る", "Pawn reached the last rank": "ポーンが最終段に到達", "Promotion": "プロモーション", "CH.02 — Battle feed": "CH.02 — バトル映像", "Skip ›": "スキップ ›", "Press start": "スタート", "Click, tap or press any key — sound on": "クリック・タップ・任意のキーで開始（音声あり）", "Done": "完了", "Checkmate": "チェックメイト", "Check": "チェック", "DRAW": "引き分け", "Game Start": "ゲームスタート", "Next Match": "次の対局", "Demo": "デモ", "Gear Up": "全軍変形", "Stalemate": "ステイルメイト", "50-move rule": "50手ルール", "Insufficient material": "駒不足", "Demo move limit": "デモ手数上限", "Draw — move limit": "引き分け — 手数上限", "Demo — auto play": "デモ — 自動対局", "Player 1": "プレイヤー 1", "Player 2": "プレイヤー 2", "EASY": "やさしい", "NORMAL": "ふつう", "HARD": "むずかしい", "Skip ✕": "スキップ ✕", "Close ✕": "閉じる ✕", "Lessons": "レッスン", "Next": "次へ", "Lesson complete ✓": "レッスン完了 ✓", "Play vs AI": "AI と対戦", "Next lesson": "次のレッスン", "New here? — 新手？": "はじめて？", "Start tutorial": "チュートリアル開始", "Skip": "スキップ", "Tutorial — 教學": "チュートリアル", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "1分チュートリアル：遊び方と、クイーンズ・ギャンビットなどの定跡。", "Moves": "手数", "Sector": "マス", "{who} to move": "{who}の番", "{who} is in check": "{who}がチェック", "{who} is plotting…": "{who}が思考中…", "{who} is thinking…": "{who}が思考中…", "Checkmate — {who} wins": "チェックメイト — {who}の勝ち", "{who} wins": "{who}の勝ち", "Draw — {why}": "引き分け — {why}", "{who} king": "{who}のキング", "Move {n}": "{n} 手目", "Cast {n} / 06 — {team}": "キャスト {n} / 06 — {team}", "{side} plays {san}.": "{side}：{san}。", "Nice. Next up: {name}.": "お見事！次は：{name}。", "Hint · {san}": "ヒント · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"} };
 // one language at a time: English, Traditional Chinese or Japanese
 let LANG = 'en';
+const REL = !!window.CF_RELEASE;   // the public release page (chess/release/): launch polish switched on
 let LANG_SAVED = null; try { LANG_SAVED = localStorage.getItem('cf-lang2'); } catch (e) { /* storage blocked */ }
 LANG = LANG_SAVED || (window.CF_RELEASE ? (/^zh/i.test(navigator.language || '') ? 'zh' : /^ja/i.test(navigator.language || '') ? 'ja' : 'en') : 'ja');   // Japanese is the main language
 const t = (s, v) => { let r = LANG === 'en' ? s : (I18N[LANG][s] ?? s); if (v) for (const k in v) r = r.split('{' + k + '}').join(v[k]); return r; };
@@ -3636,12 +3640,17 @@ const blobTex = canvasTex(128, (g, s) => {
   g.fillStyle = r; g.fillRect(0, 0, s, s);
 });
 const blobGeo = new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2);
+const teamRingTex = canvasTex(256, (g, S) => { g.beginPath(); g.arc(S / 2, S / 2, S * .44, 0, Math.PI * 2); g.lineWidth = S * .045; g.strokeStyle = '#ffffff'; g.stroke(); });
 function makeRig(type, team) {
   const r = new Rig(type, team);
   if (HIGH()) {
     const blob = new THREE.Mesh(blobGeo, new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: .8 }));
     blob.position.y = .006; blob.scale.setScalar(INK() ? 1.15 : .95); if (INK()) blob.material.opacity = 1; blob.renderOrder = 1; blob.raycast = () => {};
     r.root.add(blob); r.blob = blob;
+  }
+  if (REL) {   // release: a thin team ring under every piece, so black never melts into a dark board
+    const ring = new THREE.Mesh(blobGeo, new THREE.MeshBasicMaterial({ map: teamRingTex, color: team === 'w' ? 0xe8eef6 : 0xd9a441, transparent: true, depthWrite: false, toneMapped: false, opacity: .9 }));
+    ring.position.y = .009; ring.scale.setScalar(.86); ring.renderOrder = 2; ring.raycast = () => {}; r.root.add(ring); r.tring = ring;
   }
   const above = [r.pAbove];
   CUR_OL = { OL: outlineMat(0.011, above), OL_THIN: outlineMat(0.0055, above) };
@@ -4389,6 +4398,13 @@ for (let s = 0; s < 64; s++) {
 
 /* markers */
 const markGroup = new THREE.Group();
+// release: bright a–h / 1–8 around the squares on every board (the engraved ones vanish on dark boards)
+if (REL) { const ct = canvasTex(1024, (g, S) => { g.clearRect(0, 0, S, S); const k = S / 9.1, off = (9.1 - 8) / 2 * k;
+    g.font = `700 ${k * .27}px "IBM Plex Mono", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = k * .06; g.strokeStyle = 'rgba(0,0,0,.85)'; g.fillStyle = '#f4f1ea';
+    const put = (t, x, y) => { g.strokeText(t, x, y); g.fillText(t, x, y); };
+    for (let i = 0; i < 8; i++) { put(E.FILES[i], off + k * (i + .5), S - off / 2); put(E.FILES[i], off + k * (i + .5), off / 2); put(String(i + 1), off / 2, off + k * (7 - i + .5)); put(String(i + 1), S - off / 2, off + k * (7 - i + .5)); } });
+  const cm = new THREE.Mesh(new THREE.PlaneGeometry(9.1, 9.1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
+  cm.position.y = .02; cm.renderOrder = 4; cm.raycast = () => {}; boardGroup.add(cm); }
 boardGroup.add(markGroup);
 function flatSprite(tex, color, size, opacity = 1) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size).rotateX(-PI / 2),
@@ -4419,13 +4435,19 @@ function showDots(moves) {
     if (seen.has(m.to)) continue;
     seen.add(m.to);
     const cap = !!m.captured;
-    const d = ABYSS() ? glowHint(cap, m) : cap ? flatSprite(ringTex, SC().mark, .98, 1) : flatSprite(inkTex, accentHex(), .3, .85);
+    const d = m.skill ? flatSprite(cap ? relCapTex : relDotTex, 0x22d3ee, cap ? 1 : .5, 1) : ABYSS() ? glowHint(cap, m) : cap ? flatSprite(ringTex, SC().mark, .98, 1) : flatSprite(inkTex, accentHex(), .3, .85);
+    if (m.skill) { d.material.depthTest = false; d.renderOrder = 7; d.material.toneMapped = false; }
     d.position.copy(sqPos(m.to)).setY(.012);
     d.userData.pulse = Math.random() * 6;
     markGroup.add(d);
     moveDots.push(d);
+    if (REL && !m.skill) { const o = flatSprite(cap ? relCapTex : relDotTex, 0xffffff, cap ? 1 : .42, 1); o.position.copy(sqPos(m.to)).setY(.03); o.renderOrder = 6; o.material.depthTest = false; o.material.toneMapped = false; markGroup.add(o); moveDots.push(o); }
   }
+  if (typeof drawMap === 'function') drawMap();
 }
+// release: one high-contrast language for moves on every board: a white dot with a dark rim, a red ring for a capture
+const relDotTex = canvasTex(128, (g, S) => { g.beginPath(); g.arc(S / 2, S / 2, S * .36, 0, Math.PI * 2); g.fillStyle = '#ffffff'; g.fill(); g.lineWidth = S * .1; g.strokeStyle = 'rgba(10,10,12,.85)'; g.stroke(); });
+const relCapTex = canvasTex(256, (g, S) => { g.beginPath(); g.arc(S / 2, S / 2, S * .42, 0, Math.PI * 2); g.lineWidth = S * .1; g.strokeStyle = 'rgba(10,10,12,.8)'; g.stroke(); g.lineWidth = S * .06; g.strokeStyle = '#ff3b30'; g.stroke(); });
 const accentHex = () => SC().mark;
 // Monolith: move hints are light, not ink. A soft glowing orb on each reachable square over a faint lit tile,
 // and a glowing ring on captures; cold white, or the mover's gold / blue in Glow and Chrome
@@ -5794,9 +5816,9 @@ function renderMoves() {
   movesEl.innerHTML = '';
   for (let i = 0; i < history.length; i += 2) {
     const li = document.createElement('li');
-    const a = document.createElement('span'); a.textContent = history[i].san;
+    const a = document.createElement('span'); a.textContent = history[i].san + (history[i].ev || '');
     li.append(a);
-    if (history[i + 1]) { const b = document.createElement('span'); b.textContent = history[i + 1].san; li.append(b); }
+    if (history[i + 1]) { const b = document.createElement('span'); b.textContent = history[i + 1].san + (history[i + 1].ev || ''); li.append(b); }
     movesEl.append(li);
   }
   const spans = movesEl.querySelectorAll('span');
@@ -5893,7 +5915,7 @@ var practiceOn = () => PRACTICE && (settings.mode === 'ai-w' || settings.mode ==
 function rateGame(score) {   // 1 win, .5 draw, 0 loss for the player
   lastRate = null;
   if (!(settings.mode === 'ai-w' || settings.mode === 'ai-b') || (TOUR && TOUR.live) || autoUsed || PRACTICE || RPG || !history.length) return;
-  if (window.CF_RELEASE && trapLv > 0) return;   // release: only pure chess is rated (fantasy traps are luck)
+  if (window.CF_RELEASE && (trapLv > 0 || cardsOn())) return;   // release: only pure chess is rated
   let r = 800, rec = { w: 0, l: 0, d: 0 };
   try { r = +localStorage.getItem('cf-rating') || 800; rec = JSON.parse(localStorage.getItem('cf-record') || '{"w":0,"l":0,"d":0}'); } catch (e) { /* storage */ }
   const exp = 1 / (1 + Math.pow(10, (LV().elo - r) / 400)), n = rec.w + rec.l + rec.d, K = n < 10 ? 48 : 32;
@@ -6060,6 +6082,7 @@ function placeTag() {
 function select(s) {
   selected = s;
   legalCache = E.legalMoves(state).filter(m => m.from === s);
+  if (skillsOn() && TC.sk[state.turn][state.board[s].toUpperCase()]) legalCache = legalCache.concat(skillMoves(state, s));
   selMark.visible = true;
   selMark.material.color.setHex(accentHex());
   selMark.position.copy(sqPos(s)).setY(.01);
@@ -6082,7 +6105,7 @@ function select(s) {
 function deselect() {
   const r = rigs[selected];
   if (r && !busy) { const y0 = r.root.position.y; tween(.15, k => { r.root.position.y = y0 * (1 - k); }); }
-  selected = -1; legalCache = []; selMark.visible = false; clearDots();
+  selected = -1; legalCache = []; selMark.visible = false; clearDots(); if (typeof drawMap === 'function') drawMap();
   tagSq = -1; if ($('tag')) $('tag').hidden = true;
 }
 
@@ -6098,6 +6121,7 @@ function askPromotion(team) {
 
 async function onSquare(s) {
   if (busy || gameOver || galleryOn || !isHuman(state.turn)) return;
+  if (TC.arming) return tcPlace(s);
   if (settings.mode === 'tutor') return;   // the tutorial board is a display: lessons play their moves with Next
   if (gmSecretTap(s)) return;
   if (selected >= 0) {
@@ -6109,7 +6133,9 @@ async function onSquare(s) {
         m = opts.find(o => o.promo === promo);
       }
       if (practiceOn() && !advisorOn()) { const ok = await practiceGuard(m); if (!ok) return; }
-      if (advisorOn()) { const r = await advise(m); if (!r) return; if (r !== true) m = r; }   // the advisor simulates routes first; it may hand back its suggestion
+      if (advisorOn() && REL && !m.skill) { const ok = await practiceGuard(m, true); if (!ok) return; }   // release: the advisor only stops blunders
+      else if (advisorOn() && !m.skill) { const r = await advise(m); if (!r) return; if (r !== true) m = r; }   // the advisor simulates routes first; it may hand back its suggestion
+      coach('moved');
       return play(m);
     }
   }
@@ -6151,14 +6177,21 @@ function drawMap() {
       g += `<text x="${x + c / 2}" y="${y + c * .8}" text-anchor="middle" font-size="${c * .92}" fill="${white ? '#ffffff' : '#0a0b0d'}" stroke="${white ? '#0a0b0d' : '#ffffff'}" stroke-width=".55" paint-order="stroke">${'♚♛♜♝♞♟'['kqrbnp'.indexOf(p.toLowerCase())]}</text>`;
     }
   }
+  if (selected >= 0) { const [x, y] = xy(selected); g += `<rect x="${x + .6}" y="${y + .6}" width="${c - 1.2}" height="${c - 1.2}" fill="none" stroke="#2f8cff" stroke-width="1.4"/>`;
+    for (const m of legalCache) { const [x2, y2] = xy(m.to); g += m.captured ? `<circle cx="${x2 + c / 2}" cy="${y2 + c / 2}" r="${c * .42}" fill="none" stroke="#ff3b30" stroke-width="1.6"/>` : `<circle cx="${x2 + c / 2}" cy="${y2 + c / 2}" r="${c * .17}" fill="#2f8cff" stroke="#fff" stroke-width=".6"/>`; } }
   el.innerHTML = `<svg viewBox="-1 -1 ${8 * c + 2} ${8 * c + 2}"><rect x="-1" y="-1" width="${8 * c + 2}" height="${8 * c + 2}" fill="${frm}"/>${g}</svg>`;
+  el.dataset.fl = fl ? '1' : '';
 }
 $('stMap').onclick = () => { mapOn = !mapOn; setPref('cf-map', mapOn); drawMap(); };
+// release: the 2D map is a second board you can play on
+if (REL) $('miniMap').addEventListener('click', e => { const r = $('miniMap').getBoundingClientRect(), u = (e.clientX - r.left) / r.width * 8, v = (e.clientY - r.top) / r.height * 8;
+  if (u < 0 || v < 0 || u >= 8 || v >= 8) return; const fl = $('miniMap').dataset.fl === '1', f = fl ? 7 - (u | 0) : u | 0, rk = fl ? v | 0 : 7 - (v | 0); onSquare(rk * 8 + f); });
 $('optHint').value = hintOn ? '1' : '0'; $('optAdv').value = advShow ? '1' : '0';
 $('optHint').onchange = e => { hintOn = e.target.value === '1'; setPref('cf-hint', hintOn); if (!hintOn) clearHint(); };
 $('optAdv').onchange = e => { advShow = e.target.value === '1'; setPref('cf-advshow', advShow); };
 // trap level 0 off, 1 low, 2 medium, 3 high (default), 4 every move   (declared with the traps further down; read here, where Config is wired)
 trapLv = (() => { try { const v = localStorage.getItem('cf-trapLv'); if (v !== null) return Math.max(0, Math.min(4, +v || 0)); return localStorage.getItem('cf-traps') === '0' ? 0 : (window.CF_RELEASE ? 1 : 3); } catch (e) { return window.CF_RELEASE ? 1 : 3; } })();   // default: High
+if (REL) { let pm = 'cards'; try { pm = localStorage.getItem('cf-playMode') || 'cards'; } catch (e) { /* storage */ } if (pm !== 'party') trapLv = 0; else if (!trapLv) trapLv = 1; }
 trapsOn = trapLv > 0;
 $('optTraps').value = String(trapLv);
 $('optTraps').onchange = e => { trapLv = +e.target.value; trapsOn = trapLv > 0; try { localStorage.setItem('cf-trapLv', trapLv); } catch (er) { /* storage blocked */ } if (!trapsOn) mineSq = -1;
@@ -6626,6 +6659,90 @@ var ITEMS = [
 const POWER_NAME = { ...Object.fromEntries(ITEMS.map(x => [x.id, x])), revive: { en: 'Revive', zh: '復活', ja: '復活' } };
 if (!OWN.i) OWN.i = [];
 var PW = { used: {}, banana: null };
+/* ---------- trap cards (release, "Trap cards" mode): each side holds 3. Setting one is your move: tap SET TRAP, then an empty
+   square. It stays hidden from the opponent; the first enemy piece (never a king) to land there falls through the floor. ---------- */
+var TOWER = () => false;   // the Tower run (set further down)
+/* ---------- mech skills (release, Trap cards / Party): in mech form (after GEAR UP) each piece type has ONE special move per game,
+   shown in cyan — Pawn: sidestep · Knight: dash one square straight · Bishop / Rook / Queen: vault over one piece. Transform at the right moment. ---------- */
+const skillsOn = () => REL && playMode() !== 'pure' && geared && ['ai-w', 'ai-b', 'pvp'].includes(settings.mode) && !RPG && !DC && !GM && !PRACTICE && isHuman(state.turn);
+const SKILL_NAME = { P: { en: 'Sidestep', zh: '橫移', ja: 'サイドステップ' }, N: { en: 'Dash', zh: '直衝', ja: 'ダッシュ' }, B: { en: 'Phase', zh: '穿牆', ja: 'すり抜け' }, R: { en: 'Vault', zh: '飛越', ja: '跳び越え' }, Q: { en: 'Vault', zh: '飛越', ja: '跳び越え' } };
+function skillMoves(st, s) {
+  const p = st.board[s], c = E.colorOf(p), T = p.toUpperCase(), out = [], f0 = E.fileOf(s), r0 = E.rankOf(s);
+  const at = (f, r) => f >= 0 && f < 8 && r >= 0 && r < 8 ? r * 8 + f : -1;
+  const add = (to) => { const q = st.board[to]; if (q && (E.colorOf(q) === c || q.toUpperCase() === 'K')) return;
+    const m = { from: s, to, piece: p, captured: q || null, skill: T }; if (!E.inCheck(E.makeMove(st, m), c)) out.push(m); };
+  if (T === 'P') for (const df of [-1, 1]) { const t = at(f0 + df, r0); if (t >= 0 && !st.board[t]) add(t); }
+  if (T === 'N') for (const [df, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const t = at(f0 + df, r0 + dr); if (t >= 0 && !st.board[t]) add(t); }
+  if (T === 'B' || T === 'R' || T === 'Q') {
+    const dirs = [...(T !== 'R' ? [[1, 1], [1, -1], [-1, 1], [-1, -1]] : []), ...(T !== 'B' ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : [])];
+    for (const [df, dr] of dirs) { let f = f0 + df, r = r0 + dr, jumped = false;
+      while (at(f, r) >= 0) { const t = at(f, r);
+        if (st.board[t]) { if (jumped) { add(t); break; } jumped = true; }
+        else if (jumped) { add(t); break; }
+        f += df; r += dr; } }
+  }
+  return out;
+}
+function skillUse(m) {
+  const c = E.colorOf(m.piece), T = m.piece.toUpperCase(); TC.sk[c][T] = 0;
+  toast(tl({ en: 'MECH SKILL', zh: '機甲技能', ja: 'メカスキル' }), 1600, tl(SKILL_NAME[T]) + ' · ' + tl({ en: 'used for this game', zh: '今局已用', ja: 'この対局で使用済み' }));
+}
+var TC = { w: { left: 3, sq: [] }, b: { left: 3, sq: [] }, arming: false, sk: { w: { P: 1, N: 1, B: 1, R: 1, Q: 1 }, b: { P: 1, N: 1, B: 1, R: 1, Q: 1 } } };
+const playMode = () => { try { return localStorage.getItem('cf-playMode') || 'cards'; } catch (e) { return 'cards'; } };
+const cardsOn = () => REL && playMode() === 'cards' && (settings.mode === 'ai-w' || settings.mode === 'ai-b') && !RPG && !PRACTICE && !DC && !GM && !(TOUR && TOUR.live && !TOWER());
+const tcSnap = () => JSON.stringify({ w: TC.w, b: TC.b, sk: TC.sk });
+function tcReset() { TC = { w: { left: 3, sq: [] }, b: { left: 3, sq: [] }, arming: false, sk: { w: { P: 1, N: 1, B: 1, R: 1, Q: 1 }, b: { P: 1, N: 1, B: 1, R: 1, Q: 1 } } }; tcDraw(); }
+const tcMarkTex = canvasTex(256, (g, S) => { g.setLineDash([S * .07, S * .05]); g.beginPath(); g.arc(S / 2, S / 2, S * .4, 0, Math.PI * 2); g.lineWidth = S * .06; g.strokeStyle = '#ffb02e'; g.stroke();
+  g.setLineDash([]); g.font = `900 ${S * .42}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffb02e'; g.fillText('!', S / 2, S / 2 + S * .02); });
+let tcMarks = [];
+function tcDraw() {   // your own hidden traps are marked for you; the opponent's never are
+  tcMarks.forEach(m => m.removeFromParent()); tcMarks = [];
+  if (!cardsOn()) return;
+  const me = mySide();
+  for (const q of TC[me].sq) { const d = flatSprite(tcMarkTex, 0xffffff, .8, .85); d.position.copy(sqPos(q)).setY(.025); d.renderOrder = 5; d.material.depthTest = false; markGroup.add(d); tcMarks.push(d); }
+  if (typeof powerUI === 'function') powerUI();
+}
+function tcArm() {
+  if (busy || gameOver || !isHuman(state.turn) || TC[state.turn].left <= 0) return;
+  if (E.inCheck(state)) { toast(tl({ en: 'In check', zh: '被將軍中', ja: '王手中' }), 1400, tl({ en: 'Deal with the check first', zh: '先解將', ja: '先に王手を解除' })); return; }
+  TC.arming = !TC.arming; deselect();
+  if (TC.arming) setStatus(tl({ en: 'Tap an empty square to hide a trap', zh: '撳一格空位收埋陷阱', ja: '空いているマスをタップして罠を仕掛ける' })); else updateTurnUI();
+  powerUI();
+}
+function tcPass(side, sq, label) {   // setting a trap is the whole move
+  const before = state;
+  history.push({ state: before, san: label, move: null, tc: tcSnap() });
+  TC[side].left--; TC[side].sq.push(sq); TC.arming = false;
+  state = { ...state, turn: otherSide(state.turn), ep: -1 };
+  renderMoves(); tcDraw(); refreshStatus(); updateTurnUI(); saveGame();
+  sfx('beep', 1);
+  if (!gameOver && !isHuman(state.turn)) setTimeout(aiTurn, 300);
+}
+function tcPlace(s) {
+  if (state.board[s] || TC.w.sq.includes(s) || TC.b.sq.includes(s)) { toast(tl({ en: 'Pick an empty square', zh: '要揀空格', ja: '空きマスを選んで' }), 1200); return; }
+  tcPass(state.turn, s, '⚑' + E.sqName(s));
+  toast(tl({ en: 'TRAP SET', zh: '陷阱已佈置', ja: '罠を設置' }), 1500, E.sqName(s).toUpperCase());
+}
+async function tcAiMaybe() {   // the AI hides a trap now and then, on a square your strong pieces want
+  const me = state.turn, foe = otherSide(me);
+  if (TC[me].left <= 0 || history.length < 4 || E.inCheck(state) || Math.random() > .16) return false;
+  const theirs = E.legalMoves({ ...state, turn: foe, ep: -1 }).filter(m => !m.captured && m.piece.toUpperCase() !== 'K' && !state.board[m.to] && !TC[me].sq.includes(m.to));
+  if (!theirs.length) return false;
+  theirs.sort((a, b) => pval(b.piece) - pval(a.piece) + (Math.random() - .5) * 2.5);
+  const sq = theirs[0].to;
+  await new Promise(r => setTimeout(r, 500));
+  tcPass(me, sq, '⚑?');
+  toast(tl({ en: 'TRAP SET', zh: '對手佈咗陷阱', ja: '相手が罠を設置' }), 1800, tl({ en: 'Somewhere on the board…', zh: '唔知喺邊……', ja: 'どこかに……' }));
+  return true;
+}
+async function tcTrigger(m) {
+  const mover = E.colorOf(m.piece), foe = otherSide(mover), i = TC[foe].sq.indexOf(m.to);
+  if (i < 0) return;
+  TC[foe].sq.splice(i, 1); tcDraw();
+  if (m.piece.toUpperCase() === 'K' || !(await trapHole(m.to))) {
+    toast(tl({ en: 'TRAP!', zh: '陷阱！', ja: '罠！' }), 1600, tl({ en: 'It fizzles — kings are immune', zh: '冇事 — 王唔受陷阱影響', ja: '不発 — キングには効かない' })); return; }
+  const h = history[history.length - 1]; if (h) { h.ev = (h.ev || '') + ' ⚑⊘'; renderMoves(); }
+}
 const PV = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
 const pval = p => PV[p.toUpperCase()] || 0;
 const gmOwned = () => OWN.i.includes('gm') || new URLSearchParams(location.search).has('gm');
@@ -6642,10 +6759,11 @@ var powerBar = document.createElement('div'); powerBar.id = 'powerBar'; powerBar
 function powerUI() {
   if (!powerBar) return;
   const ks = powersNow();
-  powerBar.innerHTML = ks.map(k => { const left = powerUses() - (PW.used[k] || 0);
+  const tcBtn = cardsOn() ? `<button data-tc="1" class="tcb${TC.arming ? ' on' : ''}"${TC[mySide()].left > 0 ? '' : ' disabled'}><i>${trIcon('hole')}</i><span>${tl({ en: 'Set trap', zh: '佈陷阱', ja: '罠を仕掛ける' })}</span><em>${TC[mySide()].left}</em></button>` : '';
+  powerBar.innerHTML = tcBtn + ks.map(k => { const left = powerUses() - (PW.used[k] || 0);
     return `<button data-pw="${k}"${left > 0 ? '' : ' disabled'} title="${tl(POWER_NAME[k])}"><i>${trIcon(k)}</i><span>${tl(POWER_NAME[k])}</span>${left > 0 ? `<em>${left}</em>` : ''}</button>`; }).join('');
-  powerBar.querySelectorAll('button').forEach(b => b.onclick = () => usePower(b.dataset.pw));
-  powerBar.dataset.n = ks.length;
+  powerBar.querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.tc ? tcArm() : usePower(b.dataset.pw));
+  powerBar.dataset.n = ks.length + (tcBtn ? 1 : 0);
 }
 $('optPowers').value = powersOn ? '1' : '0';
 $('optPowers').onchange = e => { powersOn = e.target.value === '1'; try { localStorage.setItem('cf-powers', powersOn ? '1' : '0'); } catch (er) { /* storage blocked */ } powerUI(); };
@@ -8212,8 +8330,9 @@ async function play(m) {
   busy = true;
   deselect();
   const banana = trapsLive() && !m.castle && Math.random() < TL().ban;   // banana peel on the target square
-  const san = E.toSAN(state, m);
+  const san = m.skill ? m.piece.toUpperCase() + '⚡' + (m.captured ? 'x' : '') + E.sqName(m.to) : E.toSAN(state, m);
   const before = state;
+  if (m.skill) skillUse(m);
   if (RPG && (m.captured || m.enPassant) && rigs[m.from] && rigs[m.enPassant ? m.capSq : m.to]) {   // RPG: a capture is decided by a duel
     const res = await duel(m);
     if (res !== 'win') return duelFail(m, res, san, before);
@@ -8222,10 +8341,11 @@ async function play(m) {
   await animateMove(m);
   state = E.makeMove(before, m);
   if (RPG) rigs.forEach(r => { if (r && r.u) r.u.hp = Math.min(r.u.hpMax, r.u.hp + r.u.hpMax * .05); });   // pieces catch their breath between duels
-  history.push({ state: before, san, move: m });
+  history.push({ state: before, san, move: m, tc: tcSnap() });
   const slip = PW.banana && E.colorOf(m.piece) === PW.banana && !m.castle;   // a banana thrown with a power
   if (slip) { PW.banana = null; PW.firing = true; try { await trapBanana(m); } catch (e) { console.warn('banana', e); } PW.firing = false; }
   else if (trapsLive()) { try { if (!(banana && await trapBanana(m))) await trapAfter(m); } catch (e) { console.warn('trap', e); } }
+  if (cardsOn()) { try { await tcTrigger(m); } catch (e) { console.warn('trap card', e); } }
   if (settings.mode === 'demo') commentate(before, m);
   renderMoves();
   busy = false;
@@ -8304,6 +8424,7 @@ const ttSrc = k => `assets/fx/tt_${k}_${LANG === 'ja' && TT_NOJA.has(k) ? 'zh' :
 const ttImg = (k, alt, cls = 'ttx') => ATELIER ? `<span class="${cls} ttT">${alt}</span>` : `<img class="${cls}" src="${ttSrc(k)}" alt="${alt}" draggable="false" onerror="this.replaceWith(document.createTextNode(this.alt))">`;
 const TT_KEY = { banana: 'slip', hole: 'hole', hand: 'hand', mine: 'mine', revive: 'revive' };
 function trapSay(kind, en, zh, ja, sub) {
+  if (!REPLAY_FOCUS_ON && history.length) { const h = history[history.length - 1], ic = { hand: ' ✋', hole: ' ⊘', mine: ' ✸', boom: ' ✸', banana: ' ↝', revive: ' ✚' }[kind] || ' !'; if (!(h.ev || '').endsWith(ic)) h.ev = (h.ev || '') + ic; if (typeof renderMoves === 'function') renderMoves(); }
   if (typeof replayCut !== 'undefined' && replayCut === 'cancel') return;   // a replay being cancelled shows nothing
   const ik = kind === 'boom' ? 'mine' : kind;
   trapBan.querySelector('i').innerHTML = UI_MARK + (TT_KEY[ik] ? trIcon(ik) : '');   // Dot & circle shows the trap's own glyph in its ring
@@ -8650,13 +8771,14 @@ function tipNext() {
 function trapTip() {
   if ((PW && PW.firing) || RPG) return;   // a power you fired is not a random trap: no 'switch traps off' tip
   setTimeout(() => tipOnce('traps', tl({ en: 'TIP — Accident traps', zh: '提示 — 意外陷阱', ja: 'ヒント — ハプニング罠' }),
-    tl({ en: 'Traps are on (High): hands, holes, banana peels and mines can strike any move. Lower them or switch them off any time in Config → Traps.',
-         zh: '意外陷阱而家開咗（高）：巨手、窿、蕉皮同地雷隨時會出現。可以隨時喺「設定 → 意外陷阱」調低或者關閉。',
-         ja: 'ハプニング罠はオン（高）：手・穴・バナナ・地雷がいつでも起こります。設定 → ハプニング でいつでも下げたりオフにできます。' }),
+    tl({ en: `Traps are on (${['Off', 'Low', 'Medium', 'High', 'Every move'][trapLv] || 'On'}): hands, holes, banana peels and mines can strike any move. Lower them or switch them off any time in Config → Traps.`,
+         zh: `意外陷阱而家開咗（${['關', '低', '中', '高', '每步'][trapLv] || '開'}）：巨手、窿、蕉皮同地雷隨時會出現。可以隨時喺「設定 → 意外陷阱」調低或者關閉。`,
+         ja: `ハプニング罠はオン（${['オフ', '低', '中', '高', '毎手'][trapLv] || 'オン'}）：手・穴・バナナ・地雷がいつでも起こります。設定 → ハプニング でいつでも下げたりオフにできます。` }),
     tl({ en: 'Turn traps off', zh: '關閉陷阱', ja: '罠をオフ' }),
     () => { trapLv = 0; trapsOn = false; mineSq = -1; try { localStorage.setItem('cf-trapLv', 0); } catch (e) { /* blocked */ } $('optTraps').value = '0'; toast(t('Traps'), 1300, tl({ en: 'Off', zh: '關', ja: 'オフ' })); }), 1200);
 }
 function syncLook() { if (typeof drawMap === 'function') drawMap(); }
+window.__tc = { get TC() { return TC; }, trig: m => tcTrigger(m) };   // test hook
 window.__traps = { hand: () => trapHand(), hole: () => trapHole(), mine: c => trapMine(c), banana: m => trapBanana(m), get mine_() { return mineSq; }, setMine(v) { mineSq = v; }, on(v) { trapsOn = v; } };   // test hook
 
 /* capture cut-in: the attacker's portrait slashes across the screen */
@@ -8804,6 +8926,7 @@ async function aiTurn() {
   setStatus(t('{who} is thinking…', { who: t(NAME[state.turn]) }));
   await new Promise(r => setTimeout(r, 30));
   if (RPG && !isHumanBase(state.turn)) { await rpgCast(); if (gameOver || isHuman(state.turn)) { busy = false; updateTurnUI(); return; } }
+  if (cardsOn() && !isHumanBase(state.turn) && await tcAiMaybe()) { busy = false; return; }
   const mine = isHumanBase(state.turn);   // AUTO playing the player's own side: a solid engine, never the tournament opponent's
   const demo = settings.mode === 'demo', tAI = TOUR && TOUR.live && !mine ? tourAI() : null;
   const L = practiceOn() ? LEVELS[0] : LV();
@@ -8869,7 +8992,7 @@ function startPractice() {
   closeTutorial(true); PRACTICE = true; startGame.practice = true; startGame('ai-w');
   setTimeout(() => toast(tl({ en: 'Practice', zh: '練習對局', ja: '練習対局' }), 2200, tl({ en: 'Gentle AI · blunders are pointed out', zh: '溫和 AI · 會提醒你嘅失誤', ja: 'やさしい AI · ミスを教えてくれる' })), 600);
 }
-async function practiceGuard(m) {
+async function practiceGuard(m, adv = false) {
   const list = await scoreAll(state, 2), key = x => x.from + '-' + x.to + (x.promo || '');
   const mine = list.find(x => key(x.m) === key(m)), best = list[0];
   if (!mine || !best || best.v - mine.v < 180) return true;   // fine, or only a small slip
@@ -8880,11 +9003,12 @@ async function practiceGuard(m) {
   return new Promise(res => {
     const c = document.createElement('div'); c.className = 'tipCard mono on';
     c.innerHTML = `<b>${tl({ en: 'COACH — WAIT!', zh: '教練 — 等等！', ja: 'コーチ — ちょっと待って！' })}</b><p>${tl({ en: `${E.toSAN(state, m)} looks risky: ${why}. A safer idea: ${E.toSAN(state, best.m)} — ${whyMove(state, best.m)}`, zh: `${E.toSAN(state, m)} 有危險：${why}。安全啲嘅做法：${E.toSAN(state, best.m)} — ${whyMove(state, best.m)}`, ja: `${E.toSAN(state, m)} は危険：${why}。より安全な手：${E.toSAN(state, best.m)} — ${whyMove(state, best.m)}` })}</p>
-      <div><button class="ok">${tl({ en: 'Rethink', zh: '再諗下', ja: '考え直す' })}</button><button class="off">${tl({ en: 'Play it anyway', zh: '照行', ja: 'このまま指す' })}</button></div>`;
+      <div><button class="ok">${tl({ en: 'Rethink', zh: '再諗下', ja: '考え直す' })}</button><button class="off">${tl({ en: 'Play it anyway', zh: '照行', ja: 'このまま指す' })}</button>${adv ? `<button class="never">${tl({ en: "Don't ask again", zh: '唔再提醒', ja: '今後は確認しない' })}</button>` : ''}</div>`;
     document.body.appendChild(c);
     const done = v => { c.remove(); res(v); };
     c.querySelector('.ok').onclick = () => { deselect(); done(false); };
     c.querySelector('.off').onclick = () => done(true);
+    if (adv) c.querySelector('.never').onclick = () => { advOn = false; setPref('cf-adv2', false); $('stAdv').setAttribute('aria-pressed', false); done(true); };
   });
 }
 /* ---------- save & resume: the game in progress is kept after every move; the title offers to continue it ---------- */
@@ -8907,7 +9031,7 @@ function newGame() {
   if (busy) return;
   const gameOverPrev = gameOver || !history.length; lastPay = null; bandMM = false;
   hideWinBand(); if (REV) { REV = null; $('reviewCard').hidden = true; clearRoutes(); }
-  state = E.initialState(); history = []; gameOver = false; autoUsed = autoMode(); mineSq = -1; trapCool = 2; trapKO = null; gmKO = null;
+  state = E.initialState(); history = []; gameOver = false; autoUsed = autoMode(); mineSq = -1; tcReset(); trapCool = 2; trapKO = null; gmKO = null;
   if (RESUME) { const sv = RESUME; RESUME = null; state = sv.state; history = sv.history; if (sv.level) { settings.level = sv.level; syncLevelUI(); } MONEY = sv.money || null; }
   else if (MONEY && MONEY.armed) MONEY.armed = false;   // the Money Match just staked
   else if (MONEY) { if (!gameOverPrev) toast('MONEY MATCH', 2200, tl({ en: 'stake forfeited', zh: '注碼沒收', ja: '賭け金没収' })); MONEY = null; }
@@ -8929,7 +9053,8 @@ function undo() {
     n = isHuman(history[history.length - 1].state.turn) ? 1 : 2;
     if (n > history.length) n = history.length;
   }
-  for (let i = 0; i < n; i++) state = history.pop().state;
+  let hx = null; for (let i = 0; i < n; i++) { hx = history.pop(); state = hx.state; }
+  if (hx && hx.tc) { TC = JSON.parse(hx.tc); TC.arming = false; } tcDraw();
   gameOver = false;
   deselect(); syncAll(); renderMoves(); refreshStatus();
   if (!isHuman(state.turn)) setTimeout(aiTurn, 300);
@@ -8995,6 +9120,9 @@ async function gearUp() {
   const f = $('fab'), dur = list.length * 45 + 900; f.style.setProperty('--gd', dur + 'ms');
   f.classList.remove('busy'); void f.offsetWidth; f.classList.add('busy'); clearTimeout(f._bt); f._bt = setTimeout(() => f.classList.remove('busy'), dur);
   if (geared) toast(t('Gear Up'), 1500, t('All units'));
+  if (geared && REL && playMode() !== 'pure') setTimeout(() => tipOnce('c-skill', tl({ en: 'MECH SKILLS', zh: '機甲技能', ja: 'メカスキル' }),
+    tl({ en: 'In mech form each piece type has one special move per game, marked in cyan when you select it. Pawn: sidestep · Knight: dash one square straight · Bishop, Rook, Queen: vault over one piece.', zh: '機甲形態下，每種棋每局有一次特殊步，揀棋時用青色標示。兵：橫移 · 馬：直衝一格 · 象、車、后：飛越一隻棋。', ja: 'メカ形態では駒の種類ごとに1局1回の特殊な手があり、選ぶと水色で示されます。ポーン：横移動 · ナイト：まっすぐ1マス · ビショップ・ルーク・クイーン：駒を1つ跳び越える。' }),
+    tl({ en: 'Got it', zh: '知道', ja: 'OK' }), () => {}), 1200);
 }
 
 $('bNew').onclick = async () => { if (replayOn) await skipReplay('cancel'); newGame(); };
@@ -9171,7 +9299,7 @@ function startGame(mode) {
     if (DC) { /* handled above */ } else if (mode !== 'tutor') setTimeout(() => mode === 'demo' ? toast(t('Demo'), 1600, t('COM vs COM')) : toast(t('Game Start'), 1500, t('Channel 01')), 500);
   });
 }
-document.querySelectorAll('#title [data-mode]').forEach(b => b.onclick = () => { if (TOUR) TOUR.live = false; startGame(b.dataset.mode); });
+document.querySelectorAll('#title [data-mode]').forEach(b => b.onclick = () => { if (TOUR) TOUR.live = false; startGame(b.dataset.mode); coach('start'); });
 /* ================================================================
    Tournament — the Fantasia Cup: 20 players, knockout. The 8 lowest seeds play a preliminary round
    (8 → 4), joining the top 12 for a round of 16, then quarter-finals, semi-finals and the final.
@@ -9314,17 +9442,29 @@ $('spBack').onclick = () => { sidePick(false); $('tSingle').focus(); };
 const lastSide = () => { try { return localStorage.getItem('cf-lastSide') || 'ai-b'; } catch (e) { return 'ai-b'; } };
 function relUI() {
   if (!window.CF_RELEASE) return;
-  const fan = trapLv > 0;
-  $('tQuickN').textContent = (lastSide() === 'ai-w' ? '♔ ' : '♚ ') + t(fan ? 'Fantasy traps' : 'Pure chess');
-  document.querySelectorAll('[data-play]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.play === 'fantasy') === fan)));
+  const pm = playMode();
+  $('tQuickN').textContent = (lastSide() === 'ai-w' ? '♔ ' : '♚ ') + t({ pure: 'Pure chess', cards: 'Trap cards', party: 'Party' }[pm]);
+  document.querySelectorAll('[data-play]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.play === pm)));
 }
 document.querySelectorAll('#sidePick .sp').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('cf-lastSide', b.dataset.mode); } catch (e) { /* storage */ } }));
-$('tQuick').onclick = () => { sidePick(false); if (TOUR) TOUR.live = false; startGame(lastSide()); };
+$('tQuick').onclick = () => { sidePick(false); if (TOUR) TOUR.live = false; startGame(lastSide()); coach('start'); };
+// release: the first game teaches as it goes — how to move, then GEAR UP (the button pulses), traps when the first one strikes
+function coach(step) {
+  if (!REL || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || PRACTICE || RPG || DC) return;
+  const skip = tl({ en: 'Skip tips', zh: '跳過提示', ja: 'ヒントを飛ばす' }), off = () => { try { ['c-move', 'c-gear', 'traps'].forEach(k => localStorage.setItem('cf-tip-' + k, '1')); } catch (e) { /* storage */ } };
+  if (step === 'start') setTimeout(() => tipOnce('c-move', tl({ en: 'YOUR MOVE', zh: '到你行', ja: 'あなたの番' }),
+    tl({ en: 'Tap one of your pieces, then a marked square. Dots are moves, red rings are captures. The small map (top left) works too.', zh: '撳你一隻棋，再撳有標記嘅格。圓點係可以行嘅位，紅圈係食子。左上角細地圖都撳得。', ja: '自分の駒をタップし、印のあるマスへ。点は移動先、赤い輪は駒取り。左上の小さなマップでも操作できます。' }), skip, off), 900);
+  if (step === 'moved') setTimeout(() => { if (gameOver) return; const f = $('fab'); f.classList.add('coach');
+    tipOnce('c-gear', tl({ en: 'GEAR UP', zh: '變身', ja: 'ギアアップ' }),
+      tl({ en: 'Every piece is a mech in disguise. Tap GEAR UP (the round button) to transform your whole army — captures become battles.', zh: '每隻棋都係變裝嘅機甲。撳圓形嘅 GEAR UP 掣，成隊軍隊即刻變身 — 食子會變成對決。', ja: 'すべての駒は変装したメカ。丸い GEAR UP ボタンで全軍が変形し、駒取りがバトルになります。' }), skip, off)
+      .then(() => f.classList.remove('coach')); }, 900);
+}
+// three ways to play: Pure chess (rated), Trap cards (you place them), Party (random accident traps)
 document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => {
-  const lv = b.dataset.play === 'fantasy' ? Math.max(1, +(localStorage.getItem('cf-trapLvF') || 1)) : 0;
-  if (trapLv > 0) try { localStorage.setItem('cf-trapLvF', trapLv); } catch (e) { /* storage */ }
-  $('optTraps').value = String(lv); $('optTraps').onchange({ target: $('optTraps') }); relUI(); });
-$('optTraps').addEventListener('change', relUI);
+  let lvF = 1; try { if (trapLv > 0) localStorage.setItem('cf-trapLvF', trapLv); lvF = Math.max(1, +(localStorage.getItem('cf-trapLvF') || 1)); localStorage.setItem('cf-playMode', b.dataset.play); } catch (e) { /* storage */ }
+  $('optTraps').value = String(b.dataset.play === 'party' ? lvF : 0); relSync = true; $('optTraps').onchange({ target: $('optTraps') }); relSync = false; relUI(); tcDraw(); });
+let relSync = false;
+$('optTraps').addEventListener('change', () => { if (REL && !relSync) { const pm = trapLv > 0 ? 'party' : playMode() === 'party' ? 'pure' : playMode(); try { localStorage.setItem('cf-playMode', pm); } catch (e) { /* storage */ } } relUI(); });
 $('tShare').onclick = async () => {
   const url = location.origin + location.pathname, text = t('Gear up. Watch your step.');
   try { if (navigator.share) { await navigator.share({ title: 'Chess Fantasia', text, url }); return; } } catch (e) { return; }
