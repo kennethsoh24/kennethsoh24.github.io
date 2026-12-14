@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Builds the public release page (chess/release/) from the beta: same code, release flag on.
+The flag turns on the playbook's first-run polish: positioning line, Quick match, Pure / Fantasy mode
+(fantasy unrated, low traps by default), intro once, system language, Share, debug tools and BETA tag hidden."""
+import pathlib, re
+root = pathlib.Path(__file__).resolve().parents[1]
+s = (root / 'beta/index.html').read_text()
+POS = 'Chess, but your pieces transform into mecha — and the board fights back.'
+URL = 'https://kennethsoh24.github.io/chess/release/'
+def rep(a, b):
+    global s
+    assert s.count(a) == 1, a
+    s = s.replace(a, b)
+rep('<script>window.CF_RELEASE = false;</script>', '<script>window.CF_RELEASE = true;</script>')
+rep('<title>Chess Fantasia BETA</title>', '<title>Chess Fantasia — Mecha Chess</title>')
+rep('<base href="../">   <!-- the beta shares the main game\'s assets, engine and models -->', '<base href="../">   <!-- the release shares the main game\'s assets, engine and models -->')
+s = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{POS} 3D chess for phone and desktop: every piece transforms, and the board sets traps.">', s, count=1)
+rep('<meta property="og:image" content="assets/keyart.jpg">',
+    f'<meta property="og:title" content="Chess Fantasia — Mecha Chess">\n<meta property="og:description" content="{POS}">\n'
+    f'<meta property="og:type" content="website">\n<meta property="og:url" content="{URL}">\n'
+    '<meta property="og:image" content="https://kennethsoh24.github.io/chess/assets/keyart.jpg">\n<meta name="twitter:card" content="summary_large_image">')
+rep('<span class="not-dc">Every piece transforms.</span>', f'<span class="not-dc">{POS}</span>')
+(root / 'release/index.html').write_text(s)
+(root / 'release/version.txt').write_text((root / 'beta/version.txt').read_text())
+print('release built from beta', (root / 'beta/version.txt').read_text().strip())
