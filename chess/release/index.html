@@ -2381,7 +2381,6 @@
     #title .right { padding-top: 44px !important; padding-bottom: 6px !important; }   /* the key art starts below the language switch */
     #title { grid-template-rows: minmax(84px, 1fr) max-content !important; }   /* the whole menu always shows (no scrolling); the key art takes what is left */
     .tagline { margin-top: 10px !important; }   /* the bar under the wordmark never touches its letters */
-    body:has(#sideTools:not([hidden])) #panel { padding-right: 52px; }   /* the tool rail on the right never covers the panel */
   }
   .uiSw .btn + .btn { margin-left: -1px; }
   body.uix .uiSw .btn + .btn { margin-left: 3px; }
@@ -2708,7 +2707,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '228', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '229', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -12139,6 +12138,19 @@ $('gmReset').onclick = () => {
   location.reload();
 };
 if (GMON) { COINS = Math.max(COINS, 9999999); saveWallet(); } gmSync();
+// phones (portrait): the side rails never cover the panel — the tool rail and Hint stack up from just above it on the right,
+// the trap buttons line up in one row on the left just above it; the panel keeps its full width
+function railFit() {
+  const port = innerWidth <= 760 && innerHeight > innerWidth, pn = $('panel'), st = $('sideTools'), hb = $('hintBtn'), pb = $('powerBar');
+  const clear = el => { if (el) { el.style.top = el.style.bottom = el.style.gridAutoFlow = ''; } };
+  if (!port || !pn || getComputedStyle(pn).display === 'none' || document.body.classList.contains('intro')) { [st, hb, pb].forEach(clear); return; }
+  const base = innerHeight - pn.getBoundingClientRect().top + 6;
+  let b = base;
+  if (st && !st.hidden) { st.style.top = 'auto'; st.style.bottom = b + 'px'; b += st.getBoundingClientRect().height + 6; }
+  if (hb && !hb.hidden) { hb.style.top = 'auto'; hb.style.bottom = b + 'px'; }
+  if (pb && !pb.hidden) { pb.style.top = 'auto'; pb.style.bottom = base + 'px'; pb.style.gridAutoFlow = 'column'; }
+}
+addEventListener('resize', railFit); setInterval(railFit, 400);
 window.__refit = () => refitBoard(true);
 window.__gal = () => ({ gRig, SKINS, GFX, SKIN_ID, gAnimating });   // test hook
 window.__chess = { tapSq: s => onSquare(s), trapSay: (...a) => trapSay(...a), trIcon: k => trIcon(k), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
