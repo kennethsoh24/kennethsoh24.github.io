@@ -12,11 +12,11 @@ def rep(a, b):
     assert s.count(a) == 1, a
     s = s.replace(a, b)
 rep('<script>window.CF_RELEASE = false;</script>', '<script>window.CF_RELEASE = true;</script>')
-rep('<title>Chess Fantasia BETA</title>', '<title>Chess Fantasia — Mecha Chess</title>')
+rep('<title>Chess Fantasia BETA</title>', '<title>Chess Fantasia — Mecha Chess Roguelite</title>')
 rep('<base href="../">   <!-- the beta shares the main game\'s assets, engine and models -->', '<base href="../">   <!-- the release shares the main game\'s assets, engine and models -->')
-s = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{POS} Chess where every piece transforms into a mech — and the board sets traps. Free on phone and desktop.">', s, count=1)
+s = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{POS} Mecha chess roguelite: every piece transforms into a mech, the board sets traps, and a 10-floor Tower tests your army. Free on phone and desktop.">', s, count=1)
 rep('<meta property="og:image" content="assets/keyart.jpg">',
-    f'<meta property="og:title" content="Chess Fantasia — Mecha Chess">\n<meta property="og:description" content="{POS}">\n'
+    f'<meta property="og:title" content="Chess Fantasia — Mecha Chess Roguelite">\n<meta property="og:description" content="{POS}">\n'
     f'<meta property="og:type" content="website">\n<meta property="og:url" content="{URL}">\n'
     '<meta property="og:image" content="https://kennethsoh24.github.io/chess/assets/keyart.jpg">\n<meta name="twitter:card" content="summary_large_image">')
 rep('<span class="not-dc">Every piece transforms.</span>', f'<span class="not-dc">{POS}</span>')

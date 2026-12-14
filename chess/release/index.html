@@ -5,11 +5,11 @@
 <base href="../">   <!-- the release shares the main game's assets, engine and models -->
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Chess Fantasia — Mecha Chess</title>
+<title>Chess Fantasia — Mecha Chess Roguelite</title>
 <script>window.CF_RELEASE = true;</script>
-<meta name="description" content="Gear up. Watch your step. Chess where every piece transforms into a mech — and the board sets traps. Free on phone and desktop.">
+<meta name="description" content="Gear up. Watch your step. Mecha chess roguelite: every piece transforms into a mech, the board sets traps, and a 10-floor Tower tests your army. Free on phone and desktop.">
 <meta name="theme-color" content="#f2f1ed">
-<meta property="og:title" content="Chess Fantasia — Mecha Chess">
+<meta property="og:title" content="Chess Fantasia — Mecha Chess Roguelite">
 <meta property="og:description" content="Gear up. Watch your step.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kennethsoh24.github.io/chess/release/">
@@ -238,7 +238,15 @@
   .qhead { margin: 12px 0 2px; padding-top: 8px; border-top: 1px solid var(--rule); color: var(--grey); grid-column: 1 / -1; }
   #bMenu.queued .mono { animation: blink .5s steps(1) infinite; }
   /* tournament */
-  #tourModal { z-index: 27; }
+  #tourModal, #twModal { z-index: 27; }
+  .tourcard .twf span { font-size: 10.5px; }
+  .tourcard .twown { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .tourcard .twown span { min-width: 30px; height: 30px; padding: 0 4px; display: grid; place-items: center; border: 1px solid rgba(242,193,78,.5); color: #f2c14e; font-size: 15px; }
+  .tourcard .twpick { display: grid; gap: 8px; }
+  .tourcard .twpick .twb { display: grid; grid-template-columns: 42px 1fr; text-align: left; padding: 10px 12px; gap: 1px 10px; align-items: center; height: auto; white-space: normal; }
+  .tourcard .twpick .twb i { grid-row: span 3; font-style: normal; font-size: 26px; text-align: center; color: #f2c14e; }
+  .tourcard .twpick .twb small { font: 500 9.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; opacity: .6; }
+  .tourcard .twpick .twb b { font-size: 15px; } .tourcard .twpick .twb span { font-size: 12px; opacity: .85; text-transform: none; letter-spacing: 0; }
   .tourcard { position: relative; width: min(440px, 94vw); max-height: 88vh; overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px 18px !important; }
   .tourcard h2 { margin: 0 0 2px; font-weight: 900; font-stretch: 70%; font-size: 30px; letter-spacing: .01em; text-transform: uppercase; }
   .tourcard .tsub { font: 500 10.5px var(--mono); letter-spacing: .16em; text-transform: uppercase; opacity: .7; margin-bottom: 12px; }
@@ -2410,6 +2418,7 @@
       <button class="mi grp" data-grp="play"><span class="n">01</span><span class="t">Play</span><span class="a">→</span></button>
       <button class="mi" data-in="play" id="tSingle"><span class="n">01</span><span class="t">Single play</span><span class="a">→</span></button>
       <div class="sidepick" id="sidePick" hidden><button class="sp-back" id="spBack" aria-label="Back">←</button><button class="sp sp-b" data-mode="ai-b"><b><span aria-hidden="true">♚ </span><span>Black</span></b><small>vs AI</small></button><button class="sp sp-w" data-mode="ai-w"><b><span aria-hidden="true">♔ </span><span>White</span></b><small>Moves first</small></button></div>
+      <button class="mi rel-only" data-in="play" id="tTower"><span class="n">★</span><span class="t">Tower</span><span class="a" id="tTowerN">F1</span></button>
       <button class="mi" data-in="play" id="tRpg"><span class="n">02</span><span class="t">RPG</span><span class="a" id="tRpgN">Lv 1</span></button>
       <button class="mi" data-in="play" id="tTour"><span class="n">03</span><span class="t">Tournament</span><span class="a">→</span></button>
       <button class="mi" data-in="play" id="tSiege"><span class="n">04</span><span class="t">Siege</span><span class="a" id="tSiegeN">→</span></button>
@@ -2664,7 +2673,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '225', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '226', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -2748,8 +2757,8 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 const V3 = THREE.Vector3, PI = Math.PI;
 const $ = id => document.getElementById(id);
 const isMobile = matchMedia('(max-width: 760px)').matches;
-const I18N = { zh: {"Quick match": "快速對局", "Mode —": "模式 —", "Pure chess": "純棋藝", "Fantasy traps": "奇幻陷阱", "Trap cards": "陷阱卡", "Party": "派對", "Share —": "分享 —", "Share": "分享", "Advanced +": "進階 +", "Advanced −": "進階 −", "UI —": "介面 —", "Orig": "原版", "Signal": "警示", "Line": "單線", "Swiss": "瑞士", "Glass": "玻璃", "Engrave": "雕刻", "Dot": "圓點", "Figure": "雕像", "Style —": "風格 —", "Style": "風格", "Atelier": "藝廊", "Pieces": "棋款", "Sculpture": "雕塑", "Commentary": "旁述", "Trap buttons": "陷阱掣", "Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Siege": "推塔戰", "Play": "對戰", "Collection": "收藏", "Single play": "單人對戰", "Resign": "認輸", "Threefold repetition": "三次重複局面", "{who} resigns": "{who}認輸", "View": "視角", "Map": "地圖", "Advisor": "顧問", "Skin": "外觀", "Board": "棋盤", "Continue": "繼續上一局", "Auto": "自動", "Traps": "意外陷阱", "Tournament": "錦標賽", "Cards": "收藏卡", "Shop": "商店", "RPG": "RPG 冒險", "Skin —": "顏色 —", "Color": "顏色", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "03 — Log": "03 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Action": "動作", "act_bow": "鞠躬", "act_raise": "舉手", "act_cast": "施法", "act_push": "推掌", "act_cheer": "歡呼", "act_greet": "行禮", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
-  ja: {"Quick match": "クイック対戦", "Mode —": "モード —", "Pure chess": "純粋チェス", "Fantasy traps": "ファンタジー罠", "Trap cards": "罠カード", "Party": "パーティー", "Share —": "シェア —", "Share": "シェア", "Advanced +": "詳細 +", "Advanced −": "詳細 −", "UI —": "UI —", "Orig": "標準", "Signal": "シグナル", "Line": "ライン", "Swiss": "スイス", "Glass": "グラス", "Engrave": "彫刻", "Dot": "ドット", "Figure": "彫像", "Style —": "スタイル —", "Style": "スタイル", "Atelier": "アトリエ", "Pieces": "駒セット", "Sculpture": "彫刻", "Commentary": "実況", "Trap buttons": "トラップボタン", "Loading models": "モデル読み込み中", "Every piece transforms": "すべての駒が変形する", "Every piece transforms.": "すべての駒が変形する。", "Pawn 2": "ポーン 2", "Bishop 2.0": "ビショップ 2.0", "King": "キング", "Queen": "クイーン", "Knight": "ナイト", "Rook": "ルーク", "Bishop": "ビショップ", "Pawn": "ポーン", "On air — Channel 01": "オンエア — チャンネル 01", "Gear up": "全軍変形", "On air": "オンエア", "Channel 01": "チャンネル 01", "Tutorial": "チュートリアル", "Play White": "白で対戦", "Play Black": "黒で対戦", "Siege": "攻城戦", "Play": "対戦", "Collection": "コレクション", "Single play": "ひとりで対戦", "Resign": "投了", "Threefold repetition": "千日手（3回同一局面）", "{who} resigns": "{who}が投了", "View": "視点", "Map": "マップ", "Advisor": "アドバイス", "Skin": "スキン", "Board": "盤", "Continue": "続きから", "Auto": "オート", "Traps": "ハプニング", "Tournament": "トーナメント", "Cards": "カード", "Shop": "ショップ", "RPG": "RPG 冒険", "Skin —": "カラー —", "Color": "カラー", "Moves first": "先手", "vs AI": "対 AI", "Versus": "二人対戦", "COM vs COM": "COM 対 COM", "Gallery": "ギャラリー", "Config": "設定", "AI —": "AI —", "Easy": "やさしい", "Normal": "ふつう", "Hard": "むずかしい", "Finish —": "仕上げ —", "Mono": "モノ", "Glow": "グロウ", "Chrome": "クローム", "Metal": "メタル", "Music —": "音楽 —", "On": "オン", "Off": "オフ", "Theme —": "テーマ —", "Moonlit": "月夜", "Language —": "言語 —", "Cast — 4": "キャスト — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "ポーン 2 / ビショップ 2.0 / キング / クイーン", "3D via Higgsfield": "3D 制作：Higgsfield", "♪ Tap anywhere for sound": "♪ タップでサウンド", "← Menu": "← メニュー", "Live": "ライブ", "01 — Players": "01 — プレイヤー", "vs AI": "対 AI", "Black": "黒", "White": "白", "YOU": "あなた", "Your move": "あなたの番", "Undo": "待った", "Flip": "反転", "Cast": "キャスト", "Retry": "やり直し", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "変形", "Every move": "毎手", "On capture": "駒取り時", "Always mech": "常にメカ", "Never": "しない", "Battle": "バトル", "Full": "フル", "Quick": "クイック", "Graphics": "グラフィック", "Cinema": "シネマ", "Anime 2.5D": "アニメ 2.5D", "Anime 2.5D · Fine line": "アニメ 2.5D · 細線", "Monolith": "モノリス", "Monolith · Glow": "モノリス · グロウ", "Monolith · Chrome": "モノリス · クローム", "Monolith · Metal": "モノリス · メタル", "High": "高", "Classic": "クラシック", "Camera": "カメラ", "Cinematic": "シネマティック", "Fixed": "固定", "Music": "音楽", "Theme": "テーマ", "Speed": "速度", "Sound": "効果音", "Language": "言語", "Graphics quality": "画質", "Preset": "プリセット", "Ultra": "最高", "Medium": "中", "Low": "低", "Custom": "カスタム", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "フレームレート", "Max": "最大", "UI blur": "UIぼかし", "FPS meter": "FPS表示", "GPU bench": "GPU ベンチマーク", "Performance record": "パフォーマンス記録", "Shadows": "影", "AO": "AO", "Bloom": "ブルーム", "Fog": "霧", "Particles": "パーティクル", "Reflect": "反射", "Outlines": "輪郭線", "03 — Log": "03 — 棋譜", "Hint": "ヒント", "Gear": "全軍", "Up": "変形", "All units": "全ユニット", "Origin": "原画", "sketch → 3D": "原画 → 3D", "Hand-drawn sketch": "手描きスケッチ", "Higgsfield render": "Higgsfield レンダー", "3D model": "3D モデル", "Rigged mech in game": "ゲーム内のリグ付きメカ", "Close": "閉じる", "Skin": "スキン", "Chess": "駒", "Mech": "メカ", "Transform": "変形", "Attack": "攻撃", "Action": "アクション", "act_bow": "お辞儀", "act_raise": "手を上げる", "act_cast": "詠唱", "act_push": "押す", "act_cheer": "喝采", "act_greet": "挨拶", "Team": "チーム", "Spin": "回転", "Back": "戻る", "Pawn reached the last rank": "ポーンが最終段に到達", "Promotion": "プロモーション", "CH.02 — Battle feed": "CH.02 — バトル映像", "Skip ›": "スキップ ›", "Press start": "スタート", "Click, tap or press any key — sound on": "クリック・タップ・任意のキーで開始（音声あり）", "Done": "完了", "Checkmate": "チェックメイト", "Check": "チェック", "DRAW": "引き分け", "Game Start": "ゲームスタート", "Next Match": "次の対局", "Demo": "デモ", "Gear Up": "全軍変形", "Stalemate": "ステイルメイト", "50-move rule": "50手ルール", "Insufficient material": "駒不足", "Demo move limit": "デモ手数上限", "Draw — move limit": "引き分け — 手数上限", "Demo — auto play": "デモ — 自動対局", "Player 1": "プレイヤー 1", "Player 2": "プレイヤー 2", "EASY": "やさしい", "NORMAL": "ふつう", "HARD": "むずかしい", "Skip ✕": "スキップ ✕", "Close ✕": "閉じる ✕", "Lessons": "レッスン", "Next": "次へ", "Lesson complete ✓": "レッスン完了 ✓", "Play vs AI": "AI と対戦", "Next lesson": "次のレッスン", "New here? — 新手？": "はじめて？", "Start tutorial": "チュートリアル開始", "Skip": "スキップ", "Tutorial — 教學": "チュートリアル", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "1分チュートリアル：遊び方と、クイーンズ・ギャンビットなどの定跡。", "Moves": "手数", "Sector": "マス", "{who} to move": "{who}の番", "{who} is in check": "{who}がチェック", "{who} is plotting…": "{who}が思考中…", "{who} is thinking…": "{who}が思考中…", "Checkmate — {who} wins": "チェックメイト — {who}の勝ち", "{who} wins": "{who}の勝ち", "Draw — {why}": "引き分け — {why}", "{who} king": "{who}のキング", "Move {n}": "{n} 手目", "Cast {n} / 06 — {team}": "キャスト {n} / 06 — {team}", "{side} plays {san}.": "{side}：{san}。", "Nice. Next up: {name}.": "お見事！次は：{name}。", "Hint · {san}": "ヒント · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"} };
+const I18N = { zh: {"Tower": "試煉之塔", "Quick match": "快速對局", "Mode —": "模式 —", "Pure chess": "純棋藝", "Fantasy traps": "奇幻陷阱", "Trap cards": "陷阱卡", "Party": "派對", "Share —": "分享 —", "Share": "分享", "Advanced +": "進階 +", "Advanced −": "進階 −", "UI —": "介面 —", "Orig": "原版", "Signal": "警示", "Line": "單線", "Swiss": "瑞士", "Glass": "玻璃", "Engrave": "雕刻", "Dot": "圓點", "Figure": "雕像", "Style —": "風格 —", "Style": "風格", "Atelier": "藝廊", "Pieces": "棋款", "Sculpture": "雕塑", "Commentary": "旁述", "Trap buttons": "陷阱掣", "Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Siege": "推塔戰", "Play": "對戰", "Collection": "收藏", "Single play": "單人對戰", "Resign": "認輸", "Threefold repetition": "三次重複局面", "{who} resigns": "{who}認輸", "View": "視角", "Map": "地圖", "Advisor": "顧問", "Skin": "外觀", "Board": "棋盤", "Continue": "繼續上一局", "Auto": "自動", "Traps": "意外陷阱", "Tournament": "錦標賽", "Cards": "收藏卡", "Shop": "商店", "RPG": "RPG 冒險", "Skin —": "顏色 —", "Color": "顏色", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "03 — Log": "03 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Action": "動作", "act_bow": "鞠躬", "act_raise": "舉手", "act_cast": "施法", "act_push": "推掌", "act_cheer": "歡呼", "act_greet": "行禮", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
+  ja: {"Tower": "試練の塔", "Quick match": "クイック対戦", "Mode —": "モード —", "Pure chess": "純粋チェス", "Fantasy traps": "ファンタジー罠", "Trap cards": "罠カード", "Party": "パーティー", "Share —": "シェア —", "Share": "シェア", "Advanced +": "詳細 +", "Advanced −": "詳細 −", "UI —": "UI —", "Orig": "標準", "Signal": "シグナル", "Line": "ライン", "Swiss": "スイス", "Glass": "グラス", "Engrave": "彫刻", "Dot": "ドット", "Figure": "彫像", "Style —": "スタイル —", "Style": "スタイル", "Atelier": "アトリエ", "Pieces": "駒セット", "Sculpture": "彫刻", "Commentary": "実況", "Trap buttons": "トラップボタン", "Loading models": "モデル読み込み中", "Every piece transforms": "すべての駒が変形する", "Every piece transforms.": "すべての駒が変形する。", "Pawn 2": "ポーン 2", "Bishop 2.0": "ビショップ 2.0", "King": "キング", "Queen": "クイーン", "Knight": "ナイト", "Rook": "ルーク", "Bishop": "ビショップ", "Pawn": "ポーン", "On air — Channel 01": "オンエア — チャンネル 01", "Gear up": "全軍変形", "On air": "オンエア", "Channel 01": "チャンネル 01", "Tutorial": "チュートリアル", "Play White": "白で対戦", "Play Black": "黒で対戦", "Siege": "攻城戦", "Play": "対戦", "Collection": "コレクション", "Single play": "ひとりで対戦", "Resign": "投了", "Threefold repetition": "千日手（3回同一局面）", "{who} resigns": "{who}が投了", "View": "視点", "Map": "マップ", "Advisor": "アドバイス", "Skin": "スキン", "Board": "盤", "Continue": "続きから", "Auto": "オート", "Traps": "ハプニング", "Tournament": "トーナメント", "Cards": "カード", "Shop": "ショップ", "RPG": "RPG 冒険", "Skin —": "カラー —", "Color": "カラー", "Moves first": "先手", "vs AI": "対 AI", "Versus": "二人対戦", "COM vs COM": "COM 対 COM", "Gallery": "ギャラリー", "Config": "設定", "AI —": "AI —", "Easy": "やさしい", "Normal": "ふつう", "Hard": "むずかしい", "Finish —": "仕上げ —", "Mono": "モノ", "Glow": "グロウ", "Chrome": "クローム", "Metal": "メタル", "Music —": "音楽 —", "On": "オン", "Off": "オフ", "Theme —": "テーマ —", "Moonlit": "月夜", "Language —": "言語 —", "Cast — 4": "キャスト — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "ポーン 2 / ビショップ 2.0 / キング / クイーン", "3D via Higgsfield": "3D 制作：Higgsfield", "♪ Tap anywhere for sound": "♪ タップでサウンド", "← Menu": "← メニュー", "Live": "ライブ", "01 — Players": "01 — プレイヤー", "vs AI": "対 AI", "Black": "黒", "White": "白", "YOU": "あなた", "Your move": "あなたの番", "Undo": "待った", "Flip": "反転", "Cast": "キャスト", "Retry": "やり直し", "02 — Config": "02 — 設定", "AI": "AI", "Morph": "変形", "Every move": "毎手", "On capture": "駒取り時", "Always mech": "常にメカ", "Never": "しない", "Battle": "バトル", "Full": "フル", "Quick": "クイック", "Graphics": "グラフィック", "Cinema": "シネマ", "Anime 2.5D": "アニメ 2.5D", "Anime 2.5D · Fine line": "アニメ 2.5D · 細線", "Monolith": "モノリス", "Monolith · Glow": "モノリス · グロウ", "Monolith · Chrome": "モノリス · クローム", "Monolith · Metal": "モノリス · メタル", "High": "高", "Classic": "クラシック", "Camera": "カメラ", "Cinematic": "シネマティック", "Fixed": "固定", "Music": "音楽", "Theme": "テーマ", "Speed": "速度", "Sound": "効果音", "Language": "言語", "Graphics quality": "画質", "Preset": "プリセット", "Ultra": "最高", "Medium": "中", "Low": "低", "Custom": "カスタム", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "フレームレート", "Max": "最大", "UI blur": "UIぼかし", "FPS meter": "FPS表示", "GPU bench": "GPU ベンチマーク", "Performance record": "パフォーマンス記録", "Shadows": "影", "AO": "AO", "Bloom": "ブルーム", "Fog": "霧", "Particles": "パーティクル", "Reflect": "反射", "Outlines": "輪郭線", "03 — Log": "03 — 棋譜", "Hint": "ヒント", "Gear": "全軍", "Up": "変形", "All units": "全ユニット", "Origin": "原画", "sketch → 3D": "原画 → 3D", "Hand-drawn sketch": "手描きスケッチ", "Higgsfield render": "Higgsfield レンダー", "3D model": "3D モデル", "Rigged mech in game": "ゲーム内のリグ付きメカ", "Close": "閉じる", "Skin": "スキン", "Chess": "駒", "Mech": "メカ", "Transform": "変形", "Attack": "攻撃", "Action": "アクション", "act_bow": "お辞儀", "act_raise": "手を上げる", "act_cast": "詠唱", "act_push": "押す", "act_cheer": "喝采", "act_greet": "挨拶", "Team": "チーム", "Spin": "回転", "Back": "戻る", "Pawn reached the last rank": "ポーンが最終段に到達", "Promotion": "プロモーション", "CH.02 — Battle feed": "CH.02 — バトル映像", "Skip ›": "スキップ ›", "Press start": "スタート", "Click, tap or press any key — sound on": "クリック・タップ・任意のキーで開始（音声あり）", "Done": "完了", "Checkmate": "チェックメイト", "Check": "チェック", "DRAW": "引き分け", "Game Start": "ゲームスタート", "Next Match": "次の対局", "Demo": "デモ", "Gear Up": "全軍変形", "Stalemate": "ステイルメイト", "50-move rule": "50手ルール", "Insufficient material": "駒不足", "Demo move limit": "デモ手数上限", "Draw — move limit": "引き分け — 手数上限", "Demo — auto play": "デモ — 自動対局", "Player 1": "プレイヤー 1", "Player 2": "プレイヤー 2", "EASY": "やさしい", "NORMAL": "ふつう", "HARD": "むずかしい", "Skip ✕": "スキップ ✕", "Close ✕": "閉じる ✕", "Lessons": "レッスン", "Next": "次へ", "Lesson complete ✓": "レッスン完了 ✓", "Play vs AI": "AI と対戦", "Next lesson": "次のレッスン", "New here? — 新手？": "はじめて？", "Start tutorial": "チュートリアル開始", "Skip": "スキップ", "Tutorial — 教學": "チュートリアル", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "1分チュートリアル：遊び方と、クイーンズ・ギャンビットなどの定跡。", "Moves": "手数", "Sector": "マス", "{who} to move": "{who}の番", "{who} is in check": "{who}がチェック", "{who} is plotting…": "{who}が思考中…", "{who} is thinking…": "{who}が思考中…", "Checkmate — {who} wins": "チェックメイト — {who}の勝ち", "{who} wins": "{who}の勝ち", "Draw — {why}": "引き分け — {why}", "{who} king": "{who}のキング", "Move {n}": "{n} 手目", "Cast {n} / 06 — {team}": "キャスト {n} / 06 — {team}", "{side} plays {san}.": "{side}：{san}。", "Nice. Next up: {name}.": "お見事！次は：{name}。", "Hint · {san}": "ヒント · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"} };
 // one language at a time: English, Traditional Chinese or Japanese
 let LANG = 'en';
 const REL = !!window.CF_RELEASE;   // the public release page (chess/release/): launch polish switched on
@@ -5727,11 +5736,11 @@ function updateTurnUI() {
   document.documentElement.style.setProperty('--turn', state.turn === 'w' ? 'var(--cyan)' : 'var(--gold)');
   $('pW').classList.toggle('active', state.turn === 'w' && !gameOver);
   $('pB').classList.toggle('active', state.turn === 'b' && !gameOver);
-  const lvl = lvName(settings.level).toUpperCase();
+  const lvl = lvName(TOWER() ? twLevel() : settings.level).toUpperCase();
   const who = c => settings.mode === 'pvp' ? '' : settings.mode === 'demo' ? `COM ${c === 'w' ? 1 : 2} · ${lvl}` : (isHumanBase(c) ? t('YOU') + (autoMode() ? ' · AUTO' : '') : TOUR && TOUR.live ? `${tourEntrant(tourMyPair().find(x => x !== ME)).name} · ${tl(TOUR_ROUNDS[TOUR.round])}` : `AI · ${lvl}`);
   $('nW').innerHTML = `${t('White')}<small>${who('w') || t('Player 1')}</small>`;
   $('nB').innerHTML = `${t('Black')}<small>${who('b') || t('Player 2')}</small>`;
-  $('modeLabel').textContent = practiceOn() ? tl({ en: 'Practice', zh: '練習', ja: '練習' }) : TOUR && TOUR.live ? 'Fantasia Cup' : t({ 'ai-w': 'vs AI', 'ai-b': 'vs AI', pvp: 'Versus', demo: 'COM vs COM', tutor: 'Tutorial', idle: '—' }[settings.mode] || '—');
+  $('modeLabel').textContent = TOWER() ? t('Tower') + ' · F' + TW.floor : practiceOn() ? tl({ en: 'Practice', zh: '練習', ja: '練習' }) : TOUR && TOUR.live ? 'Fantasia Cup' : t({ 'ai-w': 'vs AI', 'ai-b': 'vs AI', pvp: 'Versus', demo: 'COM vs COM', tutor: 'Tutorial', idle: '—' }[settings.mode] || '—');
   $('liveLabel').textContent = t(settings.mode === 'demo' ? 'Demo — auto play' : 'Live');
   $('mcount').textContent = t('Move {n}', { n: String(Math.floor(history.length / 2) + 1).padStart(3, '0') });
   // captured material, worked out from what is missing from the board
@@ -5915,7 +5924,7 @@ var practiceOn = () => PRACTICE && (settings.mode === 'ai-w' || settings.mode ==
 function rateGame(score) {   // 1 win, .5 draw, 0 loss for the player
   lastRate = null;
   if (!(settings.mode === 'ai-w' || settings.mode === 'ai-b') || (TOUR && TOUR.live) || autoUsed || PRACTICE || RPG || !history.length) return;
-  if (window.CF_RELEASE && (trapLv > 0 || cardsOn())) return;   // release: only pure chess is rated
+  if (window.CF_RELEASE && (trapLv > 0 || cardsOn() || TOWER())) return;   // release: only pure chess is rated
   let r = 800, rec = { w: 0, l: 0, d: 0 };
   try { r = +localStorage.getItem('cf-rating') || 800; rec = JSON.parse(localStorage.getItem('cf-record') || '{"w":0,"l":0,"d":0}'); } catch (e) { /* storage */ }
   const exp = 1 / (1 + Math.pow(10, (LV().elo - r) / 400)), n = rec.w + rec.l + rec.d, K = n < 10 ? 48 : 32;
@@ -5932,7 +5941,7 @@ function showRating() {
 }
 var rateTxt = () => lastRate ? '  ·  ' + tl({ en: 'Rating', zh: '棋力', ja: 'レート' }) + ` ${lastRate.r} (${lastRate.d >= 0 ? '+' : ''}${lastRate.d})` : '';
 async function victory(win, why) {
-  if (settings.mode === 'ai-w' || settings.mode === 'ai-b') { const sc = win === (settings.mode === 'ai-w' ? 'w' : 'b') ? 1 : 0; rateGame(sc); payGame(sc); }
+  if (settings.mode === 'ai-w' || settings.mode === 'ai-b') { const sc = win === (settings.mode === 'ai-w' ? 'w' : 'b') ? 1 : 0; rateGame(sc); payGame(sc); twResult(sc); }
   setTimeout(() => showWin(win, why), 1300);
   const army = allRigs().filter(r => r.team === win);
   army.forEach((r, i) => setTimeout(() => morph(r, 1, .9), i * 70));
@@ -6023,7 +6032,7 @@ function winBandUp(win, why) {
   band.querySelector('.txt').textContent = t('{who} wins', { who: t(NAME[win]) });
   band.querySelector('.sub').textContent = (why || '') + rateTxt() + payTxt() + rpgTxt();
   $('wbRetry').textContent = t('Retry'); $('wbMenu').textContent = t('← Menu').replace(/^←\s*/, '');
-  $('wbRetry').hidden = !!(TOUR && TOUR.live); bandRetryFor(); $('wbReview').textContent = tl({ en: 'Review', zh: '覆盤', ja: '振り返り' }); $('wbReview').hidden = history.length < 2;
+  $('wbRetry').hidden = !!(TOUR && TOUR.live) || twResult.done; bandRetryFor(); $('wbReview').textContent = tl({ en: 'Review', zh: '覆盤', ja: '振り返り' }); $('wbReview').hidden = history.length < 2;
   band.classList.remove('show'); void band.offsetWidth; band.classList.add('show');
   givePendingCard(1400);   // the card comes after the replay and the result
   sfx('alert');
@@ -6031,7 +6040,7 @@ function winBandUp(win, why) {
 }
 // a draw gets the same black band, with Retry / Menu
 function showDraw(why) {
-  rateGame(.5); payGame(.5);
+  rateGame(.5); payGame(.5); twResult(.5);
   if (settings.mode === 'demo' || settings.mode === 'tutor' || DC) return;
   const end = state;
   setTimeout(() => {
@@ -6040,7 +6049,7 @@ function showDraw(why) {
     band.querySelector('.txt').textContent = t('DRAW');
     band.querySelector('.sub').textContent = (why || '') + rateTxt() + payTxt() + rpgTxt();
     $('wbRetry').textContent = t('Retry'); $('wbMenu').textContent = t('← Menu').replace(/^←\s*/, '');
-    $('wbRetry').hidden = !!(TOUR && TOUR.live); bandRetryFor(); $('wbReview').textContent = tl({ en: 'Review', zh: '覆盤', ja: '振り返り' }); $('wbReview').hidden = history.length < 2;
+    $('wbRetry').hidden = !!(TOUR && TOUR.live) || twResult.done; bandRetryFor(); $('wbReview').textContent = tl({ en: 'Review', zh: '覆盤', ja: '振り返り' }); $('wbReview').hidden = history.length < 2;
     band.classList.remove('show'); void band.offsetWidth; band.classList.add('show');
   }, 2600);
 }
@@ -6664,7 +6673,7 @@ var PW = { used: {}, banana: null };
 var TOWER = () => false;   // the Tower run (set further down)
 /* ---------- mech skills (release, Trap cards / Party): in mech form (after GEAR UP) each piece type has ONE special move per game,
    shown in cyan — Pawn: sidestep · Knight: dash one square straight · Bishop / Rook / Queen: vault over one piece. Transform at the right moment. ---------- */
-const skillsOn = () => REL && playMode() !== 'pure' && geared && ['ai-w', 'ai-b', 'pvp'].includes(settings.mode) && !RPG && !DC && !GM && !PRACTICE && isHuman(state.turn);
+const skillsOn = () => REL && (playMode() !== 'pure' || TOWER()) && geared && ['ai-w', 'ai-b', 'pvp'].includes(settings.mode) && !RPG && !DC && !GM && !PRACTICE && isHuman(state.turn);
 const SKILL_NAME = { P: { en: 'Sidestep', zh: '橫移', ja: 'サイドステップ' }, N: { en: 'Dash', zh: '直衝', ja: 'ダッシュ' }, B: { en: 'Phase', zh: '穿牆', ja: 'すり抜け' }, R: { en: 'Vault', zh: '飛越', ja: '跳び越え' }, Q: { en: 'Vault', zh: '飛越', ja: '跳び越え' } };
 function skillMoves(st, s) {
   const p = st.board[s], c = E.colorOf(p), T = p.toUpperCase(), out = [], f0 = E.fileOf(s), r0 = E.rankOf(s);
@@ -6684,12 +6693,12 @@ function skillMoves(st, s) {
   return out;
 }
 function skillUse(m) {
-  const c = E.colorOf(m.piece), T = m.piece.toUpperCase(); TC.sk[c][T] = 0;
-  toast(tl({ en: 'MECH SKILL', zh: '機甲技能', ja: 'メカスキル' }), 1600, tl(SKILL_NAME[T]) + ' · ' + tl({ en: 'used for this game', zh: '今局已用', ja: 'この対局で使用済み' }));
+  const c = E.colorOf(m.piece), T = m.piece.toUpperCase(); TC.sk[c][T] = Math.max(0, TC.sk[c][T] - 1);
+  toast(tl({ en: 'MECH SKILL', zh: '機甲技能', ja: 'メカスキル' }), 1600, tl(SKILL_NAME[T]) + ' · ' + (TC.sk[c][T] ? tl({ en: `${TC.sk[c][T]} left`, zh: `仲有 ${TC.sk[c][T]} 次`, ja: `残り ${TC.sk[c][T]}` }) : tl({ en: 'used for this game', zh: '今局已用', ja: 'この対局で使用済み' })));
 }
 var TC = { w: { left: 3, sq: [] }, b: { left: 3, sq: [] }, arming: false, sk: { w: { P: 1, N: 1, B: 1, R: 1, Q: 1 }, b: { P: 1, N: 1, B: 1, R: 1, Q: 1 } } };
 const playMode = () => { try { return localStorage.getItem('cf-playMode') || 'cards'; } catch (e) { return 'cards'; } };
-const cardsOn = () => REL && playMode() === 'cards' && (settings.mode === 'ai-w' || settings.mode === 'ai-b') && !RPG && !PRACTICE && !DC && !GM && !(TOUR && TOUR.live && !TOWER());
+const cardsOn = () => REL && (playMode() === 'cards' || TOWER()) && (settings.mode === 'ai-w' || settings.mode === 'ai-b') && !RPG && !PRACTICE && !DC && !GM && !(TOUR && TOUR.live && !TOWER());
 const tcSnap = () => JSON.stringify({ w: TC.w, b: TC.b, sk: TC.sk });
 function tcReset() { TC = { w: { left: 3, sq: [] }, b: { left: 3, sq: [] }, arming: false, sk: { w: { P: 1, N: 1, B: 1, R: 1, Q: 1 }, b: { P: 1, N: 1, B: 1, R: 1, Q: 1 } } }; tcDraw(); }
 const tcMarkTex = canvasTex(256, (g, S) => { g.setLineDash([S * .07, S * .05]); g.beginPath(); g.arc(S / 2, S / 2, S * .4, 0, Math.PI * 2); g.lineWidth = S * .06; g.strokeStyle = '#ffb02e'; g.stroke();
@@ -9036,6 +9045,7 @@ function newGame() {
   else if (MONEY && MONEY.armed) MONEY.armed = false;   // the Money Match just staked
   else if (MONEY) { if (!gameOverPrev) toast('MONEY MATCH', 2200, tl({ en: 'stake forfeited', zh: '注碼沒收', ja: '賭け金没収' })); MONEY = null; }
   if (RPG && !history.length) rpgSetup();
+  twResult.done = false; if (TOWER() && !history.length) twSetup();
   PW = { used: {}, banana: null }; powerUI();
   deselect(); syncAll(); renderMoves(); refreshStatus();
   setCameraForSide(['ai-w', 'pvp', 'tutor'].includes(settings.mode) ? 'w' : 'b');   // Black's view by default (COM vs COM too)
@@ -9046,6 +9056,8 @@ function undo() {
   hideWinBand();
   if (TOUR && TOUR.live) { toast(tl({ en: 'No undo', zh: '唔可以悔棋', ja: '待ったなし' }), 1400, tl({ en: 'Tournament rules', zh: '錦標賽規則', ja: '大会ルール' })); return; }
   if (MONEY && !gameOver) { toast(tl({ en: 'No undo', zh: '唔可以悔棋', ja: '待ったなし' }), 1400, 'MONEY MATCH'); return; }
+  if (TOWER()) { if (!TW.undo) { toast(tl({ en: 'No undo', zh: '唔可以悔棋', ja: '待ったなし' }), 1400, tl({ en: 'Tower rules — pick Rewind to earn undos', zh: '試煉之塔規則 — 揀「時光倒流」先有悔棋', ja: '塔のルール — 「巻き戻し」で待ったを獲得' })); return; }
+    TW.undo--; twSave(); toast('↶', 1200, tl({ en: `${TW.undo} undo left`, zh: `仲有 ${TW.undo} 次悔棋`, ja: `待った 残り ${TW.undo}` })); }
   if (DC) dcUndo();
   let n = 1;
   if (settings.mode !== 'pvp') {
@@ -9125,7 +9137,9 @@ async function gearUp() {
     tl({ en: 'Got it', zh: '知道', ja: 'OK' }), () => {}), 1200);
 }
 
-$('bNew').onclick = async () => { if (replayOn) await skipReplay('cancel'); newGame(); };
+$('bNew').onclick = async () => { if (replayOn) await skipReplay('cancel');
+  if (TOWER() && history.length && !gameOver) { toast(tl({ en: 'No restarts', zh: '唔可以重新開始', ja: 'やり直し不可' }), 1400, t('Tower')); return; }
+  newGame(); };
 $('bResign').onclick = () => {
   if (busy || gameOver || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || !history.length) return;
   const loser = settings.mode === 'pvp' ? state.turn : settings.mode === 'ai-w' ? 'w' : 'b', win = loser === 'w' ? 'b' : 'w';
@@ -9163,7 +9177,7 @@ const LEVELS = [
   { depth: 3, slack: 0,   elo: 1550, en: 'Expert', zh: '專家', ja: 'エキスパート' },
   { depth: 4, slack: 0,   elo: 1800, en: 'Master', zh: '大師', ja: 'マスター' },
 ];
-const LV = () => LEVELS[Math.max(1, Math.min(6, settings.level)) - 1];
+const LV = () => LEVELS[Math.max(1, Math.min(6, TOWER() ? twLevel() : settings.level)) - 1];
 const lvName = l => tl(LEVELS[Math.max(1, Math.min(6, l)) - 1]);
 try { const v = +localStorage.getItem('cf-level6'); if (v >= 1 && v <= 6) settings.level = v; else if (settings.level === 2) settings.level = 3; } catch (e) { settings.level = 3; }
 function buildLevelUI() {
@@ -9281,6 +9295,7 @@ function startGame(mode) {
   if (!startGame.practice) PRACTICE = false; startGame.practice = false;
   if (!startGame.rpg && RPG) { settings.level = RPG.prevLevel; syncLevelUI(); RPG = null; }
   startGame.rpg = false; if (!RPG && bossBar) bossBar.hidden = true;
+  if (!startGame.tower && TW) TW.live = false; startGame.tower = false;
   tvStatic();
   clearTimeout(demoTimer);
   settings.mode = mode;
@@ -9295,7 +9310,7 @@ function startGame(mode) {
     newGame();
     servo(true, .5);
     if (DC) dcStart();
-    if (['ai-w', 'ai-b', 'pvp'].includes(mode) && !DC && !(TOUR && TOUR.live)) setTimeout(offerTutorial, 1800);
+    if (['ai-w', 'ai-b', 'pvp'].includes(mode) && !DC && !(TOUR && TOUR.live) && !TOWER()) setTimeout(offerTutorial, 1800);
     if (DC) { /* handled above */ } else if (mode !== 'tutor') setTimeout(() => mode === 'demo' ? toast(t('Demo'), 1600, t('COM vs COM')) : toast(t('Game Start'), 1500, t('Channel 01')), 500);
   });
 }
@@ -9427,6 +9442,93 @@ function tourShow(kind, playedRound, byArmageddon) {
 }
 window.__tourForce = r => { if (TOUR && TOUR.live) { gameOver = true; tourResult(r === 'x' ? 'loss' : 'win'); } };   // test hook
 $('tTour').onclick = () => { if (!TOUR || TOUR.champion || (TOUR.out !== null && TOUR.out !== undefined)) { if (!TOUR) tourNew(); } tourShow(TOUR.champion ? 'champion' : 'next'); };
+/* ---------- the Tower (release): a 10-floor roguelite run against the AI. Clear a floor, pick 1 of 3 boosts (Army / Trickster /
+   Tactician); they stack for the rest of the run. A loss ends the run; floor 10 cleared is the ending. Floors 5 and 10 are bosses. ---------- */
+var TW = null;
+try { TW = JSON.parse(localStorage.getItem('cf-tower') || 'null'); if (TW) TW.live = false; } catch (e) { TW = null; }
+TOWER = () => !!(REL && TW && TW.live);
+const TW_LV = [1, 1, 2, 2, 3, 3, 4, 4, 5, 6];
+const TW_PATH = { army: { en: 'Army', zh: '軍隊', ja: '軍隊' }, trick: { en: 'Trickster', zh: '詭術', ja: 'トリックスター' }, tact: { en: 'Tactician', zh: '戰術家', ja: '戦術家' } };
+const TW_BOOST = {
+  knight: { p: 'army', i: '♞', max: 2, en: 'Reinforcement', zh: '援軍', ja: '援軍', d: { en: 'Start every floor with an extra knight', zh: '每層開局多一隻馬', ja: '毎階ナイトが1体増える' } },
+  bishop: { p: 'army', i: '♝', max: 2, en: 'Chaplain', zh: '隨軍主教', ja: '従軍司教', d: { en: 'Start every floor with an extra bishop', zh: '每層開局多一隻象', ja: '毎階ビショップが1体増える' } },
+  strip: { p: 'army', i: '✂', max: 4, en: 'Sabotage', zh: '破壞工作', ja: '破壊工作', d: { en: 'The enemy starts one pawn short', zh: '對手開局少一隻兵', ja: '敵のポーンが1つ減る' } },
+  card: { p: 'trick', i: '⚑', max: 3, en: 'Spare trap', zh: '後備陷阱', ja: '予備の罠', d: { en: '+1 trap card on every floor', zh: '每層多一張陷阱卡', ja: '毎階 罠カード +1' } },
+  skill: { p: 'trick', i: '⚡', max: 2, en: 'Overclock', zh: '超頻', ja: 'オーバークロック', d: { en: 'Every mech skill gets one more use', zh: '每種機甲技能多用一次', ja: 'メカスキルの使用回数 +1' } },
+  gear: { p: 'trick', i: '⚙', max: 1, en: 'Hot start', zh: '熱身完成', ja: 'ホットスタート', d: { en: 'Start every floor already in mech form', zh: '每層一開局已經變咗身', ja: '毎階メカ形態で開始' } },
+  undo: { p: 'tact', i: '↶', max: 9, en: 'Rewind', zh: '時光倒流', ja: '巻き戻し', d: { en: '+2 undos (the Tower has none)', zh: '+2 次悔棋（塔內本身唔可以悔棋）', ja: '待った +2（塔では本来不可）' } },
+  slow: { p: 'tact', i: '⏳', max: 2, en: 'Jammer', zh: '干擾器', ja: 'ジャマー', d: { en: 'The AI plays one level weaker', zh: 'AI 弱一級', ja: 'AI が1段階弱くなる' } },
+  draw: { p: 'tact', i: '½', max: 1, en: 'Second wind', zh: '第二口氣', ja: '粘り腰', d: { en: 'A draw counts as a win', zh: '和局當贏', ja: '引き分けを勝ちとみなす' } },
+};
+const twCount = id => TW ? TW.boosts.filter(b => b === id).length : 0;
+function twSave() { try { localStorage.setItem('cf-tower', JSON.stringify(TW)); } catch (e) { /* storage blocked */ } }
+function twNew() { const best = TW ? TW.best || 0 : 0; TW = { floor: 1, boosts: [], undo: 0, best, live: false, over: false, cleared: false, offer: null }; twSave(); twMenuN(); }
+function twLevel() { return Math.max(1, TW_LV[Math.min(9, TW.floor - 1)] - twCount('slow')); }
+const twBoss = () => TW.floor === 5 || TW.floor === 10;
+function twOffer() {
+  return Object.keys(TW_PATH).map(p => { const ids = Object.keys(TW_BOOST).filter(k => TW_BOOST[k].p === p && twCount(k) < TW_BOOST[k].max); return ids.length ? ids[Math.floor(Math.random() * ids.length)] : null; }).filter(Boolean);
+}
+function twSetup() {   // the run's boosts shape the starting position; boss floors give the enemy an extra knight
+  const B = state.board.slice(), me = mySide(), foe = otherSide(me), r3 = me === 'b' ? 5 : 2, fr3 = foe === 'b' ? 5 : 2, fp = foe === 'w' ? 1 : 6;
+  const put = (ch, files, rank, side) => { for (const f of files) { const q = rank * 8 + f; if (!B[q]) { B[q] = side === 'w' ? ch.toUpperCase() : ch; return; } } };
+  for (let i = 0; i < twCount('knight'); i++) put('n', [5, 2], r3, me);
+  for (let i = 0; i < twCount('bishop'); i++) put('b', [4, 3], r3, me);
+  [0, 7, 1, 6].slice(0, twCount('strip')).forEach(f => { B[fp * 8 + f] = null; });
+  if (twBoss()) put('n', [2, 5], fr3, foe);
+  state = { ...state, board: B };
+  TC[me].left += twCount('card');
+  for (const k in TC.sk[me]) TC.sk[me][k] += twCount('skill');
+  if (twCount('gear')) setTimeout(() => { if (TOWER() && !geared) { if (busy) setTimeout(() => TOWER() && !geared && gearUp(), 1500); else gearUp(); } }, 1400);
+}
+function twResult(score) {   // 1 win, .5 draw, 0 loss for the player
+  if (!TOWER() || twResult.done) return;
+  twResult.done = true; TW.live = false;
+  if (score === .5 && twCount('draw')) score = 1;
+  if (score === 1) {
+    TW.best = Math.max(TW.best || 0, TW.floor);
+    if (TW.floor >= 10) { TW.cleared = true; TW.over = true; if (!autoUsed) setTimeout(() => addCoins(3000, t('Tower')), 3200); }
+    else { TW.floor++; TW.offer = twOffer(); }
+  } else if (score === 0) TW.over = true;   // a draw replays the floor
+  twSave(); twMenuN();
+  setTimeout(() => twShow(score), 3600);
+}
+const twModal = document.createElement('div');
+twModal.className = 'modal'; twModal.id = 'twModal'; twModal.hidden = true;
+document.body.appendChild(twModal);
+const TW_SVG = `<svg class="cup" width="110" height="132" viewBox="0 0 110 132" aria-hidden="true"><defs><linearGradient id="twg" x1="0" x2="1"><stop offset="0" stop-color="#8a6416"/><stop offset=".4" stop-color="#f7d77a"/><stop offset=".6" stop-color="#fff3c4"/><stop offset="1" stop-color="#7a5612"/></linearGradient></defs>
+  <path d="M33 30h44v8h-6v62h12v10H27v-10h12V38h-6z" fill="url(#twg)"/><path d="M31 30v-12h8v6h7v-6h8v6h7v-6h8v6h7v-6h8v12z" fill="url(#twg)"/><rect x="50" y="54" width="10" height="16" rx="5" fill="#1b1d22"/>
+  <path d="M55 2l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#fff3c4"/><rect x="20" y="112" width="70" height="14" rx="2" fill="#1b1d22" stroke="url(#twg)" stroke-width="2"/>
+  <text x="55" y="122.5" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#f7d77a" letter-spacing="1.5">FLOOR 10</text></svg>`;
+function twMenuN() { const n = $('tTowerN'); if (n) n.textContent = !TW ? 'F1' : TW.over ? (TW.best ? '★ ' + TW.best : 'F1') : 'F' + TW.floor; }
+function twShow(score) {
+  const bk = tl({ en: 'Back', zh: '返回', ja: '戻る' }), own = TW.boosts.length || TW.undo
+    ? `<div class="twown">${TW.boosts.map(b => `<span title="${tl(TW_BOOST[b])}">${TW_BOOST[b].i}</span>`).join('')}${TW.undo ? `<span>↶ ${TW.undo}</span>` : ''}</div>` : '';
+  const floors = '<div class="trounds twf">' + TW_LV.map((_, i) => `<span class="${TW.cleared || i + 1 < TW.floor ? 'done' : i + 1 === TW.floor ? 'now' : ''}">${i === 4 || i === 9 ? '♛' : i + 1}</span>`).join('') + '</div>';
+  const newRun = `<div class="tb"><button class="btn primary" id="twNew">${tl({ en: 'New run', zh: '重新挑戰', ja: '新しい挑戦' })}</button></div>`;
+  let body = floors;
+  if (TW.cleared) body += `${TW_SVG}<p class="quote" style="text-align:center;font-style:normal">${tl({ en: 'All ten floors. The Tower bows to your army.', zh: '十層全破！成座塔都向你嘅軍隊低頭。', ja: '全10階制覇。塔は君の軍にひれ伏した。' })}</p>${own}${newRun}`;
+  else if (TW.over) body += `<p class="quote" style="font-style:normal">${tl({ en: `Fallen on floor ${TW.floor}. The run is over — your cards and coins stay.`, zh: `喺第 ${TW.floor} 層倒下。今次挑戰完結 — 收藏卡同金幣會保留。`, ja: `${TW.floor}階で敗北。挑戦終了 — カードとコインは残ります。` })} ${TW.best ? tl({ en: `Best: floor ${TW.best}.`, zh: `最佳：第 ${TW.best} 層。`, ja: `最高：${TW.best}階。` }) : ''}</p>${own}${newRun}`;
+  else if (TW.offer && TW.offer.length) body += `<p class="note">✓ ${tl({ en: `Floor ${TW.floor - 1} cleared — pick one boost`, zh: `第 ${TW.floor - 1} 層過關 — 揀一個強化`, ja: `${TW.floor - 1}階クリア — 強化を1つ選ぶ` })}</p>${own}
+    <div class="twpick">${TW.offer.map(id => { const B = TW_BOOST[id]; return `<button class="btn twb" data-b="${id}"><i>${B.i}</i><small>${tl(TW_PATH[B.p])}</small><b>${tl(B)}</b><span>${tl(B.d)}</span></button>`; }).join('')}</div>`;
+  else body += `${score === .5 ? `<p class="note">½ ${tl({ en: 'Draw — climb this floor again', zh: '和局 — 再挑戰呢一層', ja: '引き分け — この階に再挑戦' })}</p>` : ''}
+    <div class="vs"><div class="who">${tl({ en: 'You', zh: '你', ja: 'あなた' })}<small>${t('Black')}</small></div><span class="x">F${TW.floor}</span><div class="who r">${twBoss() ? 'BOSS' : 'AI'}<small>${lvName(twLevel())}${twBoss() ? ' · +♞' : ''}</small></div></div>${own}
+    <p class="note">${tl({ en: 'Rules: one life · no undo (unless Rewind) · trap cards and mech skills on', zh: '規則：一條命 · 唔可以悔棋（除非有時光倒流）· 陷阱卡同機甲技能開咗', ja: 'ルール：1ライフ・待ったなし（巻き戻し以外）・罠カードとメカスキルあり' })}</p>
+    <div class="tb"><button class="btn primary" id="twPlay">${tl({ en: `Climb floor ${TW.floor}`, zh: `挑戰第 ${TW.floor} 層`, ja: `${TW.floor}階に挑む` })}</button></div>`;
+  twModal.innerHTML = `<div class="card tourcard"><button class="mback mono" id="twMenu">← ${bk}</button><h2>${t('Tower')}</h2><div class="tsub">${tl({ en: '10 floors · one life · build your army', zh: '10 層 · 一條命 · 一路強化你嘅軍隊', ja: '10階・1ライフ・軍を強化せよ' })}</div>${body}</div>`;
+  twModal.hidden = false;
+  if (TW.cleared) { try { clank(); } catch (e) { /* audio */ } }
+  $('twMenu').onclick = () => { twModal.hidden = true; if (!document.body.classList.contains('intro')) $('bMenu').click(); };
+  if ($('twNew')) $('twNew').onclick = () => { twNew(); twShow(); };
+  twModal.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const id = b.dataset.b; TW.boosts.push(id); if (id === 'undo') TW.undo += 2; TW.offer = null; twSave(); twShow(); });
+  if ($('twPlay')) $('twPlay').onclick = () => {
+    twModal.hidden = true; if (TOUR) TOUR.live = false; TW.live = true; twSave();
+    startGame.tower = true; startGame('ai-b');
+    setTimeout(() => toast(t('Tower') + ' · F' + TW.floor, 1800, twBoss() ? 'BOSS · ' + lvName(twLevel()) : 'AI · ' + lvName(twLevel())), 900);
+  };
+}
+$('tTower').onclick = () => { if (!TW) twNew(); twShow(); };
+twMenuN();
+window.__tw = { get TW() { return TW; }, set TW(v) { TW = v; }, show: twShow, result: twResult };   // test hook
 // Single play: the row opens into White / Black in place (one menu line instead of two)
 // the row comes back in place: without .settled it would replay its entrance (invisible, sliding up from below)
 // and for half a second a tap meant for it landed on the Versus row underneath
@@ -9998,6 +10100,7 @@ $('bMenu').onclick = () => {
   menuQueued = false; $('bMenu').classList.remove('queued'); hideWinBand(); closeReview();
   if (MONEY && !gameOver) MONEY = null;   // a Money Match left half-way stays in the save: Continue picks it (and its stake) back up
   if (TOUR && TOUR.live) { TOUR.live = false; tourSave(); }
+  if (TW && TW.live) { TW.live = false; twSave(); }
   if (tut || !tutCard.hidden) { const t = tut; tut = null; tutCard.hidden = true; if (t) { settings.tmode = t.saved.tmode; settings.battle = t.saved.battle; } }
   if (settings.mode === 'demo') { settings.mode = 'idle'; clearTimeout(demoTimer); controls.autoRotate = false; document.body.classList.remove('demo'); }
   tvStatic();
