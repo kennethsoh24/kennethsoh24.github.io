@@ -2707,7 +2707,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '229', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '230', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -4327,7 +4327,7 @@ function boardTexture() {
     g.fillStyle = P.coord;
     g.font = P.font(cs);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 0; i++) {   // the white a–h / 1–8 overlay (markers, below) is the only set of coordinates
       g.fillText(E.FILES[i], off + cs * (i + .5), S - off / 2);
       g.fillText(E.FILES[i], off + cs * (i + .5), off / 2);
       g.fillText(String(i + 1), off / 2, off + cs * (7 - i + .5));
@@ -4417,7 +4417,7 @@ function applyBoardTheme(k) {
     }
   });
   const coords = new THREE.Mesh(new THREE.PlaneGeometry(9.1, 9.1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthWrite: false }));
-  coords.position.y = -.099; coords.raycast = () => {}; luxe.add(coords);
+  coords.position.y = -.099; coords.raycast = () => {}; coords.visible = false; luxe.add(coords);   // replaced by the white overlay
   // stepped terraces at the four corners
   for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) for (let k = 0; k < 3; k++) {
     const h = .28 + k * .26, m = new THREE.Mesh(new RoundedBoxGeometry(.78, h, .78, 2, .04), k % 2 ? gun : chrome);
@@ -4442,8 +4442,8 @@ for (let s = 0; s < 64; s++) {
 
 /* markers */
 const markGroup = new THREE.Group();
-// release: bright a–h / 1–8 around the squares on every board (the engraved ones vanish on dark boards)
-if (REL) { const ct = canvasTex(1024, (g, S) => { g.clearRect(0, 0, S, S); const k = S / 9.1, off = (9.1 - 8) / 2 * k;
+// bright white a–h / 1–8 around the squares on every board — the only coordinates shown
+{ const ct = canvasTex(1024, (g, S) => { g.clearRect(0, 0, S, S); const k = S / 9.1, off = (9.1 - 8) / 2 * k;
     g.font = `700 ${k * .27}px "IBM Plex Mono", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = k * .06; g.strokeStyle = 'rgba(0,0,0,.85)'; g.fillStyle = '#f4f1ea';
     const put = (t, x, y) => { g.strokeText(t, x, y); g.fillText(t, x, y); };
     for (let i = 0; i < 8; i++) { put(E.FILES[i], off + k * (i + .5), S - off / 2); put(E.FILES[i], off + k * (i + .5), off / 2); put(String(i + 1), off / 2, off + k * (7 - i + .5)); put(String(i + 1), S - off / 2, off + k * (7 - i + .5)); } });
