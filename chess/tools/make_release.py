@@ -5,7 +5,7 @@ The flag turns on the playbook's first-run polish: positioning line, Quick match
 import pathlib, re
 root = pathlib.Path(__file__).resolve().parents[1]
 s = (root / 'beta/index.html').read_text()
-POS = 'Your pawns are mechs. The board is a trap.'
+POS = 'Gear up. Watch your step.'
 URL = 'https://kennethsoh24.github.io/chess/release/'
 def rep(a, b):
     global s
@@ -14,7 +14,7 @@ def rep(a, b):
 rep('<script>window.CF_RELEASE = false;</script>', '<script>window.CF_RELEASE = true;</script>')
 rep('<title>Chess Fantasia BETA</title>', '<title>Chess Fantasia — Mecha Chess</title>')
 rep('<base href="../">   <!-- the beta shares the main game\'s assets, engine and models -->', '<base href="../">   <!-- the release shares the main game\'s assets, engine and models -->')
-s = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{POS} 3D chess for phone and desktop: every piece transforms, and the board sets traps.">', s, count=1)
+s = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{POS} Chess where every piece transforms into a mech — and the board sets traps. Free on phone and desktop.">', s, count=1)
 rep('<meta property="og:image" content="assets/keyart.jpg">',
     f'<meta property="og:title" content="Chess Fantasia — Mecha Chess">\n<meta property="og:description" content="{POS}">\n'
     f'<meta property="og:type" content="website">\n<meta property="og:url" content="{URL}">\n'

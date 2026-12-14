@@ -7,10 +7,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chess Fantasia — Mecha Chess</title>
 <script>window.CF_RELEASE = true;</script>
-<meta name="description" content="Your pawns are mechs. The board is a trap. 3D chess for phone and desktop: every piece transforms, and the board sets traps.">
+<meta name="description" content="Gear up. Watch your step. Chess where every piece transforms into a mech — and the board sets traps. Free on phone and desktop.">
 <meta name="theme-color" content="#f2f1ed">
 <meta property="og:title" content="Chess Fantasia — Mecha Chess">
-<meta property="og:description" content="Your pawns are mechs. The board is a trap.">
+<meta property="og:description" content="Gear up. Watch your step.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kennethsoh24.github.io/chess/release/">
 <meta property="og:image" content="https://kennethsoh24.github.io/chess/assets/keyart.jpg">
@@ -2398,7 +2398,7 @@
     <div class="meta mono"><span class="live">On air</span><span>Channel 01</span><span id="clock">00:00:00</span></div>
     <div class="brand"><h1 class="wordmark"><span>Chess</span><span>Fantasia</span></h1>
     <img class="moonlogo" src="assets/logo_moon.webp" alt="Chess Fantasia"></div>
-    <div class="tagline mono"><b></b><span class="not-dc">Your pawns are mechs. The board is a trap.</span><span class="dc-only dc-cut">Director's Cut</span></div>
+    <div class="tagline mono"><b></b><span class="not-dc">Gear up. Watch your step.</span><span class="dc-only dc-cut">Director's Cut</span></div>
     <div class="dc-only dc-quote mono" id="dcQuote">“A pawn is a king that has not yet remembered.”</div>
     <nav aria-label="Main menu">
       <button class="mi" id="tContinue" hidden><span class="n">▶</span><span class="t">Continue</span><span class="a" id="tContinueN"></span></button>
@@ -2661,7 +2661,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '223', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '224', last = 0, toast = null;
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -9326,7 +9326,7 @@ document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => {
   $('optTraps').value = String(lv); $('optTraps').onchange({ target: $('optTraps') }); relUI(); });
 $('optTraps').addEventListener('change', relUI);
 $('tShare').onclick = async () => {
-  const url = location.origin + location.pathname, text = t('Your pawns are mechs. The board is a trap.');
+  const url = location.origin + location.pathname, text = t('Gear up. Watch your step.');
   try { if (navigator.share) { await navigator.share({ title: 'Chess Fantasia', text, url }); return; } } catch (e) { return; }
   try { await navigator.clipboard.writeText(url); toast(t('Share'), 1500, url); } catch (e) { toast(url, 2500); } };
 ['gfx', 'theme', 'optSet', 'qRes', 'qFps', 'qAuto', 'tmode', 'battle', 'speed'].forEach(id => { const l = $(id) && $(id).closest('label'); if (l) l.classList.add('adv'); });
