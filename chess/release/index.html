@@ -1088,6 +1088,7 @@
   /* contrast floor in every UI style: the armed Resign is always red with white text; the active player card always has dark text on its light fill */
   html body #panel #bResign.arm { background: #c8102e !important; color: #fff !important; border-color: #c8102e !important; text-shadow: none !important; }
   html body #panel #bResign.arm::before, html body #panel #bResign.arm::after { display: none !important; }   /* the hover fill (sticky after a tap on phones) used to cover the red: white on white */
+  html body #panel #bResign.dim:not(.arm) { opacity: .45; }
   html body #panel #bResign.arm { animation: armPulse .7s ease-in-out infinite alternate; font-weight: 700 !important; }
   html body.uix.ui3 #panel .player.active, html body.uix.ui3 #panel .player.active *, html body.uix.ui4 #panel .player.active, html body.uix.ui4 #panel .player.active * { color: #07080a !important; text-shadow: none !important; }
   html body.uix.ui3 #panel .player.active small, html body.uix.ui4 #panel .player.active small { color: #23272d !important; }   /* the scrolling 'Pawn 2 / Bishop 2.0' strip read as a leaked game HUD */
@@ -1131,6 +1132,15 @@
   /* 2D view: the map becomes the main board, large and tappable (the 3D board keeps playing the transformations and battles) */
   html body.map2d #miniMap { left: 50%; transform: translateX(-50%); top: 66px; width: min(94vw, calc(100vh - 340px), 560px); height: auto; aspect-ratio: 1; opacity: 1; pointer-events: auto; cursor: pointer; z-index: 7; box-shadow: 0 10px 40px rgba(0,0,0,.7); }
   html body.map2d #miniMap svg { display: block; width: 100%; height: 100%; }
+  /* the way back from the big 2D board: always on its corner, above everything else on the board */
+  #map3dX { position: fixed; z-index: 10; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid rgba(255,255,255,.55); background: rgba(7,8,10,.92); color: #fff; font: 700 12px/1 var(--mono); letter-spacing: .12em; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.6); }
+  #map3dX b { font-size: 16px; } #map3dX[hidden] { display: none; }
+  body:not(.map2d) #map3dX, body.intro #map3dX, body.gallery #map3dX, body.siege #map3dX, body.duel #map3dX { display: none; }
+  /* the tool row is never under a panel or the 2D board */
+  html body.map2d :is(#sideTools, #hintBtn, #powerBar) { z-index: 8; }
+  #sideTools button.on { outline: 2px solid #2f8cff; outline-offset: -2px; }
+  /* phones: a toast sits over the board, never behind the bottom sheet */
+  @media (max-width: 760px) { html body.dock #toast { top: clamp(64px, calc(var(--panTop, 600px) - 190px), 40%); } }
   @media (orientation: landscape) { html body.map2d #miniMap { top: 50px; width: min(calc(100vh - 70px), 44vw); } }
   .tourcard .achl { display: grid; gap: 6px; margin-bottom: 4px; }
   .tourcard .achl > div { display: grid; grid-template-columns: 36px 1fr; gap: 0 10px; align-items: center; padding: 8px 10px; border: 1px solid rgba(217,222,228,.18); opacity: .42; filter: grayscale(1); }
@@ -1977,6 +1987,13 @@
     background: rgba(10,12,15,.72); color: #c9ced5; border: 1px solid rgba(217,222,228,.18); border-right: 0; }
   #sideTools button i { font-style: normal; font-size: 17px; line-height: 1; }
   #sideTools button[aria-pressed="true"] { background: #e9edf2; color: #07080a; }
+  html body #sideTools button[hidden] { display: none !important; }   /* 'all: unset' had cancelled [hidden]: Commentary showed (cut off) outside COM vs COM */
+  /* on/off switches say so in words, not only black / white */
+  #sideTools button { position: relative; }
+  #sideTools button[data-st]::after { content: attr(data-st); position: absolute; top: 1px; right: 1px; padding: 1px 2px; font: 700 6.5px/1 var(--mono); letter-spacing: .04em; background: #07080a; color: #9aa3ad; border: 1px solid rgba(217,222,228,.35); }
+  #sideTools button[data-st][aria-pressed="true"]::after { background: #1f9d55; color: #fff; border-color: #1f9d55; }
+  #stAuto.armed { background: #ff2a1f !important; color: #fff !important; }
+  html body.dock #sideTools button, html body.dock #hintBtn, html body.dock #powerBar button { min-height: 44px; box-sizing: border-box; }   /* finger-sized */
   #stAuto i { font-size: 13px !important; letter-spacing: -.12em; }
   #stAuto.on i { animation: autoBlink 1s steps(2) infinite; }
   @keyframes autoBlink { 50% { opacity: .35; } }
@@ -2049,6 +2066,12 @@
     #panel.folded > section:not(:first-of-type) { display: none; }
     #panel.folded { max-height: none !important; overflow: hidden; }
   }
+  #title nav[data-g] > .qdesc { display: none !important; }
+  #title nav > .qrow:has(+ .qdesc) { margin-bottom: 2px; }
+  #qDesc { margin: 0 0 8px; padding-left: 26px; font: 400 11px/1.35 var(--sans); letter-spacing: .02em; color: #aab2bc; text-transform: none; }
+  body.atelier #qDesc { color: #b9a58a; }
+  /* Quick match is the one obvious first tap */
+  body.rel #tQuick { background: linear-gradient(90deg, rgba(242,193,78,.16), rgba(242,193,78,0) 85%); box-shadow: inset 3px 0 0 #f2c14e; }
   #tLevel.lv6 .btn { padding-left: 6px; padding-right: 6px; font-size: 9.5px; letter-spacing: .04em; }
   .opts.rating { justify-content: flex-start; opacity: .75; font-size: 10px; letter-spacing: .12em; }
   #reviewCard { position: fixed; z-index: 31; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(400px, 94vw); max-height: 52vh; overflow-y: auto;
@@ -2496,6 +2519,7 @@
       <button class="mi" id="tContinue" hidden><span class="n">▶</span><span class="t">Continue</span><span class="a" id="tContinueN"></span></button>
       <button class="mi rel-only" id="tQuick"><span class="n">⚡</span><span class="t">Quick match</span><span class="a" id="tQuickN"></span></button>
       <div class="qrow mono rel-only" id="qRow"><span class="qm"><button class="btn" data-play="pure">Pure chess</button><button class="btn" data-play="cards">Trap cards</button><button class="btn" data-play="party">Party</button></span><button class="btn qhelp" id="modeHelp" aria-label="?">?</button><button class="btn qside" id="qSide"></button></div>
+      <div class="qdesc rel-only" id="qDesc"></div>
       <button class="mi rel-only" id="tDaily"><span class="n">☀</span><span class="t">Daily challenge</span><span class="a" id="tDailyN"></span></button>
       <button class="mi mi-back" id="tBack"><span class="n">←</span><span class="t">Back</span><span class="a"></span></button>
       <button class="mi grp" data-grp="play"><span class="n">01</span><span class="t">Play</span><span class="a">→</span></button>
@@ -2554,7 +2578,7 @@
     <div class="tools">
       <button class="btn" id="bUndo" title="Undo">Undo</button>
       <button class="btn" id="bFlip" title="Flip board">Flip</button>
-      <button class="btn" id="bGallery" title="Character gallery">Cast</button>
+      <button class="btn" id="bGallery" title="Character gallery">Gallery</button>
       <button class="btn" id="bNew" title="Restart">Retry</button>
       <button class="btn" id="bResign" title="Resign">Resign</button>
     </div>
@@ -2757,7 +2781,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '234', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '235', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -5707,6 +5731,24 @@ function setMusicOn(on) {
 }
 document.querySelectorAll('[data-music]').forEach(b => b.onclick = () => { musicUnlocked = true; setMusicOn(b.dataset.music === '1'); });
 $('music').onchange = e => { musicUnlocked = true; setMusicOn(e.target.value === '1'); };
+// leaving the tab / app / locking the screen: silence everything; coming back: pick the track up again
+let bgAway = false;
+function bgPause() {
+  if (bgAway) return; bgAway = true;
+  musicPool.forEach(el => { try { el.pause(); } catch (e) { /* audio blocked */ } });
+  try { const v = $('introVid'); if (v && !v.paused) { v.dataset.bgPaused = '1'; v.pause(); } } catch (e) { /* no video */ }
+  try { ac().suspend(); } catch (e) { /* audio blocked */ }
+}
+function bgResume() {
+  if (!bgAway) return; bgAway = false;
+  try { ac().resume(); } catch (e) { /* audio blocked */ }
+  try { const v = $('introVid'); if (v && v.dataset.bgPaused) { delete v.dataset.bgPaused; v.play().catch(() => {}); } } catch (e) { /* no video */ }
+  if (musicEl && musicOn && musicUnlocked) musicEl.play().catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) bgPause(); else bgResume(); });
+addEventListener('pagehide', bgPause);
+addEventListener('pageshow', () => { if (!document.hidden) bgResume(); });
+addEventListener('blur', () => { setTimeout(() => { if (document.hidden) bgPause(); }, 300); });
 // browsers only allow audio after a gesture
 // browsers keep pages silent until the first tap / key: that first gesture turns everything on
 let soundReady = false;
@@ -6045,7 +6087,8 @@ var rateTxt = () => lastRate ? '  ·  ' + tl({ en: 'Rating', zh: '棋力', ja: '
 async function victory(win, why) {
   try { localStorage.removeItem('cf-save'); } catch (e) { /* storage */ }   // a finished game is never resumable
   if (settings.mode === 'ai-w' || settings.mode === 'ai-b') { const sc = win === (settings.mode === 'ai-w' ? 'w' : 'b') ? 1 : 0; if (!ENDPAID) { ENDPAID = true; rateGame(sc); payGame(sc); twResult(sc); dlyResult(sc); achEnd(sc, why); } }
-  setTimeout(() => showWin(win, why), 1300);
+  LAST_END = null; clearTimeout(victory.t); const endSt = state;
+  victory.t = setTimeout(() => { if (state === endSt && gameOver) showWin(win, why); }, 1300);   // a new game / mode within 1.3 s: no stale result
   const army = allRigs().filter(r => r.team === win);
   army.forEach((r, i) => setTimeout(() => morph(r, 1, .9), i * 70));
   const ks = E.kingSquare(state.board, state.turn === win ? (win === 'w' ? 'b' : 'w') : state.turn);
@@ -6067,7 +6110,7 @@ var replayOn = false, replayCut = null, gmKO = null, LAST_END = null;
 // safety net: a game that is over always reaches its result band (Retry / Review / Menu), however the ending went
 setInterval(() => {
   const L = LAST_END; if (!L || !gameOver || replayOn || REV || document.body.classList.contains('intro')) return;
-  if ($('winBand').classList.contains('show') || performance.now() - L.t < 11000 || L.shown) return;
+  if ($('winBand').classList.contains('show') || performance.now() - L.t < 11000 || L.shown || L.st !== state) return;   // only the game on the board now: an old result never comes back over a new game
   L.shown = true; busy = false; winFx.className = ''; winFx.innerHTML = ''; winBandUp(L.win, L.why);
 }, 1000);   // gmKO: the Berserker kill that ended the game
 var pendingCard = null, pendingCardOn = false;   // a collection card waiting for the end-of-game replay to finish
@@ -6132,6 +6175,7 @@ async function showWin(win, why) {
   winBandUp(win, why);
 }
 function winBandUp(win, why) {
+  if (LAST_END) LAST_END.shown = true;
   const band = $('winBand');
   band.querySelector('.txt').textContent = t('{who} wins', { who: t(NAME[win]) });
   band.querySelector('.sub').textContent = (why || '') + rateTxt() + payTxt() + rpgTxt();
@@ -6165,6 +6209,7 @@ function endCamHome() {   // the result is up: the camera goes back to the whole
 }
 function hideWinBand() {
   $('winBand').classList.remove('show');
+  try { if (!replayOn) { winFx.className = ''; winFx.innerHTML = ''; } } catch (e) { /* not built yet */ }
   // and every end-of-game / trap banner still on its timer, so none flashes up over the next game
   clearTimeout(toastTimer); $('toast').classList.remove('show');
   if (typeof trapBan !== 'undefined') { clearTimeout(trapBanT); trapBan.classList.remove('on'); }
@@ -6274,6 +6319,7 @@ const advisorOn = () => advShow && advOn && !MONEY && (settings.mode === 'ai-w' 
 function mySide() { return settings.mode === 'ai-b' ? 'b' : settings.mode === 'ai-w' ? 'w' : state.turn; }
 // one tap: back to the home view with your own pieces at the bottom (after orbiting the camera around)
 $('stView').onclick = () => {
+  toast(t('View'), 1200, tl({ en: 'Home view — your side at the bottom', zh: '返回正面視角 — 你嘅棋喺下面', ja: 'ホーム視点 — 自分の駒が手前' }));
   const t0 = controls.target.clone(), home = new V3(0, .3, 0);
   tween(.6, k => controls.target.lerpVectors(t0, home, easeIO(k)));
   setCameraForSide(mySide());
@@ -6315,11 +6361,30 @@ function drawMap() {
   el.dataset.fl = fl ? '1' : '';
 }
 var map2d = pref('cf-map2d', false);
-function mapMode() { document.body.classList.toggle('map2d', mapOn && map2d); const sp = $('stMap').querySelector('span'); if (sp) sp.textContent = mapOn && map2d ? '2D' : t('Map'); drawMap(); }
+// the Map button says where it goes next, not where you are: Map → Enlarge → ✕ 3D
+function mapMode() {
+  const big = mapOn && map2d; document.body.classList.toggle('map2d', big);
+  const b = $('stMap'), sp = b.querySelector('span'), ic = b.querySelector('i');
+  if (sp) sp.textContent = big ? '3D' : mapOn ? tl({ en: 'Enlarge', zh: '放大', ja: '拡大' }) : t('Map');
+  if (ic) ic.textContent = big ? '✕' : mapOn ? '⤢' : '▦';
+  b.title = sp ? sp.textContent : ''; b.classList.toggle('on', big);
+  const x = $('map3dX'); if (x) { x.hidden = !big; x.querySelector('span').textContent = tl({ en: 'Back to 3D', zh: '返回 3D', ja: '3D に戻る' }); placeMapX(); }
+  drawMap();
+}
+function exitMap2d() { if (!(mapOn && map2d)) return false; map2d = false; setPref('cf-map2d', false); mapMode(); return true; }
+function placeMapX() {   // the close button rides the big 2D board's top-right corner
+  const x = $('map3dX'); if (!x || x.hidden) return;
+  const r = $('miniMap').getBoundingClientRect(); if (!r.width) return;
+  x.style.top = Math.max(4, r.top + 4) + 'px'; x.style.right = Math.max(4, innerWidth - r.right + 4) + 'px';
+}
+{ const x = document.createElement('button'); x.id = 'map3dX'; x.className = 'mono'; x.type = 'button'; x.hidden = true; x.innerHTML = '<b>✕</b><span>3D</span>';
+  x.onclick = e => { e.stopPropagation(); exitMap2d(); }; document.body.appendChild(x);
+  addEventListener('resize', placeMapX); setInterval(placeMapX, 400);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && exitMap2d()) e.stopPropagation(); }, true); }
 $('stMap').onclick = () => {   // Map → 2D board → off → Map
   if (mapOn && !map2d) map2d = true; else if (mapOn) { mapOn = false; map2d = false; } else mapOn = true;
   setPref('cf-map', mapOn); setPref('cf-map2d', map2d); mapMode();
-  if (mapOn && map2d) toast('2D', 1400, tl({ en: 'Tap the big board to play · tap Map again to hide', zh: '撳大棋盤落子 · 再撳地圖收埋', ja: '大きな盤をタップして指す · もう一度マップで非表示' }));
+  if (mapOn && map2d) toast('2D', 1600, tl({ en: 'Tap the big board to play · ✕ 3D (top right) to go back', zh: '撳大棋盤落子 · 右上角「✕ 返回 3D」返去', ja: '大きな盤をタップして指す · 右上の ✕ で 3D に戻る' }));
 };
 setTimeout(mapMode, 0);
 // release: the 2D map is a second board you can play on
@@ -6338,13 +6403,22 @@ $('optTraps').onchange = e => { trapLv = +e.target.value; trapsOn = trapLv > 0; 
 $('stAdv').onclick = () => { advOn = !advOn; setPref('cf-adv2', advOn); $('stAdv').setAttribute('aria-pressed', advOn);
   toast(t('Advisor'), 1300, tl(advOn ? { en: 'On — asks before each move', zh: '開 — 每步行之前畀意見', ja: 'オン — 指す前に助言' } : { en: 'Off', zh: '關', ja: 'オフ' })); };
 $('stAdv').setAttribute('aria-pressed', advOn);
+$('stAuto').setAttribute('aria-pressed', 'false');
 function setAuto(on) {
   AUTO = on; $('stAuto').setAttribute('aria-pressed', on); $('stAuto').classList.toggle('on', on);
   if (on) { autoUsed = true; deselect(); clearHint(); if (advAbort) advAbort(); }
   refreshStatus();
   if (on && !busy && !gameOver && !isHuman(state.turn)) setTimeout(aiTurn, 250);
 }
-$('stAuto').onclick = () => {
+$('stAuto').onclick = () => {   // turning Auto on lets the AI move for you: it asks once first (a second tap within 3 s)
+  const b = $('stAuto'), sp = b.querySelector('span');
+  if (!AUTO && !b.classList.contains('armed')) {
+    b.classList.add('armed'); b.dataset.t = sp.textContent; sp.textContent = tl({ en: 'Sure?', zh: '確認?', ja: '確認?' });
+    toast(t('Auto'), 2200, tl({ en: 'Tap again: the AI plays your moves', zh: '再撳一下確認：AI 會代你行棋', ja: 'もう一度タップ：AI が代わりに指す' }));
+    clearTimeout(b.armT); b.armT = setTimeout(() => { b.classList.remove('armed'); sp.textContent = b.dataset.t || t('Auto'); }, 3000);
+    return;
+  }
+  clearTimeout(b.armT); if (b.classList.contains('armed')) { b.classList.remove('armed'); sp.textContent = b.dataset.t || t('Auto'); }
   setAuto(!AUTO);
   toast(t('Auto'), 1300, tl(AUTO ? { en: 'On — the AI plays for you', zh: '開 — AI 幫你行', ja: 'オン — AI が代わりに指す' } : { en: 'Off — your move', zh: '關 — 到你自己行', ja: 'オフ — あなたが指す' }));
 };
@@ -6354,6 +6428,8 @@ setInterval(() => {
   $('stAdv').hidden = !advShow || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || (TOUR && TOUR.live) || !!MONEY;
   $('stAuto').hidden = !['ai-w', 'ai-b', 'pvp'].includes(settings.mode);
   $('stCom').hidden = settings.mode !== 'demo';
+  const onOff = v => tl(v ? { en: 'ON', zh: '開', ja: 'ON' } : { en: 'OFF', zh: '關', ja: 'OFF' });
+  ['stAdv', 'stAuto', 'stCom'].forEach(id => { const b = $(id); if (b && b.hasAttribute('aria-pressed')) { const v = onOff(b.getAttribute('aria-pressed') === 'true'); if (b.dataset.st !== v) b.dataset.st = v; } });
   if (AUTO && (!inGame || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode))) setAuto(false);   // leaving the game switches it off
 }, 300);
 // the advisor: scores every move (in the worker), compares the player's choice with the best and says why
@@ -6859,7 +6935,9 @@ function tcArm() {
   if (busy || gameOver || !isHuman(state.turn) || TC[state.turn].left <= 0) return;
   if (TC.placed) { toast(tl({ en: 'One trap per turn', zh: '每回合只可以佈一個陷阱', ja: '罠は1ターン1つまで' }), 1400, tl({ en: 'Now make your move', zh: '而家行棋啦', ja: '次は指し手を' })); return; }
   TC.arming = !TC.arming; deselect();
-  if (TC.arming) setStatus(tl({ en: 'Tap an empty square to hide a trap', zh: '撳一格空位收埋陷阱', ja: '空いているマスをタップして罠を仕掛ける' })); else updateTurnUI();
+  if (TC.arming) { setStatus(tl({ en: 'Tap an empty square to hide a trap', zh: '撳一格空位收埋陷阱', ja: '空いているマスをタップして罠を仕掛ける' }));
+    toast(tl({ en: 'Trap card', zh: '陷阱卡', ja: '罠カード' }), 2600, tl({ en: 'An enemy piece that steps on it falls · yours are safe · tap ✕ to cancel', zh: '敵方棋子行入嗰格就會跌落 · 自己棋唔會中 · 撳 ✕ 取消', ja: '敵の駒が乗ると落ちる · 味方は安全 · ✕ で取消' })); }
+  else updateTurnUI();
   powerUI();
 }
 function tcPass(side, sq, label) {   // setting a trap is the whole move
@@ -6920,7 +6998,7 @@ var powerBar = document.createElement('div'); powerBar.id = 'powerBar'; powerBar
 function powerUI() {
   if (!powerBar) return;
   const ks = powersNow();
-  const tcBtn = cardsOn() ? `<button data-tc="1" class="tcb${TC.arming ? ' on' : ''}"${TC[mySide()].left > 0 ? '' : ' disabled'}><i>${trIcon('hole')}</i><span>${tl({ en: 'Set trap', zh: '佈陷阱', ja: '罠を仕掛ける' })}</span><em>${TC[mySide()].left}</em></button>` : '';
+  const tcBtn = cardsOn() ? `<button data-tc="1" class="tcb${TC.arming ? ' on' : ''}"${TC[mySide()].left > 0 ? '' : ' disabled'}><i>${trIcon('hole')}</i><span>${TC.arming ? tl({ en: '✕ Cancel', zh: '✕ 取消', ja: '✕ 取消' }) : tl({ en: 'Set trap', zh: '佈陷阱', ja: '罠を仕掛ける' })}</span><em title="${tl({ en: 'cards left', zh: '剩餘陷阱卡', ja: '残りカード' })}">${tl({ en: TC[mySide()].left + ' left', zh: '剩' + TC[mySide()].left, ja: '残' + TC[mySide()].left })}</em></button>` : '';
   powerBar.innerHTML = tcBtn + ks.map(k => { const left = powerUses() - (PW.used[k] || 0);
     return `<button data-pw="${k}"${left > 0 ? '' : ' disabled'} title="${tl(POWER_NAME[k])}"><i>${trIcon(k)}</i><span>${tl(POWER_NAME[k])}</span>${left > 0 ? `<em>${left}</em>` : ''}</button>`; }).join('');
   powerBar.querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.tc ? tcArm() : usePower(b.dataset.pw));
@@ -7595,7 +7673,7 @@ function sgStart(i) {
   const S = SG_STAGES[i];
   if (busy) return;
   tvStatic();
-  document.body.classList.remove('intro'); $('title').classList.add('hide'); document.body.classList.add('siege');
+  document.body.classList.remove('intro'); $('title').classList.add('hide'); document.body.classList.add('siege'); try { hideWinBand(); LAST_END = null; clearTimeout(victory.t); const m = $('sgMsg'); if (m) { m.className = ''; m.innerHTML = ''; } } catch (e) { /* first run */ }
   sgLvUI();
   settings.mode = 'idle'; clearTimeout(demoTimer);
   boardGroup.visible = false; controls.enabled = false; controls.autoRotate = false; camFollow = null; camReturning = false;
@@ -7642,7 +7720,8 @@ function sgEnd(result, idx) {
   d.stage.removeFromParent(); d.stage.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map && !o.userData.keepMap) o.material.map.dispose(); o.material.dispose(); } });
   sgEl.hidden = true;
   if (result !== 'retry') sgLandscape(false);
-  resize();   // the board's own lens (fov + framing offset) comes back $('sgMsg').className = ''; $('sgMsg').innerHTML = '';
+  resize();   // the board's own lens (fov + framing offset) comes back
+  $('sgMsg').className = ''; $('sgMsg').innerHTML = '';   // the last result never carries into the next siege (this line had slipped into the comment above)
   document.body.classList.remove('siege', 'sgAt'); boardGroup.visible = true; controls.enabled = true;
   if (result === 'retry') return sgStart(idx);
   $('bMenu').click();
@@ -9194,7 +9273,7 @@ function syncContinue() {
 function newGame() {
   if (busy) return;
   const gameOverPrev = gameOver || !history.length; lastPay = null; bandMM = false;
-  hideWinBand(); if (REV) { REV = null; $('reviewCard').hidden = true; clearRoutes(); }
+  hideWinBand(); LAST_END = null; clearTimeout(victory.t); if (REV) { REV = null; $('reviewCard').hidden = true; clearRoutes(); }
   state = E.initialState(); history = []; gameOver = false; autoUsed = autoMode(); mineSq = -1; tcReset(); trapCool = 2; trapKO = null; gmKO = null;
   const resumed = !!RESUME;
   if (RESUME) { const sv = RESUME; RESUME = null; state = sv.state; history = sv.history; if (sv.level) { settings.level = sv.level; syncLevelUI(); } MONEY = sv.money || null;
@@ -9290,7 +9369,11 @@ async function gearUp() {
   // the button plays the transformation alongside the army: arrows turn, the strip fills, for as long as the morph runs
   const f = $('fab'), dur = list.length * 45 + 900; f.style.setProperty('--gd', dur + 'ms');
   f.classList.remove('busy'); void f.offsetWidth; f.classList.add('busy'); clearTimeout(f._bt); f._bt = setTimeout(() => f.classList.remove('busy'), dur);
-  if (geared) toast(t('Gear Up'), 1500, t('All units'));
+  // one line on what it does: cosmetic in pure chess, special moves where skills are on
+  const sk = REL && playMode() !== 'pure' && ['ai-w', 'ai-b', 'pvp'].includes(settings.mode);
+  if (geared) toast(t('Gear Up'), 2200, sk ? tl({ en: 'Mech form: each piece type gets one special move (cyan dots)', zh: '機甲形態：每種棋有一次特殊步（青色點）', ja: 'メカ形態：駒ごとに特殊移動 1 回（水色の点）' })
+    : tl({ en: 'Looks only — the rules of chess stay the same', zh: '只係外觀變身 — 棋規不變', ja: '見た目だけ — ルールは同じ' }));
+  else toast(t('Gear Up'), 1400, tl({ en: 'Back to chess pieces', zh: '變返棋子', ja: '駒に戻る' }));
   if (geared && REL && playMode() !== 'pure') setTimeout(() => tipOnce('c-skill', tl({ en: 'MECH SKILLS', zh: '機甲技能', ja: 'メカスキル' }),
     tl({ en: 'In mech form each piece type has one special move per game, marked in cyan when you select it. Pawn: sidestep · Knight: dash one square straight · Bishop, Rook, Queen: vault over one piece.', zh: '機甲形態下，每種棋每局有一次特殊步，揀棋時用青色標示。兵：橫移 · 馬：直衝一格 · 象、車、后：飛越一隻棋。', ja: 'メカ形態では駒の種類ごとに1局1回の特殊な手があり、選ぶと水色で示されます。ポーン：横移動 · ナイト：まっすぐ1マス · ビショップ・ルーク・クイーン：駒を1つ跳び越える。' }),
     tl({ en: 'Got it', zh: '知道', ja: 'OK' }), () => {}), 1200);
@@ -9299,15 +9382,23 @@ async function gearUp() {
 $('bNew').onclick = async () => { if (replayOn) await skipReplay('cancel');
   if (TOWER() && history.length && !gameOver) { toast(tl({ en: 'No restarts', zh: '唔可以重新開始', ja: 'やり直し不可' }), 1400, t('Tower')); return; }
   newGame(); };
-function disarmResign() { const rb = $('bResign'); if (rb && rb.classList.contains('arm')) { rb.classList.remove('arm'); rb.textContent = rb.dataset.t || t('Resign'); } }
+function disarmResign() { const rb = $('bResign'); if (!rb) return; clearTimeout(rb._t); if (rb.classList.contains('arm')) { rb.classList.remove('arm'); rb.textContent = rb.dataset.t || t('Resign'); } }
+// Resign needs two taps; the armed state ends after 10 s, on a tap anywhere else (the board included), a move or a new game
+document.addEventListener('pointerdown', e => { const rb = $('bResign'); if (rb && rb.classList.contains('arm') && !rb.contains(e.target)) disarmResign(); }, true);
+const resignWhyNot = () => !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) ? tl({ en: 'Not in this mode', zh: '呢個模式唔可以認輸', ja: 'このモードでは不可' })
+  : gameOver ? tl({ en: 'The game is already over', zh: '對局已經完咗', ja: '対局は終了済み' })
+  : !history.length ? tl({ en: 'No move yet — use Retry to restart', zh: '未行過棋 — 想重開請撳「重來」', ja: 'まだ指していません — やり直しを使って' }) : '';
+setInterval(() => { const rb = $('bResign'); if (rb) rb.classList.toggle('dim', !!resignWhyNot()); }, 500);
 $('bResign').onclick = () => {
   if (busy && !gameOver && history.length) { toast(t('Resign'), 1400, tl({ en: 'Wait for this move to finish', zh: '等呢步行完先', ja: 'この手が終わるまで待って' })); return; }
-  if (busy || gameOver || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || !history.length) return;
+  { const why = resignWhyNot(); if (why) { toast(t('Resign'), 1600, why); return; } }   // never a dead button: it says why
+  if (busy) return;
   const loser = settings.mode === 'pvp' ? state.turn : settings.mode === 'ai-w' ? 'w' : 'b', win = loser === 'w' ? 'b' : 'w';
   const rb = $('bResign');
   if (!rb.classList.contains('arm')) { rb.classList.add('arm'); rb.dataset.t = rb.textContent; rb.textContent = tl({ en: 'Sure?', zh: '確定？', ja: '本当に？' });
-    toast(t('Resign'), 3000, tl({ en: 'Tap again to resign', zh: '再撳一下確認認輸', ja: 'もう一度タップで投了' }));
-    return; }   // no timer: it stays armed until the second tap, a move, or a new game (disarmResign)
+    toast(t('Resign'), 3000, tl({ en: 'Tap again to resign (10 s)', zh: '10 秒內再撳一下確認認輸', ja: '10 秒以内にもう一度タップで投了' }));
+    clearTimeout(rb._t); rb._t = setTimeout(disarmResign, 10000);
+    return; }
   clearTimeout(rb._t); rb.classList.remove('arm'); rb.textContent = rb.dataset.t;
   gameOver = true;
   setStatus(t('{who} resigns', { who: t(NAME[loser]) }) + ' — ' + t('{who} wins', { who: t(NAME[win]) }), 'over');
@@ -9852,6 +9943,10 @@ function relUI() {
   $('tQuickN').textContent = (lastSide() === 'ai-w' ? '♔ ' : '♚ ') + t({ pure: 'Pure chess', cards: 'Trap cards', party: 'Party' }[pm]);
   document.querySelectorAll('[data-play]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.play === pm)));
   $('qSide').textContent = lastSide() === 'ai-w' ? '♔ ' + t('White') : '♚ ' + t('Black');
+  // what the chosen mode means, in one line, right under the switch (the “?” still has the long version)
+  $('qDesc').textContent = tl({ pure: { en: 'Real chess, no luck · counts for your rating', zh: '真正棋局，冇隨機 · 計棋力分', ja: '本格チェス・運要素なし · レート対象' },
+    cards: { en: '3 hidden trap cards each — you choose the square · unrated', zh: '每方 3 張陷阱卡，自己揀格收埋 · 唔計棋力', ja: '各 3 枚の罠カードを自分で隠す · レート対象外' },
+    party: { en: 'Random accident traps can hit anyone · unrated', zh: '隨機意外陷阱，邊個都可能中 · 唔計棋力', ja: 'ランダムなハプニング罠 · レート対象外' } }[pm]);
 }
 $('qSide').onclick = () => { try { localStorage.setItem('cf-lastSide', lastSide() === 'ai-w' ? 'ai-b' : 'ai-w'); } catch (e) { /* storage */ } relUI(); };
 $('modeHelp').onclick = () => {
@@ -10419,6 +10514,15 @@ $('cfgX').onclick = $('cfgClose').onclick = cfgModal.onclick = e => {
 };
 $('tGallery').onclick = () => { document.body.classList.remove('intro'); $('title').classList.add('hide'); openGallery(true); };
 let menuQueued = false;
+// the phone's Back button inside a game: close the 2D board / a dialog first, else save and go to the menu (Continue resumes) — never leave the page and lose the game
+{ const inPlay = () => !document.body.classList.contains('intro') && settings.mode !== 'idle';
+  setInterval(() => { try { if (inPlay() && !(window.history.state && window.history.state.cf)) window.history.pushState({ cf: 1 }, ''); } catch (e) { /* sandboxed */ } }, 700);   // window.history: 'history' is the move list in here
+  addEventListener('popstate', () => {
+    if (!inPlay()) return;
+    if (typeof exitMap2d === 'function' && exitMap2d()) return;
+    if (galleryOn) { closeGallery(); return; }
+    saveGame(); $('bMenu').click();
+  }); }
 $('bMenu').onclick = () => {
   if (replayOn) { skipReplay('cancel').then(() => $('bMenu').click()); return; }   // the end-of-game replay never holds the menu up
   // mid-move (AI thinking, a battle playing): remember the request and go as soon as the move lands,
@@ -10436,6 +10540,7 @@ $('bMenu').onclick = () => {
   sidePick(false);
   replayTitle();
   if (galleryOn) closeGallery();
+  hideWinBand(); LAST_END = null; clearTimeout(victory.t);   // the menu: no old result left waiting for the next game
   document.body.classList.add('intro');
   $('title').classList.remove('hide');
 };
@@ -11513,7 +11618,7 @@ async function closeGallery() {
   updateTurnUI();
   if (galleryFromTitle) { document.body.classList.add('intro'); $('title').classList.remove('hide'); replayTitle(); }
 }
-$('bGallery').onclick = () => openGallery(false);
+$('bGallery').onclick = () => { openGallery(false); toast(t('Gallery'), 1600, tl({ en: 'Character gallery — look at every piece and its mech', zh: '角色圖鑑 — 睇每隻棋同佢嘅機甲', ja: 'キャラクター図鑑 — 駒とメカを見る' })); };
 $('gClose').onclick = closeGallery;
 $('gGo').onclick = gAct(galleryGo);
 $('gTeam').onclick = gAct(() => { gTeam = gTeam === 'w' ? 'b' : 'w'; buildGalleryRig(true); });
@@ -12254,6 +12359,7 @@ function railFit() {
   if (!dockOn()) { [st, hb, pb].forEach(clear); document.body.classList.remove('dock'); }
   else {
     document.body.classList.add('dock');
+    document.body.style.setProperty('--panTop', Math.round(pn.getBoundingClientRect().top) + 'px');
     const base = innerHeight - pn.getBoundingClientRect().top + 4, vis = el => el && !el.hidden && getComputedStyle(el).display !== 'none';
     let right = 0, rowH = 0;
     { const need = (vis(st) ? st.scrollWidth : 0) + (vis(hb) ? hb.offsetWidth + 4 : 0) + 8; if (need > innerWidth) document.body.classList.add('dockTight'); else if (need < innerWidth - 60) document.body.classList.remove('dockTight'); }   // narrow phones: slimmer buttons, never past the edge
