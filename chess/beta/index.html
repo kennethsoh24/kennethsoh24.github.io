@@ -1982,7 +1982,16 @@
   #hintBox .hrow { display: grid; grid-template-columns: 18px 1fr auto; gap: 1px 6px; align-items: baseline; padding: 3px 0 3px 6px; border-left: 2px solid var(--c, #5fb6ff); animation: hsRow .25s ease-out; }
   #hintBox .hrow .hn { font: 700 12px var(--mono); color: var(--c); } #hintBox .hrow .san { font: 700 13px var(--mono); text-transform: none; letter-spacing: .02em; }
   #hintBox .hrow .ev { font: 700 12px var(--mono); color: var(--c); } #hintBox .hrow em { grid-column: 2 / 4; font: 400 12px/1.35 var(--sans); font-style: normal; color: #b9c2cc; }
-  #hintBox.routes:has(.best) .hrow:not(.best) { opacity: .45; } #hintBox .hrow.best { background: rgba(95,182,255,.12); }
+  #hintBox.routes:has(.best) .hrow:not(.best):not(.htrap) { opacity: .45; } #hintBox .hrow.best { background: rgba(95,182,255,.12); }
+  #hintBox .hskip { all: unset; pointer-events: auto; cursor: pointer; margin-left: auto; padding: 6px 10px; border: 1px solid rgba(95,182,255,.6); color: #fff; font: 700 11px var(--mono); letter-spacing: .08em; }
+  #hintBox .hh:has(.san) .hskip { display: none; }
+  /* phones: compact rows in the strip above the board; one reason line (the recommended route's) */
+  html body.dock #hintBox.routes { width: auto; max-height: 40vh; overflow: hidden; padding: 6px 8px; gap: 2px; font-size: 12px; }
+  html body.dock #hintBox.routes .hrow { padding: 1px 0 1px 6px; }
+  html body.dock #hintBox.routes .hrow:not(.best):not(.htrap):not(.hx):not(.hcross) em { display: none; }
+  html body.dock #hintBox.routes .hrow.hcross:not(.best) em { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html body.dock #hintBox.routes .hrow.htrap em { display: none; }
+  html body.dock:has(#hintBox.routes:not([hidden])) #miniMap { visibility: hidden; }
   @keyframes hsRow { from { opacity: 0; transform: translateX(-6px); } }
   /* hint + square labels float over the board: see-through, and taps go straight through to the squares below */
   #hintBox, #tag { pointer-events: none !important; }
@@ -2000,8 +2009,13 @@
   html body #sideTools button[hidden] { display: none !important; }   /* 'all: unset' had cancelled [hidden]: Commentary showed (cut off) outside COM vs COM */
   /* on/off switches say so in words, not only black / white */
   #sideTools button { position: relative; }
-  #sideTools button[data-st]::after { content: attr(data-st); position: absolute; top: 1px; right: 1px; padding: 1px 2px; font: 700 6.5px/1 var(--mono); letter-spacing: .04em; background: #07080a; color: #9aa3ad; border: 1px solid rgba(217,222,228,.35); }
+  #sideTools button[data-st]::after { content: attr(data-st); position: absolute; top: 1px; right: 1px; padding: 1px 2px; font: 700 7.5px/1 var(--mono); letter-spacing: .04em; background: #07080a; color: #9aa3ad; border: 1px solid rgba(217,222,228,.35); }
   #sideTools button[data-st][aria-pressed="true"]::after { background: #1f9d55; color: #fff; border-color: #1f9d55; }
+  #sideTools button[data-st][aria-pressed="false"]::after { background: #3a3f46; color: #d6dbe1; border-color: #3a3f46; }
+  /* lessons: GEAR UP only on the step about it; the side tools sit off the edge */
+  body.tutor:not(.tutGear) #fab { display: none !important; }
+  body.tutor #miniMap { display: none !important; }   /* one board in a lesson, not two */
+  body.tutor #sideTools { right: 6px !important; } body.tutor #sideTools button { border-right: 1px solid rgba(217,222,228,.18) !important; }
   #stAuto.armed { background: #ff2a1f !important; color: #fff !important; } #stAuto.armed::after { display: none; }
   html body.dock #sideTools button, html body.dock #hintBtn, html body.dock #powerBar button { min-height: 44px; box-sizing: border-box; }   /* finger-sized */
   #stAuto i { font-size: 13px !important; letter-spacing: -.12em; }
@@ -2791,7 +2805,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '236', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '237', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -6419,7 +6433,7 @@ $('optTraps').value = String(trapLv);
 $('optTraps').onchange = e => { trapLv = +e.target.value; trapsOn = trapLv > 0; try { localStorage.setItem('cf-trapLv', trapLv); } catch (er) { /* storage blocked */ } if (!trapsOn) mineSq = -1;
   toast(t('Traps'), 1500, tl([{ en: 'Off', zh: '關', ja: 'オフ' }, { en: 'Low — now and then', zh: '低 — 偶然先有', ja: '低 — たまに' }, { en: 'Medium — expect the unexpected', zh: '中 — 小心意外！', ja: '中 — 何が起こるかな' }, { en: 'High — chaos!', zh: '高 — 大混亂！', ja: '高 — 大混乱！' }, { en: 'Every move — a trap every single move!', zh: '每步都有 — 步步有陷阱！', ja: '毎手 — 毎回ハプニング！' }][trapLv])); };
 $('stAdv').onclick = () => { advOn = !advOn; setPref('cf-adv2', advOn); $('stAdv').setAttribute('aria-pressed', advOn); $('optAdv').value = advOn ? '1' : '0';
-  toast(t('Advisor'), 1300, tl(advOn ? { en: 'On — asks before each move', zh: '開 — 每步行之前畀意見', ja: 'オン — 指す前に助言' } : { en: 'Off', zh: '關', ja: 'オフ' })); };
+  toast(t('Advisor'), 2000, tl(advOn ? { en: 'ON — warns you before a mistake is played', zh: 'ON — 你行錯棋之前會攔住提醒你', ja: 'ON — 悪手の前に警告' } : { en: 'OFF', zh: 'OFF — 唔會再攔', ja: 'OFF' })); };
 $('stAdv').setAttribute('aria-pressed', advOn);
 $('stAuto').setAttribute('aria-pressed', 'false');
 function setAuto(on) {
@@ -6446,7 +6460,7 @@ setInterval(() => {
   $('stAdv').hidden = !advShow || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || (TOUR && TOUR.live) || !!MONEY;
   $('stAuto').hidden = !['ai-w', 'ai-b', 'pvp'].includes(settings.mode);
   $('stCom').hidden = settings.mode !== 'demo';
-  const onOff = v => tl(v ? { en: 'ON', zh: '開', ja: 'ON' } : { en: 'OFF', zh: '關', ja: 'OFF' });
+  const onOff = v => v ? 'ON' : 'OFF';   // 開 / 關 were too alike at badge size
   ['stAdv', 'stAuto', 'stCom'].forEach(id => { const b = $(id); if (b && b.hasAttribute('aria-pressed')) { const v = onOff(b.getAttribute('aria-pressed') === 'true'); if (b.dataset.st !== v) b.dataset.st = v; } });
   if (AUTO && (!inGame || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode))) setAuto(false);   // leaving the game switches it off
 }, 300);
@@ -6480,9 +6494,9 @@ async function advise(m) {
     return new Promise(res => { let i = 0; (function type() { d.textContent = txt.slice(0, i += skip ? txt.length : 2); if (i < txt.length) setTimeout(type, 14); else res(d); })(); }); };
   card.innerHTML = `<div class="ah"><span class="aid">◉ ADVISOR</span><span class="scan"></span></div><div class="alog"></div>`;
   await tipOnce('adv', tl({ en: 'TIP — The Advisor', zh: '提示 — AI 顧問', ja: 'ヒント — アドバイス' }),
-    tl({ en: 'Before your move is played, the Advisor simulates three routes a few moves deep, grades your choice and suggests a better one if there is. Tap ✦ on the right (or Config) to switch it off.',
-         zh: '你行棋之前，顧問會幫你模擬三條路線、睇幾步之後嘅變化，評你呢步好唔好，有更好嘅會建議你。唔需要可以撳右邊 ✦ 掣或者喺設定度關閉。',
-         ja: '指す前に、アドバイスが3つのルートを数手先までシミュレートし、手を評価して、より良い手があれば提案します。右の ✦（または設定）でオフにできます。' }),
+    tl({ en: 'When the move you pick looks like a mistake, the Advisor stops it first: it simulates three routes a few moves deep and suggests a better one. Good moves go straight through. For ideas any time, tap Hint. Tap ✦ (or Config) to switch it off.',
+         zh: '你揀嘅棋似係行錯，顧問會先攔住：模擬三條路線、睇幾步之後嘅變化，再建議更好嘅一步。好棋就直接行，唔會阻你。想隨時要意見就撳「提示」。唔需要可以撳 ✦ 掣或者喺設定度關閉。',
+         ja: '選んだ手が悪手に見えるとき、アドバイスが止めて3つのルートを数手先までシミュレートし、より良い手を提案します。良い手はそのまま指せます。いつでもヒントで助言。✦（または設定）でオフ。' }),
     tl({ en: 'Turn the Advisor off', zh: '關閉顧問', ja: 'アドバイスをオフ' }),
     () => { advOn = false; setPref('cf-adv2', false); $('stAdv').setAttribute('aria-pressed', false); $('optAdv').value = '0'; if (advAbort) advAbort(true); });   // off, and the move goes ahead
   if (aborted) return abortVal;   // turned off from the tip: the move goes ahead
@@ -10226,6 +10240,7 @@ function renderStep(pre) {
   if (st.demo !== 'hint') clearHint();
   const sqOf = n => E.FILES.indexOf(n[0]) + 8 * (+n[1] - 1);
   if (st.show) { deselect(); const k0 = tut.k; setTimeout(() => { if (tut && tut.k === k0) { deselect(); select(sqOf(st.show)); thud(); } }, st.cue ? 900 : 0); }   // glowing dots: every square that piece can reach
+  document.body.classList.toggle('tutGear', st.demo === 'gear');
   if (geared && st.demo !== 'gear' && !busy) gearUp();   // a demo army goes back to chess pieces after its step
   if (st.demo === 'hint') { const k0 = tut.k; setTimeout(() => { if (tut && tut.k === k0 && !busy) hintBtn.onclick(); }, 1100); }
   if (st.demo === 'gear') { const k0 = tut.k; setTimeout(() => { if (tut && tut.k === k0 && !busy && !geared) gearUp(); }, 1100); }
@@ -10485,19 +10500,21 @@ function ghostTex(pc) {   // a glowing chess glyph: the ghost of the piece walki
   return GHOST_TEX[k] = canvasTex(128, (g, n) => {
     const gr = g.createRadialGradient(n / 2, n / 2, 4, n / 2, n / 2, n / 2); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(.55, 'rgba(255,255,255,.12)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = gr; g.fillRect(0, 0, n, n);
-    g.font = '900 86px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.shadowColor = '#fff'; g.shadowBlur = 14;
-    g.fillText('♚♛♜♝♞♟'['KQRBNP'.indexOf(k)], n / 2, n / 2 + 6);
+    g.font = '900 92px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const ch = '♚♛♜♝♞♟'['KQRBNP'.indexOf(k)];
+    g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(ch, n / 2, n / 2 + 6);
+    g.fillStyle = '#fff'; g.shadowColor = '#fff'; g.shadowBlur = 10; g.fillText(ch, n / 2, n / 2 + 6);
   });
 }
 function hintFx(o) { o.userData.hintFx = true; o.raycast = () => {}; markGroup.add(o); return o; }
 function hintFxClear() { for (const o of markGroup.children.filter(o => o.userData.hintFx)) { o.removeFromParent(); o.traverse(x => { if (x.geometry && !x.isSprite) x.geometry.dispose(); if (x.material) x.material.dispose(); }); } }
 function ghostWalk(m, color, dur, skipped) {   // the ghost floats from square to square
-  const sp = hintFx(new THREE.Sprite(new THREE.SpriteMaterial({ map: ghostTex(m.piece), color, transparent: true, opacity: .9, depthWrite: false, depthTest: false, toneMapped: false, blending: THREE.AdditiveBlending })));
-  sp.scale.setScalar(.62); sp.renderOrder = 7;
+  const sp = hintFx(new THREE.Sprite(new THREE.SpriteMaterial({ map: ghostTex(m.piece), color, transparent: true, opacity: 1, depthWrite: false, depthTest: false, toneMapped: false })));
+  sp.scale.setScalar(.95); sp.renderOrder = 8;
+  const pad = hintRing(m.from, color, .95); pad.material.opacity = .8;   // where the ghost leaves from
   const a = sqPos(m.from).setY(.55), b = sqPos(m.to).setY(.55);
   sp.position.copy(a);
   if (skipped()) { sp.position.copy(b); return Promise.resolve(sp); }
-  return tween(dur, k => { const e = easeIO(k); sp.position.lerpVectors(a, b, e); sp.position.y = .55 + Math.sin(e * PI) * .35; }).then(() => sp);
+  return tween(dur, k => { const e = easeIO(k); sp.position.lerpVectors(a, b, e); sp.position.y = .55 + Math.sin(e * PI) * .45; }).then(() => { hintRing(m.to, color, .95); return sp; });
 }
 function hintRing(sq, color, size = .9) {   // a ring on a square: red = a trap the route steers around
   const r = hintFx(new THREE.Mesh(new THREE.RingGeometry(size * .36, size * .46, 32).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .95, depthWrite: false, toneMapped: false })));
@@ -10510,6 +10527,13 @@ const pathSqs = m => {   // the squares a sliding piece passes over (none for a 
   while (f !== E.fileOf(m.to) || r !== E.rankOf(m.to)) { out.push(r * 8 + f); f += df; r += dr; }
   return out;
 };
+function placeRouteBox() {   // portrait phones: the strip between the top bar and the far edge of the board, beside GEAR UP
+  if (!document.body.classList.contains('dock')) return false;
+  const f = $('fab'), fr = f && getComputedStyle(f).display !== 'none' ? f.getBoundingClientRect() : null;
+  const right = fr && fr.width ? fr.left - 6 : innerWidth - 8;
+  hintBox.style.left = '8px'; hintBox.style.right = 'auto'; hintBox.style.top = '58px'; hintBox.style.width = Math.max(240, right - 8) + 'px';
+  return true;
+}
 hintBtn.onclick = async () => {
   if (busy || gameOver || !isHuman(state.turn)) return;
   if (hintAnim) { hintAnim.skip = true; return; }
@@ -10530,8 +10554,9 @@ hintBtn.onclick = async () => {
   document.body.classList.add('hintScan'); hintBtn.classList.add('scanning');
   const wait = ms => new Promise(r => setTimeout(r, H.skip ? 0 : ms));
   const end = () => { unhook(); document.body.classList.remove('hintScan'); hintBtn.classList.remove('scanning'); if (hintAnim === H) hintAnim = null; };
-  hintBox.innerHTML = `<b class="mono hh">◉ ${R('ADVISOR · scanning', '顧問 · 掃描局面中', 'アドバイス · 解析中')}<i class="hscan"></i></b><div class="hr"></div>`;
-  hintBox.style.left = hintBox.style.right = ''; hintBox.style.top = ''; hintBox.hidden = false; hintBox.classList.add('routes');
+  hintBox.innerHTML = `<b class="mono hh">◉ ${R('ADVISOR · scanning', '顧問 · 掃描局面中', 'アドバイス · 解析中')}<i class="hscan"></i><button class="hskip" type="button">${R('Skip ›', '跳過 ›', 'スキップ ›')}</button></b><div class="hr"></div>`;
+  hintBox.querySelector('.hskip').onclick = e => { e.stopPropagation(); H.skip = true; };
+  hintBox.style.left = hintBox.style.right = ''; hintBox.style.top = ''; hintBox.hidden = false; hintBox.classList.add('routes'); placeRouteBox();
   let list;
   const tc0 = performance.now();
   try { list = await scoreAll(state, 2); } catch (e) { list = null; }
@@ -10546,12 +10571,19 @@ hintBtn.onclick = async () => {
   const tcAnim = performance.now();
   const ev = v => (v >= 0 ? '+' : '') + (Math.abs(v) > 50000 ? (v > 0 ? 'M' : '-M') : (v / 100).toFixed(1));
   const names = ['A', 'B', 'C'], box = hintBox.querySelector('.hr');
+  if (cardsOn()) {   // the traps it is steering around, named before the routes play
+    const mine = TC[side].sq.slice(), sus = TC.sus.filter(q => !mine.includes(q));
+    mine.forEach(q => hintRing(q, 0xffb02e, 1)); sus.forEach(q => hintRing(q, 0xff2a1f, 1));
+    const nm = a => a.map(q => E.sqName(q)).join(' ');
+    if (mine.length || sus.length) { const d = document.createElement('div'); d.className = 'hrow htrap'; d.style.setProperty('--c', '#ffb02e');
+      d.innerHTML = `<span class="hn">⚑</span><span class="san">${[mine.length ? R('your traps ', '你嘅陷阱 ', '自分の罠 ') + nm(mine) : '', sus.length ? '? ' + nm(sus) : ''].filter(Boolean).join(' · ')}</span><b class="ev"></b><em>${R('routes never stop on these squares', '路線唔會停喺呢啲格', 'ルートはこれらのマスに止まらない')}</em>`;
+      box.appendChild(d); } }
   const row = (html, col) => { const d = document.createElement('div'); d.className = 'hrow'; d.innerHTML = html; if (col) d.style.setProperty('--c', col); box.appendChild(d); return d; };
   const hex = c => '#' + c.toString(16).padStart(6, '0');
   if (avoided) {
     hintRing(avoided.m.to, 0xff2a1f, 1);
     const aw = routeArrow(avoided.m.from, avoided.m.to, 0xff2a1f, .03, true); if (!H.skip) await aw; markGroup.children.filter(o => o.userData.route).forEach(g => g.userData.hintRoute = true);
-    row(`<span class="hn">✕</span><span class="san">${E.toSAN(asked, avoided.m)}</span><em>${R('lands on a trap square — avoided', '會踩落陷阱格 — 避開', '罠のマス — 回避')}</em>`, '#ff5a4e');
+    row(`<span class="hn">✕</span><span class="san">${E.toSAN(asked, avoided.m)}</span><em>${R('lands on a trap square — avoided', '會踩落陷阱格 — 避開', '罠のマス — 回避')}</em>`, '#ff5a4e').classList.add('hx');
     await wait(260);
   }
   const loseNote = (r, pv) => { const s2 = E.makeMove(asked, r.m);
@@ -10563,7 +10595,7 @@ hintBtn.onclick = async () => {
     const r = routes[i], pv = pvs[i] || {}, col = ROUTE_COL[i], lift = i * .012;
     const cross = pathSqs(r.m).filter(q => trapSet.has(q));
     cross.forEach(q => hintRing(q, 0xff2a1f, .8));   // passes over a trap square without stopping: safe, and shown
-    const arrow = routeArrow(r.m.from, r.m.to, col, lift, false), gw = ghostWalk(r.m, col, .36, skipped);
+    const arrow = routeArrow(r.m.from, r.m.to, col, lift, false), gw = ghostWalk(r.m, col, .5, skipped);
     if (!H.skip) await Promise.all([arrow, gw]);   // skipped: everything lands at once
     let line = E.toSAN(asked, r.m);
     const s2 = E.makeMove(asked, r.m);
@@ -10571,10 +10603,10 @@ hintBtn.onclick = async () => {
       const s3 = E.makeMove(s2, pv.reply);
       if (pv.follow && !(trapSet.has(pv.follow.to) && pv.follow.piece.toUpperCase() !== 'K')) { line += ' → ' + E.toSAN(s3, pv.follow); routeArrow(pv.follow.from, pv.follow.to, col, lift, true); } }
     markGroup.children.filter(o => o.userData.route).forEach(g => g.userData.hintRoute = true);
-    row(`<span class="hn">${names[i]}</span><span class="san">${line}</span><b class="ev">${ev(r.v)}</b><em>${loseNote(r, pv)}${cross.length ? ' · ' + R('passes a trap square without stopping', '經過陷阱格但唔停 — 安全', '罠のマスを通過するだけ') : ''}</em>`, hex(col));
-    await wait(240);
+    row(`<span class="hn">${names[i]}</span><span class="san">${line}</span><b class="ev">${ev(r.v)}</b><em>${cross.length ? R('passes a trap square without stopping — safe', '經過陷阱格但唔停 — 安全', '罠のマスを通過するだけ — 安全') + ' · ' : ''}${loseNote(r, pv)}</em>`, hex(col)).classList.toggle('hcross', cross.length > 0);
+    await wait(200);
   }
-  if (!H.skip) await wait(Math.max(0, 140 - 0));
+  if (!H.skip) await wait(120);
   window.__hintT = { calc: Math.round(tcAnim - tc0), anim: Math.round(performance.now() - tcAnim) };   // test hook: engine time vs animation time
   if (stale()) { end(); return; }
   // the verdict: route A (the best safe one) stays lit, the others fade; its piece is selected
@@ -10583,13 +10615,14 @@ hintBtn.onclick = async () => {
   let gi = avoided ? 1 : 0;
   routes.forEach((r, i) => { const pv = pvs[i] || {}; const n = 1 + (pv.reply ? 1 : 0) + (pv.follow && !(trapSet.has(pv.follow.to) && pv.follow.piece.toUpperCase() !== 'K') ? 1 : 0); for (let k = 0; k < n; k++, gi++) if (i !== 0 && groups[gi]) groups[gi].userData.mat.opacity = .1; });
   markGroup.children.filter(o => o.userData.hintFx && o.isSprite).forEach(sp => { sp.material.opacity = .25; });
-  box.children[avoided ? 1 : 0]?.classList.add('best');
+  [...box.children].find(d => d.querySelector('.hn')?.textContent === 'A')?.classList.add('best');
   hintBox.querySelector('.hh').innerHTML = `${t('Hint · {san}', { san: '<span class="san">' + E.toSAN(asked, best.m) + '</span>' })} · ${R('route A', '路線 A', 'ルート A')}`;
   end();
   select(best.m.from);
   const m = best.m;
-  hintBox.style.left = hintBox.style.top = ''; hintBox.style.right = '';
   hintBox.hidden = false;
+  if (placeRouteBox()) return;
+  hintBox.style.left = hintBox.style.top = ''; hintBox.style.right = '';
   // keep the glowing piece and its target square (and the ribbon between them) clear of the box
   {
     const r = hintBox.getBoundingClientRect(), A = scrOf(m.from), B = scrOf(m.to), pts = [A, B];
