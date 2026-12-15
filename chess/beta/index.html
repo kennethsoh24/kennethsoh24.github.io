@@ -235,6 +235,7 @@
   /* tournament */
   #tourModal, #twModal { z-index: 27; }
   #twModal h2 { font-size: clamp(26px, 9.6vw, 46px); overflow-wrap: anywhere; }
+  html body #twModal { background: rgba(3,4,6,.82) !important; } html body #twModal .card { background: #0c0d10 !important; color: #e9edf2 !important; }   /* solid: the menu text used to show through the mode help */
   .tourcard .twf span { font-size: 10.5px; }
   .tourcard .twown { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
   .tourcard .twown span { min-width: 30px; height: 30px; padding: 0 4px; display: grid; place-items: center; border: 1px solid rgba(242,193,78,.5); color: #f2c14e; font-size: 15px; }
@@ -1077,6 +1078,8 @@
   body.rel #cfgBody label.field:has(#level), body.rel #cfgBody label.field:has(#music) { display: none !important; }   /* the menu's Settings: AI level and Music already sit on the menu itself (in game they stay in the panel's Config) */
   /* contrast floor in every UI style: the armed Resign is always red with white text; the active player card always has dark text on its light fill */
   html body #panel #bResign.arm { background: #c8102e !important; color: #fff !important; border-color: #c8102e !important; text-shadow: none !important; }
+  html body #panel #bResign.arm::before, html body #panel #bResign.arm::after { display: none !important; }   /* the hover fill (sticky after a tap on phones) used to cover the red: white on white */
+  html body #panel #bResign.arm { animation: armPulse .7s ease-in-out infinite alternate; font-weight: 700 !important; }
   html body.uix.ui3 #panel .player.active, html body.uix.ui3 #panel .player.active *, html body.uix.ui4 #panel .player.active, html body.uix.ui4 #panel .player.active * { color: #07080a !important; text-shadow: none !important; }
   html body.uix.ui3 #panel .player.active small, html body.uix.ui4 #panel .player.active small { color: #23272d !important; }   /* the scrolling 'Pawn 2 / Bishop 2.0' strip read as a leaked game HUD */
   @media (orientation: portrait) { body.rel #sideTools button { width: 36px; padding: 7px 0 6px; } body.rel #sideTools button span { display: none; } body.rel #sideTools button i { font-size: 14px; } }
@@ -1090,6 +1093,9 @@
   html body.dock #hintBtn .hi { width: 20px; height: 20px; font-size: 13px; }
   html body.dock #powerBar button { width: 46px; }
   html body.dock #miniMap { width: 86px; height: 86px; top: 66px; }
+  html body.dock.dockTight #sideTools button { width: 36px !important; } html body.dock.dockTight #sideTools button span { font-size: 6.5px; max-width: 35px; }
+  html body.dock.dockTight #hintBtn { padding: 5px 5px 4px !important; }
+  html body.dock { overflow-x: hidden; } html:has(body.dock) { overflow-x: hidden; }   /* nothing in the game scrolls sideways */
   /* phones held sideways: the panel owns the left; the map and trap buttons sit in a strip above the board, Hint and the tools in a short column on the right edge, GEAR UP beside them */
   @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
     html body #miniMap { left: 318px; top: 8px; width: 86px; height: 86px; }
@@ -2740,7 +2746,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '231', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '232', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -9150,7 +9156,7 @@ function saveGame() {
   try {
     if (!['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || (TOUR && TOUR.live) || DC || PRACTICE || RPG) return;
     if (gameOver) { localStorage.removeItem('cf-save'); return; }
-    if (!history.length) return;   // a fresh board never replaces a saved game until a move is made
+    if (!history.length && !(TC && TC.placed)) return;   // a fresh board never replaces a saved game until a move is made (or a trap is hidden)
     localStorage.setItem('cf-save', JSON.stringify({ mode: settings.mode, level: settings.level, state, history, t: Date.now(), money: MONEY ? { ...MONEY, armed: false } : null, tc: tcSnap(), geared }));
   } catch (e) { /* storage full or blocked */ }
 }
@@ -9165,12 +9171,13 @@ function newGame() {
   const gameOverPrev = gameOver || !history.length; lastPay = null; bandMM = false;
   hideWinBand(); if (REV) { REV = null; $('reviewCard').hidden = true; clearRoutes(); }
   state = E.initialState(); history = []; gameOver = false; autoUsed = autoMode(); mineSq = -1; tcReset(); trapCool = 2; trapKO = null; gmKO = null;
+  const resumed = !!RESUME;
   if (RESUME) { const sv = RESUME; RESUME = null; state = sv.state; history = sv.history; if (sv.level) { settings.level = sv.level; syncLevelUI(); } MONEY = sv.money || null;
     if (sv.tc) tcLoad(sv.tc); if (typeof sv.geared === 'boolean') { geared = sv.geared; setFab(); } setTimeout(() => { allRigs().forEach(r => morph(r, formTarget(r), .3)); tcDraw(); }, 60); }
   else if (MONEY && MONEY.armed) MONEY.armed = false;   // the Money Match just staked
   else if (MONEY) { if (!gameOverPrev) toast('MONEY MATCH', 2200, tl({ en: 'stake forfeited', zh: '注碼沒收', ja: '賭け金没収' })); MONEY = null; }
   if (RPG && !history.length) rpgSetup();
-  ENDPAID = false; twResult.done = false; if (!history.length) cardPerks(); if (TOWER() && !history.length) twSetup(); if (DLY && !history.length) dlySetup();
+  ENDPAID = false; twResult.done = false; const fresh = !history.length && !resumed; if (fresh) cardPerks(); if (TOWER() && fresh) twSetup(); if (DLY && fresh) dlySetup();
   PW = { used: {}, banana: null }; powerUI();
   deselect(); syncAll(); renderMoves(); refreshStatus();
   setCameraForSide(['ai-w', 'pvp', 'tutor'].includes(settings.mode) ? 'w' : 'b');   // Black's view by default (COM vs COM too)
@@ -9274,7 +9281,7 @@ $('bResign').onclick = () => {
   const rb = $('bResign');
   if (!rb.classList.contains('arm')) { rb.classList.add('arm'); rb.dataset.t = rb.textContent; rb.textContent = tl({ en: 'Sure?', zh: '確定？', ja: '本当に？' });
     toast(t('Resign'), 3000, tl({ en: 'Tap again to resign', zh: '再撳一下確認認輸', ja: 'もう一度タップで投了' }));
-    clearTimeout(rb._t); rb._t = setTimeout(() => { rb.classList.remove('arm'); rb.textContent = rb.dataset.t; }, 5000); return; }
+    clearTimeout(rb._t); rb._t = setTimeout(() => { rb.classList.remove('arm'); rb.textContent = rb.dataset.t; }, 8000); return; }
   clearTimeout(rb._t); rb.classList.remove('arm'); rb.textContent = rb.dataset.t;
   gameOver = true;
   setStatus(t('{who} resigns', { who: t(NAME[loser]) }) + ' — ' + t('{who} wins', { who: t(NAME[win]) }), 'over');
@@ -10512,6 +10519,7 @@ canvas.addEventListener('pointerup', e => {
   // screen, with the lower body counting most; the square under the finger and the pieces you can act on get a bonus.
   let tsq = -1;
   { const th = ray.intersectObject(tiles, true)[0]; let o = th && th.object; while (o && o.userData.square === undefined) o = o.parent; if (o) tsq = o.userData.square; }
+  if (TC.arming && tsq >= 0) return onSquare(tsq);   // hiding a trap targets the square itself, never the piece standing in front of it
   const asp = innerHeight / innerWidth, bb = new THREE.Box3();
   let best = -1, bd = 1e9, lim = .1;
   for (let s = 0; s < 64; s++) {
@@ -12201,7 +12209,8 @@ function railFit() {
     document.body.classList.add('dock');
     const base = innerHeight - pn.getBoundingClientRect().top + 4, vis = el => el && !el.hidden && getComputedStyle(el).display !== 'none';
     let right = 0, rowH = 0;
-    if (vis(st)) { st.style.top = 'auto'; st.style.bottom = base + 'px'; st.style.right = '0px'; const r = st.getBoundingClientRect(); right = r.width + 4; rowH = r.height; }
+    { const need = (vis(st) ? st.scrollWidth : 0) + (vis(hb) ? hb.offsetWidth + 4 : 0) + 8; if (need > innerWidth) document.body.classList.add('dockTight'); else if (need < innerWidth - 60) document.body.classList.remove('dockTight'); }   // narrow phones: slimmer buttons, never past the edge
+    if (vis(st)) { st.style.top = 'auto'; st.style.bottom = base + 'px'; st.style.right = '4px'; const r = st.getBoundingClientRect(); right = r.width + 8; rowH = r.height; }
     if (vis(hb)) { hb.style.top = 'auto'; hb.style.bottom = base + 'px'; hb.style.right = right + 'px'; const r = hb.getBoundingClientRect(); right += r.width + 4; rowH = Math.max(rowH, r.height); }
     if (vis(pb)) {
       pb.style.top = 'auto'; pb.style.left = '0px';
