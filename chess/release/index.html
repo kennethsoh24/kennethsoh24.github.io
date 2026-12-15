@@ -1100,6 +1100,8 @@
   html body.dock #miniMap { width: 86px; height: 86px; top: 66px; }
   html body.dock.dockTight #sideTools button { width: 36px !important; } html body.dock.dockTight #sideTools button span { font-size: 6.5px; max-width: 35px; }
   html body.dock.dockTight #hintBtn { padding: 5px 5px 4px !important; }
+  html body.dock #moves { max-height: 20px !important; overflow: hidden !important; } html body.dock #moves li { height: 20px; line-height: 20px; padding: 0 !important; }   /* the log shows its latest row (renderMoves scrolls to it): the panel never outgrows the screen */
+  html body.dock #status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   html body.dock { overflow-x: hidden; } html:has(body.dock) { overflow-x: hidden; }   /* nothing in the game scrolls sideways */
   /* phones held sideways: the panel owns the left; the map and trap buttons sit in a strip above the board, Hint and the tools in a short column on the right edge, GEAR UP beside them */
   @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
@@ -2751,7 +2753,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '232', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '233', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -4476,6 +4478,13 @@ ground.rotation.x = -PI / 2; ground.position.y = -.37; ground.receiveShadow = tr
 scene.add(ground);
 
 const sqPos = s => new V3(E.fileOf(s) - 3.5, 0, 3.5 - E.rankOf(s));
+// height of what is actually drawn (the hidden other form — mech or chess piece — must not make a piece look taller to taps)
+const _vb = new THREE.Box3();
+function visTop(root) {
+  let top = -1e9; root.updateMatrixWorld(true);
+  (function walk(o) { if (!o.visible) return; if (o.isMesh && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); _vb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); top = Math.max(top, _vb.max.y); } o.children.forEach(walk); })(root);
+  return top > -1e9 ? top : .3;
+}
 const tiles = new THREE.Group();
 boardGroup.add(tiles);
 for (let s = 0; s < 64; s++) {
@@ -6641,6 +6650,7 @@ function payGame(score) {
     return;
   }
   if (autoUsed) return;
+  if (RESIGNED && score === 0) return;   // resigning pays nothing (the 20-coin 'played' reward is for games played out — no start-and-resign farming)
   const n = score === 1 ? WIN_PAY[i] : score === .5 ? Math.round(WIN_PAY[i] * .4) : 20;
   lastPay = { n };
   addCoins(n, '', false);
@@ -9157,6 +9167,7 @@ async function practiceGuard(m, adv = false) {
 }
 /* ---------- save & resume: the game in progress is kept after every move; the title offers to continue it ---------- */
 var RESUME = null;
+var RESIGNED = false;   // this game ended by the player's resignation
 function saveGame() {
   try {
     if (!['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || (TOUR && TOUR.live) || DC || PRACTICE || RPG) return;
@@ -9182,7 +9193,7 @@ function newGame() {
   else if (MONEY && MONEY.armed) MONEY.armed = false;   // the Money Match just staked
   else if (MONEY) { if (!gameOverPrev) toast('MONEY MATCH', 2200, tl({ en: 'stake forfeited', zh: '注碼沒收', ja: '賭け金没収' })); MONEY = null; }
   if (RPG && !history.length) rpgSetup();
-  ENDPAID = false; twResult.done = false; const fresh = !history.length && !resumed; if (fresh) cardPerks(); if (TOWER() && fresh) twSetup(); if (DLY && fresh) dlySetup();
+  ENDPAID = false; RESIGNED = false; twResult.done = false; const fresh = !history.length && !resumed; if (fresh) cardPerks(); if (TOWER() && fresh) twSetup(); if (DLY && fresh) dlySetup();
   PW = { used: {}, banana: null }; powerUI();
   deselect(); syncAll(); renderMoves(); refreshStatus();
   setCameraForSide(['ai-w', 'pvp', 'tutor'].includes(settings.mode) ? 'w' : 'b');   // Black's view by default (COM vs COM too)
@@ -9290,6 +9301,7 @@ $('bResign').onclick = () => {
   clearTimeout(rb._t); rb.classList.remove('arm'); rb.textContent = rb.dataset.t;
   gameOver = true;
   setStatus(t('{who} resigns', { who: t(NAME[loser]) }) + ' — ' + t('{who} wins', { who: t(NAME[win]) }), 'over');
+  RESIGNED = true;
   saveGame();   // (no Resign toast: the result band says it, and the two used to stack)   // the game is over: the saved copy goes, so the menu no longer offers Continue
   victory(win, t('Resign')); updateTurnUI();
   if (TOUR && TOUR.live) tourResult('loss');
@@ -10525,11 +10537,16 @@ canvas.addEventListener('pointerup', e => {
   let tsq = -1;
   { const th = ray.intersectObject(tiles, true)[0]; let o = th && th.object; while (o && o.userData.square === undefined) o = o.parent; if (o) tsq = o.userData.square; }
   if (TC.arming && tsq >= 0) return onSquare(tsq);   // hiding a trap targets the square itself, never the piece standing in front of it
+  // the finger is on a piece's visible body: that piece (the front-most one drawn there) wins outright
+  { const ph = ray.intersectObject(piecesGroup, true).find(h => shown(h.object));
+    let o = ph && ph.object; while (o && !o.userData.rig) o = o.parent;
+    const s0 = o ? rigs.indexOf(o.userData.rig) : -1; if (s0 >= 0 && state.board[s0]) return onSquare(s0); }
+  // otherwise (a near miss on a thin piece) the piece whose body is closest on screen
   const asp = innerHeight / innerWidth, bb = new THREE.Box3();
   let best = -1, bd = 1e9, lim = .1;
   for (let s = 0; s < 64; s++) {
     const r = rigs[s]; if (!r || !r.root || !shown(r.root) || !state.board[s]) continue;
-    bb.setFromObject(r.root); const top = Math.max(.3, Math.min(bb.max.y, 3));
+    const top = Math.max(.3, Math.min(visTop(r.root), 3));
     const a = r.root.position.clone().setY(.05).project(camera), b = r.root.position.clone().setY(top * .85).project(camera);
     const ax = a.x, ay = a.y * asp, bx = b.x, by = b.y * asp, px = ndc.x, py = ndc.y * asp;
     const L = (bx - ax) ** 2 + (by - ay) ** 2, k = L ? Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / L)) : 0;
@@ -12230,7 +12247,7 @@ function railFit() {
 addEventListener('resize', railFit); setInterval(railFit, 400);
 window.__refit = () => refitBoard(true);
 window.__gal = () => ({ gRig, SKINS, GFX, SKIN_ID, gAnimating });   // test hook
-window.__chess = { tapSq: s => onSquare(s), get sel() { return selected; }, forms: () => allRigs().map(r => r.team + (r.t > .5 ? "M" : "c")).sort().join(""), get geared() { return geared; }, trapSay: (...a) => trapSay(...a), trIcon: k => trIcon(k), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
+window.__chess = { tapSq: s => onSquare(s), get sel() { return selected; }, top: s => { const r = rigs[s]; return r ? visTop(r.root) : 0; }, forms: () => allRigs().map(r => r.team + (r.t > .5 ? "M" : "c")).sort().join(""), get geared() { return geared; }, trapSay: (...a) => trapSay(...a), trIcon: k => trIcon(k), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
   setT: t => { if (gRig) { gRig.t = t; } }, setGallery: (i, team) => { gIdx = i; gTeam = team; buildGalleryRig(); }, get busy() { return busy; }, pose: p => { if (gRig) setPose(gRig, p); }, dc: { transmit, episode, rollCredits, get txBusy() { return txBusy; } }, get music() { return musicEl && { paused: musicEl.paused, src: musicEl.dataset.src, vol: musicEl.volume }; } };
 </script>
 <script>
