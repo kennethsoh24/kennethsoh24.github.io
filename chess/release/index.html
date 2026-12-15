@@ -240,6 +240,10 @@
   /* tournament */
   #tourModal, #twModal { z-index: 27; }
   #twModal h2 { font-size: clamp(26px, 9.6vw, 46px); overflow-wrap: anywhere; }
+  html body.monolith #cfgModal, html body.atelier #cfgModal { background: rgba(3,4,6,.86) !important; }   /* Settings + Tutorial cards in the dark looks: solid, nothing shows through */
+  html body.monolith #cfgModal .card, html body.monolith #tutCard { background: #0c0d10 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  html body.atelier #cfgModal .card, html body.atelier #tutCard { background: #14110e !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  body.tutor:has(#tutCard.picker:not([hidden])) :is(#sideTools, #hintBtn, #powerBar, #miniMap) { display: none !important; }   /* the lesson list: no tool rail poking out beside it */
   html body #twModal { background: rgba(3,4,6,.82) !important; } html body #twModal .card { background: #0c0d10 !important; color: #e9edf2 !important; }   /* solid: the menu text used to show through the mode help */
   .tourcard .twf span { font-size: 10.5px; }
   .tourcard .twown { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
@@ -2753,7 +2757,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '233', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '234', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -4541,7 +4545,7 @@ function showDots(moves) {
     moveDots.push(d);
     }
     if (REL && !m.skill) {   // the whole target square lights up too, so a move reads at a glance on any tile
-      const q = flatSprite(relTileTex, cap ? 0xff3b30 : 0x1fa8ff, .96, .85); q.position.copy(sqPos(m.to)).setY(.02); q.renderOrder = 5; q.material.depthTest = false; q.material.toneMapped = false; markGroup.add(q); moveDots.push(q); }
+      const q = flatSprite(relTileTex, cap ? 0xff3b30 : 0x1fa8ff, .96, .85); q.position.copy(sqPos(m.to)).setY(.035); q.renderOrder = 5; q.material.depthTest = true; q.material.toneMapped = false; markGroup.add(q); moveDots.push(q); }
     if (REL && !m.skill) { const o = flatSprite(cap ? relCapTex : relDotTex, 0xffffff, cap ? 1 : .42, 1); o.position.copy(sqPos(m.to)).setY(.03); o.renderOrder = 6; o.material.depthTest = false; o.material.toneMapped = false; markGroup.add(o); moveDots.push(o); }
   }
   if (typeof drawMap === 'function') drawMap();
@@ -6020,13 +6024,15 @@ var practiceOn = () => PRACTICE && (settings.mode === 'ai-w' || settings.mode ==
 function rateGame(score) {   // 1 win, .5 draw, 0 loss for the player
   lastRate = null;
   if (!(settings.mode === 'ai-w' || settings.mode === 'ai-b') || (TOUR && TOUR.live) || autoUsed || PRACTICE || RPG || !history.length) return;
-  if (window.CF_RELEASE && (trapLv > 0 || cardsOn() || TOWER() || DLY)) return;   // release: only pure chess is rated
   let r = 800, rec = { w: 0, l: 0, d: 0 };
   try { r = +localStorage.getItem('cf-rating') || 800; rec = JSON.parse(localStorage.getItem('cf-record') || '{"w":0,"l":0,"d":0}'); } catch (e) { /* storage */ }
-  const exp = 1 / (1 + Math.pow(10, (LV().elo - r) / 400)), n = rec.w + rec.l + rec.d, K = n < 10 ? 48 : 32;
+  const n = rec.w + rec.l + rec.d;
+  rec[score === 1 ? 'w' : score === 0 ? 'l' : 'd']++;   // the win/loss record counts every game against the AI (a resignation is a loss)…
+  try { localStorage.setItem('cf-record', JSON.stringify(rec)); } catch (e) { /* storage */ }
+  if (window.CF_RELEASE && (trapLv > 0 || cardsOn() || TOWER() || DLY)) { showRating(); return; }   // …but in release only pure chess moves the rating
+  const exp = 1 / (1 + Math.pow(10, (LV().elo - r) / 400)), K = n < 10 ? 48 : 32;
   const d = Math.round(K * (score - exp)); r = Math.max(100, r + d);
-  rec[score === 1 ? 'w' : score === 0 ? 'l' : 'd']++;
-  try { localStorage.setItem('cf-rating', r); localStorage.setItem('cf-record', JSON.stringify(rec)); } catch (e) { /* storage */ }
+  try { localStorage.setItem('cf-rating', r); } catch (e) { /* storage */ }
   lastRate = { r, d }; showRating();
 }
 function showRating() {
@@ -6212,6 +6218,8 @@ function select(s) {
     $('tag').classList.remove('in'); void $('tag').offsetWidth; $('tag').classList.add('in');
   }
   showDots(legalCache);
+  if (REL) {   // the selected piece's own square glows gold: which piece is about to move is never in doubt (depth on: the piece draws over it)
+    const q = flatSprite(relTileTex, 0xffc21a, .96, .95); q.position.copy(sqPos(s)).setY(.035); q.renderOrder = 5; q.material.depthTest = true; q.material.toneMapped = false; markGroup.add(q); moveDots.push(q); }
   const r = rigs[s];
   if (r) tween(.15, k => { r.root.position.y = .12 * k; });
 }
@@ -8480,6 +8488,7 @@ window.__gm = { shatterAt: s => { const sh = shatterRig(rigs[s]); fxGroup.add(sh
 
 /* ---------- playing a move (with transformation) ---------- */
 async function play(m) {
+  if (typeof disarmResign === 'function') disarmResign();
   busy = true;
   deselect();
   const banana = trapsLive() && !m.castle && Math.random() < TL().ban;   // banana peel on the target square
@@ -9193,7 +9202,7 @@ function newGame() {
   else if (MONEY && MONEY.armed) MONEY.armed = false;   // the Money Match just staked
   else if (MONEY) { if (!gameOverPrev) toast('MONEY MATCH', 2200, tl({ en: 'stake forfeited', zh: '注碼沒收', ja: '賭け金没収' })); MONEY = null; }
   if (RPG && !history.length) rpgSetup();
-  ENDPAID = false; RESIGNED = false; twResult.done = false; const fresh = !history.length && !resumed; if (fresh) cardPerks(); if (TOWER() && fresh) twSetup(); if (DLY && fresh) dlySetup();
+  disarmResign(); ENDPAID = false; RESIGNED = false; twResult.done = false; const fresh = !history.length && !resumed; if (fresh) cardPerks(); if (TOWER() && fresh) twSetup(); if (DLY && fresh) dlySetup();
   PW = { used: {}, banana: null }; powerUI();
   deselect(); syncAll(); renderMoves(); refreshStatus();
   setCameraForSide(['ai-w', 'pvp', 'tutor'].includes(settings.mode) ? 'w' : 'b');   // Black's view by default (COM vs COM too)
@@ -9290,6 +9299,7 @@ async function gearUp() {
 $('bNew').onclick = async () => { if (replayOn) await skipReplay('cancel');
   if (TOWER() && history.length && !gameOver) { toast(tl({ en: 'No restarts', zh: '唔可以重新開始', ja: 'やり直し不可' }), 1400, t('Tower')); return; }
   newGame(); };
+function disarmResign() { const rb = $('bResign'); if (rb && rb.classList.contains('arm')) { rb.classList.remove('arm'); rb.textContent = rb.dataset.t || t('Resign'); } }
 $('bResign').onclick = () => {
   if (busy && !gameOver && history.length) { toast(t('Resign'), 1400, tl({ en: 'Wait for this move to finish', zh: '等呢步行完先', ja: 'この手が終わるまで待って' })); return; }
   if (busy || gameOver || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || !history.length) return;
@@ -9297,7 +9307,7 @@ $('bResign').onclick = () => {
   const rb = $('bResign');
   if (!rb.classList.contains('arm')) { rb.classList.add('arm'); rb.dataset.t = rb.textContent; rb.textContent = tl({ en: 'Sure?', zh: '確定？', ja: '本当に？' });
     toast(t('Resign'), 3000, tl({ en: 'Tap again to resign', zh: '再撳一下確認認輸', ja: 'もう一度タップで投了' }));
-    clearTimeout(rb._t); rb._t = setTimeout(() => { rb.classList.remove('arm'); rb.textContent = rb.dataset.t; }, 8000); return; }
+    return; }   // no timer: it stays armed until the second tap, a move, or a new game (disarmResign)
   clearTimeout(rb._t); rb.classList.remove('arm'); rb.textContent = rb.dataset.t;
   gameOver = true;
   setStatus(t('{who} resigns', { who: t(NAME[loser]) }) + ' — ' + t('{who} wins', { who: t(NAME[win]) }), 'over');
@@ -10367,7 +10377,7 @@ hintBtn.onclick = async () => {
     color: ABYSS() ? hintColor(state.turn, 1.4) : new THREE.Color(SC().mark), transparent: true, opacity: .85, depthWrite: false, toneMapped: !ABYSS(), blending: ABYSS() ? THREE.AdditiveBlending : THREE.NormalBlending }));
   hintArrow.position.copy(a); hintArrow.rotation.y = Math.atan2(d.x, d.z); hintArrow.renderOrder = 3; hintArrow.raycast = () => {}; hintArrow.userData.hint = true;
   markGroup.add(hintArrow);
-  hintBox.innerHTML = `<b class="mono">${t('Hint · {san}', { san: '<span class="san">' + E.toSAN(state, m) + '</span>' })}</b><span>${whyMove(state, m)}${trapWarn ? ' ⚠ ' + tl({ en: 'Careful: that square may hold a trap.', zh: '小心：呢格可能有陷阱。', ja: '注意：このマスに罠があるかも。' }) : ''}</span>`;
+  hintBox.innerHTML = `<b class="mono">${t('Hint · {san}', { san: '<span class="san">' + E.toSAN(state, m) + '</span>' })}</b><span>${whyMove(state, m)}${trapWarn ? ' ⚠ ' + tl({ en: 'Careful: that square may hold a trap.', zh: '小心：呢格可能有陷阱。', ja: '注意：このマスに罠があるかも。' }) : ''}${cardsOn() && TC[state.turn].sq.includes(m.to) ? ' ✓ ' + tl({ en: 'That is your own trap square — your traps never hurt your pieces.', zh: '嗰格係你自己嘅陷阱 — 自己陷阱唔會傷自己嘅棋。', ja: 'そこは自分の罠のマス — 自分の罠は味方に効かない。' }) : ''}</span>`;
   hintBox.style.left = hintBox.style.top = ''; hintBox.style.right = '';
   hintBox.hidden = false;
   // keep the glowing piece and its target square (and the ribbon between them) clear of the box
@@ -10518,19 +10528,36 @@ canvas.addEventListener('pointerup', e => {
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   if (galleryOn) { const h = ray.intersectObject(galleryStage, true)[0]; if (h) galleryGo(); return; }
-  // with a piece selected, the floor square under the finger wins if it is a legal target
-  // (tall pieces standing in front used to catch the tap and select themselves instead)
-  // a tap on the selected piece's own body is a tap on that piece (not on the square behind it)
-  if (selected >= 0 && rigs[selected]) {
-    const own = ray.intersectObject(rigs[selected].root, true).find(h => { for (let o = h.object; o; o = o.parent) if (!o.visible) return false; return true; });
-    if (own) return onSquare(selected);
+  const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };   // hidden forms don't take taps
+  // pieces whose visible body is under the finger, front-most first
+  const hitSq = [];
+  for (const h of ray.intersectObject(piecesGroup, true)) {
+    if (!shown(h.object)) continue;
+    let o = h.object; while (o && !o.userData.rig) o = o.parent;
+    const q = o ? rigs.indexOf(o.userData.rig) : -1; if (q >= 0 && state.board[q] && !hitSq.includes(q)) hitSq.push(q);
   }
-  if (selected >= 0) {
+  const asp0 = innerHeight / innerWidth;
+  const kOf = q => {   // where on the piece's visible height the tap lands: 0 base … 1 top
+    const r = rigs[q], a = r.root.position.clone().setY(.05).project(camera), b = r.root.position.clone().setY(Math.max(.3, visTop(r.root))).project(camera);
+    const ax = a.x, ay = a.y * asp0, bx = b.x, by = b.y * asp0, L = (bx - ax) ** 2 + (by - ay) ** 2;
+    return L ? ((ndc.x - ax) * (bx - ax) + (ndc.y * asp0 - ay) * (by - ay)) / L : 0;
+  };
+  const mineQ = q => state.board[q] && E.colorOf(state.board[q]) === state.turn;
+  if (selected >= 0 && !TC.arming) {
+    const front = hitSq[0];
+    // the selected piece again: another of your pieces hidden right behind it under the finger takes the selection
+    // (GEAR UP mechs crowd the pawns behind them: tap again to reach the pawn); otherwise it deselects
+    if (front === selected) { const next = hitSq.find(q => q !== selected && mineQ(q)); return onSquare(next !== undefined ? next : selected); }
+    // a capture: the enemy piece under the finger
+    if (front !== undefined && !mineQ(front) && legalCache.some(m => m.to === front)) return onSquare(front);
+    // one of your other pieces, tapped on its body (not just the head poking up over a square behind it): select it —
+    // the selected piece never jumps to a square hidden behind another of your pieces
+    if (front !== undefined && mineQ(front) && kOf(front) < .6) return onSquare(front);
+    // otherwise the floor square under the finger, if the selected piece can go there
     const th = ray.intersectObject(tiles, true)[0];
     let o = th && th.object; while (o && o.userData.square === undefined) o = o.parent;
     if (o && legalCache.some(m => m.to === o.userData.square || (m.enPassant && m.to === o.userData.square))) return onSquare(o.userData.square);
   }
-  const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };   // hidden forms don't take taps
   // every piece on the board competes, not only the ones the ray grazes: a thin pawn the finger just misses
   // used to lose to the tall king standing in front of it. Score = how far the tap is from the piece's body on
   // screen, with the lower body counting most; the square under the finger and the pieces you can act on get a bonus.
@@ -10538,9 +10565,7 @@ canvas.addEventListener('pointerup', e => {
   { const th = ray.intersectObject(tiles, true)[0]; let o = th && th.object; while (o && o.userData.square === undefined) o = o.parent; if (o) tsq = o.userData.square; }
   if (TC.arming && tsq >= 0) return onSquare(tsq);   // hiding a trap targets the square itself, never the piece standing in front of it
   // the finger is on a piece's visible body: that piece (the front-most one drawn there) wins outright
-  { const ph = ray.intersectObject(piecesGroup, true).find(h => shown(h.object));
-    let o = ph && ph.object; while (o && !o.userData.rig) o = o.parent;
-    const s0 = o ? rigs.indexOf(o.userData.rig) : -1; if (s0 >= 0 && state.board[s0]) return onSquare(s0); }
+  if (hitSq.length) return onSquare(hitSq[0]);
   // otherwise (a near miss on a thin piece) the piece whose body is closest on screen
   const asp = innerHeight / innerWidth, bb = new THREE.Box3();
   let best = -1, bd = 1e9, lim = .1;
@@ -12233,7 +12258,8 @@ function railFit() {
     let right = 0, rowH = 0;
     { const need = (vis(st) ? st.scrollWidth : 0) + (vis(hb) ? hb.offsetWidth + 4 : 0) + 8; if (need > innerWidth) document.body.classList.add('dockTight'); else if (need < innerWidth - 60) document.body.classList.remove('dockTight'); }   // narrow phones: slimmer buttons, never past the edge
     if (vis(st)) { st.style.top = 'auto'; st.style.bottom = base + 'px'; st.style.right = '4px'; const r = st.getBoundingClientRect(); right = r.width + 8; rowH = r.height; }
-    if (vis(hb)) { hb.style.top = 'auto'; hb.style.bottom = base + 'px'; hb.style.right = right + 'px'; const r = hb.getBoundingClientRect(); right += r.width + 4; rowH = Math.max(rowH, r.height); }
+    if (vis(hb)) { hb.style.top = 'auto'; hb.style.bottom = base + 'px'; hb.style.right = right + 'px'; const r = hb.getBoundingClientRect(); right += r.width + 4; railFit.hbH = r.height; }
+    rowH = Math.max(rowH, railFit.hbH || 42);   // Hint comes and goes with the turn: the row keeps its height, so the board does not re-fit (and the camera jump) every move
     if (vis(pb)) {
       pb.style.top = 'auto'; pb.style.left = '0px';
       const r = pb.getBoundingClientRect(), up = r.width + right + 6 > innerWidth;   // no room beside the tools: a row of its own above them
