@@ -685,6 +685,7 @@
   #coinPop { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 64px); z-index: 70; transform: translate(-50%, -20px); opacity: 0; pointer-events: none;
     display: flex; align-items: center; gap: 4px; padding: 8px 16px; border-radius: 999px; background: #0b0a07; color: #f7d77a; box-shadow: 0 0 0 1.5px #f2c14e, 0 8px 30px rgba(0,0,0,.5), 0 0 30px rgba(242,193,78,.35);
     font: 800 20px var(--sans); font-stretch: 80%; transition: opacity .3s, transform .45s cubic-bezier(.2,1.4,.4,1); white-space: nowrap; }
+  @media (max-width: 760px) { #coinPop { font-size: 16px; padding: 6px 12px; max-width: min(212px, calc(100vw - 24px)); box-sizing: border-box; overflow: hidden; } #coinPop small { overflow: hidden; text-overflow: ellipsis; } }   /* between the map and GEAR UP, never cut by the screen edge */
   #coinPop.on { opacity: 1; transform: translate(-50%, 0); }
   #coinPop small { font: 500 10px var(--mono); letter-spacing: .12em; color: #d8c79a; margin-left: 6px; text-transform: uppercase; }
   .rating .coins { margin-left: 12px; color: #c99a2e; font-weight: 600; }
@@ -942,6 +943,13 @@
   #toast.show .bar, #winBand.show .bar { height: clamp(80px, 13vw, 150px); }
   #toast.show .txt, #winBand.show .txt { clip-path: inset(0 0 0 0); }
   #toast.show .sub, #winBand.show .sub { opacity: .7; }
+  /* phones: the small line sits centred under the big one instead of on top of it; the result band rides higher so its buttons clear the dock */
+  @media (max-width: 760px) {
+    html body #toast .txt, html body #winBand .txt { align-self: start; margin-top: 8px; }
+    html body #toast .sub, html body #winBand .sub { justify-self: center; margin: 0 10px 7px; font-size: 10px; text-align: center; }
+    html body #toast.show .bar, html body #winBand.show .bar { height: 96px; }
+    html body #winBand { top: 28%; }
+  }
 
   /* capture cut-in */
   #cutin { position: fixed; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; visibility: hidden; }
@@ -1070,7 +1078,36 @@
   .tourcard .mhelp b { display: block; font-size: 15px; margin-bottom: 3px; } .tourcard .mhelp span { font-size: 12.5px; opacity: .85; line-height: 1.45; }
   /* release: nothing floats over the board — no piece read-out card, icon-only side buttons, solid panels */
   body.rel #tag { display: none !important; }
+  body.rel .ticker { display: none !important; }
+  body.rel #cfgBody label.field:has(#level), body.rel #cfgBody label.field:has(#music) { display: none !important; }   /* the menu's Settings: AI level and Music already sit on the menu itself (in game they stay in the panel's Config) */
+  /* contrast floor in every UI style: the armed Resign is always red with white text; the active player card always has dark text on its light fill */
+  html body #panel #bResign.arm { background: #c8102e !important; color: #fff !important; border-color: #c8102e !important; text-shadow: none !important; }
+  html body.uix.ui3 #panel .player.active, html body.uix.ui3 #panel .player.active *, html body.uix.ui4 #panel .player.active, html body.uix.ui4 #panel .player.active * { color: #07080a !important; text-shadow: none !important; }
+  html body.uix.ui3 #panel .player.active small, html body.uix.ui4 #panel .player.active small { color: #23272d !important; }   /* the scrolling 'Pawn 2 / Bishop 2.0' strip read as a leaked game HUD */
   @media (orientation: portrait) { body.rel #sideTools button { width: 36px; padding: 7px 0 6px; } body.rel #sideTools button span { display: none; } body.rel #sideTools button i { font-size: 14px; } }
+  /* phones (portrait): a dock row between the board and the panel — tools, Hint and trap buttons sit side by side
+     under the board, labelled, never over the h-file (railFit places it; fitPortrait keeps the board above it) */
+  html body.dock #sideTools, html body.dock #powerBar { grid-auto-flow: column; }
+  html body.dock #sideTools button { width: 44px !important; padding: 5px 0 4px !important; border-right: 1px solid rgba(217,222,228,.18) !important; }
+  html body.dock #sideTools button span { display: block !important; font-size: 7.5px; letter-spacing: .02em; max-width: 42px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+  html body.dock #sideTools button i { font-size: 14px !important; }
+  html body.dock #hintBtn { transform: none !important; padding: 5px 8px 4px !important; gap: 2px !important; font-size: 7.5px !important; letter-spacing: .06em !important; border-right: 1px solid var(--ink) !important; }
+  html body.dock #hintBtn .hi { width: 20px; height: 20px; font-size: 13px; }
+  html body.dock #powerBar button { width: 46px; }
+  html body.dock #miniMap { width: 86px; height: 86px; top: 66px; }
+  /* phones held sideways: the panel owns the left; the map and trap buttons sit in a strip above the board, Hint and the tools in a short column on the right edge, GEAR UP beside them */
+  @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+    html body #miniMap { left: 318px; top: 8px; width: 86px; height: 86px; }
+    html body #powerBar { left: 412px; top: 8px; grid-auto-flow: column; }
+    html body #powerBar button { width: 46px; }
+    html body #hintBtn { top: 68px; right: 0; transform: none; padding: 5px 9px 4px; gap: 2px; font-size: 7.5px; }
+    html body #hintBtn .hi { width: 20px; height: 20px; font-size: 13px; }
+    html body #sideTools { top: 120px; right: 0; gap: 3px; }
+    html body #sideTools button { width: 40px; padding: 4px 0 3px; }
+    html body #sideTools button span { display: none; }
+    html body #sideTools button i { font-size: 14px; }
+    html body #fab { top: 68px; bottom: auto; right: 50px; left: auto; transform: scale(.75); transform-origin: 100% 0; }
+  }
   body.rel.monolith #panel, body.rel.strand #panel { background: rgba(8,9,11,.97); }
   body.rel.atelier #panel { background: rgba(20,17,14,.97); }
   body.rel.moon #panel { background: linear-gradient(160deg, rgba(11,58,140,.97), rgba(3,11,31,.98)); }
@@ -1972,6 +2009,7 @@
   #advCard.thinking { box-shadow: 0 0 0 1px rgba(95,182,255,.35), 0 0 28px rgba(95,182,255,.18); }
   #advCard .sug { color: #9fe6c2; }
   #hintBox b { font-size: 11px; letter-spacing: .14em; }
+  #hintBox .san { text-transform: none !important; font-size: 13px; letter-spacing: .03em; }   /* standard notation: Nbd2, not NBD2 */
   #hintBox .z { color: var(--grey); font-size: 12px; }
   body.monolith #hintBox { background: rgba(10,12,15,.86); border-color: var(--edge); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   /* phones: the tutorial uses the whole screen — no game sheet, the lesson card sits at the bottom, the board above it */
@@ -2707,7 +2745,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '230', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '231', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -4479,17 +4517,22 @@ function showDots(moves) {
     if (seen.has(m.to)) continue;
     seen.add(m.to);
     const cap = !!m.captured;
+    if (!(REL && !m.skill)) {   // release draws its own tile + dot below (an additive glow washed the tint out on light squares)
     const d = m.skill ? flatSprite(cap ? relCapTex : relDotTex, 0x22d3ee, cap ? 1 : .5, 1) : ABYSS() ? glowHint(cap, m) : cap ? flatSprite(ringTex, SC().mark, .98, 1) : flatSprite(inkTex, accentHex(), .3, .85);
     if (m.skill) { d.material.depthTest = false; d.renderOrder = 7; d.material.toneMapped = false; }
     d.position.copy(sqPos(m.to)).setY(.012);
     d.userData.pulse = Math.random() * 6;
     markGroup.add(d);
     moveDots.push(d);
+    }
+    if (REL && !m.skill) {   // the whole target square lights up too, so a move reads at a glance on any tile
+      const q = flatSprite(relTileTex, cap ? 0xff3b30 : 0x1fa8ff, .96, .85); q.position.copy(sqPos(m.to)).setY(.02); q.renderOrder = 5; q.material.depthTest = false; q.material.toneMapped = false; markGroup.add(q); moveDots.push(q); }
     if (REL && !m.skill) { const o = flatSprite(cap ? relCapTex : relDotTex, 0xffffff, cap ? 1 : .42, 1); o.position.copy(sqPos(m.to)).setY(.03); o.renderOrder = 6; o.material.depthTest = false; o.material.toneMapped = false; markGroup.add(o); moveDots.push(o); }
   }
   if (typeof drawMap === 'function') drawMap();
 }
 // release: one high-contrast language for moves on every board: a white dot with a dark rim, a red ring for a capture
+const relTileTex = canvasTex(128, (g, S) => { g.fillStyle = 'rgba(255,255,255,.72)'; g.fillRect(4, 4, S - 8, S - 8); g.lineWidth = S * .07; g.strokeStyle = '#ffffff'; g.strokeRect(S * .06, S * .06, S * .88, S * .88); });
 const relDotTex = canvasTex(128, (g, S) => { g.beginPath(); g.arc(S / 2, S / 2, S * .36, 0, Math.PI * 2); g.fillStyle = '#ffffff'; g.fill(); g.lineWidth = S * .1; g.strokeStyle = 'rgba(10,10,12,.85)'; g.stroke(); });
 const relCapTex = canvasTex(256, (g, S) => { g.beginPath(); g.arc(S / 2, S / 2, S * .42, 0, Math.PI * 2); g.lineWidth = S * .1; g.strokeStyle = 'rgba(10,10,12,.8)'; g.stroke(); g.lineWidth = S * .06; g.strokeStyle = '#ff3b30'; g.stroke(); });
 const accentHex = () => SC().mark;
@@ -5979,6 +6022,7 @@ function showRating() {
 }
 var rateTxt = () => lastRate ? '  ·  ' + tl({ en: 'Rating', zh: '棋力', ja: 'レート' }) + ` ${lastRate.r} (${lastRate.d >= 0 ? '+' : ''}${lastRate.d})` : '';
 async function victory(win, why) {
+  try { localStorage.removeItem('cf-save'); } catch (e) { /* storage */ }   // a finished game is never resumable
   if (settings.mode === 'ai-w' || settings.mode === 'ai-b') { const sc = win === (settings.mode === 'ai-w' ? 'w' : 'b') ? 1 : 0; if (!ENDPAID) { ENDPAID = true; rateGame(sc); payGame(sc); twResult(sc); dlyResult(sc); achEnd(sc, why); } }
   setTimeout(() => showWin(win, why), 1300);
   const army = allRigs().filter(r => r.team === win);
@@ -6080,6 +6124,7 @@ function winBandUp(win, why) {
 }
 // a draw gets the same black band, with Retry / Menu
 function showDraw(why) {
+  try { localStorage.removeItem('cf-save'); } catch (e) { /* storage */ }
   if (!ENDPAID && (settings.mode === 'ai-w' || settings.mode === 'ai-b')) { ENDPAID = true; rateGame(.5); payGame(.5); twResult(.5); dlyResult(.5); achEnd(.5, why); }
   if (settings.mode === 'demo' || settings.mode === 'tutor' || DC) return;
   const end = state;
@@ -6230,6 +6275,12 @@ function drawMap() {
       g += `<text x="${x + c / 2}" y="${y + c * .8}" text-anchor="middle" font-size="${c * .92}" fill="${white ? '#ffffff' : '#0a0b0d'}" stroke="${white ? '#0a0b0d' : '#ffffff'}" stroke-width=".55" paint-order="stroke">${'♚♛♜♝♞♟'['kqrbnp'.indexOf(p.toLowerCase())]}</text>`;
     }
   }
+  try {   // your own hidden traps (and the opponent's possible "?" squares) — only you see these
+    if (cardsOn()) { const me = mySide();
+      for (const q of TC.sus) if (!state.board[q] && !TC[me].sq.includes(q)) { const [x, y] = xy(q); g += `<text x="${x + c / 2}" y="${y + c * .78}" text-anchor="middle" font-size="${c * .8}" font-weight="700" fill="#ffb02e">?</text>`; }
+      for (const q of TC[me].sq) { const [x, y] = xy(q); g += `<rect x="${x + .8}" y="${y + .8}" width="${c - 1.6}" height="${c - 1.6}" fill="rgba(255,176,46,.35)" stroke="#ffb02e" stroke-width="1.4"/><text x="${x + c / 2}" y="${y + c * .8}" text-anchor="middle" font-size="${c * .85}" font-weight="900" fill="#ff8a00" stroke="#0a0b0d" stroke-width=".5" paint-order="stroke">!</text>`; }
+    }
+  } catch (e) { /* traps not set up yet */ }
   if (selected >= 0) { const [x, y] = xy(selected); g += `<rect x="${x + .6}" y="${y + .6}" width="${c - 1.2}" height="${c - 1.2}" fill="none" stroke="#2f8cff" stroke-width="1.4"/>`;
     for (const m of legalCache) { const [x2, y2] = xy(m.to); g += m.captured ? `<circle cx="${x2 + c / 2}" cy="${y2 + c / 2}" r="${c * .42}" fill="none" stroke="#ff3b30" stroke-width="1.6"/>` : `<circle cx="${x2 + c / 2}" cy="${y2 + c / 2}" r="${c * .17}" fill="#2f8cff" stroke="#fff" stroke-width=".6"/>`; } }
   if (typeof GP !== 'undefined' && GP.cur >= 0 && GP.show) { const [x, y] = xy(GP.cur); g += `<rect x="${x + .5}" y="${y + .5}" width="${c - 1}" height="${c - 1}" fill="none" stroke="#ffd23f" stroke-width="1.8"/>`; }
@@ -6765,7 +6816,8 @@ const cardsOn = () => REL && (DLY ? DLY.tw === 'traps' : playMode() === 'cards' 
 const tcSnap = () => JSON.stringify({ w: TC.w, b: TC.b, sk: TC.sk, sus: TC.sus, aiLast: TC.aiLast });
 const tcLoad = j => { TC = Object.assign({ sus: [], aiLast: -99 }, JSON.parse(j)); TC.arming = false; TC.placed = false; };
 function tcReset() { TC = { w: { left: 3, sq: [] }, b: { left: 3, sq: [] }, arming: false, placed: false, sus: [], aiLast: -99, sk: { w: { P: 1, N: 1, B: 1, R: 1, Q: 1 }, b: { P: 1, N: 1, B: 1, R: 1, Q: 1 } } }; tcDraw(); }
-const tcMarkTex = canvasTex(256, (g, S) => { g.setLineDash([S * .07, S * .05]); g.beginPath(); g.arc(S / 2, S / 2, S * .4, 0, Math.PI * 2); g.lineWidth = S * .06; g.strokeStyle = '#ffb02e'; g.stroke();
+const tcMarkTex = canvasTex(256, (g, S) => { g.beginPath(); g.arc(S / 2, S / 2, S * .4, 0, Math.PI * 2); g.fillStyle = 'rgba(20,12,0,.72)'; g.fill();   // a solid dark disc: reads on light and dark squares alike
+  g.setLineDash([S * .07, S * .05]); g.beginPath(); g.arc(S / 2, S / 2, S * .4, 0, Math.PI * 2); g.lineWidth = S * .08; g.strokeStyle = '#ffb02e'; g.stroke();
   g.setLineDash([]); g.font = `900 ${S * .42}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffb02e'; g.fillText('!', S / 2, S / 2 + S * .02); });
 const tcSusTex = canvasTex(256, (g, S) => { g.font = `700 ${S * .5}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,176,46,.85)'; g.fillText('?', S / 2, S / 2 + S * .03);
   g.setLineDash([S * .04, S * .06]); g.beginPath(); g.arc(S / 2, S / 2, S * .38, 0, Math.PI * 2); g.lineWidth = S * .03; g.strokeStyle = 'rgba(255,176,46,.6)'; g.stroke(); });
@@ -6775,7 +6827,8 @@ function tcDraw() {   // your own hidden traps are marked for you; the opponent'
   if (!cardsOn()) return;
   const me = mySide();
   for (const q of TC.sus) if (!state.board[q] && !TC[me].sq.includes(q)) { const d = flatSprite(tcSusTex, 0xffffff, .62, .75); d.position.copy(sqPos(q)).setY(.024); d.renderOrder = 5; d.material.depthTest = false; markGroup.add(d); tcMarks.push(d); }   // the opponent may have hidden a trap here
-  for (const q of TC[me].sq) { const d = flatSprite(tcMarkTex, 0xffffff, .8, .85); d.position.copy(sqPos(q)).setY(.025); d.renderOrder = 5; d.material.depthTest = false; markGroup.add(d); tcMarks.push(d); }
+  for (const q of TC[me].sq) { const d = flatSprite(tcMarkTex, 0xffffff, .86, 1); d.position.copy(sqPos(q)).setY(.025); d.renderOrder = 5; d.material.depthTest = false; d.material.toneMapped = false; markGroup.add(d); tcMarks.push(d); }
+  if (typeof drawMap === 'function') drawMap();   // the map shows your traps too
   if (typeof powerUI === 'function') powerUI();
 }
 function tcArm() {
@@ -6797,7 +6850,7 @@ function tcPass(side, sq, label) {   // setting a trap is the whole move
 function tcPlace(s) {   // setting a trap is a free action (one per turn): you still make your move; nothing goes into the public log
   if (state.board[s] || TC.w.sq.includes(s) || TC.b.sq.includes(s)) { toast(tl({ en: 'Pick an empty square', zh: '要揀空格', ja: '空きマスを選んで' }), 1200); return; }
   const side = state.turn; TC[side].left--; TC[side].sq.push(s); TC.arming = false; TC.placed = true;
-  tcDraw(); updateTurnUI(); saveGame(); sfx('beep', 1); ach('trapset');
+  tcDraw(); refreshStatus(); updateTurnUI(); saveGame(); sfx('beep', 1); ach('trapset');   // refreshStatus: the "tap an empty square" prompt goes away
   toast(tl({ en: 'TRAP SET', zh: '陷阱已佈置', ja: '罠を設置' }), 1500, E.sqName(s).toUpperCase() + ' · ' + tl({ en: 'now make your move', zh: '而家行棋', ja: '続けて指す' }));
 }
 async function tcAiMaybe() {   // the AI hides a trap now and then, on a square your strong pieces want
@@ -9148,21 +9201,22 @@ function undo() {
   deselect(); syncAll(); renderMoves(); refreshStatus();
   if (!isHuman(state.turn)) setTimeout(aiTurn, 300);
 }
-const ELEV_P = +(new URLSearchParams(location.search).get('elev') || .5);   // phones: low enough that the lit opening shows above the board
+const ELEV_P = +(new URLSearchParams(location.search).get('elev') || .8);   // phones: high enough that a back-rank piece no longer hides the pawn in front of it
 // phones: the whole board (near edge to the far pieces' tops) must sit between the top bar and the control
 // sheet, whatever the screen height (short screens with a button bar used to lose the near ranks under the sheet)
 function fitPortrait(elev, dist0) {
   const w = innerWidth, h = innerHeight, sgn = flipped ? -1 : 1;
   const tc = $('tutCard'), tutor = document.body.classList.contains('tutor') && tc && !tc.hidden && !tc.classList.contains('picker') && w <= 760;
   const pr = (tutor ? tc : $('panel'))?.getBoundingClientRect();
-  const bottom = (pr && pr.top > h * .3 && pr.top < h ? pr.top : h * .62) - 10, top = 62;
+  const bottom = (pr && pr.top > h * .3 && pr.top < h ? pr.top : h * .62) - 10 - (tutor ? 0 : DOCK_H), top = 62;
   const cam = new THREE.PerspectiveCamera(w < h ? 58 : 36, w / h, .1, 300);
   const near = new V3(0, 0, 4.75 * sgn), far = new V3(0, 1.55, -4.6 * sgn);
   let dist = dist0;
   for (let i = 0; i < 80; i++, dist += .25) {
     cam.position.set(0, Math.sin(elev) * dist, Math.cos(elev) * dist * sgn); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
     const yn = (1 - near.clone().project(cam).y) / 2 * h, yf = (1 - far.clone().project(cam).y) / 2 * h;
-    if (yn - yf <= bottom - top) return { dist, sy: (yn + yf) / 2 - (top + bottom) / 2 };
+    const xn = (new V3(4.25, 0, 4.4 * sgn).project(cam).x + 1) / 2 * w;   // the front corner (and the pieces on it) stays on screen
+    if (yn - yf <= bottom - top && xn <= w - 6) return { dist, sy: xn > w - 30 ? Math.min(yn - bottom, (yn + yf) / 2 - (top + bottom) / 2 + 40) : (yn + yf) / 2 - (top + bottom) / 2 };   // width-bound: sit low, off the map and GEAR UP
   }
   return { dist, sy: 0 };
 }
@@ -9202,6 +9256,7 @@ let geared = false;
 async function gearUp() {
   if (busy || galleryOn) return;
   geared = !geared; if (geared && settings.mode !== 'demo') ach('gear');
+  saveGame();   // the army's form is part of the saved game
   setFab();
   const list = allRigs().sort((a, b) => a.root.position.z - b.root.position.z);
   list.forEach((r, i) => setTimeout(() => morph(r, formTarget(r), .9), i * 45));
@@ -9223,12 +9278,12 @@ $('bResign').onclick = () => {
   const loser = settings.mode === 'pvp' ? state.turn : settings.mode === 'ai-w' ? 'w' : 'b', win = loser === 'w' ? 'b' : 'w';
   const rb = $('bResign');
   if (!rb.classList.contains('arm')) { rb.classList.add('arm'); rb.dataset.t = rb.textContent; rb.textContent = tl({ en: 'Sure?', zh: '確定？', ja: '本当に？' });
-    toast(t('Resign'), 1800, tl({ en: 'Tap again to resign', zh: '再撳一下確認認輸', ja: 'もう一度タップで投了' }));
-    clearTimeout(rb._t); rb._t = setTimeout(() => { rb.classList.remove('arm'); rb.textContent = rb.dataset.t; }, 3000); return; }
+    toast(t('Resign'), 3000, tl({ en: 'Tap again to resign', zh: '再撳一下確認認輸', ja: 'もう一度タップで投了' }));
+    clearTimeout(rb._t); rb._t = setTimeout(() => { rb.classList.remove('arm'); rb.textContent = rb.dataset.t; }, 5000); return; }
   clearTimeout(rb._t); rb.classList.remove('arm'); rb.textContent = rb.dataset.t;
   gameOver = true;
   setStatus(t('{who} resigns', { who: t(NAME[loser]) }) + ' — ' + t('{who} wins', { who: t(NAME[win]) }), 'over');
-  toast(t('Resign'), 2600, t('{who} wins', { who: t(NAME[win]) }));
+  saveGame();   // (no Resign toast: the result band says it, and the two used to stack)   // the game is over: the saved copy goes, so the menu no longer offers Continue
   victory(win, t('Resign')); updateTurnUI();
   if (TOUR && TOUR.live) tourResult('loss');
 };
@@ -10293,7 +10348,7 @@ hintBtn.onclick = async () => {
     color: ABYSS() ? hintColor(state.turn, 1.4) : new THREE.Color(SC().mark), transparent: true, opacity: .85, depthWrite: false, toneMapped: !ABYSS(), blending: ABYSS() ? THREE.AdditiveBlending : THREE.NormalBlending }));
   hintArrow.position.copy(a); hintArrow.rotation.y = Math.atan2(d.x, d.z); hintArrow.renderOrder = 3; hintArrow.raycast = () => {}; hintArrow.userData.hint = true;
   markGroup.add(hintArrow);
-  hintBox.innerHTML = `<b class="mono">${t('Hint · {san}', { san: E.toSAN(state, m) })}</b><span>${whyMove(state, m)}${trapWarn ? ' ⚠ ' + tl({ en: 'Careful: that square may hold a trap.', zh: '小心：呢格可能有陷阱。', ja: '注意：このマスに罠があるかも。' }) : ''}</span>`;
+  hintBox.innerHTML = `<b class="mono">${t('Hint · {san}', { san: '<span class="san">' + E.toSAN(state, m) + '</span>' })}</b><span>${whyMove(state, m)}${trapWarn ? ' ⚠ ' + tl({ en: 'Careful: that square may hold a trap.', zh: '小心：呢格可能有陷阱。', ja: '注意：このマスに罠があるかも。' }) : ''}</span>`;
   hintBox.style.left = hintBox.style.top = ''; hintBox.style.right = '';
   hintBox.hidden = false;
   // keep the glowing piece and its target square (and the ribbon between them) clear of the box
@@ -10301,7 +10356,10 @@ hintBtn.onclick = async () => {
     const r = hintBox.getBoundingClientRect(), A = scrOf(m.from), B = scrOf(m.to), pts = [A, B];
     for (let k = 1; k < 6; k++) pts.push([A[0] + (B[0] - A[0]) * k / 6, A[1] + (B[1] - A[1]) * k / 6]);
     const pTop = $('panel')?.getBoundingClientRect().top || innerHeight;
-    const cands = [[r.left, r.top], [r.left, 64], [r.left, pTop - r.height - 12], [12, r.top], [12, pTop - r.height - 12], [12, 64]];
+    const hud = ['miniMap', 'fab'].map(id => $(id)).filter(e => e && !e.hidden && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden').reduce((y, e) => Math.max(y, e.getBoundingClientRect().bottom), 56) + 8;   // never over the map or GEAR UP
+    const dockTop = document.body.classList.contains('dock') ? Math.min(...['sideTools', 'hintBtn', 'powerBar'].map(id => $(id)).filter(e => e && !e.hidden).map(e => e.getBoundingClientRect().top).concat(pTop)) : pTop;
+    const lo = Math.max(hud, dockTop - r.height - 10);
+    const cands = [[r.left, Math.max(hud, r.top)], [r.left, hud], [r.left, lo], [12, Math.max(hud, r.top)], [12, lo], [12, hud]];
     const [, [x, y]] = bestSpot(r.width, r.height, cands, pts);
     hintBox.style.right = 'auto'; hintBox.style.left = x + 'px'; hintBox.style.top = y + 'px';
   }
@@ -10454,34 +10512,30 @@ canvas.addEventListener('pointerup', e => {
     if (o && legalCache.some(m => m.to === o.userData.square || (m.enPassant && m.to === o.userData.square))) return onSquare(o.userData.square);
   }
   const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };   // hidden forms don't take taps
-  const hits = ray.intersectObjects([piecesGroup, tiles], true).filter(h => shown(h.object));
-  // several pieces under the finger (a tall back-rank piece in front of a pawn): take the one whose
-  // body is closest to the tap on screen, not simply the nearest to the camera
-  const cand = [...new Set(hits.map(h => { let o = h.object; while (o && !o.userData.rig) o = o.parent; return o && o.userData.rig; }).filter(Boolean))];
-  if (cand.length > 1) {
-    let best = null, bd = 1e9;
-    const asp = innerHeight / innerWidth, bb = new THREE.Box3();
-    for (const r of cand) {
-      bb.setFromObject(r.root); const top = Math.max(.3, bb.max.y);
-      const a = r.root.position.clone().setY(.05).project(camera), b = r.root.position.clone().setY(top * .8).project(camera);
-      const ax = a.x, ay = a.y * asp, bx = b.x, by = b.y * asp, px = ndc.x, py = ndc.y * asp;   // distance from the tap to the piece's screen segment
-      const L = (bx - ax) ** 2 + (by - ay) ** 2, k = L ? Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / L)) : 0;
-      let d = Math.hypot(px - (ax + k * (bx - ax)), py - (ay + k * (by - ay)));
-      if (k > .55) d *= 1.35;   // a tap high on a tall body is weaker evidence than a tap at a piece's base
-      if (d < bd) { bd = d; best = r; }
+  // every piece on the board competes, not only the ones the ray grazes: a thin pawn the finger just misses
+  // used to lose to the tall king standing in front of it. Score = how far the tap is from the piece's body on
+  // screen, with the lower body counting most; the square under the finger and the pieces you can act on get a bonus.
+  let tsq = -1;
+  { const th = ray.intersectObject(tiles, true)[0]; let o = th && th.object; while (o && o.userData.square === undefined) o = o.parent; if (o) tsq = o.userData.square; }
+  const asp = innerHeight / innerWidth, bb = new THREE.Box3();
+  let best = -1, bd = 1e9, lim = .1;
+  for (let s = 0; s < 64; s++) {
+    const r = rigs[s]; if (!r || !r.root || !shown(r.root) || !state.board[s]) continue;
+    bb.setFromObject(r.root); const top = Math.max(.3, Math.min(bb.max.y, 3));
+    const a = r.root.position.clone().setY(.05).project(camera), b = r.root.position.clone().setY(top * .85).project(camera);
+    const ax = a.x, ay = a.y * asp, bx = b.x, by = b.y * asp, px = ndc.x, py = ndc.y * asp;
+    const L = (bx - ax) ** 2 + (by - ay) ** 2, k = L ? Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / L)) : 0;
+    let sc = Math.hypot(px - (ax + k * (bx - ax)), py - (ay + k * (by - ay))) + .3 * Math.max(0, k - .45) * Math.sqrt(L);
+    if (s !== tsq) sc += .012; else sc *= .6;
+    if (selected < 0 ? E.colorOf(state.board[s]) === state.turn : legalCache.some(m => m.to === s)) sc *= .75;
+    if (sc < bd) {
+      bd = sc; best = s;
+      const c = sqPos(s).clone().setY(.05).project(camera), n = sqPos(s ^ 1).clone().setY(.05).project(camera);   // one square's width on screen here
+      lim = Math.max(.05, Math.hypot(c.x - n.x, (c.y - n.y) * asp) * .75);
     }
-    const s = rigs.indexOf(best);
-    if (s >= 0) return onSquare(s);
   }
-  for (const h of hits) {
-    let o = h.object;
-    while (o && !o.userData.rig && o.userData.square === undefined) o = o.parent;
-    if (!o) continue;
-    if (o.userData.square !== undefined) return onSquare(o.userData.square);
-    const rig = o.userData.rig;
-    const s = rigs.indexOf(rig);
-    if (s >= 0) return onSquare(s);
-  }
+  if (best >= 0 && bd < lim) return onSquare(best);
+  if (tsq >= 0) return onSquare(tsq);
 });
 
 /* ================================================================
@@ -11763,6 +11817,7 @@ function frame(ts = performance.now()) {
   duUpdate(dt);
   sgUpdate(dt);
   for (const d of moveDots) {
+    if (d.userData.pulse === undefined) continue;   // steady markers (release tiles and dots) — an undefined pulse made their scale NaN
     const k = .85 + Math.sin(time * 4 + d.userData.pulse) * .12;
     d.scale.setScalar(k);
   }
@@ -12140,20 +12195,33 @@ $('gmReset').onclick = () => {
 if (GMON) { COINS = Math.max(COINS, 9999999); saveWallet(); } gmSync();
 // phones (portrait): the side rails never cover the panel — the tool rail and Hint stack up from just above it on the right,
 // the trap buttons line up in one row on the left just above it; the panel keeps its full width
+function dockOn() { const pn = $('panel'); return innerWidth <= 760 && innerHeight > innerWidth && pn && getComputedStyle(pn).display !== 'none' && !document.body.classList.contains('intro') && !document.body.classList.contains('tutor'); }
+var DOCK_H = 0;   // var: fitPortrait reads it before this line runs
 function railFit() {
-  const port = innerWidth <= 760 && innerHeight > innerWidth, pn = $('panel'), st = $('sideTools'), hb = $('hintBtn'), pb = $('powerBar');
-  const clear = el => { if (el) { el.style.top = el.style.bottom = el.style.gridAutoFlow = ''; } };
-  if (!port || !pn || getComputedStyle(pn).display === 'none' || document.body.classList.contains('intro')) { [st, hb, pb].forEach(clear); return; }
-  const base = innerHeight - pn.getBoundingClientRect().top + 6;
-  let b = base;
-  if (st && !st.hidden) { st.style.top = 'auto'; st.style.bottom = b + 'px'; b += st.getBoundingClientRect().height + 6; }
-  if (hb && !hb.hidden) { hb.style.top = 'auto'; hb.style.bottom = b + 'px'; }
-  if (pb && !pb.hidden) { pb.style.top = 'auto'; pb.style.bottom = base + 'px'; pb.style.gridAutoFlow = 'column'; }
+  const pn = $('panel'), st = $('sideTools'), hb = $('hintBtn'), pb = $('powerBar');
+  const clear = el => { if (el) { el.style.top = el.style.bottom = el.style.gridAutoFlow = el.style.right = el.style.left = ''; } };
+  let h = 0;
+  if (!dockOn()) { [st, hb, pb].forEach(clear); document.body.classList.remove('dock'); }
+  else {
+    document.body.classList.add('dock');
+    const base = innerHeight - pn.getBoundingClientRect().top + 4, vis = el => el && !el.hidden && getComputedStyle(el).display !== 'none';
+    let right = 0, rowH = 0;
+    if (vis(st)) { st.style.top = 'auto'; st.style.bottom = base + 'px'; st.style.right = '0px'; const r = st.getBoundingClientRect(); right = r.width + 4; rowH = r.height; }
+    if (vis(hb)) { hb.style.top = 'auto'; hb.style.bottom = base + 'px'; hb.style.right = right + 'px'; const r = hb.getBoundingClientRect(); right += r.width + 4; rowH = Math.max(rowH, r.height); }
+    if (vis(pb)) {
+      pb.style.top = 'auto'; pb.style.left = '0px';
+      const r = pb.getBoundingClientRect(), up = r.width + right + 6 > innerWidth;   // no room beside the tools: a row of its own above them
+      pb.style.bottom = (up ? base + rowH + 4 : base) + 'px';
+      rowH = up ? rowH + 4 + r.height : Math.max(rowH, r.height);
+    }
+    h = rowH ? rowH + 8 : 0;
+  }
+  if (Math.abs(h - DOCK_H) > 2) { DOCK_H = h; if (typeof refitBoard === 'function') refitBoard(true); }
 }
 addEventListener('resize', railFit); setInterval(railFit, 400);
 window.__refit = () => refitBoard(true);
 window.__gal = () => ({ gRig, SKINS, GFX, SKIN_ID, gAnimating });   // test hook
-window.__chess = { tapSq: s => onSquare(s), trapSay: (...a) => trapSay(...a), trIcon: k => trIcon(k), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
+window.__chess = { tapSq: s => onSquare(s), get sel() { return selected; }, forms: () => allRigs().map(r => r.team + (r.t > .5 ? "M" : "c")).sort().join(""), get geared() { return geared; }, trapSay: (...a) => trapSay(...a), trIcon: k => trIcon(k), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
   setT: t => { if (gRig) { gRig.t = t; } }, setGallery: (i, team) => { gIdx = i; gTeam = team; buildGalleryRig(); }, get busy() { return busy; }, pose: p => { if (gRig) setPose(gRig, p); }, dc: { transmit, episode, rollCredits, get txBusy() { return txBusy; } }, get music() { return musicEl && { paused: musicEl.paused, src: musicEl.dataset.src, vol: musicEl.volume }; } };
 </script>
 <script>
