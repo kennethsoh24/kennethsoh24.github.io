@@ -2818,7 +2818,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = 238'237', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '239', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -7036,8 +7036,11 @@ async function tcTrigger(m) {
   const mover = E.colorOf(m.piece), foe = otherSide(mover), i = TC[foe].sq.indexOf(m.to);
   if (i < 0) return;
   TC[foe].sq.splice(i, 1); tcDraw();
-  if (m.piece.toUpperCase() === 'K' || !(await trapHole(m.to))) {
-    toast(tl({ en: 'TRAP!', zh: '陷阱！', ja: '罠！' }), 1600, tl({ en: 'It fizzles — kings are immune', zh: '冇事 — 王唔受陷阱影響', ja: '不発 — キングには効かない' })); return; }
+  const isK = (m.promo || m.piece).toUpperCase() === 'K';
+  if (isK || !state.board[m.to] || !(await trapHole(m.to, true))) {   // only a king walks over a trap card; anything else falls
+    toast(tl({ en: 'TRAP!', zh: '陷阱！', ja: '罠！' }), 1800, isK ? tl({ en: 'It fizzles — kings are immune', zh: '冇事 — 王唔受陷阱影響', ja: '不発 — キングには効かない' })
+      : tl({ en: 'It fizzles', zh: '陷阱失效', ja: '不発' })); return; }
+  if (E.inCheck({ ...state, turn: foe }, mover)) toast(tl({ en: 'TRAP!', zh: '陷阱！', ja: '罠！' }), 2600, tl({ en: 'Its king is wide open — take it!', zh: '佢個王冇咗遮擋 — 即刻食王！', ja: 'キングががら空き — 取れる！' }));
   const h = history[history.length - 1]; if (h) { h.ev = (h.ev || '') + ' ⚑⊘'; renderMoves(); }
   if (isHumanBase(foe)) ach('catch');
 }
@@ -8808,9 +8811,9 @@ async function trapBanana(m) {
   return true;
 }
 // sudden hole: the board cracks, a black pit opens and one piece (a king too) spins down into it
-async function trapHole(force) {
+async function trapHole(force, sure = false) {   // sure: a trap card — the piece that stepped on it always falls (even a pinned one, even if its model is missing)
   const c = [];
-  for (let i = 0; i < 64; i++) { const p = state.board[i]; if (!p || !rigs[i]) continue; const b = state.board.slice(); b[i] = null; const s2 = withBoard(state, b); if (okAfter(s2)) c.push([i, s2]); }
+  for (let i = 0; i < 64; i++) { const p = state.board[i]; if (!p || (!rigs[i] && !(sure && i === force))) continue; const b = state.board.slice(); b[i] = null; const s2 = withBoard(state, b); if ((sure && i === force) || okAfter(s2)) c.push([i, s2]); }
   if (!c.length) return false;
   const pick = force != null ? c.find(x => x[0] === force) : null;
   if (force != null && !pick) return false;   // the hole opens under the piece that moved (or not at all)
@@ -8833,9 +8836,10 @@ async function trapHole(force) {
   await tween(.5, k => { g.scale.setScalar(Math.max(.01, easeIO(k))); swirl.rotation.y -= .25; });
   for (let k = 0; k < 24; k++) emitSpark(at.clone().setY(.1), new V3((Math.random() - .5) * 3, 1 + Math.random() * 2, (Math.random() - .5) * 3), 0x8a7a66, .7);
   const rig = rigs[sq]; rigs[sq] = null; thud(true); shake(.18); sfx('fall');
-  const y0 = rig.yaw.rotation.y;
-  await tween(1.0, k => { rig.root.position.y = -k * k * 2.6; rig.root.scale.setScalar(PIECE_SCALE * (1 - k * .55)); rig.yaw.rotation.y = y0 + k * k * PI * 4; swirl.rotation.y -= .3; });
-  rig.dispose();
+  if (rig) { const y0 = rig.yaw.rotation.y;
+    await tween(1.0, k => { rig.root.position.y = -k * k * 2.6; rig.root.scale.setScalar(PIECE_SCALE * (1 - k * .55)); rig.yaw.rotation.y = y0 + k * k * PI * 4; swirl.rotation.y -= .3; });
+    rig.dispose(); }
+  else await tween(1.0, () => { swirl.rotation.y -= .3; });
   await tween(.4, k => { g.scale.setScalar(Math.max(.01, 1 - k)); swirl.rotation.y -= .3; });
   vort.stop(); dropFx(g);
   state = s2; syncLook(); trapDone();
@@ -12735,7 +12739,7 @@ function railFit() {
 addEventListener('resize', railFit); setInterval(railFit, 400);
 window.__refit = () => refitBoard(true);
 window.__gal = () => ({ gRig, SKINS, GFX, SKIN_ID, gAnimating });   // test hook
-window.__chess = { tapSq: s => onSquare(s), get sel() { return selected; }, top: s => { const r = rigs[s]; return r ? visTop(r.root) : 0; }, forms: () => allRigs().map(r => r.team + (r.t > .5 ? "M" : "c")).sort().join(""), get geared() { return geared; }, trapSay: (...a) => trapSay(...a), trIcon: k => trIcon(k), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
+window.__chess = { tapSq: s => onSquare(s), move: (f, t) => { const m = E.legalMoves(state).find(x => x.from === f && x.to === t && (!x.promo || /q/i.test(x.promo))); return m ? play(m) : null; }, legal: () => E.legalMoves(state).map(x => [x.from, x.to, x.piece]), get sel() { return selected; }, top: s => { const r = rigs[s]; return r ? visTop(r.root) : 0; }, forms: () => allRigs().map(r => r.team + (r.t > .5 ? "M" : "c")).sort().join(""), get geared() { return geared; }, trapSay: (...a) => trapSay(...a), trIcon: k => trIcon(k), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
   setT: t => { if (gRig) { gRig.t = t; } }, setGallery: (i, team) => { gIdx = i; gTeam = team; buildGalleryRig(); }, get busy() { return busy; }, pose: p => { if (gRig) setPose(gRig, p); }, dc: { transmit, episode, rollCredits, get txBusy() { return txBusy; } }, get music() { return musicEl && { paused: musicEl.paused, src: musicEl.dataset.src, vol: musicEl.volume }; } };
 </script>
 <script>
