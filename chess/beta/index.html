@@ -1992,7 +1992,7 @@
   #hintBox .hrow { display: grid; grid-template-columns: 18px 1fr auto; gap: 1px 6px; align-items: baseline; padding: 3px 0 3px 6px; border-left: 2px solid var(--c, #5fb6ff); animation: hsRow .25s ease-out; }
   #hintBox .hrow .hn { font: 700 12px var(--mono); color: var(--c); } #hintBox .hrow .san { font: 700 13px var(--mono); text-transform: none; letter-spacing: .02em; }
   #hintBox .hrow .ev { font: 700 12px var(--mono); color: var(--c); } #hintBox .hrow em { grid-column: 2 / 4; font: 400 12px/1.35 var(--sans); font-style: normal; color: #b9c2cc; }
-  #hintBox.routes:has(.best) .hrow:not(.best):not(.htrap) { opacity: .45; } #hintBox .hrow.best { background: rgba(95,182,255,.12); }
+  #hintBox.routes:has(.best) .hrow:not(.best):not(.htrap) { opacity: .35; } #hintBox .hrow.best { background: rgba(255,210,74,.16); box-shadow: inset 3px 0 0 #ffd24a, inset 0 0 0 1px rgba(255,210,74,.55); } #hintBox .hrow.best .hn { color: #ffd24a !important; } #hintBox.routes:has(.best) .hh { color: #ffd24a; }
   #hintBox .hskip { all: unset; pointer-events: auto; cursor: pointer; margin-left: auto; padding: 6px 10px; border: 1px solid rgba(95,182,255,.6); color: #fff; font: 700 11px var(--mono); letter-spacing: .08em; }
   #hintBox .hh:has(.san) .hskip { display: none; }
   /* phones: compact rows in the strip above the board; one reason line (the recommended route's) */
@@ -2818,7 +2818,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '240', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '241', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -10839,10 +10839,24 @@ hintBtn.onclick = async () => {
   const best = routes[0];
   const groups = markGroup.children.filter(o => o.userData.route && o.userData.hintRoute);
   let gi = avoided ? 1 : 0;
-  routes.forEach((r, i) => { const pv = pvs[i] || {}; const n = 1 + (pv.reply ? 1 : 0) + (pv.follow && !(trapSet.has(pv.follow.to) && pv.follow.piece.toUpperCase() !== 'K') ? 1 : 0); for (let k = 0; k < n; k++, gi++) if (i !== 0 && groups[gi]) groups[gi].userData.mat.opacity = .1; });
-  markGroup.children.filter(o => o.userData.hintFx && o.isSprite).forEach(sp => { sp.material.opacity = .25; });
+  // only route A stays on the board: B and C (arrows, ghosts, rings) go, its own reply/follow-up fade, gold rings and a ★ tag mark the move
+  routes.forEach((r, i) => { const pv = pvs[i] || {}; const n = 1 + (pv.reply ? 1 : 0) + (pv.follow && !(trapSet.has(pv.follow.to) && pv.follow.piece.toUpperCase() !== 'K') ? 1 : 0);
+    for (let k = 0; k < n; k++, gi++) { const g = groups[gi]; if (!g) continue; if (i !== 0) g.visible = false; else if (k > 0) g.userData.mat.opacity = .3; else if (g.userData.mat.color) g.userData.mat.color.set(0xffd24a); } });
+  if (avoided && groups[0]) groups[0].visible = false;
+  hintFxClear();
+  if (cardsOn()) { const mine = TC[side].sq; mine.forEach(q => { hintRing(q, 0xffb02e, .8).material.opacity = .5; }); TC.sus.filter(q => !mine.includes(q)).forEach(q => { hintRing(q, 0xff2a1f, .8).material.opacity = .5; }); }
+  const GOLD = 0xffd24a;
+  hintRing(best.m.from, GOLD, 1.05); hintRing(best.m.to, GOLD, 1.05); hintRing(best.m.to, GOLD, .7).material.opacity = .6;
+  { const sp = hintFx(new THREE.Sprite(new THREE.SpriteMaterial({ map: ghostTex(best.m.piece), color: GOLD, transparent: true, depthWrite: false, depthTest: false, toneMapped: false })));
+    sp.scale.setScalar(.8); sp.renderOrder = 8; sp.position.copy(sqPos(best.m.to)).setY(.6);   // the piece's ghost already standing on its target
+    const tag = R('★ BEST', '★ 建議', '★ 推奨'), tx = canvasTex(256, (g, n) => { g.font = '900 64px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const w = Math.min(n - 8, g.measureText(tag).width + 40); g.fillStyle = 'rgba(10,10,12,.88)'; g.strokeStyle = '#ffd24a'; g.lineWidth = 8;
+      g.beginPath(); g.roundRect((n - w) / 2, n / 2 - 46, w, 92, 18); g.fill(); g.stroke(); g.fillStyle = '#ffd24a'; g.fillText(tag, n / 2, n / 2 + 4); });
+    const lb = hintFx(new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, depthTest: false, toneMapped: false })));
+    lb.scale.set(1.1, 1.1, 1); lb.renderOrder = 9; lb.position.copy(sqPos(best.m.to)).setY(1.35); }
   [...box.children].find(d => d.querySelector('.hn')?.textContent === 'A')?.classList.add('best');
-  hintBox.querySelector('.hh').innerHTML = `${t('Hint · {san}', { san: '<span class="san">' + E.toSAN(asked, best.m) + '</span>' })} · ${R('route A', '路線 A', 'ルート A')}`;
+  { const bd = box.querySelector('.hrow.best .hn'); if (bd) bd.textContent = '★A'; }
+  hintBox.querySelector('.hh').innerHTML = `${R('★ Suggested', '★ 建議走', '★ 推奨')} <span class="san">${E.toSAN(asked, best.m)}</span> · ${R('route A', '路線 A', 'ルート A')}`;
   end();
   select(best.m.from);
   const m = best.m;
