@@ -159,7 +159,16 @@
   .cpTog b { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cpTog b { min-width: 0; }   /* a flex item shrinks only with min-width 0: the name ellipsizes instead of being cut */
   #settings select, .cfgcard select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; min-width: 0; max-width: 100%; }
-  #settings label.field:has(#optSkin), .cfgcard label.field:has(#optSkin) { grid-column: 1 / -1; }   /* skin names are long: the row takes the full width */
+  #settings label.field:has(#optSkin), .cfgcard label.field:has(#optSkin) { grid-column: 1 / -1; }
+  .cfgcard label.field select { width: 100%; }   /* the sheet: every value gets the row's full width (no "無 – 用基本…") */
+  /* phone menu taller than the screen (e.g. Continue showing, big system fonts): titleFit() tightens it in two steps instead of scrolling */
+  @media (max-width: 760px) {
+    #title.fit1 .left { gap: 6px !important; padding-top: 6px !important; }
+    #title.fit1 nav .qdesc { display: none !important; }
+    #title.fit1 nav > .qrow { margin-bottom: 2px !important; }
+    #title.fit2 .left > .brand { zoom: .78; }
+    #title.fit2 .mi { padding-top: 1px !important; padding-bottom: 1px !important; min-height: 0 !important; }
+  }   /* skin names are long: the row takes the full width */
   .cpTog i { font-style: normal; transition: transform .2s; }
   .cpTog[aria-expanded="true"] i { transform: rotate(180deg); }
   .skinStrip img.fin, .cpTog img.fin { object-fit: cover; object-position: 28% 12%; border-radius: 50%; }
@@ -1156,12 +1165,18 @@
        while a trap is being placed it is a slim pill at the very top; the advisor card sits above the tool row; the review above the panel */
     html body.dock #toast { top: max(64px, calc(var(--panTop, 600px) - var(--dockH, 52px) - 92px)); }
     /* every in-game banner on phones: a small pill between the map and GEAR UP, above the board — never over ranks 1–2 or GEAR UP */
-    html body.dock #toast:not(.onTop) { top: 64px !important; left: var(--tL, 104px); right: var(--tR, 104px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 8px; box-sizing: border-box;
+    html body.dock #toast:not(.onTop) { top: 70px !important; left: var(--tL, 104px); right: var(--tR, 104px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 8px; box-sizing: border-box;
       background: rgba(7,8,10,.94); border: 1px solid rgba(242,193,78,.55); opacity: 0; transform: translateY(-6px); transition: opacity .15s, transform .15s; }
     html body.dock #toast:not(.onTop).show { opacity: 1; transform: none; }
     html body.dock #toast:not(.onTop) .bar { display: none !important; }
     html body.dock #toast:not(.onTop) .txt { font-size: 18px !important; line-height: 1.05 !important; margin: 0 !important; clip-path: none !important; text-align: center; letter-spacing: .04em !important; max-width: 100%; overflow-wrap: anywhere; }
     html body.dock #toast:not(.onTop) .sub { display: block !important; margin: 0 !important; font-size: 10.5px !important; line-height: 1.25; opacity: .85 !important; text-align: center; justify-self: auto; max-width: 100%; }
+    /* the opponent's line: over the header strip, left of GEAR UP — the board stays clear */
+    html body.dock #oppSay { top: 6px !important; bottom: auto !important; left: 8px; right: var(--tR, 104px); max-width: none; max-height: 60px; overflow: hidden; padding: 5px 10px 5px 6px; gap: 7px; box-sizing: border-box; }
+    html body.dock #oppSay .av { width: 26px; height: 26px; font-size: 17px; }
+    html body.dock #oppSay p { font-size: 12.5px; line-height: 1.3; margin-top: 1px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    /* the WARNING stripe: under GEAR UP, not across it */
+    html body.dock #trapFx .warn { top: calc(var(--fabB, 140px) + 6px); transform: rotate(-2deg); }
     /* review open: the card takes the panel's place at the bottom, the board re-fits above it */
     html body.dock.revOpen #panel, html body.dock.revOpen :is(#sideTools, #hintBtn, #powerBar) { visibility: hidden !important; }
     html body.dock.revOpen #reviewCard { bottom: max(6px, env(safe-area-inset-bottom)) !important; max-height: 46dvh !important; width: calc(100vw - 12px); }
@@ -2885,7 +2900,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '248', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '249', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -4644,12 +4659,14 @@ for (let s = 0; s < 64; s++) {
 /* markers */
 const markGroup = new THREE.Group();
 // bright white a–h / 1–8 around the squares on every board — the only coordinates shown
-{ const ct = canvasTex(1024, (g, S) => { g.clearRect(0, 0, S, S); const k = S / 9.1, off = (9.1 - 8) / 2 * k;
+var COORD_MESH = null, COORD_TEX = {};   // two textures: the letters read upright from White's side and from Black's (setCameraForSide swaps them)
+for (const up of ['w', 'b']) { const ct = canvasTex(1024, (g, S) => { g.clearRect(0, 0, S, S); const k = S / 9.1, off = (9.1 - 8) / 2 * k;
     g.font = `700 ${k * .27}px "IBM Plex Mono", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = k * .06; g.strokeStyle = 'rgba(0,0,0,.85)'; g.fillStyle = '#f4f1ea';
-    const put = (t, x, y) => { g.strokeText(t, x, y); g.fillText(t, x, y); };
+    const put = (t, x, y) => { g.save(); g.translate(x, y); if (up === 'b') g.rotate(Math.PI); g.strokeText(t, 0, 0); g.fillText(t, 0, 0); g.restore(); };
     for (let i = 0; i < 8; i++) { put(E.FILES[i], off + k * (i + .5), S - off / 2); put(E.FILES[i], off + k * (i + .5), off / 2); put(String(i + 1), off / 2, off + k * (7 - i + .5)); put(String(i + 1), S - off / 2, off + k * (7 - i + .5)); } });
-  const cm = new THREE.Mesh(new THREE.PlaneGeometry(9.1, 9.1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
-  cm.position.y = .02; cm.renderOrder = 4; cm.raycast = () => {}; boardGroup.add(cm); }
+  COORD_TEX[up] = ct; }
+{ const cm = new THREE.Mesh(new THREE.PlaneGeometry(9.1, 9.1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: COORD_TEX.w, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
+  cm.position.y = .02; cm.renderOrder = 4; cm.raycast = () => {}; boardGroup.add(cm); COORD_MESH = cm; }
 boardGroup.add(markGroup);
 function flatSprite(tex, color, size, opacity = 1) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size).rotateX(-PI / 2),
@@ -9566,10 +9583,8 @@ function persSay(key, prio = 1) {
   clearTimeout(persT); persT = setTimeout(() => oppSay.classList.remove('on'), Math.max(2600, 1400 + txt.length * 70));
 }
 function placeOppSay() {   // phones: in the free strip between the board and the tool row; elsewhere at the top, centred
-  if (document.body.classList.contains('dock')) {
-    const tops = ['sideTools', 'hintBtn', 'powerBar', 'panel'].map(id => $(id)).filter(e => e && !e.hidden && getComputedStyle(e).display !== 'none').map(e => e.getBoundingClientRect().top).filter(v => v > 0);
-    oppSay.style.top = 'auto'; oppSay.style.bottom = (innerHeight - Math.min(...tops, innerHeight) + 8) + 'px';
-  } else { oppSay.style.bottom = 'auto'; oppSay.style.top = '64px'; }
+  // phones: over the header, left of GEAR UP (CSS) — never over the board's near ranks
+  if (document.body.classList.contains('dock')) { oppSay.style.bottom = 'auto'; oppSay.style.top = ''; } else { oppSay.style.bottom = 'auto'; oppSay.style.top = '64px'; }
 }
 const pMat = (b, c) => b.reduce((s, p) => s + (p && E.colorOf(p) === c ? ({ P: 1, N: 3, B: 3, R: 5, Q: 9 }[p.toUpperCase()] || 0) : 0), 0);
 function persAfter(before, m) {   // after every move (traps included): what the opponent feels about it
@@ -9788,7 +9803,7 @@ function fitPortrait(elev, dist0) {
   for (let i = 0; i < 80; i++, dist += .25) {
     cam.position.set(0, Math.sin(elev) * dist, Math.cos(elev) * dist * sgn); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
     const yn = (1 - near.clone().project(cam).y) / 2 * h, yf = (1 - far.clone().project(cam).y) / 2 * h;
-    const xn = (new V3(4.25, 0, 4.4 * sgn).project(cam).x + 1) / 2 * w;   // the front corner (and the pieces on it) stays on screen
+    const xn = (new V3(4.62, 0, 4.4 * sgn).project(cam).x + 1) / 2 * w;   // the rank numbers beside the near squares stay on screen too   // the front corner (and the pieces on it) stays on screen
     if (yn - yf <= bottom - top && xn <= w - 6) return { dist, sy: xn > w - 30 ? Math.min(yn - bottom, (yn + yf) / 2 - (top + bottom) / 2 + 40) : (yn + yf) / 2 - (top + bottom) / 2 };   // width-bound: sit low, off the map and GEAR UP
   }
   return { dist, sy: 0 };
@@ -9803,6 +9818,7 @@ function refitBoard(animate = true) {
 function setCameraForSide(side, animate = true) {
   if (camFollow || camReturning) { camHome = null; camFollow = null; camReturning = false; controls.enabled = true; controls.minDistance = 5; }
   flipped = side === 'b';
+  if (COORD_MESH && COORD_MESH.material.map !== COORD_TEX[side]) { COORD_MESH.material.map = COORD_TEX[side]; COORD_MESH.material.needsUpdate = true; }   // coordinates read upright from the side you play
   { const d = controls.enableDamping; controls.enableDamping = false; controls.update(); controls.enableDamping = d; }   // drop leftover swipe momentum
   controls.target.set(0, .3, 0);   // undo any two-finger pan
   if (typeof drawMap === 'function') setTimeout(drawMap, 0);
@@ -11160,6 +11176,15 @@ $('cfgX').onclick = $('cfgClose').onclick = cfgModal.onclick = e => {
   document.querySelector('#panel section:nth-of-type(3)').append($('settings')); $('settings').open = false;
   cfgModal.hidden = true;
 };
+function titleFit() {   // the menu fits one screen: drop the mode line first, then shrink the logo and rows
+  const T = $('title'), L = T && T.querySelector('.left'); if (!L) return;
+  T.classList.remove('fit1', 'fit2');
+  if (T.classList.contains('hide') || innerWidth > 760 || !L.clientHeight) return;
+  if (L.scrollHeight > L.clientHeight + 1) { T.classList.add('fit1'); if (L.scrollHeight > L.clientHeight + 1) T.classList.add('fit2'); }
+}
+setInterval(titleFit, 500); addEventListener('resize', titleFit);
+// phones, in game: Config opens as the same sheet over the screen (the board never shrinks or moves under a long panel)
+document.querySelector('#settings > summary').addEventListener('click', e => { if (!document.body.classList.contains('dock') || $('settings').closest('.cfgcard')) return; e.preventDefault(); $('tConfig').onclick(); });
 $('tGallery').onclick = () => { document.body.classList.remove('intro'); $('title').classList.add('hide'); openGallery(true); };
 let menuQueued = false;
 // the phone's Back button inside a game: close the 2D board / a dialog first, else save and go to the menu (Continue resumes) — never leave the page and lose the game
@@ -13024,7 +13049,8 @@ function railFit() {
     document.body.style.setProperty('--panH', Math.round(innerHeight - pn.getBoundingClientRect().top) + 'px'); document.body.style.setProperty('--dockH', h + 'px');   // banners place themselves off the board and off the tool row
     { const mm = $('miniMap'), fb = $('fab'), ok = el => el && !el.hidden && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';   // banners: a pill in the gap between the map and GEAR UP, above the board
       const L = ok(mm) ? Math.round(mm.getBoundingClientRect().right + 6) : 10, R = ok(fb) ? Math.round(innerWidth - fb.getBoundingClientRect().left + 6) : 10;
-      document.body.style.setProperty('--tL', L + 'px'); document.body.style.setProperty('--tR', R + 'px'); }
+      document.body.style.setProperty('--tL', L + 'px'); document.body.style.setProperty('--tR', R + 'px');
+      document.body.style.setProperty('--fabB', (ok(fb) ? Math.round(fb.getBoundingClientRect().bottom) : 100) + 'px'); }
   }
   { const rc = $('reviewCard'), rev = dockOn() && rc && !rc.hidden, se = $('settings'), cfg = dockOn() && se && se.open && !se.closest('.cfgcard');
     document.body.classList.toggle('revOpen', !!rev); document.body.classList.toggle('cfgOpen', !!cfg);
