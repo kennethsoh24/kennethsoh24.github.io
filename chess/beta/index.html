@@ -2002,6 +2002,9 @@
   html body.dock #hintBox.routes .hrow.hcross:not(.best) em { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   html body.dock #hintBox.routes .hrow.htrap em { display: none; }
   html body.dock:has(#hintBox.routes:not([hidden])) #miniMap { visibility: hidden; }
+  html body.dock:has(#commentary:not([hidden])) #miniMap { visibility: hidden; }   /* the commentary card takes the strip above the board */
+  html body.dock #commentary { top: 58px; bottom: auto; left: 8px; right: auto; transform: none; max-width: calc(100vw - 16px); }
+  html body.dock #commentary p { font-size: 12.5px; line-height: 1.4; }
   @keyframes hsRow { from { opacity: 0; transform: translateX(-6px); } }
   /* hint + square labels float over the board: see-through, and taps go straight through to the squares below */
   #hintBox, #tag { pointer-events: none !important; }
@@ -2818,7 +2821,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '241', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '242', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -6144,8 +6147,10 @@ function showRating() {
 var rateTxt = () => lastRate ? '  ·  ' + tl({ en: 'Rating', zh: '棋力', ja: 'レート' }) + ` ${lastRate.r} (${lastRate.d >= 0 ? '+' : ''}${lastRate.d})` : '';
 async function victory(win, why) {
   try { localStorage.removeItem('cf-save'); } catch (e) { /* storage */ }   // a finished game is never resumable
-  if (settings.mode === 'ai-w' || settings.mode === 'ai-b') { const sc = win === (settings.mode === 'ai-w' ? 'w' : 'b') ? 1 : 0; if (!ENDPAID) { ENDPAID = true; rateGame(sc); payGame(sc); twResult(sc); dlyResult(sc); achEnd(sc, why); try { persEnd(sc, why); } catch (e) { /* lines only */ } } }
-  LAST_END = null; clearTimeout(victory.t); const endSt = state;
+  const safe = (f, ...a) => { try { f(...a); } catch (e) { console.warn('end', e); } };   // one failing step (rating, coins, tower…) never stops the result from showing
+  if (settings.mode === 'ai-w' || settings.mode === 'ai-b') { const sc = win === (settings.mode === 'ai-w' ? 'w' : 'b') ? 1 : 0; if (!ENDPAID) { ENDPAID = true; safe(rateGame, sc); safe(payGame, sc); safe(twResult, sc); safe(dlyResult, sc); safe(achEnd, sc, why); safe(persEnd, sc, why); } }
+  clearTimeout(victory.t); const endSt = state;
+  LAST_END = settings.mode === 'demo' || settings.mode === 'tutor' || DC ? null : { win, why, st: state, t: performance.now() };   // the safety net knows about this result even if showWin never runs
   victory.t = setTimeout(() => { if (state === endSt && gameOver) showWin(win, why); }, 1300);   // a new game / mode within 1.3 s: no stale result
   const army = allRigs().filter(r => r.team === win);
   army.forEach((r, i) => setTimeout(() => morph(r, 1, .9), i * 70));
@@ -6187,7 +6192,7 @@ async function skipReplay(how = 'skip') {
     await new Promise(r => setTimeout(r, 0));
   }
   soundOn = snd;
-  hideWinBand();
+  if (how === 'cancel') hideWinBand();   // a skip goes on to the result: hiding here took down the band that had just come up (a replay over 9 s, or a tap on it)
 }
 async function showWin(win, why) {
   if (settings.mode === 'demo' || settings.mode === 'tutor' || DC) return;   // COM vs COM rolls on by itself; a lesson's mate is part of the lesson
@@ -9465,6 +9470,11 @@ function setCom(on) {   // the 🎙 side button (and the ✕ on the card) switch
   toast(tl({ en: 'Commentary', zh: '旁述', ja: '実況' }), 1100, tl(on ? { en: 'On', zh: '開', ja: 'オン' } : { en: 'Off', zh: '關', ja: 'オフ' }));
 }
 comEl.querySelector('button').onclick = () => setCom(false);
+setInterval(() => {   // phones: the commentary card sits in the strip above the board, left of GEAR UP — never over the board
+  if (comEl.hidden || !document.body.classList.contains('dock')) { comEl.style.width = ''; return; }
+  const f = $('fab'), fr = f && getComputedStyle(f).display !== 'none' ? f.getBoundingClientRect() : null;
+  const right = fr && fr.width ? fr.left - 6 : innerWidth - 8; comEl.style.width = Math.max(220, right - 8) + 'px';
+}, 250);
 $('stCom').onclick = () => setCom(comOff);
 $('stCom').setAttribute('aria-pressed', !comOff);
 async function commentate(before, m) {
@@ -12767,7 +12777,7 @@ function railFit() {
 addEventListener('resize', railFit); setInterval(railFit, 400);
 window.__refit = () => refitBoard(true);
 window.__gal = () => ({ gRig, SKINS, GFX, SKIN_ID, gAnimating });   // test hook
-window.__chess = { tapSq: s => onSquare(s), move: (f, t) => { const m = E.legalMoves(state).find(x => x.from === f && x.to === t && (!x.promo || /q/i.test(x.promo))); return m ? play(m) : null; }, legal: () => E.legalMoves(state).map(x => [x.from, x.to, x.piece]), get sel() { return selected; }, top: s => { const r = rigs[s]; return r ? visTop(r.root) : 0; }, forms: () => allRigs().map(r => r.team + (r.t > .5 ? "M" : "c")).sort().join(""), get geared() { return geared; }, trapSay: (...a) => trapSay(...a), trIcon: k => trIcon(k), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
+window.__chess = { tapSq: s => onSquare(s), pos: (b, turn) => { state = { ...E.initialState(), board: b, turn, castle: { K: false, Q: false, k: false, q: false }, ep: -1 }; history = []; gameOver = false; syncAll(); refreshStatus(); if (!isHuman(state.turn)) setTimeout(aiTurn, 300); }, move: (f, t) => { const m = E.legalMoves(state).find(x => x.from === f && x.to === t && (!x.promo || /q/i.test(x.promo))); return m ? play(m) : null; }, legal: () => E.legalMoves(state).map(x => [x.from, x.to, x.piece]), get sel() { return selected; }, top: s => { const r = rigs[s]; return r ? visTop(r.root) : 0; }, forms: () => allRigs().map(r => r.team + (r.t > .5 ? "M" : "c")).sort().join(""), get geared() { return geared; }, trapSay: (...a) => trapSay(...a), trIcon: k => trIcon(k), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
   setT: t => { if (gRig) { gRig.t = t; } }, setGallery: (i, team) => { gIdx = i; gTeam = team; buildGalleryRig(); }, get busy() { return busy; }, pose: p => { if (gRig) setPose(gRig, p); }, dc: { transmit, episode, rollCredits, get txBusy() { return txBusy; } }, get music() { return musicEl && { paused: musicEl.paused, src: musicEl.dataset.src, vol: musicEl.volume }; } };
 </script>
 <script>
