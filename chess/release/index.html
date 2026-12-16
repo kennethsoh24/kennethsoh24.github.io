@@ -2823,7 +2823,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '239', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '240', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -6435,10 +6435,24 @@ function mapMode() {
   drawMap();
 }
 function exitMap2d() { if (!(mapOn && map2d)) return false; map2d = false; setPref('cf-map2d', false); mapMode(); return true; }
-function placeMapX() {   // the close button rides the big 2D board's top-right corner
-  const x = $('map3dX'); if (!x || x.hidden) return;
-  const r = $('miniMap').getBoundingClientRect(); if (!r.width) return;
-  x.style.top = Math.max(4, r.top + 4) + 'px'; x.style.right = Math.max(4, innerWidth - r.right + 4) + 'px';
+function placeMapX() {   // the 2D board ends above the tool row; the close button only ever sits in free space (never on a square)
+  const x = $('map3dX'), mm = $('miniMap'); if (!x || !mm) return;
+  const on = document.body.classList.contains('map2d') && !x.hidden && innerHeight > innerWidth;
+  if (!on) { mm.style.width = ''; x.style.visibility = ''; }
+  if (x.hidden || !document.body.classList.contains('map2d')) return;
+  let r = mm.getBoundingClientRect(); if (!r.width) return;
+  const h = x.offsetHeight || 44, w = x.offsetWidth || 140;
+  let floor = innerHeight;   // the first bar below the board's top: the tool row, the power bar or the panel
+  for (const id of ['sideTools', 'powerBar', 'panel']) { const e = $(id); if (!e || e.hidden || !e.getClientRects().length) continue; const q = e.getBoundingClientRect(); if (q.height && q.top > r.top + 120) floor = Math.min(floor, q.top); }
+  if (on) {   // portrait: shrink the board so it never runs under the tools (it was drawn under them on short screens)
+    const css = Math.min(innerWidth * .94, 560), fit = Math.floor(floor - r.top - 8);
+    const want = Math.max(240, Math.min(css, fit)); if (Math.abs(want - r.width) > 1) { mm.style.width = want + 'px'; r = mm.getBoundingClientRect(); }
+  }
+  let top = null, left;
+  if (floor - r.bottom >= h + 12) { top = r.bottom + 8; left = r.left + (r.width - w) / 2; }   // under the board, centred
+  else if (!on && innerWidth - r.right >= w + 8) { top = r.top; left = r.right + 6; }   // landscape: beside it
+  if (top == null) { x.style.visibility = 'hidden'; return; }   // no free space: the tool row's ✕ 3D does the job
+  x.style.visibility = ''; x.style.top = Math.max(4, top) + 'px'; x.style.left = Math.max(4, Math.min(innerWidth - w - 4, left)) + 'px'; x.style.right = 'auto';
 }
 { const x = document.createElement('button'); x.id = 'map3dX'; x.className = 'mono'; x.type = 'button'; x.hidden = true; x.innerHTML = '<b>✕</b><span>3D</span>';
   x.onclick = e => { e.stopPropagation(); exitMap2d(); }; document.body.appendChild(x);
@@ -6447,7 +6461,7 @@ function placeMapX() {   // the close button rides the big 2D board's top-right 
 $('stMap').onclick = () => {   // Map → 2D board → off → Map
   if (mapOn && !map2d) map2d = true; else if (mapOn) { mapOn = false; map2d = false; } else mapOn = true;
   setPref('cf-map', mapOn); setPref('cf-map2d', map2d); mapMode();
-  if (mapOn && map2d) toast('2D', 1600, tl({ en: 'Tap the big board to play · ✕ 3D (top right) to go back', zh: '撳大棋盤落子 · 右上角「✕ 返回 3D」返去', ja: '大きな盤をタップして指す · 右上の ✕ で 3D に戻る' }));
+  if (mapOn && map2d) toast('2D', 1600, tl({ en: 'Tap the big board to play · ✕ 3D to go back', zh: '撳大棋盤落子 · 撳「✕ 3D」返去', ja: '大きな盤をタップして指す · ✕ 3D で戻る' }));
 };
 setTimeout(mapMode, 0);
 // release: the 2D map is a second board you can play on
