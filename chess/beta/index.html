@@ -1103,6 +1103,16 @@
   html body.dock #hintBtn .hi { width: 20px; height: 20px; font-size: 13px; }
   html body.dock #powerBar button { width: 46px; box-sizing: border-box; border-left: 1px solid rgba(242,193,78,.45); }
   html body.dock #powerBar button span { display: block; max-width: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+  /* the trap-card button: wide enough for SET TRAP / ✕ CANCEL in full, its "3 LEFT" count on one line above the icon (never over the label) */
+  html body.dock #powerBar button.tcb { width: 66px; padding-top: 15px; }
+  html body.dock #powerBar button.tcb span { max-width: 62px; text-overflow: clip; letter-spacing: .02em; }
+  html body.dock #powerBar button.tcb em { top: 2px; left: 50%; right: auto; transform: translateX(-50%); white-space: nowrap; line-height: 11px; font-size: 8.5px; }
+  /* the move log sits right under the players (never the last row, so it never drops off the bottom); the folded Config row goes last */
+  html body.dock #panel { display: flex; flex-direction: column; }
+  html body.dock #panel > * { flex: none; }
+  html body.dock #panel > section:has(> #moves) { order: 1; }
+  html body.dock #panel > section:has(> #settings) { order: 2; }
+  html body.dock #panel #moves li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   html body.dock #miniMap { width: 86px; height: 86px; top: 66px; }
   html body.dock.dockTight #sideTools button { width: 36px !important; } html body.dock.dockTight #sideTools button span { font-size: 6.5px; max-width: 35px; }
   html body.dock.dockTight #hintBtn { padding: 5px 5px 4px !important; }
@@ -2864,7 +2874,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '246', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '247', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -7084,7 +7094,9 @@ const playMode = () => { try { return localStorage.getItem('cf-playMode') || 'pu
 const cardsOn = () => REL && (DLY ? DLY.tw === 'traps' : playMode() === 'cards' || TOWER()) && (settings.mode === 'ai-w' || settings.mode === 'ai-b') && !RPG && !PRACTICE && !DC && !GM && !(TOUR && TOUR.live && !TOWER());
 const tcSnap = () => JSON.stringify({ w: TC.w, b: TC.b, sk: TC.sk, sus: TC.sus, aiLast: TC.aiLast });
 const tcLoad = j => { TC = Object.assign({ sus: [], aiLast: -99 }, JSON.parse(j)); TC.arming = false; TC.placed = false; };
-function tcReset() { TC = { w: { left: 3, sq: [] }, b: { left: 3, sq: [] }, arming: false, placed: false, sus: [], aiLast: -99, sk: { w: { P: 1, N: 1, B: 1, R: 1, Q: 1 }, b: { P: 1, N: 1, B: 1, R: 1, Q: 1 } } }; tcDraw(); }
+var TC_SEEN = new Set();   // trap squares that have gone off this game: an Undo puts the card back, but nobody can forget where it was — known to both sides from then on
+const tcSeen = side => TC[side === 'w' ? 'b' : 'w'].sq.filter(q => TC_SEEN.has(q));
+function tcReset() { TC_SEEN = new Set(); TC = { w: { left: 3, sq: [] }, b: { left: 3, sq: [] }, arming: false, placed: false, sus: [], aiLast: -99, sk: { w: { P: 1, N: 1, B: 1, R: 1, Q: 1 }, b: { P: 1, N: 1, B: 1, R: 1, Q: 1 } } }; tcDraw(); }
 const tcMarkTex = canvasTex(256, (g, S) => { g.beginPath(); g.arc(S / 2, S / 2, S * .4, 0, Math.PI * 2); g.fillStyle = 'rgba(20,12,0,.72)'; g.fill();   // a solid dark disc: reads on light and dark squares alike
   g.setLineDash([S * .07, S * .05]); g.beginPath(); g.arc(S / 2, S / 2, S * .4, 0, Math.PI * 2); g.lineWidth = S * .08; g.strokeStyle = '#ffb02e'; g.stroke();
   g.setLineDash([]); g.font = `900 ${S * .42}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffb02e'; g.fillText('!', S / 2, S / 2 + S * .02); });
@@ -7096,7 +7108,7 @@ function tcDraw() {   // your own hidden traps are marked for you; the opponent'
   if (!cardsOn()) return;
   const me = mySide();
   for (const q of TC.sus) if (!state.board[q] && !TC[me].sq.includes(q)) { const d = flatSprite(tcSusTex, 0xffffff, .62, .75); d.position.copy(sqPos(q)).setY(.024); d.renderOrder = 5; d.material.depthTest = false; markGroup.add(d); tcMarks.push(d); }   // the opponent may have hidden a trap here
-  for (const q of TC[me].sq) { const d = flatSprite(tcMarkTex, 0xffffff, .86, 1); d.position.copy(sqPos(q)).setY(.025); d.renderOrder = 5; d.material.depthTest = false; d.material.toneMapped = false; markGroup.add(d); tcMarks.push(d); }
+  for (const q of [...TC[me].sq, ...tcSeen(me)]) { const d = flatSprite(tcMarkTex, 0xffffff, .86, 1); d.position.copy(sqPos(q)).setY(.025); d.renderOrder = 5; d.material.depthTest = false; d.material.toneMapped = false; markGroup.add(d); tcMarks.push(d); }
   if (typeof drawMap === 'function') drawMap();   // the map shows your traps too
   if (typeof powerUI === 'function') powerUI();
 }
@@ -7107,7 +7119,7 @@ function tcArm() {
   if (TC.arming) { setStatus(tl({ en: 'Tap an empty square to hide a trap', zh: '撳一格空位收埋陷阱', ja: '空いているマスをタップして罠を仕掛ける' }));
     toast.slim = true;   // placing a trap: the card's banner is a slim pill at the top, never over the squares
     toast(tl({ en: 'Trap card', zh: '陷阱卡', ja: '罠カード' }), 2600, tl({ en: 'Any piece that lands on it falls — yours and kings too · tap ✕ to cancel', zh: '任何棋子踩中都會跌落，自己棋同王都唔例外 · 撳 ✕ 取消', ja: '乗った駒はすべて落ちる（自分・キングも）· ✕ で取消' })); }
-  else updateTurnUI();
+  else { updateTurnUI(); refreshStatus(); const tt = $('toast'); if (tt) tt.classList.remove('show'); }   // cancelled: the "tap an empty square" prompt and the card banner go too
   powerUI();
 }
 function tcPass(side, sq, label) {   // setting a trap is the whole move
@@ -7146,6 +7158,7 @@ async function tcTrigger(m) {   // a trap card takes whatever lands on it — ei
   TC.placed = false; { const k = TC.sus.indexOf(m.to); if (k >= 0) TC.sus.splice(k, 1); }
   const mover = E.colorOf(m.piece), owner = TC.w.sq.includes(m.to) ? 'w' : TC.b.sq.includes(m.to) ? 'b' : null;
   if (!owner) return;
+  TC_SEEN.add(m.to);
   TC[owner].sq.splice(TC[owner].sq.indexOf(m.to), 1); tcDraw();
   const victim = state.board[m.to];
   if (!victim || !(await trapHole(m.to, true))) { toast(tl({ en: 'TRAP!', zh: '陷阱！', ja: '罠！' }), 1800, tl({ en: 'It fizzles', zh: '陷阱失效', ja: '不発' })); return; }
@@ -9353,7 +9366,7 @@ const NO_TRAPS = { holes: new Set(), mines: new Set(), maybe: new Set() };
 const tcLive = () => !!(TC && (TC.w.sq.length || TC.b.sq.length));   // a trap card is on the board (whatever the mode): it is real, it triggers, and whoever hid it knows it
 function knownTraps(side) {   // what `side` can see: every trap card it hid itself (any piece that lands on one falls), and for the player the "?" squares — the same filter in every mode (daily, trap cards, party, tower)
   if (!cardsOn() && !tcLive()) return NO_TRAPS;
-  return { holes: new Set(TC[side].sq), mines: new Set(), maybe: new Set(isHumanBase(side) ? TC.sus.filter(q => !TC[side].sq.includes(q)) : []) };
+  return { holes: new Set([...TC[side].sq, ...tcSeen(side)]), mines: new Set(), maybe: new Set(isHumanBase(side) ? TC.sus.filter(q => !TC[side].sq.includes(q)) : []) };
 }
 const mineArea = c => { const f0 = E.fileOf(c), r0 = c >> 3, a = []; for (let r = r0 - 1; r <= r0 + 2; r++) for (let f = f0 - 1; f <= f0 + 2; f++) if (r >= 0 && r <= 7 && f >= 0 && f <= 7) a.push(r * 8 + f); return a; };
 function trapOutcome(st, m, T = NO_TRAPS) {
@@ -9828,8 +9841,12 @@ document.addEventListener('pointerdown', e => { const rb = $('bResign'); if (rb 
 const resignWhyNot = () => !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) ? tl({ en: 'Not in this mode', zh: '呢個模式唔可以認輸', ja: 'このモードでは不可' })
   : gameOver ? tl({ en: 'The game is already over', zh: '對局已經完咗', ja: '対局は終了済み' })
   : !history.length ? tl({ en: 'No move yet — use Retry to restart', zh: '未行過棋 — 想重開請撳「重來」', ja: 'まだ指していません — やり直しを使って' }) : '';
-setInterval(() => { const rb = $('bResign'); if (rb) rb.classList.toggle('dim', !!resignWhyNot()); }, 500);
+const reviewSlot = () => gameOver && history.length >= 2 && ['ai-w', 'ai-b', 'pvp'].includes(settings.mode) && !(TOUR && TOUR.live);   // game over: the Resign slot becomes Review (always on the bottom bar, not only on the result band)
+setInterval(() => { const rb = $('bResign'); if (!rb) return; const rv = reviewSlot();
+  if (!rb.classList.contains('arm')) { const want = rv ? tl({ en: 'Review', zh: '覆盤', ja: '振り返り' }) : t('Resign'); if (rb.textContent !== want) rb.textContent = want; }
+  rb.classList.toggle('rev', rv); rb.classList.toggle('dim', !rv && !!resignWhyNot()); }, 400);
 $('bResign').onclick = () => {
+  if (reviewSlot()) { if (typeof replayOn !== 'undefined' && replayOn) return; hideWinBand(); openReview(); return; }
   if (busy && !gameOver && history.length) { toast(t('Resign'), 1400, tl({ en: 'Wait for this move to finish', zh: '等呢步行完先', ja: 'この手が終わるまで待って' })); return; }
   { const why = resignWhyNot(); if (why) { toast(t('Resign'), 1600, why); return; } }   // never a dead button: it says why
   if (busy) return;
@@ -10994,7 +11011,7 @@ hintBtn.onclick = async () => {
   clearHint();
   const asked = state, my = ++hintSeq, side = state.turn;
   const R = (en, zh, ja) => tl({ en, zh, ja });
-  const trapSet = new Set(cardsOn() ? [...TC.sus, ...TC[side].sq] : []);   // known trap squares: the "?" ones and your own
+  const trapSet = new Set(cardsOn() ? [...TC.sus, ...TC[side].sq, ...tcSeen(side)] : []);   // known trap squares: the "?" ones and your own
   const onTrap = x => trapSet.has(x.to);   // rule C: a king that lands on a trap falls like any piece
   const H = hintAnim = { skip: false };
   const skipped = () => H.skip;
