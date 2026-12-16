@@ -2038,6 +2038,16 @@
   @keyframes autoBlink { 50% { opacity: .35; } }
   #miniMap { position: fixed; z-index: 6; left: 10px; top: 74px; width: 118px; height: 118px; box-shadow: 0 6px 22px rgba(0,0,0,.55); pointer-events: none; opacity: .94; }
   #miniMap[hidden] { display: none; }
+  /* desktop / tablet windows: the map sits beside the panel (never on the player cards), the tools take two rows, the menu scales with the window height */
+  @media (min-width: 761px) and (min-height: 501px) {
+    html body:not(.dock) #miniMap { left: 322px; }
+    .tools { grid-template-columns: repeat(3, 1fr); } .tools .btn { white-space: nowrap; }
+    .wordmark { font-size: clamp(48px, min(11.5vw, 11.5vh), 190px); }
+    html body #title .left { padding-bottom: 30px !important; }
+    .mi .t { font-size: clamp(18px, min(3.4vw, 4vh), 50px); } .mi { padding: .8vh 6px .7vh; }
+    #title .left { padding-top: 3vh; gap: 2vh; }
+    #title .left { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }   /* a very short window can still reach every option */
+  }
   #miniMap svg { display: block; width: 100%; height: 100%; }
   body.intro #miniMap, body.gallery #miniMap, body.intro #sideTools, body.gallery #sideTools { display: none !important; }
   #advCard { position: fixed; z-index: 30; left: 50%; bottom: max(10px, env(safe-area-inset-bottom));   /* over the control sheet: the board and the routes stay in view */ transform: translateX(-50%); width: min(380px, 92vw); padding: 12px 14px; display: grid; gap: 8px;
@@ -2824,7 +2834,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '244', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '245', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -5972,22 +5982,26 @@ const GRADES = [   // [max loss in centipawns, en, zh, ja, colour]
   [140, 'Inaccuracy', '不準確', '疑問手', '#f2c14e'], [300, 'Mistake', '失誤', '悪手', '#ff9a5b'], [1e9, 'Blunder', '大失誤', '大悪手', '#ff5b5b'],
 ];
 const gradeOf = loss => GRADES.find(g => loss <= g[0]);
-function revTrapLoss(st, m, actual) {   // pieces that traps took right after move m: the board the plain move gives vs the board that followed
+function revTrapLoss(st, m, actual, mineAt = -1) {   // pieces that traps took right after move m: the board the plain move gives vs the board that followed
   if (!actual || !actual.board) return null;
   const plain = E.makeMove(st, m), mover = E.colorOf(m.piece), gone = [], came = [];
   for (let q = 0; q < 64; q++) { const a = plain.board[q], b = actual.board[q]; if (a === b) continue; if (a) gone.push({ sq: q, p: a }); if (b) came.push({ sq: q, p: b }); }
   for (const c of came) { const k = gone.findIndex(g => g.p === c.p); if (k >= 0) gone.splice(k, 1); }   // a piece that only moved (a banana slide) is not lost
   if (!gone.length) return null;
   const mine = gone.filter(x => E.colorOf(x.p) === mover), theirs = gone.filter(x => E.colorOf(x.p) !== mover);
-  const kind = gone.some(x => x.sq !== m.to) ? 'mine' : 'hole';
+  const kind = mineAt === m.to || gone.some(x => x.sq !== m.to) ? 'mine' : 'hole';   // the recorded mine square says so even when the blast only took the mover
   return { sq: m.to, kind, mine, theirs, kingDies: mine.some(x => x.p.toUpperCase() === 'K'), foeKing: theirs.some(x => x.p.toUpperCase() === 'K'), after: { ...actual, turn: otherSide(mover) } };
 }
-function revTrapText(t) {   // the review names the square and every piece a trap took
-  const sqn = E.sqName(t.sq), nm = t.mine.length, nt = t.theirs.length;
-  const what = t.kind === 'mine' ? tl({ en: `a mine on ${sqn} went off (4 × 4 blast)`, zh: `${sqn} 嘅地雷爆咗（4×4 爆炸範圍）`, ja: `${sqn} の地雷が爆発（4×4）` }) : tl({ en: `a trap on ${sqn}`, zh: `${sqn} 有陷阱`, ja: `${sqn} に罠` });
-  let s1 = nm ? tl({ en: `: you lost ${nm} (${trapPieces(t.mine)})`, zh: `：你冇咗 ${nm} 隻（${trapPieces(t.mine)}）`, ja: `：自分の駒 ${nm} つ（${trapPieces(t.mine)}）を失った` }) : '';
-  if (nt) s1 += tl({ en: `${nm ? ',' : ':'} the opponent lost ${nt} (${trapPieces(t.theirs)})`, zh: `${nm ? '，' : '：'}對方冇咗 ${nt} 隻（${trapPieces(t.theirs)}）`, ja: `${nm ? '、' : '：'}相手は ${nt} つ（${trapPieces(t.theirs)}）を失った` });
-  const ko = t.kingDies ? tl({ en: ' The king died — trap KO: the blunder of the game.', zh: '。王死咗 — 陷阱 KO，全局最大失誤。', ja: '。キングが倒れた — 罠で KO：この対局最大の悪手。' }) : tl({ en: '.', zh: '。', ja: '。' });
+function revTrapText(tr, color) {   // the review names the square and every piece a trap took — from the point of view of whoever made the move
+  const sqn = E.sqName(tr.sq), nm = tr.mine.length, nt = tr.theirs.length;
+  const vsAI = settings.mode === 'ai-w' || settings.mode === 'ai-b', foe = otherSide(color);
+  const who = c => vsAI ? (isHumanBase(c) ? { en: 'you', zh: '你', ja: 'あなた' } : { en: 'the AI', zh: 'AI', ja: 'AI' }) : { en: t(NAME[c]), zh: t(NAME[c]), ja: t(NAME[c]) };
+  const W = who(color), F = who(foe), cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+  const what = tr.kind === 'mine' ? tl({ en: `a mine on ${sqn} went off (4 × 4 blast)`, zh: `${sqn} 嘅地雷爆咗（4×4 爆炸範圍）`, ja: `${sqn} の地雷が爆発（4×4）` }) : tl({ en: `a trap on ${sqn}`, zh: `${sqn} 有陷阱`, ja: `${sqn} に罠` });
+  let s1 = nm ? tl({ en: `: ${W.en} lost ${nm} (${trapPieces(tr.mine)})`, zh: `：${W.zh}冇咗 ${nm} 隻（${trapPieces(tr.mine)}）`, ja: `：${W.ja}の駒 ${nm} つ（${trapPieces(tr.mine)}）が失われた` }) : '';
+  if (nt) s1 += tl({ en: `${nm ? ',' : ':'} ${F.en} lost ${nt} (${trapPieces(tr.theirs)})`, zh: `${nm ? '，' : '：'}${F.zh}冇咗 ${nt} 隻（${trapPieces(tr.theirs)}）`, ja: `${nm ? '、' : '：'}${F.ja}の駒 ${nt} つ（${trapPieces(tr.theirs)}）が失われた` });
+  const ko = tr.kingDies ? tl({ en: ` ${cap(W.en === 'you' ? 'your' : W.en + "'s")} king died — trap KO: the blunder of the game.`, zh: `。${W.zh}嘅王死咗 — 陷阱 KO，全局最大失誤。`, ja: `。${W.ja}のキングが倒れた — 罠で KO：この対局最大の悪手。` })
+    : tr.foeKing ? tl({ en: ` ${cap(F.en === 'you' ? 'your' : F.en + "'s")} king died — trap KO.`, zh: `。${F.zh}嘅王死咗 — 陷阱 KO。`, ja: `。${F.ja}のキングが倒れた — 罠で KO。` }) : tl({ en: '.', zh: '。', ja: '。' });
   return what + s1 + ko;
 }
 async function openReview() {
@@ -6009,15 +6023,18 @@ async function openReview() {
       const T = { holes: new Set(tc ? [...tc.w.sq, ...tc.b.sq] : []), mines: new Set(h.mine >= 0 ? [h.mine] : []), maybe: new Set() };
       const list = await evalMoves(st, 2, T);
       const key = x => x.from + '-' + x.to + (x.promo || '');
-      const entry = list.find(x => key(x.m) === key(m)), best = list.find(x => !x.trap) || list[0];   // the better move is never a trap square
-      const tl0 = revTrapLoss(st, m, h.after || (i + 1 < hist.length ? hist[i + 1].state : end));   // what traps actually took after this move
-      if (entry && best) {
+      const tl0 = revTrapLoss(st, m, h.after || (i + 1 < hist.length ? hist[i + 1].state : end), h.mine);   // what traps actually took after this move
+      const hot = new Set(tl0 ? (tl0.kind === 'mine' ? mineArea(tl0.sq) : [tl0.sq]) : []);   // squares now known to be deadly at that moment
+      const entry = list.find(x => key(x.m) === key(m));
+      const best = tl0 ? list.find(x => !x.trap && key(x.m) !== key(m) && !hot.has(x.m.to)) || null   // after a trap: a different, safe move — never the one played
+        : list.find(x => !x.trap) || list[0];   // the better move is never a trap square
+      if (entry && (best || tl0)) {
         let v = entry.raw ?? entry.v;
         if (tl0) v = tl0.kingDies ? -TRAP_K : tl0.foeKing ? TRAP_K : (() => { const r = E.scoreMoves(tl0.after, 1); return r.length ? -r[0].v : 0; })();
-        let loss = Math.max(0, Math.min(1500, best.v - v));
+        let loss = best ? Math.max(0, Math.min(1500, best.v - v)) : 0;
         if (tl0 && tl0.mine.length) loss = Math.max(loss, 141);   // losing pieces to a trap is never a good move
         if (tl0 && tl0.kingDies) loss = 1500;
-        row = { san: h.san, color: st.turn, m, best: best.m, bestSan: E.toSAN(st, best.m), loss, grade: gradeOf(loss), st, skip: false, trap: tl0, ko: !!(tl0 && tl0.kingDies) };
+        row = { san: h.san, color: st.turn, m, best: best ? best.m : null, bestSan: best ? E.toSAN(st, best.m) : '', loss, grade: gradeOf(loss), st, skip: false, trap: tl0, ko: !!(tl0 && tl0.kingDies) };
         REV.acc[st.turn].push(Math.max(0, 100 * Math.exp(-loss / 260)));
       }
     }
@@ -6036,13 +6053,13 @@ function showReviewAt(i) {
   state = REV.i + 1 < REV.hist.length ? REV.hist[REV.i + 1].state : REV.end;
   syncAll(); clearRoutes();
   if (r.m) routeArrow(r.m.from, r.m.to, r.grade && r.loss > 70 ? 0xff6b6b : 0x5fb6ff, 0, false);
-  if (!r.skip && r.loss > 30) routeArrow(r.best.from, r.best.to, 0x6ff0b0, .012, true);
+  if (!r.skip && r.best && r.loss > 30) routeArrow(r.best.from, r.best.to, 0x6ff0b0, .012, true);
   const g = r.grade;
   const bad = REV.rows.map((x, k) => [x, k]).filter(([x]) => !x.skip && x.loss > 140).sort((p, q) => (q[0].ko ? 1 : 0) - (p[0].ko ? 1 : 0));   // a trap KO leads the key moments
   card.innerHTML = `<div class="rh"><b>${tl({ en: 'GAME REVIEW', zh: '覆盤', ja: '振り返り' })}</b><span class="rp">${tl({ en: 'Accuracy', zh: '準確度', ja: '正確度' })}: ${REV.accTxt}</span><button class="rx" id="revX">✕</button></div>
     <div class="rm"><span class="rn">${moveNo}${r.color === 'w' ? '.' : '…'}</span><b>${r.san}</b>${g ? `<span class="rg" style="background:${g[4]}">${tl({ en: g[1], zh: g[2], ja: g[3] })}</span>` : ''}</div>
     <p>${r.skip ? tl({ en: 'Special move (Berserker / trap): not graded.', zh: '特殊招式（狂戰士／陷阱），唔評分。', ja: '特殊な手（バーサーカー／罠）：評価なし。' })
-      : r.trap ? revTrapText(r.trap) + ' ' + tl({ en: `Better was ${r.bestSan}.`, zh: `更好嘅係 ${r.bestSan}。`, ja: `より良い手は ${r.bestSan}。` })
+      : r.trap ? revTrapText(r.trap, r.color) + (r.bestSan && r.trap.mine.length ? ' ' + tl({ en: `Better was ${r.bestSan}.`, zh: `更好嘅係 ${r.bestSan}。`, ja: `より良い手は ${r.bestSan}。` }) : '')
       : r.loss <= 8 ? tl({ en: 'The engine agrees: this was the best move.', zh: '引擎同意：呢步就係最好嘅一步。', ja: 'エンジンも同意：最善手でした。' }) + ' ' + whyMove(r.st, r.m)
       : tl({ en: `Better was ${r.bestSan} (${(r.loss / 100).toFixed(1)} pawns better). `, zh: `更好嘅係 ${r.bestSan}（好大約 ${(r.loss / 100).toFixed(1)} 隻兵）。`, ja: `より良い手は ${r.bestSan}（約 ${(r.loss / 100).toFixed(1)} ポーン分良い）。` }) + whyMove(r.st, r.best)}</p>
     ${bad.length ? `<div class="rk">${tl({ en: 'Key moments', zh: '關鍵失誤', ja: '分岐点' })}: ${bad.map(([x, k]) => `<button data-k="${k}" style="border-color:${x.grade[4]}">${Math.floor(k / 2) + 1}${x.color === 'w' ? '.' : '…'}${x.san}</button>`).join('')}</div>` : ''}
