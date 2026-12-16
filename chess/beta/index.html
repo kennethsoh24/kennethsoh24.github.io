@@ -943,6 +943,8 @@
   #toast.show .bar, #winBand.show .bar { height: clamp(80px, 13vw, 150px); }
   #toast.show .txt, #winBand.show .txt { clip-path: inset(0 0 0 0); }
   #toast.show .sub, #winBand.show .sub { opacity: .7; }
+  #toast .sub { max-width: calc(100% - 40px); overflow-wrap: anywhere; text-align: right; }   /* a long line (the share link) wraps instead of running off screen */
+  #toast.onTop { z-index: 60; } #toast.onTop .bar { background: #07080a !important; opacity: 1 !important; }   /* a toast fired from the menu shows above it, on a solid bar */
   /* phones: the small line sits centred under the big one instead of on top of it; the result band rides higher so its buttons clear the dock */
   @media (max-width: 760px) {
     html body #toast .txt, html body #winBand .txt { align-self: start; margin-top: 8px; }
@@ -2822,7 +2824,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '243', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '244', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -2944,6 +2946,8 @@ function setLang(l) {
   if (typeof buildLevelUI === 'function') buildLevelUI();
   if (typeof buildSkinUI === 'function') { buildSkinUI(); buildBoardUI(); }
   if (typeof showRating === 'function') showRating();
+  // labels built in code keep the language they were made in: rebuild every one of them now
+  for (const f of [relUI, syncContinue, dlyMenuN, updateTurnUI]) try { f(); } catch (e) { /* not ready yet (first call during boot) */ }
   if (tut && !tutCard.hidden && !tutCard.classList.contains('picker')) renderStep();
   else if (!tutCard.hidden && tutCard.classList.contains('picker')) openLessonPicker();
 }
@@ -10411,7 +10415,8 @@ $('optTraps').addEventListener('change', () => { if (REL && !relSync) { const pm
 $('tShare').onclick = async () => {
   const url = location.origin + location.pathname, text = t('Gear up. Watch your step.');
   try { if (navigator.share) { await navigator.share({ title: 'Chess Fantasia', text, url }); return; } } catch (e) { return; }
-  try { await navigator.clipboard.writeText(url); toast(t('Share'), 1500, url); } catch (e) { toast(url, 2500); } };
+  const tt = $('toast'); tt.classList.add('onTop'); clearTimeout(tt._top); tt._top = setTimeout(() => tt.classList.remove('onTop'), 3200);
+  try { await navigator.clipboard.writeText(url); toast(tl({ en: 'Link copied', zh: '連結已複製', ja: 'リンクをコピーしました' }), 2200, url); } catch (e) { toast(t('Share'), 2800, url); } };
 ['gfx', 'theme', 'optSet', 'qRes', 'qFps', 'qAuto', 'tmode', 'battle', 'speed', 'optTraps', 'optPowers', 'optBoard'].forEach(id => { const l = $(id) && $(id).closest('label'); if (l) l.classList.add('adv'); });
 document.querySelectorAll('#settings [data-q], #settings .qhead').forEach(e => (e.closest('label') || e).classList.add('adv'));
 $('advTog').onclick = () => { const on = document.body.classList.toggle('advOn'); $('advTog').textContent = t(on ? 'Advanced −' : 'Advanced +'); };
