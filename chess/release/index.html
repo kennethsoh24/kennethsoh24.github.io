@@ -162,6 +162,9 @@
   .cpTog img, .cpTog .sw { width: 28px; height: 28px; flex: none; object-fit: contain; border-radius: 50%; }
   .cpTog .cpL { opacity: .6; letter-spacing: .08em; text-transform: uppercase; font-size: 10px; }
   .cpTog b { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cpTog b { min-width: 0; }   /* a flex item shrinks only with min-width 0: the name ellipsizes instead of being cut */
+  #settings select, .cfgcard select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; min-width: 0; max-width: 100%; }
+  #settings label.field:has(#optSkin), .cfgcard label.field:has(#optSkin) { grid-column: 1 / -1; }   /* skin names are long: the row takes the full width */
   .cpTog i { font-style: normal; transition: transform .2s; }
   .cpTog[aria-expanded="true"] i { transform: rotate(180deg); }
   .skinStrip img.fin, .cpTog img.fin { object-fit: cover; object-position: 28% 12%; border-radius: 50%; }
@@ -1103,7 +1106,8 @@
   html body.dock #sideTools button i { font-size: 14px !important; }
   html body.dock #hintBtn { transform: none !important; padding: 5px 8px 4px !important; gap: 2px !important; font-size: 7.5px !important; letter-spacing: .06em !important; border-right: 1px solid var(--ink) !important; }
   html body.dock #hintBtn .hi { width: 20px; height: 20px; font-size: 13px; }
-  html body.dock #powerBar button { width: 46px; }
+  html body.dock #powerBar button { width: 46px; box-sizing: border-box; border-left: 1px solid rgba(242,193,78,.45); }
+  html body.dock #powerBar button span { display: block; max-width: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
   html body.dock #miniMap { width: 86px; height: 86px; top: 66px; }
   html body.dock.dockTight #sideTools button { width: 36px !important; } html body.dock.dockTight #sideTools button span { font-size: 6.5px; max-width: 35px; }
   html body.dock.dockTight #hintBtn { padding: 5px 5px 4px !important; }
@@ -1142,7 +1146,16 @@
   html body.map2d :is(#sideTools, #hintBtn, #powerBar) { z-index: 8; }
   #sideTools button.on { outline: 2px solid #2f8cff; outline-offset: -2px; }
   /* phones: a toast sits over the board, never behind the bottom sheet */
-  @media (max-width: 760px) { html body.dock #toast { top: clamp(64px, calc(var(--panTop, 600px) - 190px), 40%); } }
+  @media (max-width: 760px) {
+    /* banners never cover play: a toast sits in the strip between the board and the tool row (where there is room);
+       while a trap is being placed it is a slim pill at the very top; the advisor card sits above the tool row; the review above the panel */
+    html body.dock #toast { top: max(64px, calc(var(--panTop, 600px) - var(--dockH, 52px) - 92px)); }
+    html body.dock #toast .bar { height: 0; } html body.dock #toast.show .bar { height: 80px; }
+    html body.dock #toast.slim { top: 56px !important; } html body.dock #toast.slim.show .bar { height: 40px; }
+    html body.dock #toast.slim .txt { font-size: 20px !important; } html body.dock #toast.slim .sub { display: none; }
+    html body.dock .tipCard:not(.soft) { bottom: calc(var(--panH, 300px) + var(--dockH, 52px) + 6px); }
+    html body.dock #reviewCard { bottom: calc(var(--panH, 300px) + 6px); max-height: calc(var(--panTop, 600px) - 64px); }
+  }
   @media (orientation: landscape) { html body.map2d #miniMap { top: 50px; width: min(calc(100vh - 70px), 44vw); } }
   .tourcard .achl { display: grid; gap: 6px; margin-bottom: 4px; }
   .tourcard .achl > div { display: grid; grid-template-columns: 36px 1fr; gap: 0 10px; align-items: center; padding: 8px 10px; border: 1px solid rgba(217,222,228,.18); opacity: .42; filter: grayscale(1); }
@@ -2051,6 +2064,10 @@
     html body #title .left { padding-bottom: 30px !important; }
     .mi .t { font-size: clamp(18px, min(3.4vw, 4vh), 50px); } .mi { padding: .8vh 6px .7vh; }
     #title .left { padding-top: 3vh; gap: 2vh; }
+    #title .right { grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }   /* the key art never pushes the REC stamp past the window */
+    #title .right .meta, #title .right .credits { padding-right: 150px; gap: 12px; }   /* the cast and credit lines clear the language switch */
+    #title .screen .tc { bottom: 40px; }   /* the key art is scaled past the window edge (parallax): the stamp sits clear of it */   /* the cast line clears the language switch */
+    #title .right .meta span, #title .right .credits span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #title .left { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }   /* a very short window can still reach every option */
   }
   #miniMap svg { display: block; width: 100%; height: 100%; }
@@ -2119,6 +2136,19 @@
     #panel.folded #panelFold i::after { transform: translateX(-50%); }
     #panel.folded > section:not(:first-of-type) { display: none; }
     #panel.folded { max-height: none !important; overflow: hidden; }
+    /* one screen in game: the sheet gives its decoration back to the board — the grip floats on the top edge, the move log shares
+       its header line, tighter padding — so players, status and every action button are always on screen without scrolling */
+    #panel { max-height: 42vh; max-height: 42dvh; }
+    #panelFold { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 90px; height: 14px; margin: 0; }
+    #panelFold i { margin-top: 4px; }
+    #panel > section:first-of-type { padding-top: 9px; }
+    #panel section { padding: 5px 10px; }
+    #panel section:has(> #moves) { display: flex; align-items: center; gap: 10px; }
+    #panel section:has(> #moves) > .sec { margin: 0; flex: none; }
+    #panel section:has(> #moves) > #moves { flex: 1; min-width: 0; margin: 0; }
+    .player { padding: 3px 7px; }
+    .cpTog { padding-top: 3px !important; padding-bottom: 3px !important; min-height: 0 !important; }
+    #settings summary { padding-top: 2px; padding-bottom: 2px; }
   }
   #title nav[data-g] > .qdesc { display: none !important; }
   #title nav > .qrow:has(+ .qdesc) { margin-bottom: 2px; }
@@ -2839,7 +2869,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '245', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '246', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -5943,7 +5973,7 @@ function toast(msg, ms = 2200, sub = '') {
   if (now < toastHold) { toastQ.push([msg, ms, sub]); if (toastQ.length > 2) toastQ.shift(); clearTimeout(toastQT); toastQT = setTimeout(() => { const n = toastQ.shift(); toastHold = 0; if (n) toast(...n); }, toastHold - now); return; }
   toastHold = now + Math.min(ms, 1600);
   if (toastQ.length) { clearTimeout(toastQT); toastQT = setTimeout(() => { const n = toastQ.shift(); toastHold = 0; if (n) toast(...n); }, Math.min(ms, 1600)); }
-  const t = $('toast'); t.querySelector('.txt').textContent = msg; t.querySelector('.sub').textContent = sub || ('Move ' + (history.length + 1)).replace(/^Move (\d+)$/, (m, n) => (typeof LANG !== 'undefined' && LANG !== 'en') ? I18N[LANG]['Move {n}'].replace('{n}', n) : m);
+  const t = $('toast'); t.classList.toggle('slim', !!toast.slim); toast.slim = false; t.querySelector('.txt').textContent = msg; t.querySelector('.sub').textContent = sub || ('Move ' + (history.length + 1)).replace(/^Move (\d+)$/, (m, n) => (typeof LANG !== 'undefined' && LANG !== 'en') ? I18N[LANG]['Move {n}'].replace('{n}', n) : m);
   t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
 }
@@ -7080,6 +7110,7 @@ function tcArm() {
   if (TC.placed) { toast(tl({ en: 'One trap per turn', zh: '每回合只可以佈一個陷阱', ja: '罠は1ターン1つまで' }), 1400, tl({ en: 'Now make your move', zh: '而家行棋啦', ja: '次は指し手を' })); return; }
   TC.arming = !TC.arming; deselect();
   if (TC.arming) { setStatus(tl({ en: 'Tap an empty square to hide a trap', zh: '撳一格空位收埋陷阱', ja: '空いているマスをタップして罠を仕掛ける' }));
+    toast.slim = true;   // placing a trap: the card's banner is a slim pill at the top, never over the squares
     toast(tl({ en: 'Trap card', zh: '陷阱卡', ja: '罠カード' }), 2600, tl({ en: 'Any piece that lands on it falls — yours and kings too · tap ✕ to cancel', zh: '任何棋子踩中都會跌落，自己棋同王都唔例外 · 撳 ✕ 取消', ja: '乗った駒はすべて落ちる（自分・キングも）· ✕ で取消' })); }
   else updateTurnUI();
   powerUI();
@@ -8734,7 +8765,7 @@ async function play(m) {
   const slip = PW.banana && E.colorOf(m.piece) === PW.banana && !m.castle;   // a banana thrown with a power
   if (slip) { PW.banana = null; PW.firing = true; try { await trapBanana(m); } catch (e) { console.warn('banana', e); } PW.firing = false; }
   else if (trapsLive()) { try { if (!(banana && await trapBanana(m))) await trapAfter(m); } catch (e) { console.warn('trap', e); } }
-  if (cardsOn()) { try { await tcTrigger(m); } catch (e) { console.warn('trap card', e); } }
+  if (cardsOn() || tcLive()) { try { await tcTrigger(m); } catch (e) { console.warn('trap card', e); } }
   { const hh = history[history.length - 1]; if (hh && hh.move === m) hh.after = state; }   // the board after this move and its traps (the review reads it)
   if (settings.mode === 'demo') commentate(before, m);
   try { persAfter(before, m); } catch (e) { /* a line never breaks a move */ }
@@ -8808,6 +8839,8 @@ function vfx(k, pos, size, o = {}) {
 }
 
 const trapBan = document.createElement('div'); trapBan.id = 'trapBan'; trapBan.innerHTML = '<i></i><b></b><span></span>'; document.body.appendChild(trapBan);
+// a touch on the board clears every passing banner at once (toast, trap banner, the opponent's line): none ever stands between the player and a square
+document.addEventListener('pointerdown', e => { if (e.target && e.target.tagName === 'CANVAS' && !document.body.classList.contains('intro')) { $('toast').classList.remove('show'); trapBan.classList.remove('on'); const o = $('oppSay'); if (o) o.classList.remove('on'); } }, true);
 let trapBanT = 0;
 // trap titles: Higgsfield brush lettering per language (Japanese falls back to the kanji art where it reads the same)
 const TT_NOJA = new Set(['revive', 'bolt', 'freeze']);
@@ -9322,8 +9355,9 @@ function searchMove(st, depth, slack) {
    T = { holes: Set, mines: Set, maybe: Set } — maybe: the "?" squares (a trap is possible there, so it is treated as one). */
 const TRAP_K = 100000;
 const NO_TRAPS = { holes: new Set(), mines: new Set(), maybe: new Set() };
-function knownTraps(side) {   // what `side` can see: every trap card it hid itself (any piece that lands on one falls), and for the player the "?" squares
-  if (!cardsOn()) return NO_TRAPS;
+const tcLive = () => !!(TC && (TC.w.sq.length || TC.b.sq.length));   // a trap card is on the board (whatever the mode): it is real, it triggers, and whoever hid it knows it
+function knownTraps(side) {   // what `side` can see: every trap card it hid itself (any piece that lands on one falls), and for the player the "?" squares — the same filter in every mode (daily, trap cards, party, tower)
+  if (!cardsOn() && !tcLive()) return NO_TRAPS;
   return { holes: new Set(TC[side].sq), mines: new Set(), maybe: new Set(isHumanBase(side) ? TC.sus.filter(q => !TC[side].sq.includes(q)) : []) };
 }
 const mineArea = c => { const f0 = E.fileOf(c), r0 = c >> 3, a = []; for (let r = r0 - 1; r <= r0 + 2; r++) for (let f = f0 - 1; f <= f0 + 2; f++) if (r >= 0 && r <= 7 && f >= 0 && f <= 7) a.push(r * 8 + f); return a; };
@@ -9379,7 +9413,10 @@ async function aiTurn() {
   const asked = state;
   let m = await chooseMove(state, depth, tAI ? tAI.slack : mine ? 6 : demo ? 14 : L.slack, knownTraps(state.turn));   // never onto a trap it knows, at any level   // a little looser in demo so games differ
   if (state !== asked) { busy = false; return; }
-  if (!mine && !tAI && !demo) { m = await persStyle(asked, m, depth, L.slack); if (state !== asked) { busy = false; return; } }   // the opponent's style, inside its level's slack   // the game changed while thinking (undo / new game)
+  if (!mine && !tAI && !demo) { m = await persStyle(asked, m, depth, L.slack); if (state !== asked) { busy = false; return; } }
+  try { const K = knownTraps(asked.turn), ent = { san: m ? E.toSAN(asked, m) : '-', level: tl(L), mode: DLY ? 'daily' : playMode(), known: [...K.holes, ...K.maybe].map(E.sqName).join(',') };
+    (window.__aiLog ||= []).push(ent); if (window.__aiLog.length > 200) window.__aiLog.shift();
+    if (K.holes.size || K.maybe.size) console.debug('[AI]', ent.mode, ent.level, 'knows traps on', ent.known, '→ plays', ent.san); } catch (e) { /* log only */ }   // a small ring of AI decisions (tests / debugging)   // the opponent's style, inside its level's slack   // the game changed while thinking (undo / new game)
   if (demo) await new Promise(r => setTimeout(r, 450 / SPEED));
   busy = false;
   if (m && !gameOver && !isHuman(state.turn)) play(m);
@@ -12952,12 +12989,13 @@ function railFit() {
     if (vis(hb)) { hb.style.top = 'auto'; hb.style.bottom = base + 'px'; hb.style.right = right + 'px'; const r = hb.getBoundingClientRect(); right += r.width + 4; railFit.hbH = r.height; }
     rowH = Math.max(rowH, railFit.hbH || 42);   // Hint comes and goes with the turn: the row keeps its height, so the board does not re-fit (and the camera jump) every move
     if (vis(pb)) {
-      pb.style.top = 'auto'; pb.style.left = '0px';
-      const r = pb.getBoundingClientRect(), up = r.width + right + 6 > innerWidth;   // no room beside the tools: a row of its own above them
+      pb.style.top = 'auto'; pb.style.left = 'max(6px, env(safe-area-inset-left, 0px))';   // never flush with the screen edge: the badge, border and the ✕ Cancel outline stay inside
+      const r = pb.getBoundingClientRect(), up = r.width + right + 12 > innerWidth;   // no room beside the tools: a row of its own above them
       pb.style.bottom = (up ? base + rowH + 4 : base) + 'px';
       rowH = up ? rowH + 4 + r.height : Math.max(rowH, r.height);
     }
     h = rowH ? rowH + 8 : 0;
+    document.body.style.setProperty('--panH', Math.round(innerHeight - pn.getBoundingClientRect().top) + 'px'); document.body.style.setProperty('--dockH', h + 'px');   // banners place themselves off the board and off the tool row
   }
   if (Math.abs(h - DOCK_H) > 2) { DOCK_H = h; if (typeof refitBoard === 'function') refitBoard(true); }
 }
