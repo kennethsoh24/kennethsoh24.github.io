@@ -2964,7 +2964,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '251', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '252', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -6719,7 +6719,7 @@ $('optAdv').onchange = e => { advOn = e.target.value === '1'; setPref('cf-adv2',
 trapLv = (() => { try { const v = localStorage.getItem('cf-trapLv'); if (v !== null) return Math.max(0, Math.min(4, +v || 0)); return localStorage.getItem('cf-traps') === '0' ? 0 : (window.CF_RELEASE ? 1 : 3); } catch (e) { return window.CF_RELEASE ? 1 : 3; } })();   // default: High
 // a brand-new player (no record, save, level or mode yet) starts where the game shows itself: Trap cards, Novice, White, the briefing first
 const NEWBIE = (() => { try { return !!REL && !['cf-record', 'cf-save', 'cf-level6', 'cf-playMode', 'cf-rating', 'cf-lastSide', 'cf-brief1'].some(k => localStorage.getItem(k) !== null); } catch (e) { return false; } })();
-if (NEWBIE) try { localStorage.setItem('cf-playMode', 'cards'); localStorage.setItem('cf-level6', '1'); localStorage.setItem('cf-firstW', '1'); } catch (e) { /* storage */ }
+if (NEWBIE) try { localStorage.setItem('cf-playMode', 'cards'); localStorage.setItem('cf-level6', '1'); } catch (e) { /* storage */ }
 if (REL) { let pm = 'pure'; try { pm = localStorage.getItem('cf-playMode') || 'pure'; } catch (e) { /* storage */ } if (pm !== 'party') trapLv = 0; else if (!trapLv) trapLv = 1; }
 trapsOn = trapLv > 0;
 $('optTraps').value = String(trapLv);
@@ -10615,7 +10615,7 @@ document.querySelectorAll('#title nav .grp').forEach(b => b.onclick = () => menu
 $('tBack').onclick = () => menuGroup(null);
 $('spBack').onclick = () => { sidePick(false); $('tSingle').focus(); };
 // release build: one-tap Quick match (last side, last mode), Pure / Fantasy switch, Share, everyday vs advanced settings
-const lastSide = () => { try { return localStorage.getItem('cf-lastSide') || (localStorage.getItem('cf-firstW') ? 'ai-w' : 'ai-b'); } catch (e) { return 'ai-b'; } };   // Black by default; a new player's first game is White
+const lastSide = () => { try { return localStorage.getItem('cf-lastSide') || 'ai-b'; } catch (e) { return 'ai-b'; } };   // Black by default, the first game too
 function relUI() {
   if (!window.CF_RELEASE) return;
   const pm = playMode();
@@ -10639,7 +10639,7 @@ $('modeHelp').onclick = () => {
   twModal.hidden = false; $('mhBack').onclick = () => { twModal.hidden = true; };
 };
 document.querySelectorAll('#sidePick .sp').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('cf-lastSide', b.dataset.mode); } catch (e) { /* storage */ } }));
-$('tQuick').onclick = () => { sidePick(false); if (TOUR) TOUR.live = false; const side = lastSide(); try { localStorage.removeItem('cf-firstW'); } catch (e) { /* storage */ }
+$('tQuick').onclick = () => { sidePick(false); if (TOUR) TOUR.live = false; const side = lastSide();
   startGame(side);
   if (!briefSeen()) setTimeout(() => runBrief().then(() => coach('start')), 1100); else coach('start'); };
 /* ---------- first-run briefing (~25 s, skippable, replay from Config): scan → traps light up → the opponent → GEAR UP → the king rule → YOUR MOVE ---------- */
@@ -10668,7 +10668,7 @@ function runBrief() {
   const cam0 = camera.position.clone(), tg0 = controls.target.clone(), ctl = controls.enabled; let camDone = false;
   const camEnd = () => { if (camDone) return; camDone = true; cancelAnimationFrame(raf); camera.position.copy(cam0); controls.target.copy(tg0); camera.lookAt(tg0); controls.enabled = ctl; };
   const t0 = performance.now() + 200;
-  const spin = () => { if (!alive) return; const k = Math.max(0, Math.min(1, (performance.now() - t0) / 3400)), w = Math.sin(Math.PI * k);
+  const spin = () => { if (!alive) return; if (camFollow || camReturning) { camDone = true; return; } const k = Math.max(0, Math.min(1, (performance.now() - t0) / 3400)), w = Math.sin(Math.PI * k);
     const v = cam0.clone().sub(tg0).applyAxisAngle(new V3(0, 1, 0), w * .6); camera.position.copy(tg0).add(v); camera.position.y = cam0.y + w * .9; camera.lookAt(tg0);
     if (k < 1) raf = requestAnimationFrame(spin); else camEnd(); };
   controls.enabled = false; raf = requestAnimationFrame(spin);
@@ -10720,7 +10720,7 @@ function coach(step) {
   if (!REL || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || PRACTICE || RPG || DC) return;
   const skip = tl({ en: 'Skip tips', zh: '跳過提示', ja: 'ヒントを飛ばす' }), off = () => { try { ['c-move', 'c-gear', 'traps'].forEach(k => localStorage.setItem('cf-tip-' + k, '1')); } catch (e) { /* storage */ } };
   if (step === 'start') setTimeout(() => !away() && tipOnce('c-move', tl({ en: 'YOUR MOVE', zh: '到你行', ja: 'あなたの番' }),
-    tl({ en: 'Tap one of your pieces, then a marked square. Dots are moves, red rings are captures. The small map (top left) works too.', zh: '撳你一隻棋，再撳有標記嘅格。圓點係可以行嘅位，紅圈係食子。左上角細地圖都撳得。', ja: '自分の駒をタップし、印のあるマスへ。点は移動先、赤い輪は駒取り。左上の小さなマップでも操作できます。' }), skip, off), 900);
+    tl({ en: 'Tap one of your pieces, then a marked square. Dots are moves, red rings are captures.', zh: '撳你一隻棋，再撳有標記嘅格。圓點係可以行嘅位，紅圈係食子。', ja: '自分の駒をタップし、印のあるマスへ。点は移動先、赤い輪は駒取り。' }), skip, off), 900);
   const away = () => gameOver || document.body.classList.contains('intro') || !$('title').classList.contains('hide') || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode);
   if (step === 'moved') setTimeout(() => { if (away()) return; const f = $('fab'); f.classList.add('coach');
     tipOnce('c-gear', tl({ en: 'GEAR UP', zh: '變身', ja: 'ギアアップ' }),
@@ -13273,11 +13273,11 @@ function railFit() {
     } else railFit.left = 6;
     // GEAR UP and the mini map leave the top of the screen: they sit in the tool row under the board (the board gets the height back)
     { const fb = $('fab'), mm = $('miniMap'), rh = Math.max(44, Math.min(rowH, 58)); let x = railFit.left;
-      const room = () => innerWidth - right - 6 - x;
+      const room = () => innerWidth - Math.max(right, railFit.rMax = Math.max(railFit.rMax || 0, right)) - 6 - x;   // the widest the right-hand tools have been: GEAR UP keeps one size whether Hint shows or not
       if (vis(fb)) { fb.style.transform = ''; fb.style.top = fb.style.right = 'auto'; fb.style.bottom = base + 'px'; fb.style.left = x + 'px'; fb.style.transformOrigin = '0 100%';
         const w0 = fb.offsetWidth || 84, h0 = fb.offsetHeight || 84; let sc = rh / h0; if (w0 * sc > room() - 4) sc = Math.max(36 / h0, (room() - 4) / w0);
         fb.style.transform = `scale(${sc.toFixed(3)})`; x += w0 * sc + 6; }
-      if (mm && !document.body.classList.contains('map2d')) { const sz = Math.min(rh, room()); if (sz >= 40) { mm.style.top = 'auto'; mm.style.bottom = base + 'px'; mm.style.left = x + 'px'; mm.style.width = mm.style.height = sz + 'px'; mm.style.visibility = ''; x += sz + 6; } else mm.style.visibility = 'hidden'; } }
+      if (mm && !document.body.classList.contains('map2d')) mm.style.visibility = 'hidden'; }   // phones: no mini map in the tool row — at this size it cannot be read, and it slid about as Hint came and went (the 2D board is under Enlarge)
     h = rowH ? rowH + 8 : 0;
     document.body.style.setProperty('--panH', Math.round(innerHeight - pn.getBoundingClientRect().top) + 'px'); document.body.style.setProperty('--dockH', h + 'px');   // banners place themselves off the board and off the tool row
     { const mm = $('miniMap'), fb = $('fab'), ok = el => el && !el.hidden && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';   // banners: a pill in the gap between the map and GEAR UP, above the board
