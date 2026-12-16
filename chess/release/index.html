@@ -1160,9 +1160,20 @@
     /* banners never cover play: a toast sits in the strip between the board and the tool row (where there is room);
        while a trap is being placed it is a slim pill at the very top; the advisor card sits above the tool row; the review above the panel */
     html body.dock #toast { top: max(64px, calc(var(--panTop, 600px) - var(--dockH, 52px) - 92px)); }
+    /* every in-game banner on phones: a small pill between the map and GEAR UP, above the board — never over ranks 1–2 or GEAR UP */
+    html body.dock #toast:not(.onTop) { top: 64px !important; left: var(--tL, 104px); right: var(--tR, 104px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 8px; box-sizing: border-box;
+      background: rgba(7,8,10,.94); border: 1px solid rgba(242,193,78,.55); opacity: 0; transform: translateY(-6px); transition: opacity .15s, transform .15s; }
+    html body.dock #toast:not(.onTop).show { opacity: 1; transform: none; }
+    html body.dock #toast:not(.onTop) .bar { display: none !important; }
+    html body.dock #toast:not(.onTop) .txt { font-size: 18px !important; line-height: 1.05 !important; margin: 0 !important; clip-path: none !important; text-align: center; letter-spacing: .04em !important; max-width: 100%; overflow-wrap: anywhere; }
+    html body.dock #toast:not(.onTop) .sub { display: block !important; margin: 0 !important; font-size: 10.5px !important; line-height: 1.25; opacity: .85 !important; text-align: center; justify-self: auto; max-width: 100%; }
+    /* review open: the card takes the panel's place at the bottom, the board re-fits above it */
+    html body.dock.revOpen #panel, html body.dock.revOpen :is(#sideTools, #hintBtn, #powerBar) { visibility: hidden !important; }
+    html body.dock.revOpen #reviewCard { bottom: max(6px, env(safe-area-inset-bottom)) !important; max-height: 46dvh !important; width: calc(100vw - 12px); }
+    /* Config open: a tall sheet over the board (the board stays put); the tool rows hide under it */
+    html body.dock.cfgOpen #panel { max-height: 78vh; max-height: 78dvh; }
+    html body.dock.cfgOpen :is(#sideTools, #hintBtn, #powerBar) { visibility: hidden !important; }
     html body.dock #toast .bar { height: 0; } html body.dock #toast.show .bar { height: 80px; }
-    html body.dock #toast.slim { top: 56px !important; } html body.dock #toast.slim.show .bar { height: 40px; }
-    html body.dock #toast.slim .txt { font-size: 20px !important; } html body.dock #toast.slim .sub { display: none; }
     html body.dock .tipCard:not(.soft) { bottom: calc(var(--panH, 300px) + var(--dockH, 52px) + 6px); }
     html body.dock #reviewCard { bottom: calc(var(--panH, 300px) + 6px); max-height: calc(var(--panTop, 600px) - 64px); }
   }
@@ -2879,7 +2890,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '247', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '248', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -9771,8 +9782,11 @@ const ELEV_P = +(new URLSearchParams(location.search).get('elev') || .8);   // p
 function fitPortrait(elev, dist0) {
   const w = innerWidth, h = innerHeight, sgn = flipped ? -1 : 1;
   const tc = $('tutCard'), tutor = document.body.classList.contains('tutor') && tc && !tc.hidden && !tc.classList.contains('picker') && w <= 760;
-  const pr = (tutor ? tc : $('panel'))?.getBoundingClientRect();
-  const bottom = (pr && pr.top > h * .3 && pr.top < h ? pr.top : h * .62) - 10 - (tutor ? 0 : DOCK_H), top = 62;
+  const rc = $('reviewCard'), rev = !tutor && w <= 760 && document.body.classList.contains('dock') && rc && !rc.hidden;   // phones: the review card replaces the panel, the board fits above it
+  const pr = (tutor ? tc : rev ? rc : $('panel'))?.getBoundingClientRect();
+  let pTop = pr ? pr.top : 0;
+  if (!tutor && !rev) { if (document.body.classList.contains('cfgOpen') && fitPortrait.pTop) pTop = fitPortrait.pTop; else fitPortrait.pTop = pTop; }   // Config open: it lies over the board as a sheet, the board does not shrink or move
+  const bottom = (pr && pTop > h * .3 && pTop < h ? pTop : h * .62) - 10 - (tutor || rev ? 0 : DOCK_H), top = 62;
   const cam = new THREE.PerspectiveCamera(w < h ? 58 : 36, w / h, .1, 300);
   const near = new V3(0, 0, 4.75 * sgn), far = new V3(0, 1.55, -4.6 * sgn);
   let dist = dist0;
@@ -13013,7 +13027,14 @@ function railFit() {
     }
     h = rowH ? rowH + 8 : 0;
     document.body.style.setProperty('--panH', Math.round(innerHeight - pn.getBoundingClientRect().top) + 'px'); document.body.style.setProperty('--dockH', h + 'px');   // banners place themselves off the board and off the tool row
+    { const mm = $('miniMap'), fb = $('fab'), ok = el => el && !el.hidden && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';   // banners: a pill in the gap between the map and GEAR UP, above the board
+      const L = ok(mm) ? Math.round(mm.getBoundingClientRect().right + 6) : 10, R = ok(fb) ? Math.round(innerWidth - fb.getBoundingClientRect().left + 6) : 10;
+      document.body.style.setProperty('--tL', L + 'px'); document.body.style.setProperty('--tR', R + 'px'); }
   }
+  { const rc = $('reviewCard'), rev = dockOn() && rc && !rc.hidden, se = $('settings'), cfg = dockOn() && se && se.open && !se.closest('.cfgcard');
+    document.body.classList.toggle('revOpen', !!rev); document.body.classList.toggle('cfgOpen', !!cfg);
+    const key = rev ? 'r' + Math.round(rc.getBoundingClientRect().top / 24) : 'n'; if (railFit.rk === undefined) railFit.rk = 'n';
+    if (key !== railFit.rk) { railFit.rk = key; if (typeof refitBoard === 'function') refitBoard(true); } }
   if (Math.abs(h - DOCK_H) > 2) { DOCK_H = h; if (typeof refitBoard === 'function') refitBoard(true); }
 }
 addEventListener('resize', railFit); setInterval(railFit, 400);
