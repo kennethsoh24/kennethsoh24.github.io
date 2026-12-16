@@ -1122,7 +1122,7 @@
   .tipCard.soft { pointer-events: none; } .tipCard.soft button { pointer-events: auto; }
   #bResign.arm { background: #c8102e !important; color: #fff !important; }
   #gmBox { display: none !important; } body.selOn #title:not(.hide) #gmBox { display: flex !important; }
-  #gmBox { position: fixed; right: 10px; bottom: 34px; z-index: 30; gap: 6px; } #gmBox button { font: 600 10.5px var(--mono); letter-spacing: .08em; padding: 7px 10px; background: rgba(10,12,15,.92); color: #e9edf2; border: 1px solid rgba(233,237,242,.4); }
+  #gmBox { position: static; margin: 6px 0 4px; flex-wrap: wrap; gap: 6px; } #gmBox button { font: 600 10.5px var(--mono); letter-spacing: .08em; padding: 7px 10px; background: rgba(10,12,15,.92); color: #e9edf2; border: 1px solid rgba(233,237,242,.4); }
   #gmBox button.on { background: #f2c14e; color: #07080a; border-color: #f2c14e; } #gmBox button.arm { background: #c8102e; border-color: #c8102e; }
   /* 2D view: the map becomes the main board, large and tappable (the 3D board keeps playing the transformations and battles) */
   html body.map2d #miniMap { left: 50%; transform: translateX(-50%); top: 66px; width: min(94vw, calc(100vh - 340px), 560px); height: auto; aspect-ratio: 1; opacity: 1; pointer-events: auto; cursor: pointer; z-index: 7; box-shadow: 0 10px 40px rgba(0,0,0,.7); }
@@ -1969,6 +1969,16 @@
   #hintBox { position: fixed; z-index: 6; right: 64px; top: calc(46% - 6px); width: min(260px, 64vw); padding: 10px 12px; display: grid; gap: 4px;
     background: var(--white); color: var(--ink); border: 1px solid var(--ink); font-size: 13px; line-height: 1.35; }
   #hintBox[hidden] { display: none; }
+  /* the opponent speaks: a bubble with its face, name and line */
+  #oppSay { position: fixed; z-index: 8; left: 8px; max-width: min(360px, calc(100vw - 16px)); display: flex; gap: 9px; align-items: flex-start; padding: 8px 12px 8px 8px; pointer-events: none;
+    background: rgba(8,10,13,.92); color: #eef2f6; border: 1px solid color-mix(in srgb, var(--pc, #fff) 60%, transparent); border-left: 3px solid var(--pc, #fff); box-shadow: 0 8px 26px rgba(0,0,0,.55);
+    opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; }
+  #oppSay.on { opacity: 1; transform: none; } #oppSay[hidden] { display: none; }
+  #oppSay .av { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--pc, #fff); color: #07080a; font: 900 22px/1 serif; }
+  #oppSay .nm { display: block; font: 700 10px/1.2 var(--mono); letter-spacing: .1em; color: var(--pc, #fff); text-transform: uppercase; }
+  #oppSay p { margin: 3px 0 0; font: 500 14px/1.35 var(--sans); }
+  body.intro #oppSay, body.gallery #oppSay, body.siege #oppSay, body.duel #oppSay { display: none !important; }
+  @media (min-width: 761px) { #oppSay:not([hidden]) { left: 50%; transform: translate(-50%, 6px); } #oppSay.on { transform: translate(-50%, 0); } }
   /* 提示 route simulation: the board dims and a scan line sweeps it; the box lists routes A / B / C */
   body.hintScan::before { content: ""; position: fixed; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, rgba(0,0,0,.12), rgba(0,0,0,.55) 75%); animation: hsFade .25s ease-out; }
   body.hintScan::after { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 2; pointer-events: none; background: linear-gradient(90deg, transparent, #5fb6ff, transparent); box-shadow: 0 0 18px 4px rgba(95,182,255,.55); animation: hsScan 1.1s linear infinite; }
@@ -2476,7 +2486,10 @@
   html body:is(.uix, .tsig) #trapBan:not(.on) { visibility: hidden; transition: transform .3s, visibility 0s .3s; }
   @media (max-width: 760px) {
     #title .right { padding-top: 44px !important; padding-bottom: 6px !important; }   /* the key art starts below the language switch */
-    #title { grid-template-rows: minmax(84px, 1fr) max-content !important; }   /* the whole menu always shows (no scrolling); the key art takes what is left */
+    #title { grid-template-rows: minmax(84px, 1fr) minmax(0, max-content) !important; }   /* the whole menu always shows (no scrolling); the key art takes what is left */
+    #title .left { min-height: 0 !important; overflow-y: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }   /* only when a wide UI style makes the menu taller than the screen does it scroll: the UI row stays reachable */
+    #title .left::-webkit-scrollbar { display: none; }
+    body.atelier #title { grid-template-rows: minmax(150px, 1fr) minmax(0, max-content) !important; }   /* Atelier keeps a real photo, never a thin strip */
     .tagline { margin-top: 10px !important; }   /* the bar under the wordmark never touches its letters */
   }
   .uiSw .btn + .btn { margin-left: -1px; }
@@ -2805,7 +2818,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '237', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = 238'237', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -4266,6 +4279,17 @@ function normaliseModel(gltf, h, fixIn, ry = -PI / 2) {
 }
 
 let modelsLoaded = 0;
+{ let seen = -1, since = performance.now();   // the boot screen never just sits there: no progress for 30 s offers a reload
+  const wd = setInterval(() => {
+    if (modelsLoaded >= MODEL_TOTAL || !$('bootText')) { clearInterval(wd); return; }
+    if (modelsLoaded !== seen) { seen = modelsLoaded; since = performance.now(); return; }
+    if (performance.now() - since < 30000 || $('bootRetry')) return;
+    const b = document.createElement('button'); b.id = 'bootRetry'; b.type = 'button';
+    b.textContent = tl({ en: 'Slow connection — tap to retry', zh: '網絡好慢 — 撳一下重試', ja: '接続が遅い — タップで再試行' });
+    b.style.cssText = 'display:block;margin:14px auto 0;padding:10px 16px;background:#eef2f6;color:#07080a;border:0;font:700 13px/1 sans-serif;letter-spacing:.06em;cursor:pointer';
+    b.onclick = () => location.replace(location.pathname + '?r=' + Date.now() + location.hash);
+    $('bootText').parentElement.appendChild(b);
+  }, 2000); }
 const MODEL_TOTAL = Object.keys(MODEL_SPEC).length * 2;
 function loadProgress() {
   $('loadFill').style.width = (modelsLoaded / MODEL_TOTAL * 100) + '%';
@@ -4279,7 +4303,10 @@ const MODEL_V = '118';
 async function loadModels() {
   const loader = new GLTFLoader();
   // a failed download is tried again (a phone dropping a request mid-load would otherwise leave that piece missing)
-  const get = async (url, n = 3) => { for (let i = 1; ; i++) { try { return await loader.loadAsync(url); } catch (e) { if (i >= n) throw e; await new Promise(r => setTimeout(r, 600 * i)); } } };
+  // and a download that stalls (a phone on mobile data can leave a request hanging with no error) is cut after 20 s and tried again
+  const fetchGlb = async url => { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 20000);
+    try { const r = await fetch(url, { signal: ac.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); const buf = await r.arrayBuffer(); return await loader.parseAsync(buf, ''); } finally { clearTimeout(to); } };
+  const get = async (url, n = 4) => { for (let i = 1; ; i++) { try { return await fetchGlb(i > 1 ? url + '&r=' + i : url); } catch (e) { if (i >= n) throw e; await new Promise(r => setTimeout(r, 600 * i)); } } };
   const one = async (file, h, ry) => { const g = await get(`models/${file}.glb?v=${MODEL_V}`); modelsLoaded++; loadProgress(); return normaliseModel(g, h, null, ry); };
   await Promise.all(Object.entries(MODEL_SPEC).map(async ([type, spec]) => {
     if (PSET === 'sculpt') try {   // the Sculpture set: shell + figure, no board-distance versions
@@ -5908,7 +5935,7 @@ function updateTurnUI() {
   $('pW').classList.toggle('active', state.turn === 'w' && !gameOver);
   $('pB').classList.toggle('active', state.turn === 'b' && !gameOver);
   const lvl = lvName(TOWER() ? twLevel() : DLY ? DLY.lv : settings.level).toUpperCase();
-  const who = c => settings.mode === 'pvp' ? '' : settings.mode === 'demo' ? `COM ${c === 'w' ? 1 : 2} · ${lvl}` : (isHumanBase(c) ? t('YOU') + (autoMode() ? ' · AUTO' : '') : TOUR && TOUR.live ? `${tourEntrant(tourMyPair().find(x => x !== ME)).name} · ${tl(TOUR_ROUNDS[TOUR.round])}` : `AI · ${lvl}`);
+  const who = c => settings.mode === 'pvp' ? '' : settings.mode === 'demo' ? `COM ${c === 'w' ? 1 : 2} · ${lvl}` : (isHumanBase(c) ? t('YOU') + (autoMode() ? ' · AUTO' : '') : TOUR && TOUR.live ? `${tourEntrant(tourMyPair().find(x => x !== ME)).name} · ${tl(TOUR_ROUNDS[TOUR.round])}` : typeof persOn === 'function' && persOn() ? `${tl(persona().name)} · ${lvl}` : `AI · ${lvl}`);
   $('nW').innerHTML = `${t('White')}<small>${who('w') || t('Player 1')}</small>`;
   $('nB').innerHTML = `${t('Black')}<small>${who('b') || t('Player 2')}</small>`;
   $('modeLabel').textContent = TOWER() ? t('Tower') + ' · F' + TW.floor : DLY ? t('Daily') + ' · ' + tl(DLY_TW[DLY.tw]) : practiceOn() ? tl({ en: 'Practice', zh: '練習', ja: '練習' }) : TOUR && TOUR.live ? 'Fantasia Cup' : t({ 'ai-w': 'vs AI', 'ai-b': 'vs AI', pvp: 'Versus', demo: 'COM vs COM', tutor: 'Tutorial', idle: '—' }[settings.mode] || '—');
@@ -6117,7 +6144,7 @@ function showRating() {
 var rateTxt = () => lastRate ? '  ·  ' + tl({ en: 'Rating', zh: '棋力', ja: 'レート' }) + ` ${lastRate.r} (${lastRate.d >= 0 ? '+' : ''}${lastRate.d})` : '';
 async function victory(win, why) {
   try { localStorage.removeItem('cf-save'); } catch (e) { /* storage */ }   // a finished game is never resumable
-  if (settings.mode === 'ai-w' || settings.mode === 'ai-b') { const sc = win === (settings.mode === 'ai-w' ? 'w' : 'b') ? 1 : 0; if (!ENDPAID) { ENDPAID = true; rateGame(sc); payGame(sc); twResult(sc); dlyResult(sc); achEnd(sc, why); } }
+  if (settings.mode === 'ai-w' || settings.mode === 'ai-b') { const sc = win === (settings.mode === 'ai-w' ? 'w' : 'b') ? 1 : 0; if (!ENDPAID) { ENDPAID = true; rateGame(sc); payGame(sc); twResult(sc); dlyResult(sc); achEnd(sc, why); try { persEnd(sc, why); } catch (e) { /* lines only */ } } }
   LAST_END = null; clearTimeout(victory.t); const endSt = state;
   victory.t = setTimeout(() => { if (state === endSt && gameOver) showWin(win, why); }, 1300);   // a new game / mode within 1.3 s: no stale result
   const army = allRigs().filter(r => r.team === win);
@@ -6221,7 +6248,7 @@ function winBandUp(win, why) {
 // a draw gets the same black band, with Retry / Menu
 function showDraw(why) {
   try { localStorage.removeItem('cf-save'); } catch (e) { /* storage */ }
-  if (!ENDPAID && (settings.mode === 'ai-w' || settings.mode === 'ai-b')) { ENDPAID = true; rateGame(.5); payGame(.5); twResult(.5); dlyResult(.5); achEnd(.5, why); }
+  if (!ENDPAID && (settings.mode === 'ai-w' || settings.mode === 'ai-b')) { ENDPAID = true; rateGame(.5); payGame(.5); twResult(.5); dlyResult(.5); achEnd(.5, why); try { persEnd(.5, why); } catch (e) { /* lines only */ } }
   if (settings.mode === 'demo' || settings.mode === 'tutor' || DC) return;
   const end = state;
   setTimeout(() => {
@@ -8620,6 +8647,7 @@ async function play(m) {
   else if (trapsLive()) { try { if (!(banana && await trapBanana(m))) await trapAfter(m); } catch (e) { console.warn('trap', e); } }
   if (cardsOn()) { try { await tcTrigger(m); } catch (e) { console.warn('trap card', e); } }
   if (settings.mode === 'demo') commentate(before, m);
+  try { persAfter(before, m); } catch (e) { /* a line never breaks a move */ }
   renderMoves();
   busy = false;
   refreshStatus();
@@ -9206,12 +9234,192 @@ async function aiTurn() {
   const L = practiceOn() ? LEVELS[0] : LV();
   const depth = tAI ? tAI.depth : mine ? Math.max(2, L.depth) : L.depth;
   const asked = state;
-  const m = await searchMove(state, depth, tAI ? tAI.slack : mine ? 6 : demo ? 14 : L.slack);   // a little looser in demo so games differ
-  if (state !== asked) { busy = false; return; }   // the game changed while thinking (undo / new game)
+  let m = await searchMove(state, depth, tAI ? tAI.slack : mine ? 6 : demo ? 14 : L.slack);   // a little looser in demo so games differ
+  if (state !== asked) { busy = false; return; }
+  if (!mine && !tAI && !demo) { m = await persStyle(asked, m, depth, L.slack); if (state !== asked) { busy = false; return; } }   // the opponent's style, inside its level's slack   // the game changed while thinking (undo / new game)
   if (demo) await new Promise(r => setTimeout(r, 450 / SPEED));
   busy = false;
   if (m && !gameOver && !isHuman(state.turn)) play(m);
 }
+
+/* ---------- AI opponents with a face: one persona per level, a play style, lines in three languages, and a memory of the last game ---------- */
+// style: 'calm' prefers quiet, solid moves among equally good ones; 'aggro' prefers captures, checks and advances (both only inside the
+// level's own randomness, so the strength — and the rating it is worth — stays the same); the top two levels play the engine as is
+const PERSONAS = [
+  { id: 'dodo', g: '♟', col: '#9fd3ff', name: { en: 'Dodo', zh: '豆豆', ja: 'ドド' }, tag: { en: 'nervous rookie', zh: '緊張新手', ja: '緊張する新人' }, style: 'timid' },
+  { id: 'mika', g: '♞', col: '#ffd36b', name: { en: 'Mika', zh: 'Mika', ja: 'ミカ' }, tag: { en: 'joker', zh: '搞笑派', ja: 'お調子者' }, style: 'joker' },
+  { id: 'lena', g: '♝', col: '#7fe0c2', name: { en: 'Lena', zh: 'Lena', ja: 'レナ' }, tag: { en: 'cool calculator', zh: '冷靜計算型', ja: '冷静な計算派' }, style: 'calm' },
+  { id: 'rax', g: '♜', col: '#ff6b5a', name: { en: 'Demon Lord Rax', zh: '狂戰魔王', ja: '狂戦魔王' }, tag: { en: 'all-out attacker', zh: '狂攻型', ja: '猛攻型' }, style: 'aggro' },
+  { id: 'noor', g: '♛', col: '#c9a7ff', name: { en: 'Noor', zh: 'Noor', ja: 'ヌール' }, tag: { en: 'ice-cold', zh: '冷血計算', ja: '冷徹' }, style: 'cold' },
+  { id: 'mono', g: '♚', col: '#e8e2d4', name: { en: 'The Monolith', zh: '巨石', ja: 'モノリス' }, tag: { en: 'the final wall', zh: '最後一道牆', ja: '最後の壁' }, style: 'stoic' },
+];
+// [en, zh, ja]; {you} = your side's name
+const PL = {
+  dodo: {
+    hi: [['H-hi! Please go easy on me…', '你、你好！手下留情呀…', 'よ、よろしく…お手柔らかに…'], ['I practised all night. I think.', '我成晚練習過㗎…應該啦。', '一晩中練習した…たぶん。']],
+    hiWonMate: [['You checkmated me last time… I still have nightmares.', '上次你將死我…我發咗成晚噩夢。', '前回詰まされて…まだ夢に見る。']],
+    hiWonTrap: [['Last time I fell in your trap. I am watching every square now!', '上次我跌落你個陷阱…今次我每格都睇實！', '前回は罠に落ちた…今日は全部のマスを見張る！']],
+    hiAiWon: [['I won last time?! Was that real?', '上次我贏咗？！係真㗎？', '前回勝った？！本当に？']],
+    hiResign: [['You gave up last time… was I scary?', '上次你認輸…我好得人驚咩？', '前回投了したよね…怖かった？']],
+    capBig: [['Oh! I took it! Sorry! Not sorry!', '哇！我食咗！對唔住！…其實唔係好對唔住。', 'あっ！取っちゃった！ごめん！…ごめんじゃない。']],
+    lostBig: [['Nooo, not that one!', '唔好呀，唔好食嗰隻！', 'だめー、それはだめ！'], ['Wait, can I undo?', '等等，可唔可以悔棋㗎？', 'ちょっと、待ったできる？']],
+    checkGive: [['Check! …is that allowed?', '將軍！…咁樣得唔得㗎？', 'チェック！…これでいいの？']],
+    checkGot: [['Eek! My king!', '哇！我個王！', 'ひっ！キングが！'], ['Help help help!', '救命救命！', '助けてー！']],
+    trapped: [['I KNEW that square was weird!', '我就知嗰格怪怪地㗎！', 'あのマス、怪しいと思ってた！']],
+    win: [['I… won? I WON!', '我…贏咗？我贏咗呀！', '勝った…？勝ったー！']],
+    lose: [['Good game… I will train harder.', '好波…我返去再練。', 'いい勝負…もっと練習する。']],
+    quiet: [['Hmm… this one? Yes. Maybe.', '嗯…行呢步？係。可能係。', 'うーん…これ？たぶん。']],
+  },
+  mika: {
+    hi: [['Ready to be entertained?', '準備好睇騷未？', '楽しませてあげる！'], ['Snacks ready, let us go.', '零食準備好，開波！', 'お菓子準備OK、始めよう。']],
+    hiWonMate: [['You mated me last time. I told everyone it was lag.', '上次你將死我，我同人講係 lag 機。', '前回詰まされた。ラグのせいってことにしてる。']],
+    hiWonTrap: [['Your trap got me last time. Rude. Brilliant, but rude.', '上次中你陷阱，好衰…但又好勁。', '前回の罠、ずるい。でも見事。']],
+    hiAiWon: [['Rematch? I promise to be humble. No I do not.', '想報仇？我會謙虛啲…講笑咋。', 'リベンジ？謙虚にする…うそ。']],
+    hiResign: [['You left early last time. The party was just starting!', '上次你走得咁早，個 party 啱啱開始㗎！', '前回早退したね。パーティーはこれからだったのに！']],
+    capBig: [['Yoink!', '收貨！', 'いただき！'], ['That was not a gift? Oh well.', '唔係送俾我㗎？算啦，收咗先。', 'プレゼントじゃなかった？まあいいか。']],
+    lostBig: [['Okay, that was rude.', '喂，咁都得？', 'ちょっと、それはひどい。'], ['I was going to give you that anyway.', '我本身都諗住送俾你㗎啦。', 'どうせあげるつもりだったし。']],
+    checkGive: [['Knock knock! Check!', '叮噹！將軍！', 'ピンポーン！チェック！']],
+    checkGot: [['Hey hey, personal space!', '喂喂，保持社交距離！', 'ちょっと、近い近い！']],
+    trapped: [['Who put a hole there?! Was it you?', '邊個喺度挖窿㗎？！係咪你？', '誰が穴を掘ったの？！君でしょ？']],
+    win: [['GG! Want a selfie with the winner?', 'GG！要唔要同冠軍影張相？', 'GG！勝者と写真撮る？']],
+    lose: [['Fine, you win. This time.', '好啦好啦，今次算你贏。', 'はいはい、今回は君の勝ち。']],
+    quiet: [['Watch this… or not, it is a normal move.', '睇住…其實係普通一步啫。', '見てて…まあ普通の手だけど。']],
+  },
+  lena: {
+    hi: [['Let us keep it clean.', '我哋行乾淨啲。', 'きれいに指しましょう。'], ['Solid first. Brilliant later.', '先穩陣，後精彩。', 'まず堅実に。輝きは後で。']],
+    hiWonMate: [['Last game you found the mate. I have studied that line.', '上局你搵到殺著。嗰條變化我已經研究過。', '前局は詰みを見つけたね。その筋は研究済み。']],
+    hiWonTrap: [['Your trap decided our last game. I will not step there twice.', '上局係你個陷阱定勝負。同一格我唔會踩兩次。', '前局は罠で決まった。同じマスは二度踏まない。']],
+    hiAiWon: [['Last game was close. Let us see if you adjusted.', '上局好接近。睇下你有冇調整。', '前局は僅差。修正してきたか見せて。']],
+    hiResign: [['You resigned last time. There was still play left.', '上次你認輸，其實仲有得捉。', '前回は投了したね。まだ指せたのに。']],
+    capBig: [['Material is material.', '子力就係子力。', '駒得は駒得。'], ['Thank you. Noted.', '多謝，記低咗。', 'ありがとう。覚えておく。']],
+    lostBig: [['Hm. I missed that.', '嗯，呢步我睇漏咗。', 'ふむ、見落とした。'], ['A fair trade? Not quite.', '公平交換？唔係幾公平。', '公平な交換？少し違う。']],
+    checkGive: [['Check. Take your time.', '將軍。慢慢諗。', 'チェック。ゆっくり考えて。']],
+    checkGot: [['Calm. There is a way out.', '冷靜，一定有路走。', '落ち着いて。逃げ道はある。']],
+    trapped: [['A trap. I should have calculated the square, not just the move.', '陷阱。我應該計埋格，唔淨係計步。', '罠か。手だけでなくマスも読むべきだった。']],
+    win: [['Good game. Your middle game needs work.', '好棋局。你中局要再練。', 'いい対局。中盤は課題ね。']],
+    lose: [['Well played. I will remember this.', '行得好，我會記住。', 'お見事。覚えておく。']],
+    quiet: [['Patience.', '耐性。', '辛抱。'], ['One more piece in play.', '多一隻子參戰。', 'もう一つ駒を活用。']],
+  },
+  rax: {
+    hi: [['I do not defend. I CONQUER!', '我唔識防守，我淨係識征服！', '守りなど知らぬ。征服あるのみ！'], ['Kneel, little general!', '跪低啦，細路將軍！', 'ひれ伏せ、小さき将軍よ！']],
+    hiWonMate: [['You mated me?! I have sharpened every blade since!', '你將死過我？！我之後日日磨刀！', '我を詰ませただと？！以来、刃を研ぎ続けた！']],
+    hiWonTrap: [['YOUR COWARD TRAP! Today I burn every square!', '你個卑鄙陷阱！今日我燒晒每一格！', '卑怯な罠め！今日は全てのマスを焼き払う！']],
+    hiAiWon: [['Back for more pain? Good!', '返嚟再捱打？好！', 'また痛い目に遭いに来たか！']],
+    hiResign: [['You fled last time. Run again, I dare you!', '上次你逃走咗，夠膽再走吖！', '前回は逃げたな。また逃げてみろ！']],
+    capBig: [['CRUSHED!', '粉碎！', '粉砕！'], ['More! Give me MORE!', '仲要！俾多啲我！', 'もっとだ！もっと寄越せ！']],
+    lostBig: [['You DARE?!', '你夠膽？！', '貴様ァ！'], ['A scratch! Merely a scratch!', '皮外傷！只係皮外傷！', 'かすり傷だ！']],
+    checkGive: [['CHECK! Feel the fire!', '將軍！感受下地獄火！', 'チェック！炎を味わえ！']],
+    checkGot: [['Impossible! Guards! GUARDS!', '冇可能！護衛！護衛！', 'ありえん！衛兵！衛兵！']],
+    trapped: [['A TRAP?! Who dares dig under my army?!', '陷阱？！邊個夠膽喺我軍隊下面挖窿？！', '罠だと？！我が軍の下を掘ったのは誰だ！']],
+    win: [['Bow before your new ruler!', '向你嘅新主人低頭！', '新たな支配者にひれ伏せ！']],
+    lose: [['This is not over… I will return!', '仲未完…我會返嚟！', 'これで終わりではない…必ず戻る！']],
+    quiet: [['Forward! Always forward!', '衝！一直衝！', '前へ！ひたすら前へ！']],
+  },
+  noor: {
+    hi: [['I calculate. You hope.', '我計算，你祈禱。', '私は計算する。君は祈る。']],
+    hiWonMate: [['You mated me once. Statistically, an outlier.', '你將死過我一次。統計上係異常值。', '一度詰まされた。統計的には外れ値。']],
+    hiWonTrap: [['A trap beat me. Not chess. Remember that.', '打低我嘅係陷阱，唔係棋藝。記住。', '私に勝ったのは罠。チェスではない。']],
+    hiAiWon: [['Again? The result will not change.', '又嚟？結果唔會變。', 'また？結果は変わらない。']],
+    hiResign: [['You resigned. Correctly.', '你認輸咗。判斷正確。', '投了したね。正しい判断。']],
+    capBig: [['Expected.', '意料之內。', '想定内。']],
+    lostBig: [['…Interesting.', '…有趣。', '…興味深い。']],
+    checkGive: [['Check. Your options are few.', '將軍。你冇幾多選擇。', 'チェック。選択肢は少ない。']],
+    checkGot: [['Irrelevant.', '無關痛癢。', '問題ない。']],
+    trapped: [['Variance.', '隨機誤差。', '誤差の範囲。']],
+    win: [['As calculated.', '如計算所料。', '計算通り。']],
+    lose: [['I will recalculate.', '我會重新計算。', '再計算する。']],
+    quiet: [['…', '…', '…']],
+  },
+  mono: {
+    hi: [['…Begin.', '…開始。', '…始めよ。'], ['Many have stood here. Few remain.', '好多人企過喺度，留低嘅冇幾個。', '多くがここに立った。残る者は少ない。']],
+    hiWonMate: [['You broke me once. Stone remembers.', '你打碎過我一次。石頭記得。', '一度砕かれた。石は覚えている。']],
+    hiWonTrap: [['The ground betrayed me. It will not again.', '上次大地出賣我，今次唔會。', '大地に裏切られた。二度はない。']],
+    hiAiWon: [['You return to the wall.', '你又返嚟撞牆。', 'また壁の前に来たか。']],
+    hiResign: [['You turned away. Face me this time.', '你上次轉身走咗。今次正面對我。', '背を向けたな。今度は向き合え。']],
+    capBig: [['Crumble.', '崩。', '崩れよ。']],
+    lostBig: [['A crack.', '一條裂痕。', 'ひびが入った。']],
+    checkGive: [['Kneel.', '跪下。', 'ひざまずけ。']],
+    checkGot: [['…The wall shakes.', '…牆在震。', '…壁が揺れる。']],
+    trapped: [['The earth opens… even for stone.', '地面裂開…連石頭都跌落去。', '大地が裂ける…石でさえ。']],
+    win: [['The wall stands.', '牆依然企喺度。', '壁は立ち続ける。']],
+    lose: [['…You may pass.', '…你可以過去。', '…通るがいい。']],
+    quiet: [['…', '…', '…']],
+  },
+};
+let PERS_MEM = {}; try { PERS_MEM = JSON.parse(localStorage.getItem('cf-persona') || '{}'); } catch (e) { PERS_MEM = {}; }
+const persOn = () => (settings.mode === 'ai-w' || settings.mode === 'ai-b') && !(TOUR && TOUR.live) && !RPG && !DC && !PRACTICE && !TOWER() && !DLY;
+const persona = () => PERSONAS[Math.max(1, Math.min(6, settings.level)) - 1];
+const aiColor = () => settings.mode === 'ai-w' ? 'b' : 'w';
+const oppSay = document.createElement('div'); oppSay.id = 'oppSay'; oppSay.hidden = true; oppSay.setAttribute('aria-live', 'polite');
+oppSay.innerHTML = '<span class="av"></span><div><b class="nm"></b><p></p></div>'; document.body.appendChild(oppSay);
+let persLast = 0, persT = 0;
+function persSay(key, prio = 1) {
+  if (!persOn() || gameOver && !['win', 'lose'].includes(key)) return;
+  const P = persona(), lines = (PL[P.id] || {})[key]; if (!lines) return;
+  const now = performance.now();
+  if (prio < 2 && now - persLast < 4500) return;   // never chatters: ordinary remarks wait their turn; checks, traps and big losses always speak
+  if (prio < 1 && Math.random() > .35) return;
+  persLast = now;
+  const L = lines[Math.floor(Math.random() * lines.length)], txt = LANG === 'zh' ? L[1] : LANG === 'ja' ? L[2] : L[0];
+  oppSay.querySelector('.av').textContent = P.g; oppSay.style.setProperty('--pc', P.col);
+  oppSay.querySelector('.nm').textContent = tl(P.name) + ' · ' + tl(P.tag); oppSay.querySelector('p').textContent = txt;
+  placeOppSay(); oppSay.hidden = false; oppSay.classList.remove('on'); void oppSay.offsetWidth; oppSay.classList.add('on');
+  clearTimeout(persT); persT = setTimeout(() => oppSay.classList.remove('on'), Math.max(2600, 1400 + txt.length * 70));
+}
+function placeOppSay() {   // phones: in the free strip between the board and the tool row; elsewhere at the top, centred
+  if (document.body.classList.contains('dock')) {
+    const tops = ['sideTools', 'hintBtn', 'powerBar', 'panel'].map(id => $(id)).filter(e => e && !e.hidden && getComputedStyle(e).display !== 'none').map(e => e.getBoundingClientRect().top).filter(v => v > 0);
+    oppSay.style.top = 'auto'; oppSay.style.bottom = (innerHeight - Math.min(...tops, innerHeight) + 8) + 'px';
+  } else { oppSay.style.bottom = 'auto'; oppSay.style.top = '64px'; }
+}
+const pMat = (b, c) => b.reduce((s, p) => s + (p && E.colorOf(p) === c ? ({ P: 1, N: 3, B: 3, R: 5, Q: 9 }[p.toUpperCase()] || 0) : 0), 0);
+function persAfter(before, m) {   // after every move (traps included): what the opponent feels about it
+  if (!persOn() || !state || !state.board) return;
+  const ai = aiColor(), me = otherSide(ai), mover = E.colorOf(m.piece);
+  const aiLost = pMat(before.board, ai) - pMat(state.board, ai), meLost = pMat(before.board, me) - pMat(state.board, me);
+  const capVal = m.captured ? ({ P: 1, N: 3, B: 3, R: 5, Q: 9 }[m.captured.toUpperCase()] || 0) : 0;
+  const st = E.status(state);
+  if (st === 'checkmate') return;   // the end lines come from the result
+  if (mover === ai && aiLost > 0 || mover === me && aiLost > capVal) return persSay('trapped', 2);   // one of its pieces fell into a trap
+  if (E.inCheck(state)) return persSay(state.turn === ai ? 'checkGot' : 'checkGive', 2);
+  if (mover === me && capVal >= 5) return persSay('lostBig', 2);
+  if (mover === ai && capVal >= 5) return persSay('capBig', 2);
+  if (mover === me && capVal >= 3) return persSay('lostBig', 1);
+  if (mover === ai && capVal >= 3) return persSay('capBig', 1);
+  if (mover === ai) persSay('quiet', 0);
+  void meLost;
+}
+function persStart() {   // the opening line remembers how the last game against this opponent ended
+  if (!persOn()) return;
+  const P = persona(), mem = PERS_MEM[P.id];
+  const key = !mem ? 'hi' : mem.last === 'youMate' ? 'hiWonMate' : mem.last === 'youTrap' ? 'hiWonTrap' : mem.last === 'youResign' ? 'hiResign' : mem.last === 'ai' ? 'hiAiWon' : 'hi';
+  persLast = 0; setTimeout(() => persSay(key, 3), 1300);
+}
+function persEnd(score, why) {   // score: 1 you won, 0 you lost, .5 draw
+  if (!persOn()) return;
+  const P = persona(), mem = PERS_MEM[P.id] || { w: 0, l: 0, d: 0 };
+  const trap = /trap|陷阱|罠|KO/i.test(why || ''), res = /resign|認輸|投了/i.test(why || '');
+  if (score === 1) { mem.w++; mem.last = trap ? 'youTrap' : 'youMate'; }
+  else if (score === 0) { mem.l++; mem.last = res ? 'youResign' : 'ai'; }
+  else { mem.d++; mem.last = 'draw'; }
+  PERS_MEM[P.id] = mem; try { localStorage.setItem('cf-persona', JSON.stringify(PERS_MEM)); } catch (e) { /* storage */ }
+  if (score !== .5) setTimeout(() => persSay(score === 1 ? 'lose' : 'win', 3), 900);
+}
+// style: among moves inside the level's own slack, calm picks the quietest, aggro the sharpest (Expert / Master: the engine's move as is)
+async function persStyle(st, m, depth, slack) {
+  if (!persOn() || !m || slack <= 0) return m;
+  const P = persona(); if (!['calm', 'aggro'].includes(P.style) || Math.random() < .3) return m;
+  let list; try { list = await scoreAll(st, Math.min(depth, 3)); } catch (e) { return m; }
+  if (!list || !list.length || state !== st) return m;
+  const top = list[0].v, tol = Math.min(slack, 14), pool = list.filter(x => x.v >= top - tol);
+  if (pool.length < 2) return m;
+  const sharp = x => { const a = E.makeMove(st, x.m); return (x.m.captured ? 3 + ({ P: 1, N: 3, B: 3, R: 5, Q: 9 }[x.m.captured.toUpperCase()] || 0) : 0) + (E.inCheck(a) ? 4 : 0) + ((E.colorOf(x.m.piece) === 'w' ? 1 : -1) * (E.rankOf(x.m.to) - E.rankOf(x.m.from)) > 0 ? 1 : 0); };
+  const quiet = x => (x.m.castle ? 4 : 0) - (x.m.captured ? 2 : 0) - (E.inCheck(E.makeMove(st, x.m)) ? 1 : 0) + ('NB'.includes(x.m.piece.toUpperCase()) ? 1 : 0) - (x.m.piece.toUpperCase() === 'Q' ? 1 : 0);
+  const f = P.style === 'aggro' ? sharp : quiet;
+  pool.sort((a, b) => f(b) - f(a) || b.v - a.v);
+  return pool[0].m;
+}
+window.__pers = { say: persSay, get mem() { return PERS_MEM; }, persona: () => persona() };   // test hook
 
 /* ---------- COM vs COM demo ---------- */
 let demoTimer = 0;
@@ -9313,7 +9521,7 @@ function newGame() {
   else if (MONEY && MONEY.armed) MONEY.armed = false;   // the Money Match just staked
   else if (MONEY) { if (!gameOverPrev) toast('MONEY MATCH', 2200, tl({ en: 'stake forfeited', zh: '注碼沒收', ja: '賭け金没収' })); MONEY = null; }
   if (RPG && !history.length) rpgSetup();
-  disarmResign(); ENDPAID = false; RESIGNED = false; twResult.done = false; const fresh = !history.length && !resumed; if (fresh) cardPerks(); if (TOWER() && fresh) twSetup(); if (DLY && fresh) dlySetup();
+  disarmResign(); ENDPAID = false; RESIGNED = false; twResult.done = false; const fresh = !history.length && !resumed; if (fresh) cardPerks(); if (fresh || resumed) persStart(); if (TOWER() && fresh) twSetup(); if (DLY && fresh) dlySetup();
   PW = { used: {}, banana: null }; powerUI();
   deselect(); syncAll(); renderMoves(); refreshStatus();
   setCameraForSide(['ai-w', 'pvp', 'tutor'].includes(settings.mode) ? 'w' : 'b');   // Black's view by default (COM vs COM too)
@@ -12482,7 +12690,7 @@ try { if (localStorage.getItem('cf-selOn') === '1') document.body.classList.add(
     toast(on ? tl({ en: 'Style pickers + GM shown', zh: '已顯示風格選擇同 GM', ja: 'スタイル選択と GM を表示' }) : tl({ en: 'Style pickers hidden', zh: '已隱藏風格選擇', ja: 'スタイル選択を非表示' }), 1600); }, true); }
 // GM mode: unlimited coins (your real balance comes back when it is switched off) · RESET ALL wipes every record on this device
 function gmSync() { $('gmTog').classList.toggle('on', GMON); $('gmTog').textContent = 'GM MODE · ' + (GMON ? 'ON' : 'OFF'); }
-$('title').appendChild($('gmBox'));
+{ const ui = document.querySelector('#title .ui-row'); if (ui) ui.after($('gmBox')); else $('title').appendChild($('gmBox')); }   // in the menu's own flow, under the UI row: it never sits on the style buttons
 $('gmTog').onclick = () => {
   GMON = !GMON;
   try { if (GMON) { localStorage.setItem('cf-coinsReal', COINS); localStorage.setItem('cf-gmOn', '1'); COINS = 9999999; }
