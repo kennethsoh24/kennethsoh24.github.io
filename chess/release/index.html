@@ -165,7 +165,9 @@
   .cpTog b { min-width: 0; }   /* a flex item shrinks only with min-width 0: the name ellipsizes instead of being cut */
   #settings select, .cfgcard select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; min-width: 0; max-width: 100%; }
   #settings label.field:has(#optSkin), .cfgcard label.field:has(#optSkin) { grid-column: 1 / -1; }
-  .cfgcard label.field select { width: 100%; }   /* the sheet: every value gets the row's full width (no "無 – 用基本…") */
+  .cfgcard label.field select { width: 100%; }
+  html body .cfgcard #settings[open] { grid-template-columns: 1fr; }   /* the sheet: one field per row — full labels (RESOLUTION, PARTICLES) and full values */
+  html body .cfgcard #settings .field { grid-template-columns: 104px minmax(0, 1fr); }   /* the sheet: every value gets the row's full width (no "無 – 用基本…") */
   /* phone menu taller than the screen (e.g. Continue showing, big system fonts): titleFit() tightens it in two steps instead of scrolling */
   @media (max-width: 760px) {
     #title.fit1 .left { gap: 6px !important; padding-top: 6px !important; }
@@ -1184,7 +1186,8 @@
     html body.dock #trapFx .warn { top: calc(var(--fabB, 140px) + 6px); transform: rotate(-2deg); }
     /* review open: the card takes the panel's place at the bottom, the board re-fits above it */
     html body.dock.revOpen #panel, html body.dock.revOpen :is(#sideTools, #hintBtn, #powerBar) { visibility: hidden !important; }
-    html body.dock.revOpen #reviewCard { bottom: max(6px, env(safe-area-inset-bottom)) !important; max-height: 46dvh !important; width: calc(100vw - 12px); }
+    html body.dock.revOpen .tipCard:not(.soft) { bottom: max(6px, env(safe-area-inset-bottom)) !important; max-height: 46vh; overflow-y: auto; }
+    html body.dock.revOpen :is(#reviewCard, #advCard) { bottom: max(6px, env(safe-area-inset-bottom)) !important; max-height: 46vh !important; max-height: 46dvh !important; width: calc(100vw - 12px); }
     /* Config open: a tall sheet over the board (the board stays put); the tool rows hide under it */
     html body.dock.cfgOpen #panel { max-height: 78vh; max-height: 78dvh; }
     html body.dock.cfgOpen :is(#sideTools, #hintBtn, #powerBar) { visibility: hidden !important; }
@@ -2905,7 +2908,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '249', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '250', last = 0, toast = null;
   try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
@@ -9794,10 +9797,15 @@ function undo() {
 const ELEV_P = +(new URLSearchParams(location.search).get('elev') || .8);   // phones: high enough that a back-rank piece no longer hides the pawn in front of it
 // phones: the whole board (near edge to the far pieces' tops) must sit between the top bar and the control
 // sheet, whatever the screen height (short screens with a button bar used to lose the near ranks under the sheet)
+function dockCard() {   // phones: a card that takes the panel's place at the bottom (review, the coach's warning); the board fits above it
+  for (const id of ['advCard', 'reviewCard']) { const c = $(id); if (c && !c.hidden && c.getClientRects().length) return c; }
+  for (const c of document.querySelectorAll('.tipCard:not(.soft)')) if (!c.hidden && c.getClientRects().length && getComputedStyle(c).display !== 'none') return c;   // the coach's "Wait —" card and other tips
+  return null;
+}
 function fitPortrait(elev, dist0) {
   const w = innerWidth, h = innerHeight, sgn = flipped ? -1 : 1;
   const tc = $('tutCard'), tutor = document.body.classList.contains('tutor') && tc && !tc.hidden && !tc.classList.contains('picker') && w <= 760;
-  const rc = $('reviewCard'), rev = !tutor && w <= 760 && document.body.classList.contains('dock') && rc && !rc.hidden;   // phones: the review card replaces the panel, the board fits above it
+  const rc = dockCard(), rev = !tutor && w <= 760 && document.body.classList.contains('dock') && !!rc;   // phones: the review card replaces the panel, the board fits above it
   const pr = (tutor ? tc : rev ? rc : $('panel'))?.getBoundingClientRect();
   let pTop = pr ? pr.top : 0;
   if (!tutor && !rev) { if (document.body.classList.contains('cfgOpen') && fitPortrait.pTop) pTop = fitPortrait.pTop; else fitPortrait.pTop = pTop; }   // Config open: it lies over the board as a sheet, the board does not shrink or move
@@ -9808,7 +9816,7 @@ function fitPortrait(elev, dist0) {
   for (let i = 0; i < 80; i++, dist += .25) {
     cam.position.set(0, Math.sin(elev) * dist, Math.cos(elev) * dist * sgn); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
     const yn = (1 - near.clone().project(cam).y) / 2 * h, yf = (1 - far.clone().project(cam).y) / 2 * h;
-    const xn = (new V3(4.62, 0, 4.4 * sgn).project(cam).x + 1) / 2 * w;   // the rank numbers beside the near squares stay on screen too   // the front corner (and the pieces on it) stays on screen
+    const xn = (new V3(4.62 * sgn, 0, 4.4 * sgn).project(cam).x + 1) / 2 * w;   // sgn: from Black's side +x is on the left of the screen — measure the right-hand edge either way   // the rank numbers beside the near squares stay on screen too   // the front corner (and the pieces on it) stays on screen
     if (yn - yf <= bottom - top && xn <= w - 6) return { dist, sy: xn > w - 30 ? Math.min(yn - bottom, (yn + yf) / 2 - (top + bottom) / 2 + 40) : (yn + yf) / 2 - (top + bottom) / 2 };   // width-bound: sit low, off the map and GEAR UP
   }
   return { dist, sy: 0 };
@@ -13057,7 +13065,7 @@ function railFit() {
       document.body.style.setProperty('--tL', L + 'px'); document.body.style.setProperty('--tR', R + 'px');
       document.body.style.setProperty('--fabB', (ok(fb) ? Math.round(fb.getBoundingClientRect().bottom) : 100) + 'px'); }
   }
-  { const rc = $('reviewCard'), rev = dockOn() && rc && !rc.hidden, se = $('settings'), cfg = dockOn() && se && se.open && !se.closest('.cfgcard');
+  { const rc = dockOn() ? dockCard() : null, rev = !!rc, se = $('settings'), cfg = dockOn() && se && se.open && !se.closest('.cfgcard');
     document.body.classList.toggle('revOpen', !!rev); document.body.classList.toggle('cfgOpen', !!cfg);
     const key = rev ? 'r' + Math.round(rc.getBoundingClientRect().top / 24) : 'n'; if (railFit.rk === undefined) railFit.rk = 'n';
     if (key !== railFit.rk) { railFit.rk = key; if (typeof refitBoard === 'function') refitBoard(true); } }
@@ -13066,7 +13074,7 @@ function railFit() {
 addEventListener('resize', railFit); setInterval(railFit, 400);
 window.__refit = () => refitBoard(true);
 window.__gal = () => ({ gRig, SKINS, GFX, SKIN_ID, gAnimating });   // test hook
-window.__chess = { tapSq: s => onSquare(s), pos: (b, turn) => { state = { ...E.initialState(), board: b, turn, castle: { K: false, Q: false, k: false, q: false }, ep: -1 }; history = []; gameOver = false; syncAll(); refreshStatus(); if (!isHuman(state.turn)) setTimeout(aiTurn, 300); }, move: (f, t) => { const m = E.legalMoves(state).find(x => x.from === f && x.to === t && (!x.promo || /q/i.test(x.promo))); return m ? play(m) : null; }, legal: () => E.legalMoves(state).map(x => [x.from, x.to, x.piece]), get sel() { return selected; }, top: s => { const r = rigs[s]; return r ? visTop(r.root) : 0; }, forms: () => allRigs().map(r => r.team + (r.t > .5 ? "M" : "c")).sort().join(""), get geared() { return geared; }, trapSay: (...a) => trapSay(...a), trIcon: k => trIcon(k), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
+window.__chess = { proj: (x, y, z) => { const v = new V3(x, y, z); boardGroup.localToWorld(v); v.project(camera); return [Math.round((v.x + 1) / 2 * innerWidth), Math.round((1 - v.y) / 2 * innerHeight)]; }, get flipped() { return flipped; }, tapSq: s => onSquare(s), pos: (b, turn) => { state = { ...E.initialState(), board: b, turn, castle: { K: false, Q: false, k: false, q: false }, ep: -1 }; history = []; gameOver = false; syncAll(); refreshStatus(); if (!isHuman(state.turn)) setTimeout(aiTurn, 300); }, move: (f, t) => { const m = E.legalMoves(state).find(x => x.from === f && x.to === t && (!x.promo || /q/i.test(x.promo))); return m ? play(m) : null; }, legal: () => E.legalMoves(state).map(x => [x.from, x.to, x.piece]), get sel() { return selected; }, top: s => { const r = rigs[s]; return r ? visTop(r.root) : 0; }, forms: () => allRigs().map(r => r.team + (r.t > .5 ? "M" : "c")).sort().join(""), get geared() { return geared; }, trapSay: (...a) => trapSay(...a), trIcon: k => trIcon(k), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
   setT: t => { if (gRig) { gRig.t = t; } }, setGallery: (i, team) => { gIdx = i; gTeam = team; buildGalleryRig(); }, get busy() { return busy; }, pose: p => { if (gRig) setPose(gRig, p); }, dc: { transmit, episode, rollCredits, get txBusy() { return txBusy; } }, get music() { return musicEl && { paused: musicEl.paused, src: musicEl.dataset.src, vol: musicEl.volume }; } };
 </script>
 <script>
