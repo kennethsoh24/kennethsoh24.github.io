@@ -1187,7 +1187,9 @@
   #gmBox button.on { background: #f2c14e; color: #07080a; border-color: #f2c14e; } #gmBox button.arm { background: #c8102e; border-color: #c8102e; }
   /* 2D view: the map becomes the main board, large and tappable (the 3D board keeps playing the transformations and battles) */
   html body.map2d #miniMap { left: 50%; transform: translateX(-50%); top: 66px; width: min(94vw, calc(100vh - 340px), 560px); height: auto; aspect-ratio: 1; opacity: 1; pointer-events: auto; cursor: pointer; z-index: 7; box-shadow: 0 10px 40px rgba(0,0,0,.7); }
-  html body.dock.map2d #miniMap { top: calc(var(--laneTop, 56px) + 62px) !important; }   /* 2D board: starts under the HUD lane, so the banner and the opponent's line never cover the top rank */
+  html body.dock.map2d #miniMap { top: calc(var(--laneTop, 56px) + 62px) !important; }
+  html body.dock:not(.map2d) #miniMap { top: calc(var(--laneTop, 56px) + 4px) !important; left: max(10px, env(safe-area-inset-left, 0px)) !important; width: 84px !important; height: 84px !important; pointer-events: auto; cursor: pointer; opacity: .94; transition: opacity .2s; }   /* phones: the mini board sits top left under ← MENU (clear of the 3D board); tap = 2D board */
+  html body.dock:not(.map2d):has(#toast.show, #oppSay.on, #trapBan.on) #miniMap { opacity: 0 !important; pointer-events: none !important; }   /* a banner in the HUD lane takes the strip for its few seconds, then the map comes back */
   html body.dock.map2d.toastUp #oppSay { top: var(--laneTop, 56px) !important; opacity: 0 !important; }
   html body.map2d #miniMap svg { display: block; width: 100%; height: 100%; }
   /* the way back from the big 2D board: always on its corner, above everything else on the board */
@@ -3058,7 +3060,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '259', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '260', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -6825,7 +6827,8 @@ $('stMap').onclick = () => {   // Map → 2D board → off → Map
 };
 setTimeout(mapMode, 0);
 // release: the 2D map is a second board you can play on
-$('miniMap').addEventListener('click', e => { const r = $('miniMap').getBoundingClientRect(), u = (e.clientX - r.left) / r.width * 8, v = (e.clientY - r.top) / r.height * 8;
+$('miniMap').addEventListener('click', e => { if (!map2d && typeof dockOn === 'function' && dockOn()) { $('stMap').click(); return; }   // phones: too small to play on — it opens the big 2D board
+  const r = $('miniMap').getBoundingClientRect(), u = (e.clientX - r.left) / r.width * 8, v = (e.clientY - r.top) / r.height * 8;
   if (!REL && !map2d) return; if (u < 0 || v < 0 || u >= 8 || v >= 8) return; const fl = $('miniMap').dataset.fl === '1', f = fl ? 7 - (u | 0) : u | 0, rk = fl ? v | 0 : 7 - (v | 0); onSquare(rk * 8 + f); });
 if (!advShow) { advShow = true; advOn = false; setPref('cf-advshow', true); setPref('cf-adv2', false); }   // one advisor switch: Config and the ✦ button are the same setting
 $('optHint').value = hintOn ? '1' : '0'; $('optAdv').value = advOn ? '1' : '0';
@@ -13499,7 +13502,7 @@ function railFit() {
       if (vis(fb)) { fb.style.transform = ''; fb.style.top = fb.style.right = 'auto'; fb.style.bottom = base + 'px'; fb.style.left = x + 'px'; fb.style.transformOrigin = '0 100%';
         const w0 = fb.offsetWidth || 84, h0 = fb.offsetHeight || 84; let sc = rh / h0; if (w0 * sc > room() - 4) sc = Math.max(36 / h0, (room() - 4) / w0);
         fb.style.transform = `scale(${sc.toFixed(3)})`; x += w0 * sc + 6; }
-      if (mm) mm.style.visibility = document.body.classList.contains('map2d') ? '' : 'hidden'; }   // phones: no mini map in the tool row — at this size it cannot be read, and it slid about as Hint came and went (the 2D board is under Enlarge)
+      if (mm) mm.style.visibility = ''; }   // phones: the small map is back, top left under the HUD lane (above the board's corner); a tap opens the 2D board   // phones: no mini map in the tool row — at this size it cannot be read, and it slid about as Hint came and went (the 2D board is under Enlarge)
     h = rowH ? rowH + 8 : 0;
     document.body.style.setProperty('--panH', Math.round(innerHeight - pn.getBoundingClientRect().top) + 'px'); document.body.style.setProperty('--dockH', h + 'px');   // banners place themselves off the board and off the tool row
     { const mm = $('miniMap'), fb = $('fab'), ok = el => el && !el.hidden && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';   // banners: a pill in the gap between the map and GEAR UP, above the board
