@@ -848,6 +848,7 @@
   #moves li::marker { color: var(--grey); }
   #moves li span { display: inline-block; width: 64px; }
   #moves li span.last { background: var(--ink); color: var(--white); padding: 0 4px; }
+  #moves li span { width: auto; min-width: 64px; margin-right: 6px; white-space: nowrap; }   /* Party: a move with its trap marks (✸ ⊘ ↝) widens its cell instead of running into the next one */
 
   /* gear up: a black block that inverts when armed */
   #fab { position: fixed; z-index: 4; right: 24px; bottom: 24px; width: 128px; height: 128px; border: 1px solid var(--ink); padding: 12px;
@@ -885,7 +886,8 @@
   @keyframes gearRing { 0% { opacity: 1; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.9); } }
   @media (prefers-reduced-motion: reduce) { body.monolith #fab::before { animation: none; } }
   body.monolith #fab.on .gi { filter: drop-shadow(0 0 8px rgba(255,42,31,.9)) drop-shadow(0 3px 8px rgba(0,0,0,.6)); }
-  body.monolith #fab.on .gt { color: #fff; font-size: 15px; letter-spacing: .06em; margin-right: 6px; }
+  body.monolith #fab.on .gt { color: #fff; margin-right: 0; }
+  body.monolith #fab .gt { font-size: 15px !important; letter-spacing: .08em !important; }   /* GEAR•UP and STAND•DOWN: one label size, the button never changes size when you toggle */
   #fab:hover { background: #262626; }
   #fab.on { background: var(--white); color: var(--ink); }
   #fab.on .mono span:last-child { animation: blink .8s steps(1) infinite; }
@@ -2328,8 +2330,9 @@
   #poster .pv { font: 700 11px var(--mono); letter-spacing: .3em; } #poster .pv::after { content: ' · TAP'; opacity: .5; }
   /* seed code + like: async play with a friend, no coins and no power attached */
   .seed-row input { width: 112px; background: #07080a; color: #fff; border: 1px solid rgba(255,255,255,.5); font: 600 12px var(--mono); letter-spacing: .1em; padding: 6px 8px; text-transform: uppercase; }
-  #seedLike { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 8px; font-size: 11px; letter-spacing: .1em; color: #fff; pointer-events: auto; }
-  #seedLike b { color: var(--cf-main); } #seedLike button { all: unset; cursor: pointer; padding: 5px 10px; border: 1px solid var(--cf-main); color: var(--cf-main); } #seedLike button.on { background: var(--cf-main); color: #07080a; }
+  .seedLike { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 8px; font-size: 11px; letter-spacing: .1em; color: #fff; pointer-events: auto; }
+  .seedLike b { color: var(--cf-main); } .seedLike button { all: unset; cursor: pointer; padding: 5px 10px; border: 1px solid var(--cf-main); color: var(--cf-main); } .seedLike button.on { background: var(--cf-main); color: #07080a; }
+  #seedLikeG { justify-content: flex-start; margin: 4px 0 2px; } #seedLikeR { margin: 6px 0; }
   #persMem { display: block; margin: 6px 0; background: none; border: 1px solid currentColor; color: inherit; padding: 6px 10px; font-size: 11px; letter-spacing: .1em; cursor: pointer; }
   #tLevel.lv6 .btn { padding-left: 6px; padding-right: 6px; font-size: 9.5px; letter-spacing: .04em; }
   .opts.rating { justify-content: flex-start; opacity: .75; font-size: 10px; letter-spacing: .12em; }
@@ -2805,13 +2808,13 @@
     </nav>
     <div class="foot">
       <div id="finPrev" aria-hidden="true"><img alt=""><img alt=""><span></span></div>
+      <div class="opts mono seed-row rel-only"><span id="seedLbl">Seed —</span><span style="display:flex;gap:4px;flex-wrap:wrap"><input id="seedIn" maxlength="10" placeholder="CF-Y3K9QZ" autocomplete="off" spellcheck="false"><button class="btn" id="seedGo">Play</button><button class="btn" id="seedNew">New</button></span></div>
       <div class="opts mono"><span>AI —</span><span id="tLevel" class="lv6" style="display:flex"></span></div>
       <div class="opts mono rating"><span id="tRating"></span><span id="tCoins" class="coins"></span></div>
       <div class="opts mono finish-row"><span>Finish —</span><span style="display:flex" class="finish"><button class="btn" data-gfx="monolith">Mono</button><button class="btn" data-gfx="monolithglow" style="margin-left:-1px">Glow</button><button class="btn" data-gfx="monolithchrome" style="margin-left:-1px">Chrome</button><button class="btn" data-gfx="monolithmetal" style="margin-left:-1px">Metal</button></span></div>
       <div class="opts mono skin-row"><span class="ghost" aria-hidden="true">Finish —</span><span class="skrow" id="tSkins"></span></div>
       <div class="opts mono"><span>Music —</span><span style="display:flex"><button class="btn" data-music="1">On</button><button class="btn" data-music="0" style="margin-left:-1px">Off</button></span></div>
       <div class="opts mono share-row rel-only"><span>Share —</span><span style="display:flex"><button class="btn" id="tShare">Share</button></span></div>
-      <div class="opts mono seed-row rel-only"><span id="seedLbl">Seed —</span><span style="display:flex;gap:4px;flex-wrap:wrap"><input id="seedIn" maxlength="10" placeholder="CF-Y3K9QZ" autocomplete="off" spellcheck="false"><button class="btn" id="seedGo">Play</button><button class="btn" id="seedNew">New</button></span></div>
       <div class="opts mono pset-row"><span>Style —</span><span class="psetSw"><button class="btn" data-pset="classic">Mech</button><button class="btn" data-pset="sculpt">Atelier</button></span></div>
       <div class="opts mono ui-row"><span>UI —</span><span class="uiSw"><button class="btn" data-ui="">Orig</button><button class="btn" data-ui="6">Signal</button><button class="btn" data-ui="1">Line</button><button class="btn" data-ui="2">Swiss</button><button class="btn" data-ui="3">Glass</button><button class="btn" data-ui="4">Engrave</button><button class="btn" data-ui="5">Dot</button></span></div>
       <div class="opts mono theme-row"><span>Theme —</span><span style="display:flex"><button class="btn" data-theme="mono">Mono</button><button class="btn" data-theme="moon" style="margin-left:-1px">Moonlit</button></span></div>
@@ -3054,7 +3057,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '257', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '258', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -3180,7 +3183,7 @@ function setLang(l) {
   if (typeof buildSkinUI === 'function') { buildSkinUI(); buildBoardUI(); }
   if (typeof showRating === 'function') showRating();
   // labels built in code keep the language they were made in: rebuild every one of them now
-  for (const f of [relUI, syncContinue, dlyMenuN, updateTurnUI, () => mapMode(), () => powerUI(), () => hooksUI(), () => memBtnUI()]) try { f(); } catch (e) { /* not ready yet (first call during boot) */ }
+  for (const f of [relUI, syncContinue, dlyMenuN, updateTurnUI, () => mapMode(), () => powerUI(), () => hooksUI(), () => memBtnUI(), () => b11UI()]) try { f(); } catch (e) { /* not ready yet (first call during boot) */ }
   if (tut && !tutCard.hidden && !tutCard.classList.contains('picker')) renderStep();
   else if (!tutCard.hidden && tutCard.classList.contains('picker')) openLessonPicker();
 }
@@ -8216,17 +8219,19 @@ function sgFrame() {   // measure the HUD (start / resize)
   sgBotY = sgEl.querySelector('.sgBot').getBoundingClientRect().top + 4;   // the trap blades (landscape) may overlap the lane's lower right; the feet sit on the SP row
   const cr = sgEl.querySelector('.sgCards').getBoundingClientRect(); sgRW = cr.left > innerWidth * .6 ? innerWidth - cr.left + 4 : 0;   // the unit column on the right (landscape) hides part of the lane
   sgEl.classList.toggle('pw', sgCol === 'w');
-  sgD0 = Math.max(4.9 * h / Math.max(90, sgBotY - sgTopY), 5.6 / asp) / (2 * SG_TN);
+  sgD0 = Math.max(4.9 * h / Math.max(90, sgBotY - sgTopY), 5.6 / asp) / (2 * SG_TN);   // portrait: about 8 tiles across, so your throne and the enemy's front line share the screen
   if (!SG.d) SG.d = sgD0 * SG.zoom;
   sgLens();
 }
 // screen y of the feet line and of a head H tall, for the camera at distance d
-const sgProj = (d, H) => { sgCam.fov = 50; sgCam.aspect = innerWidth / innerHeight; sgCam.position.set(0, 2.1 + d * .08, d); sgCam.lookAt(0, 2.1, 0); sgCam.updateProjectionMatrix(); sgCam.updateMatrixWorld();
+const sgEyeK = () => .08;   // portrait: the camera looks down on the runway (floor, not sky, fills the tall screen)
+const sgProj = (d, H) => { sgCam.fov = 50; sgCam.aspect = innerWidth / innerHeight; sgCam.position.set(0, 2.1 + d * sgEyeK(), d); sgCam.lookAt(0, 2.1, 0); sgCam.updateProjectionMatrix(); sgCam.updateMatrixWorld();
   const h = innerHeight; return [(1 - new V3(0, 0, SG_FEET).project(sgCam).y) / 2 * h, (1 - new V3(0, H, -.3).project(sgCam).y) / 2 * h]; };
 // the feet line of the pieces always sits on the bottom bar; the lens never crops the tallest piece in view
 const sgK = () => SG ? Math.max(.3, Math.min(1, SG.zoom / .98)) : 1;   // 1 = fitted view, smaller = magnified
 function sgLens() {
-  const w = innerWidth, h = innerHeight; SG.eye = 2.1 + SG.d * .08;
+  if (innerHeight > innerWidth && SG) return;   // portrait: sgPortraitCam frames the lane
+  const w = innerWidth, h = innerHeight; SG.eye = 2.1 + SG.d * sgEyeK();
   const [fy, hy] = sgProj(SG.d, (SG.Hm || 2.2) + .35);
   // portrait: the lane is width-bound and leaves a tall band of sky — lift the feet line so the battle sits in the middle of the free band, not on its floor
   const lift = h > w ? Math.max(0, Math.min((sgBotY - sgTopY - (fy - hy)) / 2, (sgBotY - sgTopY) * .32)) : 0, bot = sgBotY - lift;
@@ -8234,6 +8239,33 @@ function sgLens() {
   const k = sgK(), ax = (w - sgRW) / 2;
   camera.fov = 50; camera.aspect = w / h; SG.py = Math.max(-sgBotY * (1 - k), Math.min((h - sgBotY) * (1 - k), SG.py || 0));   // two-finger drag looks up/down inside the magnified view
   camera.setViewOffset(w, h, sgRW / 2 + ax * (1 - k), fy - bot + bot * (1 - k) + SG.py, w * k, h * k); camera.updateProjectionMatrix();
+}
+/* portrait Siege: a three-quarter view down the lane — your throne low on one side, the enemy line rising towards the other corner —
+   framed so your front line (your throne while the lane is empty) and the nearest enemy are always on screen, centred between the bars.
+   The −/＋ zoom scales that framing; a drag pans along the lane. */
+function sgPortraitCam(dt, front) {
+  const w = innerWidth, h = innerHeight, sgn = Math.sign(SG.foe.x - SG.me.x) || 1;
+  const ld = sgLead(), foeX = ld ? ld.r.root.position.x : SG.foe.x;
+  const lo = Math.min(front, foeX), hi = Math.max(front, foeX);
+  let A = Math.max(Math.min(SG.me.x, SG.foe.x) - 1.6, lo - 1.4), B = Math.min(Math.max(SG.me.x, SG.foe.x) + 1.6, hi + 1.4);
+  if (B - A < 6) { const c = (A + B) / 2; A = c - 3; B = c + 3; }
+  const auto = performance.now() - SG.drag > 2500 && !SG.over;
+  if (auto) SG.camX = (A + B) / 2; else { const hw = (B - A) / 2; A = SG.camX - hw; B = SG.camX + hw; }
+  const cx = (A + B) / 2, yaw = .9 * sgn, pitch = .55;
+  const top = sgTopY + 8, bot = sgBotY - 8, pts = [];
+  for (const x of [A, B]) for (const z of [-1.3, 1.3]) for (const y of [0, 3.2]) pts.push(new V3(x, y, z));
+  const place = (c, D) => { c.fov = 50; c.aspect = w / h; c.position.set(cx - Math.sin(yaw) * Math.cos(pitch) * D, 1 + Math.sin(pitch) * D, Math.cos(yaw) * Math.cos(pitch) * D); c.lookAt(cx, 1, 0); c.updateProjectionMatrix(); c.updateMatrixWorld(); };
+  const box = D => { place(sgCam, D); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of pts) { const q = p.clone().project(sgCam), sx = (q.x + 1) / 2 * w, sy = (1 - q.y) / 2 * h; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); } return { x0, x1, y0, y1 }; };
+  const fits = D => { const b = box(D); return b.x0 >= 4 && b.x1 <= w - 4 && b.y1 - b.y0 <= bot - top; };
+  let lo2 = 3, hi2 = 80; for (let k = 0; k < 18; k++) { const m = (lo2 + hi2) / 2; if (fits(m)) hi2 = m; else lo2 = m; }
+  const D = hi2 * Math.max(.55, SG.zoom);   // −/＋ really zooms: smaller = closer (may crop, your choice), larger = more of the lane
+  SG.pd = SG.pd ? SG.pd + (D - SG.pd) * Math.min(1, dt * 4) : D; SG.pcx = SG.pcx == null ? cx : SG.pcx + (cx - SG.pcx) * Math.min(1, dt * 4);
+  const cx0 = SG.pcx; place(camera, SG.pd); camera.position.x += cx0 - cx; camera.lookAt(cx0, 1, 0); camera.updateMatrixWorld();
+  camera.clearViewOffset(); camera.updateProjectionMatrix();
+  // centre the framed lane vertically between the top bar and the cards
+  let y0 = 1e9, y1 = -1e9; for (const p of pts) { const q = p.clone().add(new V3(cx0 - cx, 0, 0)).project(camera), sy = (1 - q.y) / 2 * h; y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); }
+  camera.setViewOffset(w, h, 0, (y0 + y1) / 2 - (top + bot) / 2, w, h); camera.updateProjectionMatrix();
+  controls.target.set(cx0, 1, 0);
 }
 function sgFit(dt) {
   const half = SG_TN * SG.d * innerWidth / innerHeight; let Hm = 1.6;
@@ -8531,10 +8563,16 @@ function sgUpdate(dt) {
     }
   }
   // camera: side-on; follows your front line unless you dragged it recently
-  if (now - SG.drag > 2500 && !SG.over) SG.camX += (Math.max(-SG_X + 2.5, Math.min(SG_X - 2.5, front + 1.2)) - SG.camX) * Math.min(1, dt * 1.5);
+  let camWant = front + 1.2;
+  if (innerHeight > innerWidth) {   // portrait: frame the fight — your front line (your throne while it is empty) and the nearest enemy, front never cut
+    const half = SG_TN * SG.d * innerWidth / innerHeight * sgK(), ld = sgLead(), foeX = ld ? ld.r.root.position.x : SG.foe.x;
+    camWant = Math.min((front + foeX) / 2, front - 1.3 + half);
+  }
+  if (now - SG.drag > 2500 && !SG.over) SG.camX += (Math.max(-SG_X + 2.5, Math.min(SG_X - 2.5, camWant)) - SG.camX) * Math.min(1, dt * 1.5);
   SG.zoom += (SG.zt - SG.zoom) * Math.min(1, dt * 12); sgFit(dt);
   const lim = Math.max(0, SG_X + 1.3 - Math.tan(camera.fov * PI / 360) * SG.d * camera.aspect * sgK() * (1 - sgRW / innerWidth));   // pan stops where the lane ends (zoomed right out: centred)
   SG.camX = Math.max(-lim, Math.min(lim, SG.camX));
+  if (innerHeight > innerWidth) { sgPortraitCam(dt, front); sgHud(); return; }
   const a = 1 - Math.exp(-dt * 5), cx = camera.position.x + (SG.camX - camera.position.x) * a;
   camera.position.set(cx, SG.eye, SG.d); controls.target.set(cx, 2.1, 0); camera.lookAt(controls.target);   // height/distance snap so the ground stays on the bottom bar while zooming
   sgHud();
@@ -9474,11 +9512,12 @@ function tipNext() {
   tipOpen = true;
   const [title, body, offLabel, onOff, done] = nx;
   const c = document.createElement('div'); c.className = 'tipCard mono';
-  c.innerHTML = `<b>${title}</b><p>${body}</p><div><button class="ok">${tl({ en: 'Got it', zh: '知道', ja: 'OK' })}</button><button class="off">${offLabel}</button></div>`;
+  const okL = tl({ en: 'Got it', zh: '知道', ja: 'OK' }), twin = !offLabel || String(offLabel).trim().toLowerCase() === okL.toLowerCase();   // one "Got it", never two
+  c.innerHTML = `<b>${title}</b><p>${body}</p><div><button class="ok">${okL}</button>${twin ? '' : `<button class="off">${offLabel}</button>`}</div>`;
   document.body.appendChild(c); requestAnimationFrame(() => c.classList.add('on'));
   const close = () => { c.classList.remove('on'); if (done) done(); setTimeout(() => { c.remove(); setTimeout(tipNext, 350); }, 400); };
   c.querySelector('.ok').onclick = close;
-  c.querySelector('.off').onclick = () => { onOff(); close(); };
+  if (c.querySelector('.off')) c.querySelector('.off').onclick = () => { onOff(); close(); };
   if (REL) { c.classList.add('soft'); setTimeout(() => { if (c.isConnected && c.classList.contains('on')) close(); }, 9000); }   // release: the game never waits on a tip
 }
 function trapTip() {
@@ -13512,6 +13551,7 @@ function b11UI() {
   document.body.classList.toggle('minHud', minHud());
   const h = $('minHudBtn'); if (h) h.textContent = (minHud() ? '▣ ' : '▢ ') + tl(minHud() ? { en: 'Minimal HUD: on', zh: '精簡介面：開', ja: 'ミニマルHUD：オン' } : { en: 'Minimal HUD: off', zh: '精簡介面：關', ja: 'ミニマルHUD：オフ' });
   const a = $('aiArrBtn'); if (a) a.textContent = '➚ ' + tl(aiArrOn() ? { en: 'AI arrows: on', zh: 'AI 思路箭咀：開', ja: 'AIの矢印：オン' } : { en: 'AI arrows: off', zh: 'AI 思路箭咀：關', ja: 'AIの矢印：オフ' });
+  const ba = $('briefAgain'); if (ba) ba.textContent = '▶ ' + tl({ en: 'Briefing', zh: '戰術簡報', ja: 'ブリーフィング' });
   const sl = $('seedLbl'); if (sl) sl.textContent = tl({ en: 'Seed —', zh: '種子碼 —', ja: 'シード —' });
   const g = $('seedGo'); if (g) g.textContent = tl({ en: 'Play', zh: '開始', ja: 'プレイ' });
   const n = $('seedNew'); if (n) n.textContent = tl({ en: 'New', zh: '新碼', ja: '新規' });
@@ -13536,12 +13576,21 @@ $('seedGo').onclick = () => { const sd = seedParse($('seedIn').value); if (!sd) 
 $('seedNew').onclick = () => { const k = Object.keys(SEED_MODES).find(x => SEED_MODES[x] === playMode()) || 'Y', c = Math.floor(Math.random() * 36 ** 5).toString(36).toUpperCase().padStart(5, '0'), sd = seedParse(k + c);
   $('seedIn').value = sd.code; try { navigator.clipboard && navigator.clipboard.writeText(sd.code); } catch (e) { /* no clipboard */ } seedPlay(sd); };
 const likes = () => { try { return JSON.parse(localStorage.getItem('cf-likes') || '[]'); } catch (e) { return []; } };
-setInterval(() => { const wb = $('winBand'); if (!wb) return; let r = $('seedLike');
-  if (!SEED || !wb.classList.contains('show')) { if (r) r.remove(); return; }
-  if (!r) { r = document.createElement('div'); r.id = 'seedLike'; r.className = 'mono'; wb.append(r);
-    r.onclick = e => { if (!e.target.closest('#slBtn')) return; const L = likes(), i = L.indexOf(SEED.code); if (i < 0) L.push(SEED.code); else L.splice(i, 1); try { localStorage.setItem('cf-likes', JSON.stringify(L.slice(-200))); } catch (er) { /* storage */ } r.dataset.k = ''; }; }
-  const liked = likes().includes(SEED.code), k = SEED.code + liked + LANG; if (r.dataset.k === k) return; r.dataset.k = k;
-  r.innerHTML = `<span>${tl({ en: 'Code', zh: '種子碼', ja: 'コード' })} <b>${SEED.code}</b></span><button id="slBtn" class="${liked ? 'on' : ''}">${liked ? '♥' : '♡'} ${tl({ en: 'Like', zh: '讚', ja: 'いいね' })}</button>`; }, 500);
+function seedLikeHTML() { const liked = likes().includes(SEED.code);
+  return `<span>${tl({ en: 'Code', zh: '種子碼', ja: 'コード' })} <b>${SEED.code}</b></span><button class="slBtn${liked ? ' on' : ''}" type="button">${liked ? '♥' : '♡'} ${tl({ en: 'Like', zh: '讚', ja: 'いいね' })}</button>`; }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.slBtn'); if (!b || !SEED) return; e.stopPropagation();
+  const L = likes(), i = L.indexOf(SEED.code); if (i < 0) L.push(SEED.code); else L.splice(i, 1); try { localStorage.setItem('cf-likes', JSON.stringify(L.slice(-200))); } catch (er) { /* storage */ }
+  document.querySelectorAll('.seedLike').forEach(x => { x.dataset.k = ''; }); seedLikeSync(); }, true);
+function seedLikeSync() {   // the seed's code and Like: in the game (under the status line), on the result band and in the review — never coins, never power
+  const spots = [['seedLikeG', $('status'), 'after', SEED && !document.body.classList.contains('intro')], ['seedLike', $('winBand'), 'append', SEED && $('winBand') && $('winBand').classList.contains('show')],
+    ['seedLikeR', $('reviewCard'), 'rh', SEED && $('reviewCard') && !$('reviewCard').hidden]];
+  for (const [id, host, how, on] of spots) { let r = $(id);
+    if (!on || !host) { if (r) r.remove(); continue; }
+    if (!r || !r.isConnected) { r = document.createElement('div'); r.id = id; r.className = 'seedLike mono';
+      if (how === 'after') host.after(r); else if (how === 'append') host.append(r); else { const rh = host.querySelector('.rh'); if (rh) rh.after(r); else host.prepend(r); } }
+    const k = SEED.code + likes().includes(SEED.code) + LANG; if (r.dataset.k !== k) { r.dataset.k = k; r.innerHTML = seedLikeHTML(); } }
+}
+setInterval(seedLikeSync, 400);
 // identity poster: once a session, when the menu first opens
 setInterval(() => { try { if (sessionStorage.getItem('cf11-poster') || !document.body.classList.contains('intro') || ($('press') && !$('press').classList.contains('gone')) || ($('intro') && !$('intro').hidden) || $('title').classList.contains('hide')) return; sessionStorage.setItem('cf11-poster', '1'); } catch (e) { return; }
   const el = document.createElement('div'); el.id = 'poster';
