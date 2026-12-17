@@ -4,6 +4,9 @@ The flag turns on the playbook's first-run polish: positioning line, Quick match
 (fantasy unrated, low traps by default), intro once, system language, Share, debug tools and BETA tag hidden."""
 import pathlib, re
 root = pathlib.Path(__file__).resolve().parents[1]
+import sys
+if (root / 'release/FROZEN').exists() and '--bugfix' not in sys.argv:   # Release 1.0 is frozen: rebuilding it is a deliberate bug-fix step
+    sys.exit('release is frozen (chess/release/FROZEN): run with --bugfix for a 1.0 bug fix; new work goes to chess/beta11/')
 s = (root / 'beta/index.html').read_text()
 POS = 'Gear up. Watch your step.'
 URL = 'https://kennethsoh24.github.io/chess/release/'
