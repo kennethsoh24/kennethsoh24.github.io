@@ -1133,6 +1133,7 @@
   html body #panel #bResign.arm { background: #c8102e !important; color: #fff !important; border-color: #c8102e !important; text-shadow: none !important; }
   html body #panel #bResign.arm::before, html body #panel #bResign.arm::after { display: none !important; }   /* the hover fill (sticky after a tap on phones) used to cover the red: white on white */
   html body #panel #bResign.dim:not(.arm), html body #panel #bDraw.dim { opacity: .45; }
+  html body:has(#winBand.show) #panel #bNew, html body:has(#winBand.show) #panel #bResign.rev { display: none !important; }   /* the result band carries Retry / Review: never two of each on screen */
   html body #panel #bResign.arm { animation: armPulse .7s ease-in-out infinite alternate; font-weight: 700 !important; }
   html body.uix.ui3 #panel .player.active, html body.uix.ui3 #panel .player.active *, html body.uix.ui4 #panel .player.active, html body.uix.ui4 #panel .player.active * { color: #07080a !important; text-shadow: none !important; }
   html body.uix.ui3 #panel .player.active small, html body.uix.ui4 #panel .player.active small { color: #23272d !important; }   /* the scrolling 'Pawn 2 / Bishop 2.0' strip read as a leaked game HUD */
@@ -3057,7 +3058,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '258', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '259', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -8244,28 +8245,32 @@ function sgLens() {
    framed so your front line (your throne while the lane is empty) and the nearest enemy are always on screen, centred between the bars.
    The −/＋ zoom scales that framing; a drag pans along the lane. */
 function sgPortraitCam(dt, front) {
+  // portrait: look DOWN the lane from behind your throne — your base at the bottom, the enemy's at the top, so the long lane fills the tall screen (no empty half)
   const w = innerWidth, h = innerHeight, sgn = Math.sign(SG.foe.x - SG.me.x) || 1;
   const ld = sgLead(), foeX = ld ? ld.r.root.position.x : SG.foe.x;
-  const lo = Math.min(front, foeX), hi = Math.max(front, foeX);
-  let A = Math.max(Math.min(SG.me.x, SG.foe.x) - 1.6, lo - 1.4), B = Math.min(Math.max(SG.me.x, SG.foe.x) + 1.6, hi + 1.4);
-  if (B - A < 6) { const c = (A + B) / 2; A = c - 3; B = c + 3; }
+  const L0 = Math.min(SG.me.x, SG.foe.x) - 1.7, L1 = Math.max(SG.me.x, SG.foe.x) + 1.7;   // the whole lane, both thrones included
+  let A = Math.max(L0, Math.min(front, foeX) - 2.2), B = Math.min(L1, Math.max(front, foeX) + 2.2);
+  const MIN = Math.min(L1 - L0, 9); if (B - A < MIN) { const c = (A + B) / 2; A = Math.max(L0, c - MIN / 2); B = Math.min(L1, A + MIN); A = Math.max(L0, B - MIN); }
+  const z = SG.zoom;   // default (1) and wider: the whole lane, both thrones; ＋ closes in on the fight (your front line to the nearest enemy, then tighter)
+  { const t = Math.max(0, Math.min(1, (1 - z) / .35)), c = (A + B) / 2, hw = (B - A) / 2 * (z < .65 ? Math.max(.5, z / .65) : 1); A = L0 + (c - hw - L0) * t; B = L1 + (c + hw - L1) * t; }
   const auto = performance.now() - SG.drag > 2500 && !SG.over;
-  if (auto) SG.camX = (A + B) / 2; else { const hw = (B - A) / 2; A = SG.camX - hw; B = SG.camX + hw; }
-  const cx = (A + B) / 2, yaw = .9 * sgn, pitch = .55;
-  const top = sgTopY + 8, bot = sgBotY - 8, pts = [];
-  for (const x of [A, B]) for (const z of [-1.3, 1.3]) for (const y of [0, 3.2]) pts.push(new V3(x, y, z));
-  const place = (c, D) => { c.fov = 50; c.aspect = w / h; c.position.set(cx - Math.sin(yaw) * Math.cos(pitch) * D, 1 + Math.sin(pitch) * D, Math.cos(yaw) * Math.cos(pitch) * D); c.lookAt(cx, 1, 0); c.updateProjectionMatrix(); c.updateMatrixWorld(); };
-  const box = D => { place(sgCam, D); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of pts) { const q = p.clone().project(sgCam), sx = (q.x + 1) / 2 * w, sy = (1 - q.y) / 2 * h; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); } return { x0, x1, y0, y1 }; };
-  const fits = D => { const b = box(D); return b.x0 >= 4 && b.x1 <= w - 4 && b.y1 - b.y0 <= bot - top; };
-  let lo2 = 3, hi2 = 80; for (let k = 0; k < 18; k++) { const m = (lo2 + hi2) / 2; if (fits(m)) hi2 = m; else lo2 = m; }
-  const D = hi2 * Math.max(.55, SG.zoom);   // −/＋ really zooms: smaller = closer (may crop, your choice), larger = more of the lane
-  SG.pd = SG.pd ? SG.pd + (D - SG.pd) * Math.min(1, dt * 4) : D; SG.pcx = SG.pcx == null ? cx : SG.pcx + (cx - SG.pcx) * Math.min(1, dt * 4);
-  const cx0 = SG.pcx; place(camera, SG.pd); camera.position.x += cx0 - cx; camera.lookAt(cx0, 1, 0); camera.updateMatrixWorld();
-  camera.clearViewOffset(); camera.updateProjectionMatrix();
-  // centre the framed lane vertically between the top bar and the cards
-  let y0 = 1e9, y1 = -1e9; for (const p of pts) { const q = p.clone().add(new V3(cx0 - cx, 0, 0)).project(camera), sy = (1 - q.y) / 2 * h; y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); }
-  camera.setViewOffset(w, h, 0, (y0 + y1) / 2 - (top + bot) / 2, w, h); camera.updateProjectionMatrix();
-  controls.target.set(cx0, 1, 0);
+  if (!auto && SG.pcam != null) { const hw = (B - A) / 2, c = Math.max(L0 + hw, Math.min(L1 - hw, SG.pcam)); A = c - hw; B = c + hw; }
+  SG.pcam = (A + B) / 2;
+  const cx = (A + B) / 2, pitch = .78;
+  const top = sgTopY + 6, bot = sgBotY - 6, pts = [];
+  for (const x of [A, B]) for (const zz of [-1.5, 1.5]) for (const y of [0, 2.6]) pts.push(new V3(x, y, zz));
+  const place = (c, D, X) => { c.fov = 50; c.aspect = w / h; c.position.set(X - sgn * Math.cos(pitch) * D, .6 + Math.sin(pitch) * D, 0); c.lookAt(X, .6, 0); c.updateProjectionMatrix(); c.updateMatrixWorld(); };
+  const box = (c, off = 0) => { let y0 = 1e9, y1 = -1e9, x0 = 1e9, x1 = -1e9; for (const p of pts) { const q = p.clone().setX(p.x + off).project(c), sx = (q.x + 1) / 2 * w, sy = (1 - q.y) / 2 * h; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); } return { x0, x1, y0, y1 }; };
+  const fits = D => { place(sgCam, D, cx); const b = box(sgCam); return b.y1 - b.y0 <= bot - top && b.x0 >= 2 && b.x1 <= w - 2; };
+  let lo = 2, hi = 120; for (let k = 0; k < 20; k++) { const m = (lo + hi) / 2; if (fits(m)) hi = m; else lo = m; }
+  hi *= 1 + Math.max(0, z - 1) * .35;   // − past the whole lane: step back a little more (the thrones' surroundings)
+  const k = Math.min(1, dt * 4);
+  SG.pd = SG.pd ? SG.pd + (hi - SG.pd) * k : hi; SG.pcx = SG.pcx == null ? cx : SG.pcx + (cx - SG.pcx) * k;
+  camera.clearViewOffset(); place(camera, SG.pd, SG.pcx);
+  // centre the framed stretch of lane between the top bar and the cards
+  const bx = box(camera, SG.pcx - cx);
+  camera.setViewOffset(w, h, 0, (bx.y0 + bx.y1) / 2 - (top + bot) / 2, w, h); camera.updateProjectionMatrix();
+  controls.target.set(SG.pcx, .6, 0);
 }
 function sgFit(dt) {
   const half = SG_TN * SG.d * innerWidth / innerHeight; let Hm = 1.6;
@@ -8616,10 +8621,10 @@ function sgCannonShot() {
   const zSet = z => { if (SG) SG.zt = Math.max(.3, Math.min(1.7, z)); };
   const pdist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
   canvas.addEventListener('pointerdown', e => { if (!SG) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size === 2) { pin = { d: pdist(), z: SG.zt, m: mid() }; dx = null; } else if (pts.size === 1) dx = e.clientX; });   // two fingers: spread to zoom, move together to pan (sideways and up/down)
+    if (pts.size === 2) { pin = { d: pdist(), z: SG.zt, m: mid() }; dx = null; } else if (pts.size === 1) dx = innerHeight > innerWidth ? e.clientY : e.clientX; });   // two fingers: spread to zoom, move together to pan (sideways and up/down)
   canvas.addEventListener('pointermove', e => { if (!SG || !pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pin && pts.size === 2) { zSet(pin.z * pin.d / pdist()); SG.zoom = SG.zt; const m = mid(), k = sgK(); SG.camX -= (m.x - pin.m.x) * 16 * k / innerWidth; SG.py = (SG.py || 0) - (m.y - pin.m.y) * k; pin.m = m; SG.drag = performance.now(); sgLens(); return; }
-    if (dx == null) return; SG.camX -= (e.clientX - dx) * 16 * (SG.zoom || 1) / innerWidth; dx = e.clientX; SG.drag = performance.now(); });
+    if (dx == null) return; if (innerHeight > innerWidth) { const sg = Math.sign(SG.foe.x - SG.me.x) || 1; SG.pcam = (SG.pcam || 0) + (e.clientY - dx) * sg * 14 / innerHeight; dx = e.clientY; SG.drag = performance.now(); return; } SG.camX -= (e.clientX - dx) * 16 * (SG.zoom || 1) / innerWidth; dx = e.clientX; SG.drag = performance.now(); });
   const pend = e => { pts.delete(e.pointerId); if (pts.size !== 2) pin = null; dx = null; };
   addEventListener('pointerup', pend); addEventListener('pointercancel', pend);
   canvas.addEventListener('wheel', e => { if (!SG) return; e.preventDefault(); zSet(SG.zt * Math.exp(e.deltaY * .0012)); }, { passive: false });
@@ -10428,12 +10433,13 @@ setInterval(() => {
   $('tcode').textContent = `REC ${pad(e / 3600 | 0)}:${pad(e / 60 % 60 | 0)}:${pad(e % 60 | 0)}:${pad(e * 30 % 30 | 0)}`;
 }, 100);
 function startGame(mode) {
+  const plainGame = !startGame.practice && !startGame.rpg && !startGame.tower && !startGame.daily && !startGame.seed && !(typeof RESUME !== 'undefined' && RESUME) && !(TOUR && TOUR.live) && /^(ai-|pvp)/.test(mode);   // Quick match & co: every game gets its own code + Like
   if (!startGame.practice) PRACTICE = false; startGame.practice = false;
   if (!startGame.rpg && RPG) { RPG = null; syncLevelUI(); }
   startGame.rpg = false; if (!RPG && bossBar) bossBar.hidden = true;
   if (!startGame.tower && TW) TW.live = false; startGame.tower = false;
   if (!startGame.daily) DLY = null; startGame.daily = false;
-  if (!startGame.seed) SEED = null; startGame.seed = false; gearCuts = 0;
+  if (!startGame.seed) SEED = plainGame ? seedFresh() : null; startGame.seed = false; gearCuts = 0;
   tvStatic();
   clearTimeout(demoTimer);
   settings.mode = mode;
@@ -10866,7 +10872,7 @@ function runBrief() {
   el.innerHTML = `<div class="bscan"></div><div class="bmk"></div><div class="bbig"></div><div class="bhud"><div class="bh"><span>CF-OS · ${tl({ en: 'TACTICAL BRIEFING', zh: '戰術簡報', ja: '作戦ブリーフィング' })}</span><span class="bstep">00 / 05</span></div><div class="bt"></div><div class="bp"></div><div class="bbar"><i></i></div></div><button class="bskip" type="button">${tl({ en: 'SKIP', zh: '跳過', ja: 'スキップ' })} ▸▸</button>`;
   document.body.appendChild(el); document.body.classList.add('briefing');
   const mk = el.querySelector('.bmk'), bt = el.querySelector('.bt'), bp = el.querySelector('.bp'), bs = el.querySelector('.bstep');
-  let alive = true, typeT = 0, raf = 0, res; const timers = [];
+  let alive = true, typeT = 0, raf = 0, res, briefGeared = false; const timers = [];
   const at = (ms, fn) => timers.push(setTimeout(() => { if (alive) try { fn(); } catch (e) { /* a step failed: the rest still runs */ } }, ms));
   const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* no haptics */ } };
   const type = txt => { clearInterval(typeT); bp.textContent = ''; const t0 = performance.now(), dur = Math.min(1600, 25 * txt.length);   // by the clock: a busy frame never stalls the text
@@ -10887,7 +10893,9 @@ function runBrief() {
   const p = new Promise(r => { res = r; });
   const end = () => { if (!alive) return; alive = false; timers.forEach(clearTimeout); clearInterval(typeT); camEnd();
     try { localStorage.setItem('cf-brief1', '1'); } catch (e) { /* storage */ }
-    el.classList.add('gone'); document.body.classList.remove('briefing'); setTimeout(() => el.remove(), 400); BRIEF = null; res(); };
+    el.classList.add('gone'); document.body.classList.remove('briefing'); setTimeout(() => el.remove(), 400); BRIEF = null;
+    if (briefGeared) whenIdle(() => { if (geared && !gameOver) gearUp(); });   // the demo transformation is undone: you start (or go back to) your game as you were, not stuck in STAND DOWN
+    res(); };
   el.querySelector('.bskip').onclick = end;
   BRIEF = p;
   requestAnimationFrame(() => { el.querySelector('.bbar i').style.width = '100%'; });
@@ -10913,7 +10921,7 @@ function runBrief() {
     step(2, tl({ en: '02 · Incoming comms', zh: '02 · 對手通訊', ja: '02 · 相手から通信' }), `${nm}${tag ? ' — ' + tag : ''}${elo}\n${voice ? '“' + voice + '”' : ''}\n${memLine}`); });
   // 3 — GEAR UP, for real
   at(16400, () => { step(3, tl({ en: '03 · Gear up', zh: '03 · 變身', ja: '03 · ギアアップ' }), tl({ en: 'Your army transforms into mechs.\nIn trap modes each piece type gets one special move per game.', zh: '你嘅軍隊變身做機甲。\n陷阱模式入面，每種棋每局有一次特殊步。', ja: '自軍がメカに変形。\n罠モードでは駒ごとに1局1回の特殊移動。' }));
-    const f = $('fab'); f.classList.add('coach'); at(900, () => { if (!geared && !busy) gearUp(); buzz([30, 40, 30, 40, 60]); }); at(3600, () => f.classList.remove('coach')); });
+    const f = $('fab'); f.classList.add('coach'); at(900, () => { if (!geared && !busy) { briefGeared = true; gearUp(); } buzz([30, 40, 30, 40, 60]); }); at(3600, () => f.classList.remove('coach')); });
   // 4 — the king rule
   at(21600, () => { step(4, '⚠ ' + tl({ en: 'King rule', zh: '王規則', ja: 'キングのルール' }), tl({ en: 'If YOUR king falls into a trap, you lose — instantly.\nGear up. Watch your step.', zh: '如果你隻王跌落陷阱，即刻輸。\n變身備戰，小心腳下。', ja: '自分のキングが罠に落ちたら即負け。\nギアアップ。足元に注意。' }), true);
     for (let q = 0; q < 64; q++) { const pc = state.board[q]; if (pc && pc.toUpperCase() === 'K') mark(q, 'king', E.colorOf(pc) === me ? '!' : ''); }
@@ -13573,7 +13581,8 @@ function seedPlay(sd) {
   setTimeout(() => toast(tl({ en: 'Seed ', zh: '種子碼 ', ja: 'シード ' }) + sd.code, 2600, tl({ en: 'Same code, same trap luck', zh: '同一個碼，同一樣嘅陷阱運', ja: '同じコードなら同じ罠の運' })), 1200);
 }
 $('seedGo').onclick = () => { const sd = seedParse($('seedIn').value); if (!sd) { toast(tl({ en: 'Seed', zh: '種子碼', ja: 'シード' }), 1600, tl({ en: 'Format: CF-Y3K9QZ', zh: '格式：CF-Y3K9QZ', ja: '形式：CF-Y3K9QZ' })); return; } seedPlay(sd); };
-$('seedNew').onclick = () => { const k = Object.keys(SEED_MODES).find(x => SEED_MODES[x] === playMode()) || 'Y', c = Math.floor(Math.random() * 36 ** 5).toString(36).toUpperCase().padStart(5, '0'), sd = seedParse(k + c);
+function seedFresh() { const k = Object.keys(SEED_MODES).find(x => SEED_MODES[x] === playMode()) || 'P', c = Math.floor(Math.random() * 36 ** 5).toString(36).toUpperCase().padStart(5, '0'); return seedParse(k + c); }
+$('seedNew').onclick = () => { const sd = seedFresh();
   $('seedIn').value = sd.code; try { navigator.clipboard && navigator.clipboard.writeText(sd.code); } catch (e) { /* no clipboard */ } seedPlay(sd); };
 const likes = () => { try { return JSON.parse(localStorage.getItem('cf-likes') || '[]'); } catch (e) { return []; } };
 function seedLikeHTML() { const liked = likes().includes(SEED.code);
@@ -13582,7 +13591,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   const L = likes(), i = L.indexOf(SEED.code); if (i < 0) L.push(SEED.code); else L.splice(i, 1); try { localStorage.setItem('cf-likes', JSON.stringify(L.slice(-200))); } catch (er) { /* storage */ }
   document.querySelectorAll('.seedLike').forEach(x => { x.dataset.k = ''; }); seedLikeSync(); }, true);
 function seedLikeSync() {   // the seed's code and Like: in the game (under the status line), on the result band and in the review — never coins, never power
-  const spots = [['seedLikeG', $('status'), 'after', SEED && !document.body.classList.contains('intro')], ['seedLike', $('winBand'), 'append', SEED && $('winBand') && $('winBand').classList.contains('show')],
+  const spots = [['seedLikeG', $('status'), 'after', SEED && !document.body.classList.contains('intro') && !($('winBand') && $('winBand').classList.contains('show'))], ['seedLike', $('winBand'), 'append', SEED && $('winBand') && $('winBand').classList.contains('show')],
     ['seedLikeR', $('reviewCard'), 'rh', SEED && $('reviewCard') && !$('reviewCard').hidden]];
   for (const [id, host, how, on] of spots) { let r = $(id);
     if (!on || !host) { if (r) r.remove(); continue; }
