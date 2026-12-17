@@ -2976,7 +2976,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '253', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '255', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -6694,8 +6694,9 @@ var map2d = pref('cf-map2d', false);
 function mapMode() {
   const big = mapOn && map2d && settings.mode !== 'tutor'; document.body.classList.toggle('map2d', big);   // lessons keep the 3D board (and their Skip button) clear
   const b = $('stMap'), sp = b.querySelector('span'), ic = b.querySelector('i');
-  if (sp) sp.textContent = big ? '3D' : mapOn ? tl({ en: 'Enlarge', zh: '放大', ja: '拡大' }) : t('Map');
-  if (ic) ic.textContent = big ? '✕' : mapOn ? '⤢' : '▦';
+  const en = mapOn || (typeof dockOn === 'function' && dockOn());   // phones: always "Enlarge" — it opens the 2D board
+  if (sp) sp.textContent = big ? '3D' : en ? tl({ en: 'Enlarge', zh: '放大', ja: '拡大' }) : t('Map');
+  if (ic) ic.textContent = big ? '✕' : en ? '⤢' : '▦';
   b.title = sp ? sp.textContent : ''; b.classList.toggle('on', big);
   const x = $('map3dX'); if (x) { x.hidden = !big; x.querySelector('span').textContent = tl({ en: 'Back to 3D', zh: '返回 3D', ja: '3D に戻る' }); placeMapX(); }
   drawMap();
@@ -6725,7 +6726,8 @@ function placeMapX() {   // the 2D board ends above the tool row; the close butt
   addEventListener('resize', placeMapX); setInterval(placeMapX, 400);
   addEventListener('keydown', e => { if (e.key === 'Escape' && exitMap2d()) e.stopPropagation(); }, true); }
 $('stMap').onclick = () => {   // Map → 2D board → off → Map
-  if (mapOn && !map2d) map2d = true; else if (mapOn) { mapOn = false; map2d = false; } else mapOn = true;
+  if (dockOn()) { map2d = !(mapOn && map2d); mapOn = true; }   // phones: the small map is not shown in the tool row, so the button is simply 2D board ↔ 3D (a press always shows something)
+  else if (mapOn && !map2d) map2d = true; else if (mapOn) { mapOn = false; map2d = false; } else mapOn = true;
   setPref('cf-map', mapOn); setPref('cf-map2d', map2d); mapMode();
   if (mapOn && map2d) toast('2D', 1600, tl({ en: 'Tap the big board to play · ✕ 3D to go back', zh: '撳大棋盤落子 · 撳「✕ 3D」返去', ja: '大きな盤をタップして指す · ✕ 3D で戻る' }));
 };
