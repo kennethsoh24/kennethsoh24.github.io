@@ -11,7 +11,9 @@ def rep(a, b):
     global s
     assert s.count(a) == 1, a
     s = s.replace(a, b)
-rep('<script>window.CF_RELEASE = false;</script>', '<script>window.CF_RELEASE = true;</script>')
+BUILD = re.search(r"window\.CF_BUILD = '(\d+)'", s).group(1)   # the single source of the build number
+VER = '1.0'   # the public release line (frozen: bug fixes only)
+rep("<script>window.CF_RELEASE = false; window.CF_VER = 'Beta';</script>", f"<script>window.CF_RELEASE = true; window.CF_VER = 'Release {VER}';</script>")
 rep('<title>Chess Fantasia BETA</title>', '<title>Chess Fantasia — Mecha Chess Roguelite</title>')
 rep('<base href="../">   <!-- the beta shares the main game\'s assets, engine and models -->', '<base href="../">   <!-- the release shares the main game\'s assets, engine and models -->')
 s = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{POS} Mecha chess roguelite: every piece transforms into a mech, the board sets traps, and a 10-floor Tower tests your army. Free on phone and desktop.">', s, count=1)
@@ -21,5 +23,6 @@ rep('<meta property="og:image" content="assets/keyart.jpg">',
     '<meta property="og:image" content="https://kennethsoh24.github.io/chess/assets/keyart.jpg">\n<meta name="twitter:card" content="summary_large_image">')
 rep('<span class="not-dc">Every piece transforms.</span>', f'<span class="not-dc">{POS}</span>')
 (root / 'release/index.html').write_text(s)
-(root / 'release/version.txt').write_text((root / 'beta/version.txt').read_text())
-print('release built from beta', (root / 'beta/version.txt').read_text().strip())
+(root / 'beta/version.txt').write_text(BUILD + '\n')
+(root / 'release/version.txt').write_text(BUILD + '\n')
+print('release', VER, 'built from beta build', BUILD)
