@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chess Fantasia — Mecha Chess Roguelite</title>
-<script>window.CF_RELEASE = true;</script>
+<script>window.CF_RELEASE = true; window.CF_VER = 'Release 1.0';</script>
 <meta name="description" content="Gear up. Watch your step. Mecha chess roguelite: every piece transforms into a mech, the board sets traps, and a 10-floor Tower tests your army. Free on phone and desktop.">
 <meta name="theme-color" content="#f2f1ed">
 <meta property="og:title" content="Chess Fantasia — Mecha Chess Roguelite">
@@ -1104,6 +1104,7 @@
   #evalTxt { flex: none; min-width: 34px; font-variant-numeric: tabular-nums; }
   #openName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .75; text-transform: uppercase; }
   #reviewCard .rrep { border-left: 2px solid #f2c14e; padding: 4px 8px; background: rgba(242,193,78,.07); }
+  #reviewCard .rfew { font-size: 10.5px; opacity: .7; margin: 4px 0 0; }
   #reviewCard .rrep b { color: #f2c14e; letter-spacing: .12em; font-size: 10.5px; }
   #oppSay .nm .memTag { margin-left: 6px; padding: 1px 5px; border: 1px solid currentColor; font-size: 8.5px; letter-spacing: .08em; }
   #title .dlyB { font: 600 10px/1 var(--mono); font-style: normal; letter-spacing: .06em; padding: 3px 5px; margin-left: 6px; border: 1px solid currentColor; vertical-align: middle; opacity: .85; white-space: nowrap; }
@@ -1188,7 +1189,7 @@
        while a trap is being placed it is a slim pill at the very top; the advisor card sits above the tool row; the review above the panel */
     html body.dock #toast { top: max(64px, calc(var(--panTop, 600px) - var(--dockH, 52px) - 92px)); }
     /* every in-game banner on phones: a small pill between the map and GEAR UP, above the board — never over ranks 1–2 or GEAR UP */
-    html body.dock #toast:not(.onTop) { top: calc(env(safe-area-inset-top, 0px) + 50px) !important; left: 8px; right: 8px; z-index: 13; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 8px; box-sizing: border-box;
+    html body.dock #toast:not(.onTop) { top: var(--laneTop, calc(env(safe-area-inset-top, 0px) + 56px)) !important; left: 8px; right: 8px; z-index: 13; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 8px; box-sizing: border-box;
       background: rgba(7,8,10,.94); border: 1px solid rgba(242,193,78,.55); opacity: 0; transform: translateY(-6px); transition: opacity .15s, transform .15s; }
     html body.dock #toast:not(.onTop).show { opacity: 1; transform: none; }
     html body.dock #toast:not(.onTop) .bar { display: none !important; }
@@ -1200,7 +1201,9 @@
     html body.dock #langSw { display: none !important; }
     html body.dock :is(#miniMap, #sideTools, #hintBtn, #powerBar, #fab) { transition: opacity .25s; }
     html body.dock.camCine :is(#miniMap, #sideTools, #hintBtn, #powerBar, #fab) { opacity: .12; pointer-events: none; }
-    html body.dock #oppSay { top: calc(env(safe-area-inset-top, 0px) + 46px) !important; bottom: auto !important; left: 8px; right: 8px; max-width: none; max-height: 58px; overflow: hidden; padding: 5px 10px 5px 6px; gap: 7px; box-sizing: border-box; z-index: 12; }
+    html body.dock #oppSay { transition: top .25s cubic-bezier(.2,.8,.2,1), opacity .25s; }
+    html body.dock.toastUp #oppSay { top: calc(var(--laneTop, 56px) + var(--toastH, 50px) + 6px) !important; }
+    html body.dock #oppSay { top: var(--laneTop, calc(env(safe-area-inset-top, 0px) + 56px)) !important; bottom: auto !important; left: 8px; right: 8px; max-width: none; max-height: 58px; overflow: hidden; padding: 5px 10px 5px 6px; gap: 7px; box-sizing: border-box; z-index: 12; }
     html body.dock #oppSay .av { width: 26px; height: 26px; font-size: 17px; }
     html body.dock #oppSay p { font-size: 12.5px; line-height: 1.3; margin-top: 1px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     /* the WARNING stripe: under GEAR UP, not across it */
@@ -2224,6 +2227,8 @@
   body.rel #tQuick .t { font-size: 1.18em; }
   body.rel #tQuick { box-shadow: inset 3px 0 0 #f2c14e, 0 0 0 1px rgba(242,193,78,.35); animation: ctaGlow 2.4s ease-in-out infinite; }
   @keyframes ctaGlow { 50% { box-shadow: inset 3px 0 0 #f2c14e, 0 0 14px 1px rgba(242,193,78,.35); } }
+  .verTag { font-size: 9.5px !important; letter-spacing: .16em; opacity: .55; text-transform: uppercase; }
+  .cfgVer { margin: 4px 0 8px; }
   #briefAgain { display: block; margin: 6px 0; background: none; border: 1px solid currentColor; color: inherit; padding: 6px 10px; font-size: 11px; letter-spacing: .1em; cursor: pointer; }
   /* first-run briefing: a HUD over the live board */
   #brief { position: fixed; inset: 0; z-index: 40; pointer-events: auto; background: radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0) 40%, rgba(0,0,0,.55)); color: #e9edf2; transition: opacity .35s; }
@@ -2253,6 +2258,10 @@
   #brief .bbig { position: absolute; left: 0; right: 0; top: 34%; text-align: center; font: 900 44px/1 var(--sans); letter-spacing: .08em; color: #fff; text-shadow: 0 0 22px rgba(127,220,255,.9); opacity: 0; transform: scale(1.2); transition: opacity .3s, transform .5s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
   #brief .bbig.on { opacity: 1; transform: none; }
   #brief .bskip { position: absolute; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); padding: 10px 16px; background: rgba(6,9,12,.9); color: #e9edf2; border: 1px solid rgba(233,237,242,.6); font: 700 12px/1 var(--mono); letter-spacing: .16em; cursor: pointer; z-index: 2; }
+  @media (max-width: 760px) {   /* phones: a menu row is one line in every language — the title never wraps, the right-hand note shrinks and trims */
+    #title nav .mi .t { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    #title nav .mi .a { font-size: 13px; white-space: nowrap; min-width: 0; max-width: 42vw; overflow: hidden; text-overflow: ellipsis; justify-self: end; }
+  }
   #tLevel.lv6 .btn { padding-left: 6px; padding-right: 6px; font-size: 9.5px; letter-spacing: .04em; }
   .opts.rating { justify-content: flex-start; opacity: .75; font-size: 10px; letter-spacing: .12em; }
   #reviewCard { position: fixed; z-index: 31; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(400px, 94vw); max-height: 52vh; overflow-y: auto;
@@ -2278,6 +2287,7 @@
   #tutCard { position: fixed; z-index: 7; left: 50%; top: 76px; transform: translateX(-50%); width: min(520px, 94vw); padding: 12px 14px 12px;
     background: var(--white); color: var(--ink); border: 1px solid var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); animation: rise .35s cubic-bezier(.2,1,.2,1) both; }
   #tutCard[hidden] { display: none; }
+  html body.dock:not(.tutor) #tutCard { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); z-index: 30; }   /* phones: the "New here?" offer sits over the panel, never in the HUD lane over the board */
   body.monolith #tutCard { background: rgba(10,12,15,.88); border-color: var(--edge); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
   #tutCard .th { display: flex; justify-content: space-between; align-items: center; color: var(--grey); margin-bottom: 6px; }
   #tutCard .tx { all: unset; cursor: pointer; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--ink); padding: 4px 2px; }
@@ -2735,6 +2745,7 @@
       <div class="opts mono pset-row"><span>Style —</span><span class="psetSw"><button class="btn" data-pset="classic">Mech</button><button class="btn" data-pset="sculpt">Atelier</button></span></div>
       <div class="opts mono ui-row"><span>UI —</span><span class="uiSw"><button class="btn" data-ui="">Orig</button><button class="btn" data-ui="6">Signal</button><button class="btn" data-ui="1">Line</button><button class="btn" data-ui="2">Swiss</button><button class="btn" data-ui="3">Glass</button><button class="btn" data-ui="4">Engrave</button><button class="btn" data-ui="5">Dot</button></span></div>
       <div class="opts mono theme-row"><span>Theme —</span><span style="display:flex"><button class="btn" data-theme="mono">Mono</button><button class="btn" data-theme="moon" style="margin-left:-1px">Moonlit</button></span></div>
+      <div class="opts mono verTag" aria-label="Version"></div>
       <div class="loadbar mono"><span id="loadText">Loading models</span><div class="track"><div class="fill" id="loadFill"></div></div></div>
     </div>
   </div>
@@ -2819,6 +2830,7 @@
       <label class="field mono">Trap buttons
         <select id="optPowers"><option value="1">On</option><option value="0">Off</option></select></label>
       <button id="briefAgain" class="mono rel-only" type="button">▶ Briefing</button>
+      <div class="mono verTag cfgVer" aria-label="Version"></div>
       <button id="advTog" class="mono rel-only" type="button">Advanced +</button>
       <div class="qhead mono">Graphics quality</div>
       <label class="field mono">Preset
@@ -2969,8 +2981,11 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '252', last = 0, toast = null;
-  try { document.getElementById('bootBuild').textContent = 'Build ' + BUILD; } catch (e) { /* none */ }
+  var BUILD = window.CF_BUILD = '253', last = 0, toast = null;
+  var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
+  try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
+  document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
+  try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ }
   try { if (/[?&]b=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* no history */ }
   function fresh(v) { location.replace(location.pathname + '?b=' + v + location.hash); }
   function offer(v) {
@@ -3583,7 +3598,7 @@ class Rig {
           if (!mech.root.parent) mesh.add(mech.root);
           mesh.updateMatrixWorld(true); mesh.bind(mech.skeleton);
         }
-        if ((!isMobile || which === 'chess' || ANIME()) && !GFX.startsWith('monolith') && OUTLINES()) {   // Monolith looks: no ink outline, like a real set   // Chrome / Metal: White pieces have no ink outline
+        if ((!isMobile || which === 'chess' || ANIME()) && !GFX.startsWith('monolith') && (OUTLINES() || ANIME())) {   // Anime: the ink line is the style and the contrast edge (white pieces on light squares), kept at every quality   // Monolith looks: no ink outline, like a real set   // Chrome / Metal: White pieces have no ink outline
           const th = FINE() ? (which === 'chess' ? .0065 : .004) : ANIME() ? (which === 'chess' ? .016 : .011) : HIGH() ? (which === 'chess' ? .007 : .0045) : (which === 'chess' ? .012 : .007);
           const ol = mech ? new THREE.SkinnedMesh(pt.geo, transformOutlineMat(U, th)) : new THREE.Mesh(pt.geo, transformOutlineMat(U, th));
           if (mech) { ol.bind(mech.skeleton, mesh.bindMatrix); ol.frustumCulled = false; }
@@ -6069,6 +6084,9 @@ const statusEl = $('status'), movesEl = $('moves');
 let toastTimer;
 // toasts take turns: a new one waits until the one on screen has been readable (≥1.6 s), so an explanation is never wiped at once by the next message
 const toastQ = []; let toastHold = 0, toastQT = null;
+// the banner and the opponent's line share the top lane: body.toastUp mirrors the banner, the line steps down under it (never overlapping, never hidden)
+new MutationObserver(() => { const t = $('toast'), up = t.classList.contains('show') && !t.classList.contains('onTop');
+  document.body.classList.toggle('toastUp', up); if (up) requestAnimationFrame(() => document.body.style.setProperty('--toastH', Math.max(34, Math.round(t.getBoundingClientRect().height)) + 'px')); }).observe($('toast'), { attributes: true, attributeFilter: ['class'] });
 function toast(msg, ms = 2200, sub = '') {
   if (sub && ms < 1800) ms = 1800;
   const now = performance.now();
@@ -6222,7 +6240,9 @@ async function openReview() {
   }
   if (!REV) return;
   const av = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : '—';
-  REV.accTxt = `${t('White')} ${av(REV.acc.w)}%  ·  ${t('Black')} ${av(REV.acc.b)}%`;
+  const few = a => a.length < 10 ? '*' : '';   // fewer than 10 graded moves: a rough guide, marked and explained
+  REV.accTxt = `${t('White')} ${av(REV.acc.w)}%${few(REV.acc.w)}  ·  ${t('Black')} ${av(REV.acc.b)}%${few(REV.acc.b)}`;
+  REV.fewNote = few(REV.acc.w) || few(REV.acc.b) ? `<p class="rfew">* ${tl({ en: 'Fewer than 10 graded moves — accuracy is a rough guide.', zh: '評分步數少於 10 步 — 準確度只供參考。', ja: '評価手数が10未満 — 正確度は目安です。' })}</p>` : '';
   try { REV.report = coachReport(); } catch (e) { REV.report = ''; }
   showReviewAt(REV.i);
 }
@@ -6238,7 +6258,7 @@ function coachReport() {   // after the game: the player's weakness and one next
     : mist ? [{ en: `Accuracy — ${mist} inaccurate move(s)`, zh: `準確度 — ${mist} 步唔夠準`, ja: `精度 — 不正確な手 ${mist}` }, { en: 'Next goal: use Hint to compare two candidate moves before playing.', zh: '下個目標：落子前用「提示」比較兩個候選步。', ja: '次の目標：ヒントで候補手を2つ比べる。' }]
     : [{ en: 'No clear weakness — solid game', zh: '冇明顯弱點 — 穩陣嘅一局', ja: '目立つ弱点なし — 堅実' }, { en: 'Next goal: move up one AI level.', zh: '下個目標：升一級 AI 難度。', ja: '次の目標：AIレベルを1つ上げる。' }];
   const on = openingName();
-  return `<p class="rrep"><b>${tl({ en: 'COACH REPORT', zh: '教練報告', ja: 'コーチレポート' })}</b> · ${tl({ en: 'your accuracy', zh: '你嘅準確度', ja: 'あなたの正確度' })} ${acc}%${on ? ' · ' + on : ''}<br>${tl({ en: 'Weakness', zh: '弱點', ja: '弱点' })}: ${tl(W[0])}<br>${tl(W[1])}</p>`;
+  return `<p class="rrep"><b>${tl({ en: 'COACH REPORT', zh: '教練報告', ja: 'コーチレポート' })}</b> · ${tl({ en: 'your accuracy', zh: '你嘅準確度', ja: 'あなたの正確度' })} ${acc}%${rows.length < 10 ? '*' : ''}${on ? ' · ' + on : ''}<br>${tl({ en: 'Weakness', zh: '弱點', ja: '弱点' })}: ${tl(W[0])}<br>${tl(W[1])}</p>`;
 }
 function showReviewAt(i) {
   if (!REV) return;
@@ -6256,8 +6276,10 @@ function showReviewAt(i) {
     <p>${r.skip ? tl({ en: 'Special move (Berserker / trap): not graded.', zh: '特殊招式（狂戰士／陷阱），唔評分。', ja: '特殊な手（バーサーカー／罠）：評価なし。' })
       : r.trap ? revTrapText(r.trap, r.color) + (r.bestSan && r.trap.mine.length ? ' ' + tl({ en: `Better was ${r.bestSan}.`, zh: `更好嘅係 ${r.bestSan}。`, ja: `より良い手は ${r.bestSan}。` }) : '')
       : r.loss <= 8 ? tl({ en: 'The engine agrees: this was the best move.', zh: '引擎同意：呢步就係最好嘅一步。', ja: 'エンジンも同意：最善手でした。' }) + ' ' + whyMove(r.st, r.m)
+      : r.loss <= 30 ? tl({ en: `Excellent — as good as the engine's top choice (${r.bestSan}) to within ${(r.loss / 100).toFixed(1)} pawns.`, zh: `好棋 — 同引擎首選（${r.bestSan}）只差 ${(r.loss / 100).toFixed(1)} 隻兵以內。`, ja: `好手 — エンジンの第一候補（${r.bestSan}）との差は ${(r.loss / 100).toFixed(1)} ポーン以内。` })
+      : r.loss <= 70 ? tl({ en: `Good. The engine slightly preferred ${r.bestSan} (+${(r.loss / 100).toFixed(1)}).`, zh: `可以。引擎稍為鍾意 ${r.bestSan}（+${(r.loss / 100).toFixed(1)}）。`, ja: `悪くない。エンジンはわずかに ${r.bestSan} を推す（+${(r.loss / 100).toFixed(1)}）。` })
       : tl({ en: `Better was ${r.bestSan} (${(r.loss / 100).toFixed(1)} pawns better). `, zh: `更好嘅係 ${r.bestSan}（好大約 ${(r.loss / 100).toFixed(1)} 隻兵）。`, ja: `より良い手は ${r.bestSan}（約 ${(r.loss / 100).toFixed(1)} ポーン分良い）。` }) + whyMove(r.st, r.best)}</p>
-    ${REV.report && REV.i === REV.rows.length - 1 ? REV.report : ''}
+    ${REV.report && REV.i === REV.rows.length - 1 ? REV.report : ''}${REV.fewNote || ''}
     ${bad.length ? `<div class="rk">${tl({ en: 'Key moments', zh: '關鍵失誤', ja: '分岐点' })}: ${bad.map(([x, k]) => `<button data-k="${k}" style="border-color:${x.grade[4]}">${Math.floor(k / 2) + 1}${x.color === 'w' ? '.' : '…'}${x.san}</button>`).join('')}</div>` : ''}
     <div class="rb"><button id="revFirst">⏮</button><button id="revPrev">◀</button><button id="revNext">▶</button><button id="revLast">⏭</button></div>`;
   $('revX').onclick = closeReview;
@@ -6390,7 +6412,7 @@ function showRating() {
   const el = $('tRating'); if (!el) return;
   el.textContent = tl({ en: `Rating ${r} · ${rec.w}W ${rec.l}L ${rec.d}D`, zh: `棋力 ${r} · ${rec.w}勝 ${rec.l}負 ${rec.d}和`, ja: `レート ${r} · ${rec.w}勝 ${rec.l}敗 ${rec.d}分` });
 }
-var rateTxt = () => !lastRate ? '' : lastRate.unrated ? '  ·  ' + tl({ en: 'Unrated', zh: '唔計棋力', ja: 'レート対象外' }) : '  ·  ' + tl({ en: 'Rating', zh: '棋力', ja: 'レート' }) + ` ${lastRate.r} (${lastRate.d >= 0 ? '+' : ''}${lastRate.d})`;
+var rateTxt = () => !lastRate ? '' : lastRate.unrated ? '  ·  ' + tl({ en: 'Unrated (rating: Pure chess only · coins: every game)', zh: '唔計棋力（棋力只計純棋局 · 金幣每局都有）', ja: 'レート対象外（レートは純チェスのみ · コインは全対局）' }) : '  ·  ' + tl({ en: 'Rating', zh: '棋力', ja: 'レート' }) + ` ${lastRate.r} (${lastRate.d >= 0 ? '+' : ''}${lastRate.d})`;
 async function victory(win, why) {
   try { localStorage.removeItem('cf-save'); } catch (e) { /* storage */ }   // a finished game is never resumable
   const safe = (f, ...a) => { try { f(...a); } catch (e) { console.warn('end', e); } };   // one failing step (rating, coins, tower…) never stops the result from showing
@@ -6422,11 +6444,11 @@ setInterval(() => {
   if ($('winBand').classList.contains('show') || performance.now() - L.t < 11000 || L.shown || L.st !== state) return;   // only the game on the board now: an old result never comes back over a new game
   L.shown = true; busy = false; winFx.className = ''; winFx.innerHTML = ''; winBandUp(L.win, L.why);
 }, 1000);   // gmKO: the Berserker kill that ended the game
-var pendingCard = null, pendingCardOn = false;   // a collection card waiting for the end-of-game replay to finish
+var pendingCard = null, pendingCardOn = false, cardDue = false;   // a collection card waiting for the end-of-game replay to finish
 function givePendingCard(delay = 900) {
   if (!pendingCardOn) return;
-  const id = pendingCard; pendingCardOn = false; pendingCard = null;
-  setTimeout(() => awardCard(id), delay);
+  const id = pendingCard; pendingCardOn = false; pendingCard = null; cardDue = true;
+  setTimeout(() => { cardDue = false; awardCard(id); }, delay);
 }   // replayCut: null, 'skip' (show the result) or 'cancel' (the player moved on)
 async function skipReplay(how = 'skip') {
   if (!replayOn) return;
@@ -9712,7 +9734,7 @@ function persSay(key, prio = 1) {
   oppSay.querySelector('.av').textContent = P.g; oppSay.style.setProperty('--pc', P.col);
   oppSay.querySelector('.nm').textContent = tl(P.name) + ' · ' + tl(P.tag); oppSay.querySelector('p').textContent = txt;
   placeOppSay(); oppSay.hidden = false; oppSay.classList.remove('on'); void oppSay.offsetWidth; oppSay.classList.add('on');
-  clearTimeout(persT); persT = setTimeout(() => oppSay.classList.remove('on'), Math.max(2600, 1400 + txt.length * 70));
+  clearTimeout(persT); persT = setTimeout(() => oppSay.classList.remove('on'), Math.max(4500, 2000 + txt.length * 80) + (document.body.classList.contains('toastUp') ? 1500 : 0));   // long enough to read, longer when a banner shares the lane
 }
 function placeOppSay() {   // phones: in the free strip between the board and the tool row; elsewhere at the top, centred
   // phones: over the header, left of GEAR UP (CSS) — never over the board's near ranks
@@ -9854,7 +9876,7 @@ async function practiceGuard(m, adv = false) {
   const why = reply && reply.m.captured ? tl({ en: `the opponent can answer ${E.toSAN(after, reply.m)} and take your ${pn(reply.m.captured)}`, zh: `對方可以行 ${E.toSAN(after, reply.m)} 食你嘅${pn(reply.m.captured)}`, ja: `相手は ${E.toSAN(after, reply.m)} で${pn(reply.m.captured)}を取れる` })
     : tl({ en: 'it gives the opponent a strong reply', zh: '對方會有好強嘅還擊', ja: '相手に強い反撃を許す' });
   return new Promise(res => {
-    const c = document.createElement('div'); c.className = 'tipCard mono on';
+    const c = document.createElement('div'); c.className = 'tipCard mono on coachW';
     c.innerHTML = `<b>${tl({ en: 'COACH — WAIT!', zh: '教練 — 等等！', ja: 'コーチ — ちょっと待って！' })}</b><p>${tl({ en: `${E.toSAN(state, m)} looks risky: ${why}. A safer idea: ${E.toSAN(state, best.m)} — ${whyMove(state, best.m)}`, zh: `${E.toSAN(state, m)} 有危險：${why}。安全啲嘅做法：${E.toSAN(state, best.m)} — ${whyMove(state, best.m)}`, ja: `${E.toSAN(state, m)} は危険：${why}。より安全な手：${E.toSAN(state, best.m)} — ${whyMove(state, best.m)}` })}</p>
       <div><button class="ok">${tl({ en: 'Rethink', zh: '再諗下', ja: '考え直す' })}</button><button class="scan">▶ ${tl({ en: 'Scan routes', zh: '掃描路線', ja: 'ルート解析' })}</button><button class="off">${tl({ en: 'Play it anyway', zh: '照行', ja: 'このまま指す' })}</button>${adv ? `<button class="never">${tl({ en: "Don't ask again", zh: '唔再提醒', ja: '今後は確認しない' })}</button>` : ''}</div>`;
     document.body.appendChild(c);
@@ -9936,7 +9958,7 @@ function fitPortrait(elev, dist0) {
   let pTop = pr ? pr.top : 0;
   if (!tutor && !rev) { if (document.body.classList.contains('cfgOpen') && fitPortrait.pTop) pTop = fitPortrait.pTop; else fitPortrait.pTop = pTop; }   // Config open: it lies over the board as a sheet, the board does not shrink or move
   const dockNow = document.body.classList.contains('dock');
-  const band = dockNow ? (parseFloat(getComputedStyle($('oppSay')).top) || 46) + 60 : 0;   // phones: header + the comment band above the board (the opponent's line and banners live there)
+  const band = dockNow ? (window.__laneTop || 52) + 56 : 0;   // the lane top, not the line's live position (it steps down under a banner): a banner never re-sizes the board   // phones: header + the comment band above the board (the opponent's line and banners live there)
   const bottom = (pr && pTop > h * .3 && pTop < h ? pTop : h * .62) - 10 - (tutor || rev ? 0 : DOCK_H), top = dockNow ? Math.max(62, band) : 62;
   const cam = new THREE.PerspectiveCamera(w < h ? 58 : 36, w / h, .1, 300);
   const near = new V3(0, 0, 4.75 * sgn), far = new V3(0, 1.55, -4.6 * sgn);
@@ -9969,7 +9991,8 @@ function setCameraForSide(side, animate = true) {
   let elev = ABYSS() ? (asp < 1 ? ELEV_P : .5) : asp < 1 ? 1.0 : .87;   // Monolith sits lower, so the towers rise behind the board
   if (asp < 1) {   // phones: a width-bound board leaves a tall empty band — tilt the camera up (more top-down) until the board fills the height, so it is the visual centre
     let best = null;
-    for (const e of document.body.classList.contains('dock') ? [elev, elev + .08, elev + .16, elev + .24, elev + .32].filter(e => e <= 1.18) : [elev]) {
+    const cap = $('panel').classList.contains('folded') ? 1.36 : 1.18;   // a folded panel hands its height to the board: it may tilt further to fill it
+    for (const e of document.body.classList.contains('dock') ? [0, .08, .16, .24, .32, .40, .48, .56].map(d => elev + d).filter(e => e <= cap) : [elev]) {
       const f = fitPortrait(e, dist); if (!best || f.fill > best.fill + .01) best = { ...f, e }; if (f.fill >= .94) break; }
     elev = best.e; dist = best.dist; BOARD_SY = best.sy; resize(); }
   const target = new V3(0, Math.sin(elev) * dist, Math.cos(elev) * dist * (flipped ? -1 : 1));
@@ -10017,6 +10040,7 @@ const resignWhyNot = () => !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) ? tl
   : gameOver ? tl({ en: 'The game is already over', zh: '對局已經完咗', ja: '対局は終了済み' })
   : !history.length ? tl({ en: 'No move yet — use Retry to restart', zh: '未行過棋 — 想重開請撳「重來」', ja: 'まだ指していません — やり直しを使って' }) : '';
 const reviewSlot = () => gameOver && history.length >= 2 && ['ai-w', 'ai-b', 'pvp'].includes(settings.mode) && !(TOUR && TOUR.live);   // game over: the Resign slot becomes Review (always on the bottom bar, not only on the result band)
+setInterval(() => { if (!gameOver) return; document.querySelectorAll('.tipCard.trapWarn .ok, .tipCard.coachW .ok').forEach(b => b.click()); if (typeof trapFx !== 'undefined') trapFx.classList.remove('on', 'hit'); }, 400);   // game over (a draw included): no expired WARNING stays on screen
 setInterval(() => { const rb = $('bResign'); if (!rb) return; const rv = reviewSlot();
   if (!rb.classList.contains('arm')) { const want = rv ? tl({ en: 'Review', zh: '覆盤', ja: '振り返り' }) : t('Resign'); if (rb.textContent !== want) rb.textContent = want; }
   rb.classList.toggle('rev', rv); rb.classList.toggle('dim', !rv && !!resignWhyNot()); }, 400);
@@ -10430,7 +10454,7 @@ function twResult(score) {   // 1 win, .5 draw, 0 loss for the player
   setTimeout(() => whenFree(() => twShow(score)), 3600);   // after the result and any card reward — one thing at a time
 }
 function whenFree(fn, tries = 0) {   // runs fn once no other popup is open (card reward, shop…)
-  const busyNow = [...document.querySelectorAll('.modal')].some(m => !m.hidden && m.id !== 'twModal');
+  const busyNow = [...document.querySelectorAll('.modal')].some(m => !m.hidden && m.id !== 'twModal') || pendingCardOn || cardDue || replayOn;   // a card still to come (after the end replay) goes first
   if (busyNow && tries < 400) return setTimeout(() => whenFree(fn, tries + 1), 300);
   fn();
 }
@@ -13282,7 +13306,7 @@ function railFit() {
       if (vis(fb)) { fb.style.transform = ''; fb.style.top = fb.style.right = 'auto'; fb.style.bottom = base + 'px'; fb.style.left = x + 'px'; fb.style.transformOrigin = '0 100%';
         const w0 = fb.offsetWidth || 84, h0 = fb.offsetHeight || 84; let sc = rh / h0; if (w0 * sc > room() - 4) sc = Math.max(36 / h0, (room() - 4) / w0);
         fb.style.transform = `scale(${sc.toFixed(3)})`; x += w0 * sc + 6; }
-      if (mm && !document.body.classList.contains('map2d')) mm.style.visibility = 'hidden'; }   // phones: no mini map in the tool row — at this size it cannot be read, and it slid about as Hint came and went (the 2D board is under Enlarge)
+      if (mm) mm.style.visibility = document.body.classList.contains('map2d') ? '' : 'hidden'; }   // phones: no mini map in the tool row — at this size it cannot be read, and it slid about as Hint came and went (the 2D board is under Enlarge)
     h = rowH ? rowH + 8 : 0;
     document.body.style.setProperty('--panH', Math.round(innerHeight - pn.getBoundingClientRect().top) + 'px'); document.body.style.setProperty('--dockH', h + 'px');   // banners place themselves off the board and off the tool row
     { const mm = $('miniMap'), fb = $('fab'), ok = el => el && !el.hidden && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';   // banners: a pill in the gap between the map and GEAR UP, above the board
@@ -13290,6 +13314,8 @@ function railFit() {
       document.body.style.setProperty('--tL', L + 'px'); document.body.style.setProperty('--tR', R + 'px');
       document.body.style.setProperty('--fabB', (ok(fb) ? Math.round(fb.getBoundingClientRect().bottom) : 100) + 'px'); }
   }
+  if (dockOn()) { const mb = $('bMenu'), hb = mb && mb.getBoundingClientRect(); const lt = Math.max(hb && hb.bottom > 0 ? Math.round(hb.bottom + 6) : 0, 52);
+    window.__laneTop = lt; document.body.style.setProperty('--laneTop', `max(${lt}px, calc(env(safe-area-inset-top, 0px) + 46px))`); }   // the HUD lane starts under ← MENU, never over it
   document.body.classList.toggle('camCine', !!(typeof camFollow !== 'undefined' && (camFollow || camReturning)));   // battle / trap close-ups: the tool row fades
   { const rc = dockOn() ? dockCard() : null, rev = !!rc, se = $('settings'), cfg = dockOn() && se && se.open && !se.closest('.cfgcard');
     document.body.classList.toggle('revOpen', !!rev); document.body.classList.toggle('cfgOpen', !!cfg);
