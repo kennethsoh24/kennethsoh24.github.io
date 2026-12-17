@@ -508,6 +508,7 @@
   #sgMsg.big b { font-size: 44px; } #sgMsg.win b { color: #fff; } #sgMsg.lose b { color: #ff4d64; }
   #sgMsg::before { content: ""; position: absolute; z-index: -1; left: -10%; right: -10%; top: -4%; bottom: -4%; pointer-events: none; transform: skewY(-5deg); background: linear-gradient(90deg, transparent, rgba(0,0,0,.9) 15%, #000 50%, rgba(0,0,0,.9) 85%, transparent); border-top: 3px solid #fff; border-bottom: 3px solid var(--cy); }
   #sgMsg span { font: 800 italic 17px var(--cn); background: #000; border: 2px solid #fff; transform: skewX(var(--sk)); }
+  html body.rel #betaTag.show { display: block !important; }   /* Beta 1.1: the badge shows on the title screen only */
   body.siege #betaTag { bottom: auto !important; top: calc(env(safe-area-inset-top, 0px) + 72px); opacity: .7; }
   @media (max-width: 480px) {
     #sgHud .sgTop { gap: 4px; left: 6px; right: 6px; } #sgHud .sgBase.me { padding-left: 40px; } #sgHud .sgBase.foe { padding-right: 40px; } #sgHud .sgBase::before { width: 44px; height: 44px; top: -4px; } #sgHud .sgCards { padding: 0 9px 0 3px; } #sgHud .sgTraps { padding-right: 4px; }
@@ -895,6 +896,8 @@
     padding: 10px 26px 10px 16px; background: rgba(8,9,11,.9); border-top: 3px solid #fff; border-bottom: 3px solid #ff2a1f; pointer-events: none;
     transform: translateX(-110%) skewX(-12deg); transition: transform .32s cubic-bezier(.2,1.3,.3,1); max-width: 92vw; }
   #trapBan.on { transform: translateX(0) skewX(-12deg); }
+  html body.dock #trapBan, html body.dock.uix #trapBan, html body.dock.tsig:not(.uix) #trapBan { top: calc(var(--laneTop, 56px) + 2px) !important; }   /* phones: the trap banner sits in the HUD lane above the board, never over ranks 8/7 */
+  body.dock:has(#trapBan.on) #oppSay, body.dock:has(#trapBan.on) #toast { opacity: 0 !important; }
   #trapBan i { grid-row: 1 / 3; width: 60px; height: 60px; border-radius: 50%; background: #16181c; box-shadow: 0 0 0 3px #ff2a1f, 0 0 18px rgba(255,42,31,.7); display: grid; place-items: center; transform: skewX(12deg); }
   #trapBan i svg { width: 42px; height: 42px; }
   #trapBan b .ttx { display: block; height: 70px; width: auto; max-width: 62vw; object-fit: contain; margin: -14px 0 -8px -10px; transform: skewX(12deg); filter: drop-shadow(0 3px 6px rgba(0,0,0,.7)); animation: ttIn .4s cubic-bezier(.2,1.6,.4,1) both; }
@@ -936,6 +939,7 @@
   .tipCard div { display: flex; gap: 8px; justify-content: flex-end; }
   .tipCard button { all: unset; cursor: pointer; padding: 8px 14px; font-size: 12px; letter-spacing: .12em; border: 1px solid rgba(233,237,242,.5); }
   .tipCard button.ok { background: #e9edf2; color: #07080a; }
+  html body .tipCard div:has(> button) { flex-wrap: wrap; } html body .tipCard div > button { white-space: nowrap; flex: 1 1 auto; text-align: center; padding: 8px 10px; }   /* one word per button, never 再諗/下 */
   /* the win: slow-motion letterbox, then huge lettering with rays and confetti */
   #winFx { position: fixed; inset: 0; z-index: 15; pointer-events: none; display: none; overflow: hidden; }
   #winFx.slow { display: block; pointer-events: auto; }   /* a tap skips the replay */
@@ -1186,6 +1190,7 @@
   /* the way back from the big 2D board: always on its corner, above everything else on the board */
   #map3dX { position: fixed; z-index: 10; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid rgba(255,255,255,.55); background: rgba(7,8,10,.92); color: #fff; font: 700 12px/1 var(--mono); letter-spacing: .12em; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.6); }
   #map3dX b { font-size: 16px; } #map3dX[hidden] { display: none; }
+  html body.dock #map3dX { display: none !important; }   /* phones: the tool row's ✕ 3D button closes the 2D board; a floating one sat over the board's file letters */
   body:not(.map2d) #map3dX, body.tutor #map3dX, body.intro #map3dX, body.gallery #map3dX, body.siege #map3dX, body.duel #map3dX { display: none; }
   /* the tool row is never under a panel or the 2D board */
   html body.map2d :is(#sideTools, #hintBtn, #powerBar) { z-index: 8; }
@@ -2145,6 +2150,10 @@
   #advCard { position: fixed; z-index: 30; left: 50%; bottom: max(10px, env(safe-area-inset-bottom));   /* over the control sheet: the board and the routes stay in view */ transform: translateX(-50%); width: min(380px, 92vw); padding: 12px 14px; display: grid; gap: 8px;
     background: rgba(10,12,15,.92); color: #dfe4ea; border: 1px solid rgba(217,222,228,.25); font-size: 11px; letter-spacing: .04em; }
   #advCard[hidden] { display: none; }
+  /* the advisor's buttons read on every skin: dark buttons with white text, the suggestion in our amber (no white on white) */
+  html body #advCard .ab .btn { background: #15181c !important; color: #f4f6f8 !important; border: 1px solid rgba(255,255,255,.55) !important; }
+  html body #advCard .ab .btn.primary { background: var(--cf-main, #f2c14e) !important; color: #07080a !important; border-color: var(--cf-main, #f2c14e) !important; }
+  html body #advCard .ab .btn::before { display: none !important; }
   #advCard { max-height: 82vh; overflow-y: auto; overscroll-behavior: contain; }
   #advCard .advAsk { all: unset; cursor: pointer; justify-self: start; padding: 6px 10px; font: 600 11px/1 var(--sans); letter-spacing: .04em; color: #5fb6ff; border: 1px solid rgba(95,182,255,.45); }
   #advCard .advChat { display: grid; gap: 8px; border-top: 1px solid rgba(217,222,228,.18); padding-top: 8px; }
@@ -2288,6 +2297,39 @@
   #oppCard .tb .btn { flex: 1; padding: 9px 6px; }
   .player.oppTap { cursor: pointer; }
   .player.oppTap .name small::after { content: ' ⓘ'; color: var(--cf-main); }
+  /* Beta 1.1: menu labels never break a word (ギャラリー) — a long one shrinks to fit (fitMenuText) */
+  #title nav .mi .t { white-space: nowrap; word-break: keep-all; }
+  /* transform / capture cut-ins in three tiers: chip (minor piece, check, later GEAR UP), band (rook), full (queen, first GEAR UP) */
+  #cutIn { position: fixed; inset: 0; z-index: 41; pointer-events: none; display: none; overflow: hidden; }
+  #cutIn.on { display: block; }
+  #cutIn .cb { position: absolute; left: -10%; right: -10%; display: flex; align-items: center; justify-content: center; transform: skewY(-5deg); }
+  #cutIn .cb b { font: 900 italic 30px/1 'Barlow Condensed', 'Noto Sans JP', sans-serif; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  #cutIn.t1 .cb { left: auto; right: 10px; top: calc(var(--laneTop, 56px) + 4px); transform: none; padding: 7px 12px; background: var(--cf-main); color: #07080a; animation: ciChip .9s ease both; }
+  #cutIn.t1 .cb b { font-size: 16px; }
+  #cutIn.t2 .cb { top: 40%; height: 58px; background: var(--cf-main); color: #07080a; animation: ciBand 1.1s cubic-bezier(.2,.9,.2,1) both; }
+  #cutIn.bad.t1 .cb, #cutIn.bad.t2 .cb { background: var(--cf-danger); color: #fff; }
+  #cutIn.t3::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.55); animation: ciDim 1.4s ease both; }
+  #cutIn.t3 .cb { top: 36%; height: 96px; background: #07080a; color: var(--cf-main); border-top: 6px solid var(--cf-main); border-bottom: 6px solid var(--cf-danger); animation: ciBand 1.4s cubic-bezier(.2,.9,.2,1) both; }
+  #cutIn.t3 .cb b { font-size: 46px; }
+  @keyframes ciBand { 0% { transform: skewY(-5deg) translateX(-110%); } 18%, 80% { transform: skewY(-5deg) translateX(0); opacity: 1; } 100% { transform: skewY(-5deg) translateX(110%); opacity: 0; } }
+  @keyframes ciChip { 0% { opacity: 0; transform: translateY(-8px); } 15%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes ciDim { 0%, 100% { opacity: 0; } 15%, 80% { opacity: 1; } }
+  /* minimal HUD: tools fade back after 5 s without a touch, the opening name goes */
+  body.minHud #openName { display: none; }
+  body.minHud :is(#sideTools, #powerBar, #fab, #langSw) { transition: opacity .6s; }
+  body.minHud.hudIdle:not(.intro) :is(#sideTools, #powerBar, #fab) { opacity: .35; }
+  body.minHud.hudIdle:not(.intro) #langSw { opacity: 0; pointer-events: none; }
+  /* identity poster: one colour, the slogan, the three rules */
+  #poster { position: fixed; inset: 0; z-index: 9999; background: var(--cf-main); color: #07080a; display: grid; align-content: center; gap: 18px; padding: 28px; cursor: pointer; transition: opacity .4s; }
+  #poster.gone { opacity: 0; pointer-events: none; }
+  #poster .pk { font: 900 clamp(54px, 17vw, 110px)/.88 var(--sans); letter-spacing: -.02em; }
+  #poster .ps { font: 800 italic clamp(20px, 6vw, 34px)/1.05 'Barlow Condensed', var(--sans); letter-spacing: .04em; }
+  #poster .pt { display: flex; flex-wrap: wrap; gap: 6px; } #poster .pt span { border: 2px solid #07080a; padding: 4px 8px; font: 700 11px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+  #poster .pv { font: 700 11px var(--mono); letter-spacing: .3em; } #poster .pv::after { content: ' · TAP'; opacity: .5; }
+  /* seed code + like: async play with a friend, no coins and no power attached */
+  .seed-row input { width: 112px; background: #07080a; color: #fff; border: 1px solid rgba(255,255,255,.5); font: 600 12px var(--mono); letter-spacing: .1em; padding: 6px 8px; text-transform: uppercase; }
+  #seedLike { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 8px; font-size: 11px; letter-spacing: .1em; color: #fff; pointer-events: auto; }
+  #seedLike b { color: var(--cf-main); } #seedLike button { all: unset; cursor: pointer; padding: 5px 10px; border: 1px solid var(--cf-main); color: var(--cf-main); } #seedLike button.on { background: var(--cf-main); color: #07080a; }
   #persMem { display: block; margin: 6px 0; background: none; border: 1px solid currentColor; color: inherit; padding: 6px 10px; font-size: 11px; letter-spacing: .1em; cursor: pointer; }
   #tLevel.lv6 .btn { padding-left: 6px; padding-right: 6px; font-size: 9.5px; letter-spacing: .04em; }
   .opts.rating { justify-content: flex-start; opacity: .75; font-size: 10px; letter-spacing: .12em; }
@@ -2769,6 +2811,7 @@
       <div class="opts mono skin-row"><span class="ghost" aria-hidden="true">Finish —</span><span class="skrow" id="tSkins"></span></div>
       <div class="opts mono"><span>Music —</span><span style="display:flex"><button class="btn" data-music="1">On</button><button class="btn" data-music="0" style="margin-left:-1px">Off</button></span></div>
       <div class="opts mono share-row rel-only"><span>Share —</span><span style="display:flex"><button class="btn" id="tShare">Share</button></span></div>
+      <div class="opts mono seed-row rel-only"><span id="seedLbl">Seed —</span><span style="display:flex;gap:4px;flex-wrap:wrap"><input id="seedIn" maxlength="10" placeholder="CF-Y3K9QZ" autocomplete="off" spellcheck="false"><button class="btn" id="seedGo">Play</button><button class="btn" id="seedNew">New</button></span></div>
       <div class="opts mono pset-row"><span>Style —</span><span class="psetSw"><button class="btn" data-pset="classic">Mech</button><button class="btn" data-pset="sculpt">Atelier</button></span></div>
       <div class="opts mono ui-row"><span>UI —</span><span class="uiSw"><button class="btn" data-ui="">Orig</button><button class="btn" data-ui="6">Signal</button><button class="btn" data-ui="1">Line</button><button class="btn" data-ui="2">Swiss</button><button class="btn" data-ui="3">Glass</button><button class="btn" data-ui="4">Engrave</button><button class="btn" data-ui="5">Dot</button></span></div>
       <div class="opts mono theme-row"><span>Theme —</span><span style="display:flex"><button class="btn" data-theme="mono">Mono</button><button class="btn" data-theme="moon" style="margin-left:-1px">Moonlit</button></span></div>
@@ -2858,6 +2901,8 @@
         <select id="optPowers"><option value="1">On</option><option value="0">Off</option></select></label>
       <button id="briefAgain" class="mono rel-only" type="button">▶ Briefing</button>
       <button id="persMem" class="mono rel-only" type="button">◉ Opponent memory</button>
+      <button id="minHudBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">▢ Minimal HUD</button>
+      <button id="aiArrBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">➚ AI arrows</button>
       <div class="mono verTag cfgVer" aria-label="Version"></div>
       <button id="advTog" class="mono rel-only" type="button">Advanced +</button>
       <div class="qhead mono">Graphics quality</div>
@@ -6089,7 +6134,8 @@ let rigs = new Array(64).fill(null);
 let selected = -1, legalCache = [], busy = false, gameOver = false, flipped = false;
 const settings = { mode: 'ai-b', level: 2, tmode: 'move', battle: 'full', cam: 'cine' };
 
-function formTarget(r) { return settings.tmode === 'always' || (geared && (!REL || !['ai-w', 'ai-b'].includes(settings.mode) || r.team === mySide())) ? 1 : 0; }
+function formTarget(r) { if (settings.mode === 'demo' || (typeof TOUR !== 'undefined' && TOUR && TOUR.live)) return geared ? 1 : 0;   // watched games and the tournament start as chess pieces: no mech form carried in from another mode
+  return settings.tmode === 'always' || (geared && (!REL || !['ai-w', 'ai-b'].includes(settings.mode) || r.team === mySide())) ? 1 : 0; }
 function spawn(piece, s) {
   const rig = makeRig(piece.toUpperCase(), E.colorOf(piece));
   rig.root.position.copy(sqPos(s));
@@ -6161,6 +6207,12 @@ function updateEval() {   // the engine's view of the position, live: a bar (Whi
   const k = history.length + ':' + state.turn + ':' + (gameOver ? 1 : 0) + ':' + LANG; if (k === evalKey) return; evalKey = k;
   $('openName').textContent = openingName();
   setTimeout(() => {   // off the move's own frame
+    if (gameOver) {   // the game is over: the bar shows the result, never a live score for a board with a king missing
+      const wK = E.kingSquare(state.board, 'w') >= 0, bK = E.kingSquare(state.board, 'b') >= 0;
+      let st = ''; try { st = E.status(state); } catch (e) { /* no king */ }
+      const res = !wK && !bK ? '½-½' : !wK ? '0-1' : !bK ? '1-0' : st === 'checkmate' ? (state.turn === 'w' ? '0-1' : '1-0') : st && st !== 'play' && st !== 'check' ? '½-½' : null;
+      if (res) { $('evalBar').querySelector('i').style.width = res === '1-0' ? '100%' : res === '0-1' ? '0%' : '50%'; $('evalTxt').textContent = res; return; }
+    }
     let v = 0; try { const st = E.status(state);
       if (st === 'checkmate') v = state.turn === 'w' ? -10000 : 10000; else if (st !== 'stalemate') { const r = E.scoreMoves(state, 1); v = r.length ? (state.turn === 'w' ? 1 : -1) * r[0].v : 0; } } catch (e) { v = 0; }
     const p = Math.abs(v) >= 9000 ? (v > 0 ? 100 : 0) : 50 + 50 * Math.tanh(v / 600);
@@ -6223,7 +6275,7 @@ function revTrapText(tr, color) {   // the review names the square and every pie
   const vsAI = settings.mode === 'ai-w' || settings.mode === 'ai-b', foe = otherSide(color);
   const who = c => vsAI ? (isHumanBase(c) ? { en: 'you', zh: '你', ja: 'あなた' } : { en: 'the AI', zh: 'AI', ja: 'AI' }) : { en: t(NAME[c]), zh: t(NAME[c]), ja: t(NAME[c]) };
   const W = who(color), F = who(foe), cap = x => x.charAt(0).toUpperCase() + x.slice(1);
-  const what = tr.kind === 'mine' ? tl({ en: `a mine on ${sqn} went off (4 × 4 blast)`, zh: `${sqn} 嘅地雷爆咗（4×4 爆炸範圍）`, ja: `${sqn} の地雷が爆発（4×4）` }) : tl({ en: `a trap on ${sqn}`, zh: `${sqn} 有陷阱`, ja: `${sqn} に罠` });
+  const what = tr.kind === 'mine' ? tl({ en: `a mine on ${sqn} went off (3 × 3 blast)`, zh: `${sqn} 嘅地雷爆咗（3×3 爆炸範圍）`, ja: `${sqn} の地雷が爆発（3×3）` }) : tl({ en: `a trap on ${sqn}`, zh: `${sqn} 有陷阱`, ja: `${sqn} に罠` });
   let s1 = nm ? tl({ en: `: ${W.en} lost ${nm} (${trapPieces(tr.mine)})`, zh: `：${W.zh}冇咗 ${nm} 隻（${trapPieces(tr.mine)}）`, ja: `：${W.ja}の駒 ${nm} つ（${trapPieces(tr.mine)}）が失われた` }) : '';
   if (nt) s1 += tl({ en: `${nm ? ',' : ':'} ${F.en} lost ${nt} (${trapPieces(tr.theirs)})`, zh: `${nm ? '，' : '：'}${F.zh}冇咗 ${nt} 隻（${trapPieces(tr.theirs)}）`, ja: `${nm ? '、' : '：'}${F.ja}の駒 ${nt} つ（${trapPieces(tr.theirs)}）が失われた` });
   const ko = tr.kingDies ? tl({ en: ` ${cap(W.en === 'you' ? 'your' : W.en + "'s")} king died — trap KO: the blunder of the game.`, zh: `。${W.zh}嘅王死咗 — 陷阱 KO，全局最大失誤。`, ja: `。${W.ja}のキングが倒れた — 罠で KO：この対局最大の悪手。` })
@@ -6711,7 +6763,7 @@ function drawMap() {
   }
   try {   // your own hidden traps (and the opponent's possible "?" squares) — only you see these
     if (cardsOn()) { const me = mySide();
-      for (const q of TC.sus) if (!state.board[q] && !TC[me].sq.includes(q)) { const [x, y] = xy(q); g += `<text x="${x + c / 2}" y="${y + c * .78}" text-anchor="middle" font-size="${c * .8}" font-weight="700" fill="#ffb02e">?</text>`; }
+      for (const q of [...TC.sus, ...(trapsOn && mineSq >= 0 ? PARTY_SUS : [])]) if (!state.board[q] && !TC[me].sq.includes(q)) { const [x, y] = xy(q); g += `<text x="${x + c / 2}" y="${y + c * .78}" text-anchor="middle" font-size="${c * .8}" font-weight="700" fill="#ffb02e">?</text>`; }
       for (const q of TC[me].sq) { const [x, y] = xy(q); g += `<rect x="${x + .8}" y="${y + .8}" width="${c - 1.6}" height="${c - 1.6}" fill="rgba(255,176,46,.35)" stroke="#ffb02e" stroke-width="1.4"/><text x="${x + c / 2}" y="${y + c * .8}" text-anchor="middle" font-size="${c * .85}" font-weight="900" fill="#ff8a00" stroke="#0a0b0d" stroke-width=".5" paint-order="stroke">!</text>`; }
     }
   } catch (e) { /* traps not set up yet */ }
@@ -7270,7 +7322,7 @@ window.__eco = { get coins() { return COINS; }, set coins(v) { COINS = v; saveWa
 var ITEMS = [
   { id: 'gm', price: 12000, en: 'Berserker Queen', zh: '狂戰士女王', ja: 'バーサーカー・クイーン', d: { en: 'Tap your queen 5 times: 5 seconds of free rampage', zh: '連撳自己隻后 5 下：5 秒任斬', ja: 'クイーンを5回タップ：5秒間の暴走' } },
   { id: 'hand', price: 9000, en: 'The Hand', zh: '神之手', ja: '神の手', d: { en: 'Sweeps the three rows where the enemy is thickest', zh: '一掌掃走對手最多棋嗰三行', ja: '敵の多い三列を払い飛ばす' } },
-  { id: 'mine', price: 7000, en: 'Landmine', zh: '地雷', ja: '地雷', d: { en: '16-square blast where the enemy is thickest', zh: '喺對手最密嘅地方十六格大爆炸', ja: '敵の密集地で4×4大爆発' } },
+  { id: 'mine', price: 7000, en: 'Landmine', zh: '地雷', ja: '地雷', d: { en: '9-square blast where the enemy is thickest', zh: '喺對手最密嘅地方九格爆炸', ja: '敵の密集地で3×3大爆発' } },
   { id: 'hole', price: 5000, en: 'Black Hole', zh: '黑洞', ja: 'ブラックホール', d: { en: "Swallows the enemy's best piece (never the king)", zh: '吞走對手最強嗰隻棋（王除外）', ja: '敵の最強の駒を飲み込む（キング以外）' } },
   { id: 'banana', price: 2500, en: 'Banana Peel', zh: '蕉皮', ja: 'バナナの皮', d: { en: "The enemy's next move skids up to 4 squares", zh: '對手下一步會跣多幾格', ja: '相手の次の手が最大4マス滑る' } },
 ];
@@ -7323,7 +7375,7 @@ function tcDraw() {   // your own hidden traps are marked for you; the opponent'
   tcMarks.forEach(m => m.removeFromParent()); tcMarks = [];
   if (!cardsOn()) return;
   const me = mySide();
-  for (const q of TC.sus) if (!state.board[q] && !TC[me].sq.includes(q)) { const d = flatSprite(tcSusTex, 0xffffff, .62, .75); d.position.copy(sqPos(q)).setY(.024); d.renderOrder = 5; d.material.depthTest = false; markGroup.add(d); tcMarks.push(d); }   // the opponent may have hidden a trap here
+  for (const q of [...TC.sus, ...(trapsOn && mineSq >= 0 ? PARTY_SUS : [])]) if (!state.board[q] && !TC[me].sq.includes(q)) { const d = flatSprite(tcSusTex, 0xffffff, .62, .75); d.position.copy(sqPos(q)).setY(.024); d.renderOrder = 5; d.material.depthTest = false; markGroup.add(d); tcMarks.push(d); }   // the opponent may have hidden a trap here
   for (const q of [...TC[me].sq, ...tcSeen(me)]) { const d = flatSprite(tcMarkTex, 0xffffff, .86, 1); d.position.copy(sqPos(q)).setY(.025); d.renderOrder = 5; d.material.depthTest = false; d.material.toneMapped = false; markGroup.add(d); tcMarks.push(d); }
   if (typeof drawMap === 'function') drawMap();   // the map shows your traps too
   if (typeof powerUI === 'function') powerUI();
@@ -7439,7 +7491,7 @@ async function firePower(k, foe, byBoss = false) {
   if (k === 'mine') {
     let best = -1, bs = 0;
     for (let c = 0; c < 64; c++) { const f0 = c & 7, r0 = c >> 3, area = [];
-      for (let r = r0 - 1; r <= r0 + 2; r++) for (let f = f0 - 1; f <= f0 + 2; f++) if (r >= 0 && r <= 7 && f >= 0 && f <= 7) area.push(r * 8 + f);
+      for (let r = r0 - 1; r <= r0 + 1; r++) for (let f = f0 - 1; f <= f0 + 1; f++) if (r >= 0 && r <= 7 && f >= 0 && f <= 7) area.push(r * 8 + f);
       const s = net(area); if (s > bs) { bs = s; best = c; } }
     if (best < 0) return false;
     await trapMine(best); return true;
@@ -8175,11 +8227,13 @@ const sgProj = (d, H) => { sgCam.fov = 50; sgCam.aspect = innerWidth / innerHeig
 const sgK = () => SG ? Math.max(.3, Math.min(1, SG.zoom / .98)) : 1;   // 1 = fitted view, smaller = magnified
 function sgLens() {
   const w = innerWidth, h = innerHeight; SG.eye = 2.1 + SG.d * .08;
-  const [fy] = sgProj(SG.d, 0);
+  const [fy, hy] = sgProj(SG.d, (SG.Hm || 2.2) + .35);
+  // portrait: the lane is width-bound and leaves a tall band of sky — lift the feet line so the battle sits in the middle of the free band, not on its floor
+  const lift = h > w ? Math.max(0, Math.min((sgBotY - sgTopY - (fy - hy)) / 2, (sgBotY - sgTopY) * .32)) : 0, bot = sgBotY - lift;
   // zoomed in past the fitted view: magnify it (a crop that keeps the feet line on the bottom bar and the lane's centre in place)
   const k = sgK(), ax = (w - sgRW) / 2;
   camera.fov = 50; camera.aspect = w / h; SG.py = Math.max(-sgBotY * (1 - k), Math.min((h - sgBotY) * (1 - k), SG.py || 0));   // two-finger drag looks up/down inside the magnified view
-  camera.setViewOffset(w, h, sgRW / 2 + ax * (1 - k), fy - sgBotY + sgBotY * (1 - k) + SG.py, w * k, h * k); camera.updateProjectionMatrix();
+  camera.setViewOffset(w, h, sgRW / 2 + ax * (1 - k), fy - bot + bot * (1 - k) + SG.py, w * k, h * k); camera.updateProjectionMatrix();
 }
 function sgFit(dt) {
   const half = SG_TN * SG.d * innerWidth / innerHeight; let Hm = 1.6;
@@ -8188,7 +8242,7 @@ function sgFit(dt) {
   let dT = sgD0 * Math.max(.98, SG.zoom); const av = Math.max(60, sgBotY - sgTopY);
   const fits = d => { const [fy, hy] = sgProj(d, Hm + .35); return fy - hy <= av; };
   if (!fits(dT)) { let lo = dT, hi = dT * 2; while (!fits(hi) && hi < 80) { lo = hi; hi *= 2; } for (let k = 0; k < 10; k++) { const m = (lo + hi) / 2; if (fits(m)) hi = m; else lo = m; } dT = hi * 1.02; }   // the nearest distance where the piece fits (a search: up close the projection is far from linear)
-  SG.d += (dT - SG.d) * Math.min(1, dt * 8); sgLens();
+  SG.Hm = Hm; SG.d += (dT - SG.d) * Math.min(1, dt * 8); sgLens();
 }
 addEventListener('resize', () => { if (SG) requestAnimationFrame(sgFrame); });
 // the enemy piece furthest down the lane toward your tower (traps aim there)
@@ -8993,6 +9047,7 @@ async function play(m) {
   { const hh = history[history.length - 1]; if (hh && hh.move === m) hh.after = state; }   // the board after this move and its traps (the review reads it)
   if (settings.mode === 'demo') commentate(before, m);
   try { persAfter(before, m); } catch (e) { /* a line never breaks a move */ }
+  try { cutAfter(before, m); } catch (e) { /* a cut-in never breaks a move */ }
   renderMoves();
   busy = false;
   refreshStatus();
@@ -9085,25 +9140,30 @@ const fileVec = () => sqPos(1).sub(sqPos(0)).normalize();
 function dropFx(o) { o.removeFromParent(); o.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); }); }
 
 async function trapAfter(m) {
-  if (TOWER() && history.length < 4) return;   // Tower opening grace: nothing springs until both sides have made two moves (a game is never decided by the first move)
-  if (m.to === mineSq) { mineSq = -1; await trapMine(m.to); trapCool = 3; return; }
+  // opening: the mine is armed and shown from move 1 (one of the "?" squares), but nothing goes off until both sides
+  // have made three moves — a game is never decided by its first moves
+  if (mineSq < 0 && tRand() < (history.length < 6 ? 1 : TL().mine)) partyArm();
+  if (history.length < 6) { if (m.to === mineSq) { trapSay('mine', 'DUD', '啞彈', '不発', { en: 'Still arming — mines go live after move 3', zh: '仲未上膛 — 第 3 步之後地雷先會爆', ja: '起動中 — 地雷は3手目以降に作動' }); partyArm(m.to); } return; }
+  if (m.to === mineSq) { mineSq = -1; PARTY_SUS = []; tcDraw(); await trapMine(m.to); trapCool = 3; return; }
   const L = TL();
   // a trap is sprung by the piece that just moved: it lands on the mover's side, never somewhere across the board
   const v = m.to;
   if (trapLv === 4) {   // every move: something always happens (the banana already counted if it fired)
-    const kinds = ['hand', 'hole', 'boom', 'boom'].sort(() => Math.random() - .5);
+    const kinds = ['hand', 'hole', 'boom', 'boom'].sort(() => tRand() - .5);
     for (const k of kinds) if (await (k === 'hand' ? trapHand({ sq: v }) : k === 'hole' ? trapHole(v) : trapBoom(v))) break;
   } else if (--trapCool <= 0) {
-    const r = Math.random(); let ok = false;
+    const r = tRand(); let ok = false;
     if (r < L.boom) ok = await trapBoom(v);
-    else if (r < L.boom + L.ev) ok = await (Math.random() < .5 ? trapHand({ sq: v }) : trapHole(v));
+    else if (r < L.boom + L.ev) ok = await (tRand() < .5 ? trapHand({ sq: v }) : trapHole(v));
     if (ok) trapCool = L.cool;
   }
-  // arm a hidden mine now and then, on an empty square in the middle of the board
-  if (mineSq < 0 && history.length >= 2 && Math.random() < L.mine) {
-    const empty = []; for (let i = 16; i < 48; i++) if (!state.board[i]) empty.push(i);
-    if (empty.length) mineSq = empty[Math.random() * empty.length | 0];
-  }
+}
+// Party mine: one hidden mine on an empty middle square, shown as one of three "?" squares so both sides can play around it
+var PARTY_SUS = [];
+function partyArm(not) {
+  const empty = []; for (let i = 16; i < 48; i++) if (!state.board[i] && i !== not) empty.push(i);
+  if (empty.length < 3) { mineSq = -1; PARTY_SUS = []; tcDraw(); return; }
+  empty.sort(() => tRand() - .5); mineSq = empty[0]; PARTY_SUS = empty.slice(0, 3).sort((a, b) => a - b); tcDraw();
 }
 // banana peel: the piece lands, steps on the peel and skids on in the same direction, up to four squares
 function bananaPath(st, m) {
@@ -9270,20 +9330,21 @@ async function trapHand(force) {
   state = T.s2; syncLook(); trapDone();
   return true;
 }
-// a buried mine goes off on its own: aimed where a 4 x 4 blast catches the most pieces (at least two)
-// a mine goes off under the piece that just moved: the 4 x 4 blast always takes in its square
+// a buried mine goes off on its own: aimed where a 3 x 3 blast catches the most pieces (at least two)
+// a mine goes off under the piece that just moved: the 3 x 3 blast always takes in its square
 async function trapBoom(v) {
   const vr = v >> 3, vf = v & 7, cs = [];
-  for (let r = vr - 2; r <= vr + 1; r++) for (let f = vf - 2; f <= vf + 1; f++) if (r >= 0 && r <= 7 && f >= 0 && f <= 7) cs.push(r * 8 + f);
+  for (let r = vr - 1; r <= vr + 1; r++) for (let f = vf - 1; f <= vf + 1; f++) if (r >= 0 && r <= 7 && f >= 0 && f <= 7) cs.push(r * 8 + f);
   if (!cs.length) return false;
-  await trapMine(cs[Math.random() * cs.length | 0]);
+  await trapMine(cs[tRand() * cs.length | 0]);
   return true;
 }
-// landmine: flash, shockwave, fireball and smoke; the 4 x 4 block goes up, kings included
+// landmine: flash, shockwave, fireball and smoke; the 3 x 3 block goes up, kings included
 async function trapMine(c) {
   const f0 = E.fileOf(c), r0 = c >> 3, b = state.board.slice(), dead = [], area = [];
-  for (let r = r0 - 1; r <= r0 + 2; r++) for (let f = f0 - 1; f <= f0 + 2; f++) if (r >= 0 && r <= 7 && f >= 0 && f <= 7) area.push(r * 8 + f);   // a 4 x 4 block: 16 squares
-  for (const i of area) if (b[i]) { b[i] = null; dead.push(i); }
+  for (let r = r0 - 1; r <= r0 + 1; r++) for (let f = f0 - 1; f <= f0 + 1; f++) if (r >= 0 && r <= 7 && f >= 0 && f <= 7) area.push(r * 8 + f);   // a 3 x 3 block: 9 squares
+  const kingSafe = history.length < 12;   // before move 6 a blast never takes a king (no game ends on an early mine); rule C after that
+  for (const i of area) if (b[i] && !(kingSafe && b[i].toUpperCase() === 'K')) { b[i] = null; dead.push(i); }
   // no king died but one is left en prise: spare pieces until it is not (the shield holds)
   if (!okAfter(withBoard(state, b))) for (const i of dead.slice()) {
     if (okAfter(withBoard(state, b))) break;
@@ -9299,15 +9360,15 @@ async function trapMine(c) {
   const n = dead.length, kings = dead.filter(i => state.board[i].toUpperCase() === 'K').length;
   const nPre = o => ({ en: n + ' down · ' + o.en, zh: '炸死 ' + n + ' 隻 · ' + o.zh, ja: n + ' 駒撃破 · ' + o.ja });
   trapSay('mine', 'BOOM!', '爆炸！', '爆発！', nPre(
-    kings ? { en: '16-square blast — ' + (kings > 1 ? 'both kings' : 'a king') + ' among them', zh: '十六格大爆炸 — 包括' + (kings > 1 ? '兩個國王' : '國王'), ja: '4×4 大爆発 — ' + (kings > 1 ? '両キング' : 'キング') + 'も含む' }
-          : { en: '16-square blast', zh: '十六格大爆炸', ja: '4×4 大爆発' }));
+    kings ? { en: '9-square blast — ' + (kings > 1 ? 'both kings' : 'a king') + ' among them', zh: '九格爆炸 — 包括' + (kings > 1 ? '兩個國王' : '國王'), ja: '3×3 大爆発 — ' + (kings > 1 ? '両キング' : 'キング') + 'も含む' }
+          : { en: '9-square blast', zh: '九格爆炸', ja: '3×3 大爆発' }));
   sfx('boom');
   const A = (color, op = 1) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const flash = add(new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), A(0xfff0c0, 1))); flash.position.copy(at).setY(.4);
   const fire = add(new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), A(0xff6a10, .95))); fire.position.copy(at).setY(.5);
   const column = add(new THREE.Mesh(new THREE.CylinderGeometry(.35, .9, 1, 20, 1, true), A(0xff8a30, .8))); column.position.copy(at); column.scale.y = .01;
   const wave = add(new THREE.Mesh(new THREE.RingGeometry(.85, 1, 64).rotateX(-PI / 2), A(0xffffff, .9))); wave.position.copy(at).setY(.06);
-  const zone = add(new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4).rotateX(-PI / 2), A(0xff2a10, .8))); zone.position.copy(at).setY(.05); zone.rotation.y = Math.atan2(fileVec().x, fileVec().z);
+  const zone = add(new THREE.Mesh(new THREE.PlaneGeometry(3.3, 3.3).rotateX(-PI / 2), A(0xff2a10, .8))); zone.position.copy(at).setY(.05); zone.rotation.y = Math.atan2(fileVec().x, fileVec().z);
   const scorch = add(new THREE.Mesh(new THREE.CircleGeometry(2.1, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false }))); scorch.position.copy(at).setY(.045);
   const smoke = [];
   for (let k = 0; k < 14; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x6a6460, transparent: true, opacity: 0, depthWrite: false })); sp.position.copy(at).add(new V3((Math.random() - .5) * 2.6, .4, (Math.random() - .5) * 2.6)); sp.userData.v = new V3((Math.random() - .5) * .8, 1.2 + Math.random(), (Math.random() - .5) * .8); fxGroup.add(sp); smoke.push(sp); }
@@ -9423,9 +9484,9 @@ function tipNext() {
 function trapTip() {
   if ((PW && PW.firing) || RPG) return;   // a power you fired is not a random trap: no 'switch traps off' tip
   setTimeout(() => tipOnce('traps', tl({ en: 'TIP — Accident traps', zh: '提示 — 意外陷阱', ja: 'ヒント — ハプニング罠' }),
-    tl({ en: `Traps are on (${['Off', 'Low', 'Medium', 'High', 'Every move'][trapLv] || 'On'}): hands, holes, banana peels and mines can strike any move; a mine blasts 4 × 4 and kills kings too (trap KO). Lower them or switch them off any time in Config → Traps.`,
-         zh: `意外陷阱而家開咗（${['關', '低', '中', '高', '每步'][trapLv] || '開'}）：巨手、窿、蕉皮同地雷隨時會出現；地雷炸 4×4 範圍，王都會炸死（陷阱 KO）。可以隨時喺「設定 → 意外陷阱」調低或者關閉。`,
-         ja: `ハプニング罠はオン（${['オフ', '低', '中', '高', '毎手'][trapLv] || 'オン'}）：手・穴・バナナ・地雷がいつでも起こります。地雷は 4×4 を爆破、キングも倒れる（罠 KO）。設定 → ハプニング でいつでも下げたりオフにできます。` }),
+    tl({ en: `Traps are on (${['Off', 'Low', 'Medium', 'High', 'Every move'][trapLv] || 'On'}): hands, holes, banana peels and mines can strike any move; a mine blasts 3 × 3 and kills kings too (trap KO). Lower them or switch them off any time in Config → Traps.`,
+         zh: `意外陷阱而家開咗（${['關', '低', '中', '高', '每步'][trapLv] || '開'}）：巨手、窿、蕉皮同地雷隨時會出現；地雷炸 3×3 範圍，王都會炸死（陷阱 KO）。可以隨時喺「設定 → 意外陷阱」調低或者關閉。`,
+         ja: `ハプニング罠はオン（${['オフ', '低', '中', '高', '毎手'][trapLv] || 'オン'}）：手・穴・バナナ・地雷がいつでも起こります。地雷は 3×3 を爆破、キングも倒れる（罠 KO）。設定 → ハプニング でいつでも下げたりオフにできます。` }),
     tl({ en: 'Turn traps off', zh: '關閉陷阱', ja: '罠をオフ' }),
     () => { trapLv = 0; trapsOn = false; mineSq = -1; try { localStorage.setItem('cf-trapLv', 0); } catch (e) { /* blocked */ } $('optTraps').value = '0'; toast(t('Traps'), 1300, tl({ en: 'Off', zh: '關', ja: 'オフ' })); }), 1200);
 }
@@ -9491,7 +9552,7 @@ async function animateMoveInner(m) {
   await Promise.all([turn(rig, yawFor(dir)), doMorph ? morph(rig, 1) : null]);
 
   if (victim) {
-    cutIn(rig);
+    if (victim.type !== 'P') cutIn(rig);   // cut-in tiers: a pawn taken plays on with no portrait; minor = portrait, rook = + band, queen = + full (tierCut)
     if (DC) dcCapture(rig, victim);
     const vp = sqPos(victimSq);
     const toV = vp.clone().sub(rig.root.position).setY(0);
@@ -9574,7 +9635,7 @@ function searchMove(st, depth, slack) {
 /* ---------- ONE trap-aware evaluation: every subsystem that chooses, rates or scores a move goes through here ----------
    The engine (engine.js / ai-worker.js) is plain chess and knows nothing about traps. These functions add what traps do:
    trapOutcome(st, m, T)  → the position after the move AND its trap (a trap card: the piece that lands falls, kings too;
-                            a mine: a 4 × 4 blast), the pieces lost, whether a king dies, and the material swing for the mover.
+                            a mine: a 3 × 3 blast), the pieces lost, whether a king dies, and the material swing for the mover.
    evalMoves(st, depth, T) → every legal move scored by the engine, then re-scored through trapOutcome (best first).
    chooseMove(st, depth, slack, T) → the AI's move: never one that lands on a trap it knows, at any level.
    T = { holes: Set, mines: Set, maybe: Set } — maybe: the "?" squares (a trap is possible there, so it is treated as one). */
@@ -9585,7 +9646,7 @@ function knownTraps(side) {   // what `side` can see: every trap card it hid its
   if (!cardsOn() && !tcLive()) return NO_TRAPS;
   return { holes: new Set([...TC[side].sq, ...tcSeen(side)]), mines: new Set(), maybe: new Set(isHumanBase(side) ? TC.sus.filter(q => !TC[side].sq.includes(q)) : []) };
 }
-const mineArea = c => { const f0 = E.fileOf(c), r0 = c >> 3, a = []; for (let r = r0 - 1; r <= r0 + 2; r++) for (let f = f0 - 1; f <= f0 + 2; f++) if (r >= 0 && r <= 7 && f >= 0 && f <= 7) a.push(r * 8 + f); return a; };
+const mineArea = c => { const f0 = E.fileOf(c), r0 = c >> 3, a = []; for (let r = r0 - 1; r <= r0 + 1; r++) for (let f = f0 - 1; f <= f0 + 1; f++) if (r >= 0 && r <= 7 && f >= 0 && f <= 7) a.push(r * 8 + f); return a; };
 function trapOutcome(st, m, T = NO_TRAPS) {
   const s1 = E.makeMove(st, m), mover = E.colorOf(m.piece);
   const hit = T.holes.has(m.to) || T.maybe.has(m.to) ? 'hole' : T.mines.has(m.to) ? 'mine' : null;
@@ -9643,6 +9704,7 @@ async function aiTurn() {
     (window.__aiLog ||= []).push(ent); if (window.__aiLog.length > 200) window.__aiLog.shift();
     if (K.holes.size || K.maybe.size) console.debug('[AI]', ent.mode, ent.level, 'knows traps on', ent.known, '→ plays', ent.san); } catch (e) { /* log only */ }   // a small ring of AI decisions (tests / debugging)   // the opponent's style, inside its level's slack   // the game changed while thinking (undo / new game)
   if (demo) await new Promise(r => setTimeout(r, 450 / SPEED));
+  if (m && !demo && !mine && !gameOver && aiArrOn()) { await aiTelegraph(asked, m); if (state !== asked || gameOver) { busy = false; return; } }   // the AI shows what it weighed, then plays
   busy = false;
   if (m && !gameOver && !isHuman(state.turn)) play(m);
 }
@@ -9987,7 +10049,7 @@ function newGame() {
   const gameOverPrev = gameOver || !history.length; lastPay = null; bandMM = false;
   if (!$('settings').closest('.cfgcard')) { $('settings').open = false; $('skinStrip').classList.remove('open'); $('cpTog').setAttribute('aria-expanded', 'false'); }   // every game starts with Settings folded
   hideWinBand(); LAST_END = null; clearTimeout(victory.t); if (REV) { REV = null; $('reviewCard').hidden = true; clearRoutes(); }
-  state = E.initialState(); history = []; gameOver = false; autoUsed = autoMode(); mineSq = -1; tcReset(); trapCool = 2; trapKO = null; gmKO = null;
+  state = E.initialState(); history = []; gameOver = false; autoUsed = autoMode(); mineSq = -1; seedReset(); gearCuts = 0; tcReset(); trapCool = 2; trapKO = null; gmKO = null;
   const resumed = !!RESUME;
   if (RESUME) { const sv = RESUME; RESUME = null; state = sv.state; history = sv.history; if (sv.level) { settings.level = sv.level; syncLevelUI(); } MONEY = sv.money || null;
     if (sv.tc) tcLoad(sv.tc); if (typeof sv.geared === 'boolean') { geared = sv.geared; setFab(); } setTimeout(() => { allRigs().forEach(r => morph(r, formTarget(r), .3)); tcDraw(); }, 60); }
@@ -10091,6 +10153,7 @@ let geared = false;
 async function gearUp() {
   if (busy || galleryOn) return;
   geared = !geared; if (geared && settings.mode !== 'demo') ach('gear');
+  if (geared && settings.mode !== 'tutor') { tierCut(gearCuts++ ? 1 : 3, tl({ en: 'Gear up', zh: '變身', ja: '変身' })); }   // the first transformation of a match is the full cut-in, later ones a chip
   saveGame();   // the army's form is part of the saved game
   setFab();
   const list = allRigs().sort((a, b) => a.root.position.z - b.root.position.z);
@@ -10331,6 +10394,7 @@ function startGame(mode) {
   startGame.rpg = false; if (!RPG && bossBar) bossBar.hidden = true;
   if (!startGame.tower && TW) TW.live = false; startGame.tower = false;
   if (!startGame.daily) DLY = null; startGame.daily = false;
+  if (!startGame.seed) SEED = null; startGame.seed = false; gearCuts = 0;
   tvStatic();
   clearTimeout(demoTimer);
   settings.mode = mode;
@@ -10339,7 +10403,9 @@ function startGame(mode) {
   document.body.classList.toggle('demo', mode === 'demo');
   document.body.classList.toggle('tutor', mode === 'tutor');
   $('title').classList.add('hide');
-  geared = settings.tmode === 'always'; setFab();
+  geared = settings.tmode === 'always' && mode !== 'demo' && !(TOUR && TOUR.live); setFab();   // the army's form never carries over from the last mode
+  if (map2d && typeof exitMap2d === 'function') exitMap2d();   // every mode starts on the 3D board
+  setTimeout(() => { try { allRigs().forEach(r => morph(r, formTarget(r), .01)); } catch (e) { /* rigs not built yet */ } }, 0);
   controls.autoRotate = false;
   setMusic('game');
   whenIdle(() => {
@@ -10473,7 +10539,7 @@ function tourShow(kind, playedRound, byArmageddon) {
   if ($('tourNew')) $('tourNew').onclick = () => { tourNew(); tourShow('next'); };
   if ($('tourPlay')) $('tourPlay').onclick = () => {
     tourModal.hidden = true; TOUR.live = true; tourSave();
-    if (!document.body.classList.contains('intro') && settings.mode === (TOUR.color === 'w' ? 'ai-w' : 'ai-b')) { settings.mode = TOUR.color === 'w' ? 'ai-w' : 'ai-b'; newGame(); }
+    if (!document.body.classList.contains('intro') && settings.mode === (TOUR.color === 'w' ? 'ai-w' : 'ai-b')) { settings.mode = TOUR.color === 'w' ? 'ai-w' : 'ai-b'; geared = false; setFab(); if (map2d) exitMap2d(); newGame(); setTimeout(() => allRigs().forEach(r => morph(r, formTarget(r), .01)), 0); }
     else startGame(TOUR.color === 'w' ? 'ai-w' : 'ai-b');
     setTimeout(() => toast(tl(TOUR_ROUNDS[TOUR.round]), 1800, tourEntrant(tourMyPair().find(x => x !== ME)).name), 900);
   };
@@ -10732,10 +10798,10 @@ function relUI() {
   // what the chosen mode means, in one line, right under the switch (the “?” still has the long version)
   $('qDesc').textContent = tl({ pure: { en: 'Real chess, no luck · counts for your rating', zh: '真正棋局，冇隨機 · 計棋力分', ja: '本格チェス・運要素なし · レート対象' },
     cards: { en: '3 hidden trap cards each · any piece that lands on one falls, kings too · unrated', zh: '每方 3 張陷阱卡 · 任何棋子踩中都跌落，王都唔例外 · 唔計棋力', ja: '各 3 枚の罠カード · 乗った駒はキングも落ちる · レート対象外' },
-    party: { en: 'Random traps hit anyone · a mine blasts 4 × 4, kings too · unrated', zh: '隨機意外陷阱 · 地雷炸 4×4 範圍，王都會死 · 唔計棋力', ja: 'ランダム罠 · 地雷は 4×4、キングも · レート対象外' } }[pm]);
+    party: { en: 'Random traps hit anyone · a mine blasts 3 × 3, kings too · unrated', zh: '隨機意外陷阱 · 地雷炸 3×3 範圍，王都會死 · 唔計棋力', ja: 'ランダム罠 · 地雷は 3×3、キングも · レート対象外' } }[pm]);
 }
 $('qSide').onclick = () => { try { localStorage.setItem('cf-lastSide', lastSide() === 'ai-w' ? 'ai-b' : 'ai-w'); } catch (e) { /* storage */ } relUI(); };
-const TRAP_RULE = { en: 'Rule: any piece that lands on a trap falls — yours too, kings too; a mine blasts 4 × 4 (16 squares) and takes every piece in it, kings too; a king that dies to a trap loses the game (trap KO).', zh: '規則：任何棋子踩中陷阱都會跌落 — 自己棋同王都唔例外；地雷爆炸範圍 4×4（16 格），範圍內所有棋子連王都會炸死；王死即陷阱 KO 輸。', ja: 'ルール：罠に乗った駒はすべて落ちる — 自分の駒もキングも；地雷は 4×4（16 マス）を爆破し、キングも含め全滅；キングが罠で倒れたら負け（罠 KO）。' };   // the one trap rule: help, banners and play all say the same
+const TRAP_RULE = { en: 'Rule: any piece that lands on a trap falls — yours too, kings too; a mine blasts 3 × 3 (9 squares) and takes every piece in it, kings too; a king that dies to a trap loses the game (trap KO).', zh: '規則：任何棋子踩中陷阱都會跌落 — 自己棋同王都唔例外；地雷爆炸範圍 3×3（16 格），範圍內所有棋子連王都會炸死；王死即陷阱 KO 輸。', ja: 'ルール：罠に乗った駒はすべて落ちる — 自分の駒もキングも；地雷は 3×3（16 マス）を爆破し、キングも含め全滅；キングが罠で倒れたら負け（罠 KO）。' };   // the one trap rule: help, banners and play all say the same
 $('modeHelp').onclick = () => {
   const M = [['pure', { en: 'Pure chess', zh: '純棋藝', ja: '純粋チェス' }, { en: 'Real chess, nothing random. The only mode that counts for your rating. Pieces still transform for the show.', zh: '真正嘅國際象棋，冇任何隨機。唯一計棋力分嘅模式。棋子照樣會變身做演出。', ja: '本物のチェス。ランダム要素なし。レートに反映される唯一のモード。変形演出はあり。' }],
     ['cards', { en: 'Trap cards', zh: '陷阱卡', ja: '罠カード' }, { en: 'Strategy. Each side holds 3 trap cards: once per turn, hide one on an empty square (free — you still move). Any piece that lands there falls — yours too, kings too. Squares where the AI may have hidden one show “?”. GEAR UP gives your pieces mech skills.', zh: '策略玩法。每邊 3 張陷阱卡：每回合可以喺空格收埋一張（唔使用一手，放完照行棋）。任何棋子踩中都會跌落 — 自己棋同王都唔例外。AI 可能收咗陷阱嘅格會顯示「?」。GEAR UP 之後你啲棋有機甲技能。', ja: '戦略モード。各3枚の罠カード：1ターンに1回、空きマスに隠せる（手番は消費しない）。乗った駒はすべて落下（自分の駒・キングも）。AIが隠したかもしれないマスは「?」。GEAR UPでメカスキル。' }],
@@ -13406,6 +13472,82 @@ function railFit() {
 addEventListener('resize', railFit); setInterval(railFit, 400);
 window.__refit = () => refitBoard(true);
 window.__gal = () => ({ gRig, SKINS, GFX, SKIN_ID, gAnimating });   // test hook
+/* ---------- Beta 1.1 ---------- */
+// menu rows: a long label shrinks to fit its row (EN DAILY CHALLENGE on a narrow phone), never cut with "…"
+function fitMenuText() { for (const t of document.querySelectorAll('#title nav .mi .t, #title nav .mi .a')) { if (!t.getClientRects().length) continue; t.style.fontSize = ''; let fs = parseFloat(getComputedStyle(t).fontSize), n = 0; while (t.scrollWidth > t.clientWidth + 1 && n++ < 14) { fs *= .94; t.style.fontSize = fs.toFixed(1) + 'px'; } } }
+setInterval(() => { if (document.body.classList.contains('intro')) fitMenuText(); }, 600);
+// cut-ins in three tiers
+var gearCuts = 0;
+function tierCut(tier, txt, bad) {
+  let el = $('cutIn'); if (!el) { el = document.createElement('div'); el.id = 'cutIn'; el.innerHTML = '<div class="cb"><b></b></div>'; document.body.append(el); }
+  el.className = ''; void el.offsetWidth; el.querySelector('b').textContent = txt; el.className = 'on t' + tier + (bad ? ' bad' : '');
+  clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, tier === 3 ? 1400 : tier === 2 ? 1100 : 900);
+  if (tier >= 2) try { navigator.vibrate && navigator.vibrate(tier === 3 ? [30, 40, 60] : 25); } catch (e) { /* no haptics */ }
+}
+const CUT_PN = { Q: { en: 'Queen', zh: '皇后', ja: 'クイーン' }, R: { en: 'Rook', zh: '城堡', ja: 'ルーク' }, B: { en: 'Bishop', zh: '主教', ja: 'ビショップ' }, N: { en: 'Knight', zh: '騎士', ja: 'ナイト' } };
+function cutAfter(before, m) {
+  if (['tutor', 'idle'].includes(settings.mode) || (typeof replayOn !== 'undefined' && replayOn) || gameOver) return;
+  const cnt = (b, T) => b.filter(p => p && p.toUpperCase() === T).length;
+  let lost = null; for (const T of ['Q', 'R', 'B', 'N']) if (cnt(state.board, T) < cnt(before.board, T)) { lost = T; break; }
+  const me = ['ai-w', 'ai-b'].includes(settings.mode) ? mySide() : null;
+  if (lost) { const whose = before.board.find((p, i) => p && p.toUpperCase() === lost && state.board[i] !== p); const mine = me && whose && E.colorOf(whose) === me;
+    if (m.captured && 'NB'.includes(lost)) return;   // a minor piece taken: the comic portrait is the tier-1 cut-in
+    const nm = tl(CUT_PN[lost]); tierCut(lost === 'Q' ? 3 : lost === 'R' ? 2 : 1, tl({ en: nm + ' down', zh: nm + '陣亡', ja: nm + '撃破' }), mine); return; }
+  if (E.inCheck(state)) tierCut(1, tl({ en: 'Check', zh: '將軍', ja: 'チェック' }), me && state.turn === me);
+}
+// the AI shows its thinking: two moves it weighed (grey) and the one it plays (red), for a moment, before it moves
+const aiArrOn = () => { try { return localStorage.getItem('cf-aiArr') !== '0'; } catch (e) { return true; } };
+async function aiTelegraph(st, m) {
+  let alts = []; try { alts = E.scoreMoves(st, 1).map(x => x.m).filter(x => x && !(x.from === m.from && x.to === m.to)).slice(0, 2); } catch (e) { /* none */ }
+  alts.forEach(a => routeArrow(a.from, a.to, 0x9aa3ad, .01, true));
+  routeArrow(m.from, m.to, 0xff4d4d, .02, false);
+  await new Promise(r => setTimeout(r, 700 / (typeof SPEED === 'number' ? SPEED : 1)));
+  clearRoutes();
+}
+// minimal HUD
+const minHud = () => { try { return localStorage.getItem('cf-minHud') !== '0'; } catch (e) { return true; } };
+let hudT = 0; function hudWake() { document.body.classList.remove('hudIdle'); clearTimeout(hudT); hudT = setTimeout(() => document.body.classList.add('hudIdle'), 5000); }
+addEventListener('pointerdown', hudWake, true); hudWake();
+function b11UI() {
+  document.body.classList.toggle('minHud', minHud());
+  const h = $('minHudBtn'); if (h) h.textContent = (minHud() ? '▣ ' : '▢ ') + tl(minHud() ? { en: 'Minimal HUD: on', zh: '精簡介面：開', ja: 'ミニマルHUD：オン' } : { en: 'Minimal HUD: off', zh: '精簡介面：關', ja: 'ミニマルHUD：オフ' });
+  const a = $('aiArrBtn'); if (a) a.textContent = '➚ ' + tl(aiArrOn() ? { en: 'AI arrows: on', zh: 'AI 思路箭咀：開', ja: 'AIの矢印：オン' } : { en: 'AI arrows: off', zh: 'AI 思路箭咀：關', ja: 'AIの矢印：オフ' });
+  const sl = $('seedLbl'); if (sl) sl.textContent = tl({ en: 'Seed —', zh: '種子碼 —', ja: 'シード —' });
+  const g = $('seedGo'); if (g) g.textContent = tl({ en: 'Play', zh: '開始', ja: 'プレイ' });
+  const n = $('seedNew'); if (n) n.textContent = tl({ en: 'New', zh: '新碼', ja: '新規' });
+}
+$('minHudBtn').onclick = () => { try { localStorage.setItem('cf-minHud', minHud() ? '0' : '1'); } catch (e) { /* storage */ } b11UI(); hudWake(); };
+$('aiArrBtn').onclick = () => { try { localStorage.setItem('cf-aiArr', aiArrOn() ? '0' : '1'); } catch (e) { /* storage */ } b11UI(); };
+$('lang').addEventListener('change', () => setTimeout(b11UI, 0)); b11UI();
+// seed codes: the same code gives the same trap luck (where traps are on) — send it to a friend, play it, like it. No coins, no power.
+var SEED = null, SEEDR = null;
+const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+function seedReset() { SEEDR = SEED ? mulberry(SEED.n) : null; }
+function tRand() { return SEEDR ? SEEDR() : Math.random(); }
+const SEED_MODES = { P: 'pure', C: 'cards', Y: 'party' };
+function seedParse(v) { const m = String(v || '').trim().toUpperCase().replace(/[^0-9A-Z]/g, '').match(/^(?:CF)?([PCY])([0-9A-Z]{5})$/); return m ? { code: 'CF-' + m[1] + m[2], mode: SEED_MODES[m[1]], n: parseInt(m[2], 36) } : null; }
+function seedPlay(sd) {
+  SEED = sd; startGame.seed = true;
+  const b = document.querySelector(`[data-play="${sd.mode}"]`); if (b) b.click();
+  $('tQuick').click();
+  setTimeout(() => toast(tl({ en: 'Seed ', zh: '種子碼 ', ja: 'シード ' }) + sd.code, 2600, tl({ en: 'Same code, same trap luck', zh: '同一個碼，同一樣嘅陷阱運', ja: '同じコードなら同じ罠の運' })), 1200);
+}
+$('seedGo').onclick = () => { const sd = seedParse($('seedIn').value); if (!sd) { toast(tl({ en: 'Seed', zh: '種子碼', ja: 'シード' }), 1600, tl({ en: 'Format: CF-Y3K9QZ', zh: '格式：CF-Y3K9QZ', ja: '形式：CF-Y3K9QZ' })); return; } seedPlay(sd); };
+$('seedNew').onclick = () => { const k = Object.keys(SEED_MODES).find(x => SEED_MODES[x] === playMode()) || 'Y', c = Math.floor(Math.random() * 36 ** 5).toString(36).toUpperCase().padStart(5, '0'), sd = seedParse(k + c);
+  $('seedIn').value = sd.code; try { navigator.clipboard && navigator.clipboard.writeText(sd.code); } catch (e) { /* no clipboard */ } seedPlay(sd); };
+const likes = () => { try { return JSON.parse(localStorage.getItem('cf-likes') || '[]'); } catch (e) { return []; } };
+setInterval(() => { const wb = $('winBand'); if (!wb) return; let r = $('seedLike');
+  if (!SEED || !wb.classList.contains('show')) { if (r) r.remove(); return; }
+  if (!r) { r = document.createElement('div'); r.id = 'seedLike'; r.className = 'mono'; wb.append(r);
+    r.onclick = e => { if (!e.target.closest('#slBtn')) return; const L = likes(), i = L.indexOf(SEED.code); if (i < 0) L.push(SEED.code); else L.splice(i, 1); try { localStorage.setItem('cf-likes', JSON.stringify(L.slice(-200))); } catch (er) { /* storage */ } r.dataset.k = ''; }; }
+  const liked = likes().includes(SEED.code), k = SEED.code + liked + LANG; if (r.dataset.k === k) return; r.dataset.k = k;
+  r.innerHTML = `<span>${tl({ en: 'Code', zh: '種子碼', ja: 'コード' })} <b>${SEED.code}</b></span><button id="slBtn" class="${liked ? 'on' : ''}">${liked ? '♥' : '♡'} ${tl({ en: 'Like', zh: '讚', ja: 'いいね' })}</button>`; }, 500);
+// identity poster: once a session, when the menu first opens
+setInterval(() => { try { if (sessionStorage.getItem('cf11-poster') || !document.body.classList.contains('intro') || ($('press') && !$('press').classList.contains('gone')) || ($('intro') && !$('intro').hidden) || $('title').classList.contains('hide')) return; sessionStorage.setItem('cf11-poster', '1'); } catch (e) { return; }
+  const el = document.createElement('div'); el.id = 'poster';
+  el.innerHTML = `<div class="pk">CHESS<br>FANTASIA</div><div class="ps">GEAR UP.<br>WATCH YOUR STEP.</div><div class="pt">${[{ en: 'Trapped board', zh: '陷阱棋盤', ja: '罠の盤' }, { en: 'Pieces transform', zh: '棋子變身', ja: '駒が変形' }, { en: 'AI remembers you', zh: 'AI 記得你', ja: 'AIが覚えている' }].map(x => `<span>${tl(x)}</span>`).join('')}</div><div class="pv">BETA 1.1</div>`;
+  document.body.append(el); const go = () => { el.classList.add('gone'); setTimeout(() => el.remove(), 450); }; el.onclick = go; setTimeout(go, 2400); }, 400);
+window.__party = { routes: () => markGroup.children.filter(o => o.userData.route).length, get seed() { return SEED; }, get mine() { return mineSq; }, get sus() { return PARTY_SUS.slice(); }, get geared() { return geared; }, boom: c => trapMine(c), ban: () => trapSay('mine', 'BOOM!', '爆炸！', '爆発！', { en: 'test', zh: '測試', ja: 'テスト' }), forms: () => allRigs().map(r => r.t) };   // test hook
 window.__chess = { proj: (x, y, z) => { const v = new V3(x, y, z); boardGroup.localToWorld(v); v.project(camera); return [Math.round((v.x + 1) / 2 * innerWidth), Math.round((1 - v.y) / 2 * innerHeight)]; }, get flipped() { return flipped; }, tapSq: s => onSquare(s), pos: (b, turn) => { state = { ...E.initialState(), board: b, turn, castle: { K: false, Q: false, k: false, q: false }, ep: -1 }; history = []; gameOver = false; syncAll(); refreshStatus(); if (!isHuman(state.turn)) setTimeout(aiTurn, 300); }, move: (f, t) => { const m = E.legalMoves(state).find(x => x.from === f && x.to === t && (!x.promo || /q/i.test(x.promo))); return m ? play(m) : null; }, legal: () => E.legalMoves(state).map(x => [x.from, x.to, x.piece]), get sel() { return selected; }, top: s => { const r = rigs[s]; return r ? visTop(r.root) : 0; }, forms: () => allRigs().map(r => r.team + (r.t > .5 ? "M" : "c")).sort().join(""), get geared() { return geared; }, trapSay: (...a) => trapSay(...a), trIcon: k => trIcon(k), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
   setT: t => { if (gRig) { gRig.t = t; } }, setGallery: (i, team) => { gIdx = i; gTeam = team; buildGalleryRig(); }, get busy() { return busy; }, pose: p => { if (gRig) setPose(gRig, p); }, dc: { transmit, episode, rollCredits, get txBusy() { return txBusy; } }, get music() { return musicEl && { paused: musicEl.paused, src: musicEl.dataset.src, vol: musicEl.volume }; } };
 </script>
@@ -13419,6 +13561,8 @@ window.__chess = { proj: (x, y, z) => { const v = new V3(x, y, z); boardGroup.lo
   p.classList.toggle('folded', min);
 })();
 </script>
-<div id="betaTag" style="position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:9998;padding:2px 7px;font:700 10px/1.4 'IBM Plex Mono',monospace;letter-spacing:.2em;color:#07080a;background:#f2c14e;pointer-events:none">BETA</div>
+<div id="betaTag" style="position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9998;padding:2px 7px;font:700 10px/1.4 'IBM Plex Mono',monospace;letter-spacing:.2em;color:#07080a;background:#f2c14e;pointer-events:none">BETA 1.1</div>
+<script>/* the badge is shown on the title screen only: in a game it would sit over Config, the advisor or the HUD (the build label in Config still says Beta 1.1) */
+setInterval(function () { try { var t = document.getElementById('title'), b = document.getElementById('betaTag'); b.classList.toggle('show', !!(t && !t.classList.contains('hide') && !t.hidden && document.body.classList.contains('intro'))); } catch (e) { /* none */ } }, 300);</script>
 </body>
 </html>
