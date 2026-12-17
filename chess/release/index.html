@@ -183,7 +183,7 @@
   .skinStrip button img, .skinStrip button .sw { width: 40px; height: 40px; object-fit: contain; }
   .skinStrip button .sw { border-radius: 50%; }
   .skinStrip button[aria-pressed="true"] { background: #fff; color: #07080a; border-color: #fff; }
-  .skinStrip button span { max-width: 66px; overflow: hidden; white-space: normal; text-align: center; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }   /* long skin names wrap to two lines instead of being cut */
+  .skinStrip button span { max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .skinStrip button em { position: absolute; top: 2px; right: 3px; font-style: normal; font-size: 10px; }
   .skinStrip button.lock img, .skinStrip button.lock .sw { filter: grayscale(.6) brightness(.75); }
   /* gallery skin picker (Monolith looks) */
@@ -1175,8 +1175,6 @@
   #gmBox button.on { background: #f2c14e; color: #07080a; border-color: #f2c14e; } #gmBox button.arm { background: #c8102e; border-color: #c8102e; }
   /* 2D view: the map becomes the main board, large and tappable (the 3D board keeps playing the transformations and battles) */
   html body.map2d #miniMap { left: 50%; transform: translateX(-50%); top: 66px; width: min(94vw, calc(100vh - 340px), 560px); height: auto; aspect-ratio: 1; opacity: 1; pointer-events: auto; cursor: pointer; z-index: 7; box-shadow: 0 10px 40px rgba(0,0,0,.7); }
-  html body.dock.map2d #miniMap { top: calc(var(--laneTop, 56px) + 62px) !important; }   /* 2D board: starts under the HUD lane, so the banner and the opponent's line never cover the top rank */
-  html body.dock.map2d.toastUp #oppSay { top: var(--laneTop, 56px) !important; opacity: 0 !important; }
   html body.map2d #miniMap svg { display: block; width: 100%; height: 100%; }
   /* the way back from the big 2D board: always on its corner, above everything else on the board */
   #map3dX { position: fixed; z-index: 10; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid rgba(255,255,255,.55); background: rgba(7,8,10,.92); color: #fff; font: 700 12px/1 var(--mono); letter-spacing: .12em; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.6); }
@@ -2983,7 +2981,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '256', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '255', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -6414,7 +6412,7 @@ function showRating() {
   const el = $('tRating'); if (!el) return;
   el.textContent = tl({ en: `Rating ${r} · ${rec.w}W ${rec.l}L ${rec.d}D`, zh: `棋力 ${r} · ${rec.w}勝 ${rec.l}負 ${rec.d}和`, ja: `レート ${r} · ${rec.w}勝 ${rec.l}敗 ${rec.d}分` });
 }
-var rateTxt = () => !lastRate ? '' : lastRate.unrated ? '  ·  ' + tl({ en: 'Unrated — rating is Pure chess only', zh: '唔計棋力 — 只有純棋局計棋力', ja: 'レート対象外 — レートは純チェスのみ' }) : '  ·  ' + tl({ en: 'Rating', zh: '棋力', ja: 'レート' }) + ` ${lastRate.r} (${lastRate.d >= 0 ? '+' : ''}${lastRate.d})`;
+var rateTxt = () => !lastRate ? '' : lastRate.unrated ? '  ·  ' + tl({ en: 'Unrated (rating: Pure chess only · coins: every game)', zh: '唔計棋力（棋力只計純棋局 · 金幣每局都有）', ja: 'レート対象外（レートは純チェスのみ · コインは全対局）' }) : '  ·  ' + tl({ en: 'Rating', zh: '棋力', ja: 'レート' }) + ` ${lastRate.r} (${lastRate.d >= 0 ? '+' : ''}${lastRate.d})`;
 async function victory(win, why) {
   try { localStorage.removeItem('cf-save'); } catch (e) { /* storage */ }   // a finished game is never resumable
   const safe = (f, ...a) => { try { f(...a); } catch (e) { console.warn('end', e); } };   // one failing step (rating, coins, tower…) never stops the result from showing
@@ -6839,8 +6837,7 @@ async function advise(m) {
   const pvs = await pvLines(state, routes.map(r => r.m));
   if (aborted) return abortVal;
   if (state !== asked) { advAbort(); return false; }
-  const wv = state.turn === 'w' ? 1 : -1;   // the advisor's numbers use the engine bar's convention: + is good for White
-  const ev = v0 => { const v = v0 * wv; return (v >= 0 ? '+' : '') + (Math.abs(v) > 50000 ? (v > 0 ? 'M' : '-M') : (v / 100).toFixed(1)); };
+  const ev = v => (v >= 0 ? '+' : '') + (Math.abs(v) > 50000 ? (v > 0 ? 'M' : '-M') : (v / 100).toFixed(1));
   const names = ['A', 'B', 'C'];
   for (let i = 0; i < routes.length; i++) {
     const r = routes[i], pv = pvs[i], col = ROUTE_COL[i], lift = i * .012;
@@ -6851,7 +6848,7 @@ async function advise(m) {
     if (pv && pv.reply) { txt += ' → ' + E.toSAN(s2, pv.reply); await routeArrow(pv.reply.from, pv.reply.to, 0xff6b6b, lift, true); await pause(120);
       const s3 = E.makeMove(s2, pv.reply);
       if (pv.follow) { txt += ' → ' + E.toSAN(s3, pv.follow); await routeArrow(pv.follow.from, pv.follow.to, col, lift, true); } }
-    const d = await line(`  ${txt}   ${R('eval (White +)', '評分（白方 +）', '評価（白 +）')} ${ev(r.v)}`);
+    const d = await line(`  ${txt}   ${R('eval', '評分', '評価')} ${ev(r.v)}`);
     d.style.color = '#' + col.toString(16).padStart(6, '0');
     await pause(350);
   }
@@ -7100,13 +7097,12 @@ function payGame(score) {
   }
   if (autoUsed) return;
   if (RESIGNED && score === 0) return;   // resigning pays nothing (the 20-coin 'played' reward is for games played out — no start-and-resign farming)
-  if (score !== 1 && history.length < 20) { lastPay = { n: 0, early: true }; return; }   // a draw or loss inside 10 moves pays nothing (no quick-draw coin farming)
   const n = score === 1 ? WIN_PAY[i] : score === .5 ? Math.round(WIN_PAY[i] * .4) : 20;
   lastPay = { n };
   addCoins(n, '', false);
   setTimeout(() => popCoins(n, (score === 1 ? tl({ en: 'Win', zh: '勝利', ja: '勝利' }) : score === .5 ? t('DRAW') : tl({ en: 'Played', zh: '參與', ja: '参加' })) + ' · ' + lvName(i + 1)), 1500);
 }
-const payTxt = () => lastPay && lastPay.early ? '  ·  ' + tl({ en: 'no coins under 10 moves', zh: '少過 10 步冇金幣', ja: '10手未満はコインなし' }) : lastPay ? `  ·  ${lastPay.mm ? 'MONEY ' : ''}🪙 ${lastPay.mm && !lastPay.n ? '−' + fmtC(lastPay.stake) : '+' + fmtC(lastPay.n)} ${tl({ en: 'coins', zh: '金幣', ja: 'コイン' })}` : '';
+const payTxt = () => lastPay ? `  ·  ${lastPay.mm ? 'MONEY ' : ''}🪙 ${lastPay.mm && !lastPay.n ? '−' + fmtC(lastPay.stake) : '+' + fmtC(lastPay.n)} ${tl({ en: 'coins', zh: '金幣', ja: 'コイン' })}` : '';
 function bandRetryFor() {   // after a Money Match the result band offers a rematch: back to the stake picker
   bandMM = !!(lastPay && lastPay.mm);
   if (bandMM) $('wbRetry').textContent = tl({ en: 'Rematch', zh: '再賭一局', ja: '再戦' });
@@ -9056,7 +9052,7 @@ const fileVec = () => sqPos(1).sub(sqPos(0)).normalize();
 function dropFx(o) { o.removeFromParent(); o.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); }); }
 
 async function trapAfter(m) {
-  if (TOWER() && history.length < 4) return;   // Tower opening grace: nothing springs until both sides have made two moves (a game is never decided by the first move)
+  if (history.length < 4) return;   // opening grace: nothing springs until both sides have made two moves (a game is never decided by the first move)
   if (m.to === mineSq) { mineSq = -1; await trapMine(m.to); trapCool = 3; return; }
   const L = TL();
   // a trap is sprung by the piece that just moved: it lands on the mover's side, never somewhere across the board
@@ -10072,7 +10068,7 @@ $('bResign').onclick = () => {
 /* draw offer (提和): AI, trap-card and two-player games. The AI takes it when it is not ahead (trap-aware eval); in two-player the other side answers.
    After a refusal the button waits 3 moves, so it is never spammed. */
 let drawAsk = null;   // { h: the game's move list, n: its length } at the last refusal — a new game has a new list, so the wait never carries over
-const drawWhyNot = () => resignWhyNot() || (settings.mode !== 'pvp' && history.length < 20 ? tl({ en: 'Draw offers open after move 10', zh: '第 10 步之後先可以提和', ja: '引き分け提案は10手目以降' }) : '') || (TOUR && TOUR.live ? tl({ en: 'No draws in the cup', zh: '盃賽唔可以提和', ja: 'カップ戦では不可' }) : RPG || PRACTICE ? tl({ en: 'Not in this mode', zh: '呢個模式唔可以提和', ja: 'このモードでは不可' })
+const drawWhyNot = () => resignWhyNot() || (TOUR && TOUR.live ? tl({ en: 'No draws in the cup', zh: '盃賽唔可以提和', ja: 'カップ戦では不可' }) : RPG || PRACTICE ? tl({ en: 'Not in this mode', zh: '呢個模式唔可以提和', ja: 'このモードでは不可' })
   : drawAsk && drawAsk.h === history && history.length - drawAsk.n < 6 ? tl({ en: 'Just refused — play a few more moves', zh: '啱啱先拒絕咗 — 行多幾步再提', ja: '断られたばかり — 数手指してから' }) : '');
 setInterval(() => { const b = $('bDraw'); if (b) b.classList.toggle('dim', !!drawWhyNot()); }, 500);
 function drawAgreed() {
@@ -10275,7 +10271,7 @@ function startGame(mode) {
     servo(true, .5);
     if (DC) dcStart();
     if (['ai-w', 'ai-b', 'pvp'].includes(mode) && !DC && !(TOUR && TOUR.live) && !TOWER() && !DLY) setTimeout(offerTutorial, 1800);
-    if (DC) { /* handled above */ } else if (mode !== 'tutor') setTimeout(() => mode === 'demo' ? toast(t('Demo'), 1600, t('COM vs COM')) : toast(t('Game Start'), 1800, REL && playMode() === 'party' && mode !== 'pvp' ? tl({ en: 'Party · random traps armed — any square can blow', zh: '派對 · 隨機陷阱已啟動 — 任何一格都可能爆', ja: 'パーティー · ランダム罠作動 — どのマスも危険' }) : t('Channel 01')), 500);
+    if (DC) { /* handled above */ } else if (mode !== 'tutor') setTimeout(() => mode === 'demo' ? toast(t('Demo'), 1600, t('COM vs COM')) : toast(t('Game Start'), 1500, t('Channel 01')), 500);
   });
 }
 document.querySelectorAll('#title [data-mode]').forEach(b => b.onclick = () => { if (TOUR) TOUR.live = false; startGame(b.dataset.mode); coach('start'); });

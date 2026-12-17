@@ -1,2 +1,3 @@
-Release 1.0 · Build 253 · merged at ea87c0dbc4e46f4f9bca8244070f45413ef16039 (PR 265); bug fix Build 255: Map button on phones; bug fix Build 256: 2D view lane, no coins or draws before move 10, advisor in White view, Party traps from move 1, skin names wrap
+Release 1.0 · Build 253 · merged at ea87c0dbc4e46f4f9bca8244070f45413ef16039 (PR 265); bug fix Build 255: Map button on phones
 Frozen: bug fixes only. New work goes to chess/beta11/ (Beta 1.1).
+Build 256 (post-ship fixes) was rolled back on 2026-12-17: Release 1.0 stays Build 255. Those fixes and all new work live in chess/beta11/ (Beta 1.1, own save namespace cf11-*). chess/beta11/index.html is now hand-edited directly.
