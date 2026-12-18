@@ -3067,7 +3067,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '266', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '267', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -9652,20 +9652,11 @@ function cutIn(rig) {
 // fetch every portrait up front
 for (const t of 'PBQKNR') for (const k of ['cut', 'cutc']) cutImg(`${k}_${t}`);
 
-// the follow camera never films two moves alike: over either shoulder, a low tracking shot, from in front, a crane
-const CINE_SHOTS = [
-  { dist: 5.4, h: 3.4, side: 1.7 }, { dist: 5.4, h: 3.4, side: -1.7 },
-  { dist: 3.6, h: 1.8, side: 3.0, aim: 'self' }, { dist: 3.6, h: 1.8, side: -3.0, aim: 'self' },
-  { dist: -4.8, h: 2.8, side: 1.4, aim: 'self' }, { dist: 2.6, h: 6.4, side: .8 },
-];
-let lastShot = -1;
-function pickShot() { let i; do i = Math.floor(Math.random() * CINE_SHOTS.length); while (i === lastShot || (lastShot >= 0 && (i >> 1) === (lastShot >> 1) && Math.random() < .7)); lastShot = i;
-  const s = CINE_SHOTS[i], k = innerWidth < innerHeight ? 1.18 : 1; return { ...s, dist: s.dist * k, side: s.side * k, k: 4.6 }; }
-let moveCamTok = 0;
 const CAP_SHOT = () => ({ dist: isMobile || innerWidth < innerHeight ? 2.5 : 2.2, h: 1.5, side: .85, k: 6.5 });   // captures: the big push-in
+let moveCamTok = 0;
 async function animateMove(m) {
   cineCut = false;
-  camBehind(rigs[m.from], sqPos(m.to), FINALE ? { dist: isMobile ? 2.7 : 2.2, h: 1.35, side: .7, k: 3 } : pickShot());
+  camBehind(rigs[m.from], sqPos(m.to), FINALE ? { dist: isMobile ? 2.7 : 2.2, h: 1.35, side: .7, k: 3 } : {});   // the original over-the-shoulder follow shot
   const tok = ++moveCamTok;
   // the shot holds a beat on the piece as it lands and stands down, then eases back (the game does not wait for it)
   try { await animateMoveInner(m); } finally { if (FINALE || !camFollow) camHomeBack(); else setTimeout(() => { if (tok === moveCamTok) camHomeBack(); }, 650); }
