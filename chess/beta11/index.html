@@ -3060,7 +3060,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '261', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '262', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -7327,7 +7327,7 @@ window.__eco = { get coins() { return COINS; }, set coins(v) { COINS = v; saveWa
 /* ---------- powers: the traps as buttons you fire at the opponent (bought in the Shop, or RPG skills);
    the Berserker Queen is the Shop's top prize (5 seconds of rampage) ---------- */
 var ITEMS = [
-  { id: 'gm', price: 12000, en: 'Berserker Queen', zh: '狂戰士女王', ja: 'バーサーカー・クイーン', d: { en: 'Tap your queen 5 times: 5 seconds of free rampage', zh: '連撳自己隻后 5 下：5 秒任斬', ja: 'クイーンを5回タップ：5秒間の暴走' } },
+  { id: 'gm', price: 12000, en: 'Berserker Queen', zh: '狂戰士女王', ja: 'バーサーカー・クイーン', d: { en: 'Tap your queen 15 times: 5 seconds of free rampage', zh: '連撳自己隻后 15 下：5 秒任斬', ja: 'クイーンを15回タップ：5秒間の暴走' } },
   { id: 'hand', price: 9000, en: 'The Hand', zh: '神之手', ja: '神の手', d: { en: 'Sweeps the three rows where the enemy is thickest', zh: '一掌掃走對手最多棋嗰三行', ja: '敵の多い三列を払い飛ばす' } },
   { id: 'mine', price: 7000, en: 'Landmine', zh: '地雷', ja: '地雷', d: { en: '9-square blast where the enemy is thickest', zh: '喺對手最密嘅地方九格爆炸', ja: '敵の密集地で3×3大爆発' } },
   { id: 'hole', price: 5000, en: 'Black Hole', zh: '黑洞', ja: 'ブラックホール', d: { en: "Swallows the enemy's best piece (never the king)", zh: '吞走對手最強嗰隻棋（王除外）', ja: '敵の最強の駒を飲み込む（キング以外）' } },
@@ -8636,7 +8636,7 @@ function sgCannonShot() {
 window.__sg = { get on() { return SG; }, get col() { return sgCol; }, get cam() { return camera; }, start: sgStart, spawn: sgSpawn, fire: sgFireCannon, trap: sgTrap, freeze: sgFreeze, get auto() { return sgAutoOn; }, end: sgEnd, set en(v) { if (SG) SG.en = v; }, set zoom(z) { if (SG) { SG.zt = SG.zoom = z; } } };   // test hook
 
 /* ================================================================
-   GM mode (hidden): tap your own queen 5 times quickly. She becomes the berserker —
+   GM mode (hidden): tap your own queen 15 times quickly (5 was too easy to hit by accident). She becomes the berserker —
    free movement on the board in third or first person, slash any number of enemy pieces,
    then END TURN: she settles on the nearest free square and the turn passes.
    ================================================================ */
@@ -8659,7 +8659,7 @@ function gmSecretTap(s) {
   if (gmTaps.sq !== s || now - gmTaps.t > 1500) gmTaps = { sq: s, n: 0, t: now };   // each tap within 1.5 s of the last
   gmTaps.t = now;
   if (gmTaps.n === 0) gmPreload();
-  if (++gmTaps.n >= 5) {
+  if (++gmTaps.n >= 15) {
     gmTaps.n = 0;
     if (!gmOwned()) { toast(tl(ITEMS[0]), 2400, tl({ en: 'Unlock it in the Shop · 🪙 50,000', zh: '去商店解鎖 · 🪙 50,000', ja: 'ショップで解放 · 🪙 50,000' })); return false; }
     gmEnter(s); return true;
