@@ -1134,6 +1134,7 @@
   html body #panel #bResign.arm::before, html body #panel #bResign.arm::after { display: none !important; }   /* the hover fill (sticky after a tap on phones) used to cover the red: white on white */
   html body #panel #bResign.dim:not(.arm), html body #panel #bDraw.dim { opacity: .45; }
   html body:has(#winBand.show) #panel #bNew, html body:has(#winBand.show) #panel #bResign.rev { display: none !important; }   /* the result band carries Retry / Review: never two of each on screen */
+  html body.gallery #winBand, html body.gallery #seedLikeG, html body.gallery #oppSay, html body.gallery #trapBan, html body.gallery #panel, html body.gallery #fab { display: none !important; }   /* the gallery is its own screen: the last game's result band must not sit over it */
   html body #panel #bResign.arm { animation: armPulse .7s ease-in-out infinite alternate; font-weight: 700 !important; }
   html body.uix.ui3 #panel .player.active, html body.uix.ui3 #panel .player.active *, html body.uix.ui4 #panel .player.active, html body.uix.ui4 #panel .player.active * { color: #07080a !important; text-shadow: none !important; }
   html body.uix.ui3 #panel .player.active small, html body.uix.ui4 #panel .player.active small { color: #23272d !important; }   /* the scrolling 'Pawn 2 / Bishop 2.0' strip read as a leaked game HUD */
@@ -3061,7 +3062,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '264', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '265', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
