@@ -688,6 +688,63 @@
   .ulthint { font-size: 10px; margin: 0 0 8px; line-height: 1.5; }
   #ultPv { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; background: rgba(4,5,8,.82); }
   #ultPv[hidden] { display: none; }
+  /* ---------- Tactics RPG (SRPG) ---------- */
+  html body.srpg #evalRow, html body.srpg #evalBar, html body.srpg #hintBtn, html body.srpg #hintBox, html body.srpg #advCard, html body.srpg #oppSay, html body.srpg #bossBar, html body.srpg #powerBar, html body.srpg #fab { display: none !important; }
+  #srHud { position: fixed; z-index: 40; top: calc(env(safe-area-inset-top, 0px) + 58px); left: calc(clamp(84px, 11.4vh, 104px) + 20px); right: 10px; display: grid; gap: 4px; pointer-events: none; font-size: 11px; }
+  #srPv, #srEndModal { z-index: 33; background: rgba(4,5,7,.78) !important; backdrop-filter: blur(6px); }
+  #srPv .card, #srEndModal .card { width: min(440px, 95vw); background: linear-gradient(180deg, #160b0d, #08090c 160px) !important; color: #e9edf2 !important; border: 1px solid #7a2c2c !important; }
+  #srPv .lab { margin-top: 6px; }
+  #srHud[hidden], #srMenu[hidden], #srCard[hidden], #srPv[hidden] { display: none !important; }
+  #srHud .sb { display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; padding: 6px 8px; background: rgba(20,4,6,.86); border: 1px solid #ff4d4d; }
+  #srHud .sb b { font: 800 12px var(--sans); color: #ffb0a8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #srHud .sb em { font-size: 9px; color: #ff8a80; font-style: normal; align-self: center; }
+  #srHud .sb i { grid-column: 1 / -1; height: 7px; background: #2a0f10; } #srHud .sb i s { display: block; height: 100%; background: linear-gradient(90deg, #ff2020, #ff8a3d); transition: width .4s; }
+  #srHud .sb small { grid-column: 1 / -1; font-size: 9px; color: #ffcfc9; }
+  #srHud .sl { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 4px 6px; background: rgba(6,8,12,.86); border: 1px solid rgba(255,255,255,.18); font-size: 9.5px; color: #dfe6ee; }
+  #srHud .sl .ph { padding: 1px 5px; font-weight: 700; } #srHud .sl .ph.w { background: #1fa8ff; color: #001; } #srHud .sl .ph.b { background: #ff4d4d; color: #200; }
+  #srHud .sl .aw { display: inline-flex; gap: 3px; align-items: center; } #srHud .sl .aw i { width: 38px; height: 6px; background: #222; display: inline-block; } #srHud .sl .aw i s { display: block; height: 100%; background: #ffd23c; }
+  #srHud .sl .aw.full { color: #ffd23c; font-weight: 700; } #srHud .sl b { color: #fff; }
+  #srHud button { pointer-events: auto; justify-self: end; all: unset; pointer-events: auto; justify-self: end; cursor: pointer; padding: 8px 12px; min-height: 22px; background: #ffd23c; color: #111; font: 800 11px var(--mono); letter-spacing: .06em; box-shadow: 0 0 0 1px #000, 0 4px 14px rgba(0,0,0,.5); }
+  #srHud button:disabled { opacity: .35; }
+  #srMenu { position: fixed; z-index: 62; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 190px); width: 150px; display: grid; gap: 3px; padding: 6px; background: linear-gradient(180deg, rgba(10,16,30,.95), rgba(4,6,12,.95)); border: 1px solid #5ab0ff; box-shadow: 0 0 0 1px #000, 0 10px 30px rgba(0,0,0,.6), inset 0 0 18px rgba(80,160,255,.15); }
+  #srMenu .mh { font-size: 9px; letter-spacing: .2em; color: #8fc4ff; padding: 2px 4px 4px; border-bottom: 1px solid rgba(90,176,255,.35); }
+  #srMenu button { all: unset; cursor: pointer; display: grid; grid-template-columns: 20px 1fr; align-items: center; gap: 0 6px; padding: 7px 6px; min-height: 26px; color: #eaf3ff; background: rgba(255,255,255,.04); border-left: 3px solid transparent; }
+  #srMenu button:hover, #srMenu button:focus-visible { background: rgba(90,176,255,.22); border-left-color: #ffd23c; }
+  #srMenu button i { font-style: normal; font-size: 15px; text-align: center; color: #ffd23c; } #srMenu button b { font: 700 13px var(--sans); } #srMenu button small { grid-column: 2; font-size: 9px; opacity: .7; }
+  #srMenu button em { grid-column: 1 / -1; font-style: normal; font-size: 9.5px; line-height: 1.35; opacity: .75; margin-top: 2px; }
+  #srMenu.sub button, #srMenu.aim button { grid-template-columns: 1fr; } #srMenu.sub button small { grid-column: 1; }
+  #srMenu button:disabled { opacity: .32; cursor: default; } #srMenu button[data-c="bz"] { color: #ff6b7d; border-left-color: #ff2a4a; } #srMenu button[data-c="bz"] i { color: #ff2a4a; }
+  #srMenu p { margin: 4px; font-size: 10px; color: #ffb0a8; }
+  #srCard { position: fixed; z-index: 61; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); max-height: 46vh; overflow: auto; padding: 10px 12px; background: rgba(6,8,12,.95); border: 1px solid rgba(255,210,60,.6); box-shadow: 0 -6px 30px rgba(0,0,0,.6); color: #eef2f6; font-size: 11px; }
+  #srCard.b { border-color: #ff4d4d; } #srCard.t { border-color: #888; }
+  #srCard .uh { display: flex; gap: 8px; align-items: baseline; } #srCard .uh b { font: 800 15px var(--sans); } #srCard .uh span { font-size: 10px; opacity: .75; flex: 1; }
+  #srCard .x { all: unset; cursor: pointer; padding: 4px 8px; font-size: 14px; opacity: .8; }
+  #srCard .bars { display: grid; gap: 3px; margin: 6px 0; } #srCard .bars i { position: relative; height: 14px; background: #24272d; display: block; }
+  #srCard .bars s { display: block; height: 100%; } #srCard .bars .hp s { background: #3ddc84; } #srCard.b .bars .hp s { background: #ff4d4d; } #srCard .bars .mp s { background: #3f8cff; }
+  #srCard .bars em { position: absolute; left: 6px; top: 0; line-height: 14px; font-style: normal; font-size: 9.5px; color: #fff; text-shadow: 0 0 3px #000; }
+  #srCard .st, #srCard .sk { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 10.5px; } #srCard .st b { color: #ffd23c; } #srCard .sk { margin-top: 5px; } #srCard .sk span { padding: 2px 6px; background: rgba(90,176,255,.15); } #srCard .sk small { opacity: .6; } #srCard .sk .nx { background: none; opacity: .6; }
+  #srCard .tr { margin-top: 6px; padding: 4px 6px; border-left: 3px solid var(--tc); background: color-mix(in srgb, var(--tc) 15%, transparent); font-size: 10px; line-height: 1.4; }
+  #srCard.fc { border-color: #ffd23c; } #srCard .fh { font-size: 10px; letter-spacing: .12em; color: #ffd23c; margin-bottom: 6px; }
+  #srCard .fx { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: start; } #srCard .fx > div { display: grid; gap: 2px; } #srCard .fx b { font: 800 12px var(--sans); } #srCard .fx span { font-size: 10px; } #srCard .fx span b { font: 700 12px var(--mono); color: #ffd23c; }
+  #srCard .fx .foe b { color: #ffb0a8; } #srCard .vs { font: 900 14px var(--sans); color: #ffd23c; align-self: center; font-style: normal; }
+  #srCard .hpb { position: relative; display: block; height: 9px; background: #24272d; } #srCard .hpb s { position: absolute; left: 0; top: 0; bottom: 0; background: #3ddc84; } #srCard .foe .hpb s { background: #ff4d4d; } #srCard .hpb u { position: absolute; top: 0; bottom: 0; background: #ffd23c; animation: srBlink .8s infinite; }
+  @keyframes srBlink { 50% { opacity: .25; } }
+  #srCard .ko { text-align: center; font: 900 16px var(--mono); color: #ff3b30; letter-spacing: .3em; }
+  #srCard .fb { display: grid; grid-template-columns: 2fr 1fr; gap: 6px; margin-top: 8px; } #srCard .fb button { all: unset; cursor: pointer; text-align: center; padding: 11px 6px; font: 800 13px var(--sans); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.25); }
+  #srCard .fb .go { background: #ffd23c; color: #111; border-color: #ffd23c; letter-spacing: .1em; } #srCard .g { color: #3ddc84 !important; } #srCard .dim { opacity: .55; }
+  .srPop { position: fixed; z-index: 70; transform: translate(-50%, -50%); pointer-events: none; font: 900 22px var(--mono); color: #fff; text-shadow: 0 0 4px #000, 0 2px 0 #000; animation: srPop 1.2s ease-out forwards; }
+  .srPop.crit { color: #ffd23c; font-size: 28px; } .srPop.miss { color: #9fb3c8; font-size: 16px; } .srPop.heal { color: #3ddc84; } .srPop.xp { color: #8fc4ff; font-size: 13px; } .srPop.burn { color: #ff7a3d; font-size: 15px; }
+  @keyframes srPop { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -160%) scale(1); } }
+  html body.rm .srPop { animation-duration: .9s; }
+  #moves li.srl { display: block; } #moves li.srl span { font-size: 10.5px; }
+  .srpv .ph { display: flex; gap: 10px; align-items: center; margin: 6px 0; } .srpv .ph .bg { font-size: 40px; width: 56px; height: 56px; display: grid; place-items: center; background: #1a0606; border: 1px solid #ff4d4d; color: #ff6b5f; }
+  .srpv .ph b { display: block; font: 800 17px var(--sans); color: #ffb0a8; } .srpv .ph small { font-size: 10px; opacity: .75; }
+  .srpv .st { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; margin-bottom: 6px; } .srpv .st b { color: #ffd23c; }
+  .srpv .phs { margin: 2px 0 8px; padding-left: 18px; font-size: 11px; line-height: 1.5; }
+  .srpv .mp { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: start; } .srpv .mp svg { width: 150px; height: 150px; display: block; }
+  .srpv .lg { display: grid; gap: 3px; font-size: 10px; } .srpv .lg i { display: inline-block; width: 9px; height: 9px; background: var(--tc); margin-right: 4px; }
+  .srpv .rw { font-size: 11px; margin: 2px 0 6px; } .srpv .rule { font-size: 10px; } .srpv .go { width: 100%; padding: 12px !important; font-weight: 800; letter-spacing: .2em; background: #ffd23c !important; color: #111 !important; border-color: #ffd23c !important; }
+  .srend { text-align: center; } .srend h2 { font: 900 30px var(--sans); letter-spacing: .1em; margin: 6px 0; } .srend.win h2 { color: #ffd23c; } .srend.lose h2 { color: #ff4d4d; }
+  .srend .rw, .srend .army { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; font-size: 12px; margin: 8px 0; } .srend .tb { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; } .srend .tb .btn { padding: 10px 4px; font-size: 12px; }
   #ultPv .card { width: min(340px, calc(100vw - 32px)); text-align: center; padding: 18px 16px; border: 1px solid var(--uc); background: #0b0d12; }
   #ultPv img.em { width: 110px; height: 110px; border-radius: 50%; box-shadow: 0 0 28px var(--uc); animation: ultPulse 1.6s ease-in-out infinite; }
   #ultPv h3 { margin: 10px 0 4px; font: 800 18px var(--sans); color: var(--uc); }
@@ -3107,7 +3164,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '269', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '270', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -6348,7 +6405,7 @@ function openingName() {
   return best ? tl({ en: best[1], zh: best[2], ja: best[3] }) : '';
 }
 let evalKey = '';
-function updateEval() {   // the engine's view of the position, live: a bar (White's share) and the score in pawns, White's point of view
+function updateEval() { if (SR) return;   // the engine's view of the position, live: a bar (White's share) and the score in pawns, White's point of view
   const row = $('evalRow'); if (!row) return;
   const show = !['tutor', 'idle'].includes(settings.mode) && !RPG && !DC;
   row.hidden = !show; if (!show) return;
@@ -6525,6 +6582,10 @@ function closeReview() {
 }
 function renderMoves() {
   movesEl.innerHTML = '';
+  if (typeof SR !== 'undefined' && SR) {   // tactics: the battle log is the scoresheet — one line per action, matching the board
+    SR.log.forEach((x, i) => { const li = document.createElement('li'); li.className = 'srl'; const a = document.createElement('span'); a.textContent = x; li.append(a); movesEl.append(li); });
+    movesEl.querySelector('li:last-child span')?.classList.add('last'); movesEl.scrollTop = movesEl.scrollHeight; return;
+  }
   for (let i = 0; i < history.length; i += 2) {
     const li = document.createElement('li');
     const a = document.createElement('span'); a.textContent = history[i].san + (history[i].ev || '');
@@ -6557,6 +6618,7 @@ const isHuman = color => isHumanBase(color) && !autoMode();
 const posKey = s => s.board.map(p => p || '.').join('') + s.turn + (s.castle.K ? 'K' : '') + (s.castle.Q ? 'Q' : '') + (s.castle.k ? 'k' : '') + (s.castle.q ? 'q' : '') + s.ep;
 function repeated3() { const k = posKey(state); return history.filter(h => posKey(h.state) === k).length >= 2; }
 function refreshStatus() {
+  if (SR) return;
   // trap rule: a king can be killed by a trap — that side loses at once (both kings: a draw)
   const wK = E.kingSquare(state.board, 'w') >= 0, bK = E.kingSquare(state.board, 'b') >= 0;
   if (!wK || !bK) {
@@ -6848,6 +6910,7 @@ function askPromotion(team) {
 }
 
 async function onSquare(s) {
+  if (SR) return srTap(s);
   if (busy || gameOver || galleryOn || !isHuman(state.turn)) return;
   if (TC.arming) return tcPlace(s);
   if (settings.mode === 'tutor') return;   // the tutorial board is a display: lessons play their moves with Next
@@ -6903,10 +6966,12 @@ function drawMap() {
     const [x, y] = xy(sq), dark = (E.fileOf(sq) + E.rankOf(sq)) % 2 === 0;
     const hl = last && (sq === last.from || sq === last.to);
     if (dark || hl) g += `<rect x="${x}" y="${y}" width="${c}" height="${c}" fill="${hl ? (dark ? '#9a7a2a' : '#e6cf9c') : dk}"/>`;
+    if (SR && SR.ter[sq]) g += `<rect x="${x + .7}" y="${y + .7}" width="${c - 1.4}" height="${c - 1.4}" fill="${SR_TER[SR.ter[sq]].c}" opacity=".6"/>`;
+    if (SR && (SR.mv || []).includes(sq) && SR.mode === 'move') g += `<circle cx="${x + c / 2}" cy="${y + c / 2}" r="${c * .2}" fill="#1fa8ff"/>`;
     const p = state.board[sq];
     if (p) {
       const white = p === p.toUpperCase();
-      if (p.toUpperCase() === 'K' && E.inCheck(state, white ? 'w' : 'b')) g += `<circle cx="${x + c / 2}" cy="${y + c / 2}" r="${c * .48}" fill="rgba(255,59,48,.55)" stroke="#ff3b30" stroke-width="1.2"/>`;   // the king in check, unmissable
+      if (!SR && p.toUpperCase() === 'K' && E.inCheck(state, white ? 'w' : 'b')) g += `<circle cx="${x + c / 2}" cy="${y + c / 2}" r="${c * .48}" fill="rgba(255,59,48,.55)" stroke="#ff3b30" stroke-width="1.2"/>`;   // the king in check, unmissable
       g += `<text x="${x + c / 2}" y="${y + c * .8}" text-anchor="middle" font-size="${c * .95}" font-weight="700" font-family="'Noto Sans Symbols 2','Segoe UI Symbol','DejaVu Sans',sans-serif" fill="${white ? '#ffffff' : '#0a0b0d'}" stroke="${white ? '#0a0b0d' : '#ffffff'}" stroke-width=".7" paint-order="stroke">${'♚♛♜♝♞♟'['kqrbnp'.indexOf(p.toLowerCase())]}\uFE0E</text>`;
     }
   }
@@ -6916,6 +6981,9 @@ function drawMap() {
       for (const q of TC[me].sq) { const [x, y] = xy(q); g += `<rect x="${x + .8}" y="${y + .8}" width="${c - 1.6}" height="${c - 1.6}" fill="rgba(255,176,46,.35)" stroke="#ffb02e" stroke-width="1.4"/><text x="${x + c / 2}" y="${y + c * .8}" text-anchor="middle" font-size="${c * .85}" font-weight="900" fill="#ff8a00" stroke="#0a0b0d" stroke-width=".5" paint-order="stroke">!</text>`; }
     }
   } catch (e) { /* traps not set up yet */ }
+  if (SR) { if (SR.sel >= 0) { const [x, y] = xy(SR.sel); g += `<rect x="${x + .6}" y="${y + .6}" width="${c - 1.2}" height="${c - 1.2}" fill="none" stroke="#ffd23c" stroke-width="1.6"/>`; }
+    for (const u of (SR.tg || [])) { if (SR.mode !== 'target' && SR.mode !== 'confirm') break; const [x, y] = xy(u.sq); g += `<circle cx="${x + c / 2}" cy="${y + c / 2}" r="${c * .44}" fill="none" stroke="#ff3b30" stroke-width="1.6"/>`; }
+    for (const q in SR.units) { const u = SR.units[q], [x, y] = xy(+q); g += `<rect x="${x + 1.5}" y="${y + c - 2.2}" width="${(c - 3) * u.hp / u.hpMax}" height="1.6" fill="${u.team === 'w' ? '#3ddc84' : '#ff4d4d'}"/>`; } }
   if (selected >= 0) { const [x, y] = xy(selected); g += `<rect x="${x + .6}" y="${y + .6}" width="${c - 1.2}" height="${c - 1.2}" fill="none" stroke="#2f8cff" stroke-width="1.4"/>`;
     for (const m of legalCache) { const [x2, y2] = xy(m.to); g += m.captured ? `<circle cx="${x2 + c / 2}" cy="${y2 + c / 2}" r="${c * .42}" fill="none" stroke="#ff3b30" stroke-width="1.6"/>` : `<circle cx="${x2 + c / 2}" cy="${y2 + c / 2}" r="${c * .17}" fill="#2f8cff" stroke="#fff" stroke-width=".6"/>`; } }
   if (typeof GP !== 'undefined' && GP.cur >= 0 && GP.show) { const [x, y] = xy(GP.cur); g += `<rect x="${x + .5}" y="${y + .5}" width="${c - 1}" height="${c - 1}" fill="none" stroke="#ffd23f" stroke-width="1.8"/>`; }
@@ -7512,7 +7580,7 @@ const ULT_T = 'PNBRQK';
 var ULT = { eq: null, g: { w: 0, b: 0 }, used: { w: false, b: false }, armed: { w: false, b: false } };
 const ultOwned = () => { try { return JSON.parse(localStorage.getItem('cf-ults') || '[]'); } catch (e) { return []; } };
 const ultEquipped = () => { try { const e = localStorage.getItem('cf-ultEq'); return e && ultOwned().includes(e) ? e : null; } catch (e) { return null; } };
-const ultOn = () => REL && playMode() === 'party' && !!ULT.eq && ['ai-w', 'ai-b', 'pvp'].includes(settings.mode) && !RPG && !DLY && !TOWER() && !(TOUR && TOUR.live) && !PRACTICE && !DC && !GM && !SEED_RANKED();
+const ultOn = () => !SR && REL && playMode() === 'party' && !!ULT.eq && ['ai-w', 'ai-b', 'pvp'].includes(settings.mode) && !RPG && !DLY && !TOWER() && !(TOUR && TOUR.live) && !PRACTICE && !DC && !GM && !SEED_RANKED();
 var SEED_RANKED = () => false;   // (a rated / ranked seed never carries ultimates — kept as a hook)
 function ultReset() { ULT = { eq: ultEquipped(), g: { w: 0, b: 0 }, used: { w: false, b: false }, armed: { w: false, b: false } }; }
 // the squares an ultimate hits after move m (board = the board after the move, c = the mover)
@@ -7620,7 +7688,7 @@ function skillUse(m) {
 }
 var TC = { w: { left: 3, sq: [] }, b: { left: 3, sq: [] }, arming: false, placed: false, sus: [], aiLast: -99, sk: { w: { P: 1, N: 1, B: 1, R: 1, Q: 1 }, b: { P: 1, N: 1, B: 1, R: 1, Q: 1 } } };
 const playMode = () => { try { return localStorage.getItem('cf-playMode') || 'pure'; } catch (e) { return 'pure'; } };
-const cardsOn = () => REL && (DLY ? DLY.tw === 'traps' : playMode() === 'cards' || TOWER()) && (settings.mode === 'ai-w' || settings.mode === 'ai-b') && !RPG && !PRACTICE && !DC && !GM && !(TOUR && TOUR.live && !TOWER());
+const cardsOn = () => !SR && REL && (DLY ? DLY.tw === 'traps' : playMode() === 'cards' || TOWER()) && (settings.mode === 'ai-w' || settings.mode === 'ai-b') && !RPG && !PRACTICE && !DC && !GM && !(TOUR && TOUR.live && !TOWER());
 const tcSnap = () => JSON.stringify({ w: TC.w, b: TC.b, sk: TC.sk, sus: TC.sus, aiLast: TC.aiLast });
 const tcLoad = j => { TC = Object.assign({ sus: [], aiLast: -99 }, JSON.parse(j)); TC.arming = false; TC.placed = false; };
 var TC_SEEN = new Set();   // trap squares that have gone off this game: an Undo puts the card back, but nobody can forget where it was — known to both sides from then on
@@ -7729,7 +7797,7 @@ $('optPowers').value = powersOn ? '1' : '0';
 $('optPowers').onchange = e => { powersOn = e.target.value === '1'; try { localStorage.setItem('cf-powers', powersOn ? '1' : '0'); } catch (er) { /* storage blocked */ } powerUI(); };
 setInterval(() => {
   const inGame = !document.body.classList.contains('intro') && !galleryOn && settings.mode !== 'idle';
-  powerBar.hidden = !inGame || !+powerBar.dataset.n || !!GM || gameOver;
+  powerBar.hidden = !inGame || !+powerBar.dataset.n || !!GM || gameOver || !!SR;
   powerBar.classList.toggle('wait', busy || !isHuman(state.turn));
   if (!!powerBar.querySelector('.ultb') !== ultOn()) powerUI();   // the Party/Pure chip flips mid-session
 }, 300);
@@ -7880,10 +7948,8 @@ function openRpg() {
     </div>
     <div class="lab mono">${L('Bosses', '魔王', 'ボス')} · ${rpg.cleared} / ${BOSSES.length}</div>
     <div class="bosses">${BOSSES.map((Bo, i) => { const s2 = i < rpg.cleared ? 'done' : i === rpg.cleared ? 'now' : 'lock';
-      return `<button class="boss ${s2}" data-i="${i}"${s2 === 'lock' ? ' disabled' : ''}><span class="bg">${Bo.g}</span><span class="bt"><b>${String(i + 1).padStart(2, '0')} · ${tl(Bo)}</b><small>${tl(Bo.d)} · ${L('giant', '巨型', '巨大')} ${PT_GLYPH[Bo.champT]} Lv ${4 + i * 2}</small></span><span class="bs">${s2 === 'done' ? '✓' : s2 === 'now' ? '▶' : '🔒'}</span></button>`; }).join('')}</div>
-    <p class="mono dim earn">${L('Turn-based chess against the boss army. Every capture becomes a third-person duel: stick to move, ⚔ to attack, ⤺ to dodge (dodge when the enemy glows red). Win the duel and the capture stands; lose and your piece is destroyed. Pieces level up, learn skills and evolve: new colour, bigger body, longer reach. Checkmate the boss or take everything but its king to win.',
-      '同魔王軍隊回合制對弈。每次食子都會入第三人稱決鬥：搖桿移動、⚔ 攻擊、⤺ 閃避（敵人發紅光就閃）。決鬥贏咗先食到，輸咗你隻棋會被消滅。棋子會升級、學技能、進化：變色、變大、攻擊範圍增加。將死魔王或者食晒佢除咗王以外所有棋就贏。',
-      'ボス軍とのターン制チェス。駒を取るたびに三人称の決闘へ：スティックで移動、⚔で攻撃、⤺で回避（敵が赤く光ったら回避）。勝てば駒を取れ、負ければ自分の駒が倒れる。駒はレベルアップ・スキル習得・進化（色が変わり、大きくなり、攻撃範囲が広がる）。チェックメイトか、キング以外を全滅させれば勝利。')}</p>
+      return `<button class="boss ${s2}" data-i="${i}"${s2 === 'lock' ? ' disabled' : ''}><span class="bg">${Bo.g}</span><span class="bt"><b>${String(i + 1).padStart(2, '0')} · ${tl(Bo)}</b><small>${tl(Bo.d)} · ${L('boss', '魔王', 'ボス')} ${PT_GLYPH[Bo.champT]} Lv ${srLv(Bo.champT, 'b', i, true)}</small></span><span class="bs">${s2 === 'done' ? '✓' : s2 === 'now' ? '▶' : '🔒'}</span></button>`; }).join('')}</div>
+    <p class="mono dim earn">${L('Tactics battles: every piece is a unit with HP, MP, ATK, DEF, SPD and range. Move like chess (never onto an occupied square), then pick a command — Attack, Skill, Spirit, Awaken, Wait. Check the battle forecast, use terrain (forest, ruins, crystal, lava), level pieces up to learn skills, fill the Awakening gauge for the piece\'s ultimate. Bosses change phase at 2/3 and 1/3 HP. Some say a red-moon stele wakes something…', '戰棋戰鬥：每隻棋都係有 HP、MP、ATK、DEF、SPD、射程嘅單位。照棋子走法移動（唔可以停喺有棋嘅格），之後揀指令 — 攻擊、技能、精神、覺醒、待機。睇戰鬥預測、利用地形（森林、遺跡、水晶、熔岩）、升級學技能、儲滿覺醒放該棋子嘅必殺。魔王喺 2/3 同 1/3 HP 轉階段。聽講紅月石碑會喚醒某啲嘢……', 'タクティクス戦：駒はHP・MP・ATK・DEF・SPD・射程を持つユニット。チェスの動きで移動（駒のあるマスには止まれない）、コマンドを選択 — 攻撃・スキル・精神・覚醒・待機。戦闘予測を見て、地形（森・遺跡・水晶・溶岩）を活かし、レベルを上げてスキル習得、覚醒ゲージで必殺技。ボスはHP 2/3・1/3で段階変化。紅月の石碑が何かを目覚めさせるという……')}</p>
     </div>`;
   rpgModal.hidden = false;
   $('rpgClose').onclick = () => { rpgModal.hidden = true; };
@@ -7891,7 +7957,7 @@ function openRpg() {
   const redo = () => { saveRpg(); const y = rpgModal.querySelector('.rpgwrap').scrollTop; openRpg(); rpgModal.querySelector('.rpgwrap').scrollTop = y; };
   rpgModal.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => { if (u.sp < 1) return; u.sp--; u.sk.push(b.dataset.learn); u.eq ??= []; if (u.eq.length < 3) u.eq.push(b.dataset.learn); try { sfx('alert'); } catch (er) { /* audio */ } redo(); });
   rpgModal.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { const k = b.dataset.eq; u.eq ??= []; if (u.eq.includes(k)) u.eq = u.eq.filter(x => x !== k); else { if (u.eq.length >= 3) u.eq.shift(); u.eq.push(k); } redo(); });
-  rpgModal.querySelectorAll('.boss:not([disabled])').forEach(b => b.onclick = () => rpgStart(+b.dataset.i));
+  rpgModal.querySelectorAll('.boss:not([disabled])').forEach(b => b.onclick = () => srPreview(+b.dataset.i));
 }
 function rpgStart(i) {
   rpgModal.hidden = true;
@@ -7922,6 +7988,641 @@ async function rpgCast() {
   PW.firing = false;
 }
 $('tRpg').onclick = openRpg;
+/* ---------- Tactics RPG (SRPG): the boss battles are now phase-based tactics on the chessboard.
+   Every piece is a unit with HP / MP / ATK / DEF / SPD, an attack range and skills. Units move like chess pieces
+   (sliders up to their MV, a knight jumps, a pawn steps forward) and can never stop on an occupied square — then
+   choose from a command menu: Attack, Skill, Spirit, Awaken, Wait. A forecast shows damage, hit and the counter
+   before you commit. Terrain changes the numbers; EXP levels each piece type up and teaches new skills; Spirit
+   commands spend the team's SP; the Awakening gauge fires the piece's named ultimate. Bosses change phase at
+   2/3 and 1/3 HP. One red-moon stele hides a secret. ---------- */
+var SR = null;
+const SR_BASE = {
+  P: { hp: 62, mp: 12, atk: 19, def: 9, spd: 7, r: [1, 1], mv: 1 },
+  N: { hp: 84, mp: 18, atk: 25, def: 11, spd: 13, r: [1, 1], mv: 0 },
+  B: { hp: 72, mp: 34, atk: 21, def: 8, spd: 10, r: [1, 2], mv: 4 },
+  R: { hp: 104, mp: 22, atk: 27, def: 17, spd: 6, r: [1, 2], mv: 4 },
+  Q: { hp: 112, mp: 40, atk: 31, def: 14, spd: 12, r: [1, 2], mv: 3 },
+  K: { hp: 150, mp: 30, atk: 27, def: 19, spd: 9, r: [1, 1], mv: 1 },
+};
+const SR_SK = {
+  P: [{ k: 'thrust', lv: 1, mp: 4, pow: 1.35, r: [1, 1], en: 'Thrust', zh: '突刺', ja: '突き' },
+    { k: 'phalanx', lv: 5, mp: 8, buff: 'def', en: 'Phalanx', zh: '方陣', ja: '方陣', d: { en: 'DEF ×1.5 until your next turn', zh: '到你下回合前 DEF ×1.5', ja: '次の自ターンまでDEF×1.5' } }],
+  N: [{ k: 'bolt', lv: 1, mp: 7, pow: 1.5, r: [1, 1], en: 'Thunder Slash', zh: '雷斬', ja: '雷斬' },
+    { k: 'pegasus', lv: 4, mp: 14, pow: 1.85, r: [1, 2], noCounter: true, en: 'Pegasus Rend', zh: '天馬裂空', ja: '天馬裂空' }],
+  B: [{ k: 'holy', lv: 1, mp: 8, pow: 1.3, r: [1, 3], en: 'Holy Ray', zh: '聖光', ja: '聖光' },
+    { k: 'heal', lv: 3, mp: 10, heal: .45, r: [0, 2], ally: true, en: 'Heal', zh: '治癒', ja: '治癒', d: { en: 'an ally within 2 regains 45% HP', zh: '2 格內友軍回復 45% HP', ja: '2マス内の味方HP45%回復' } }],
+  R: [{ k: 'cannon', lv: 1, mp: 9, pow: 1.5, r: [2, 4], noCounter: true, en: 'Fortress Cannon', zh: '城塞砲', ja: '城塞砲' },
+    { k: 'bulwark', lv: 5, mp: 10, buff: 'wallAll', en: 'Bulwark', zh: '鐵壁陣', ja: '鉄壁陣', d: { en: 'allies within 1: DEF ×1.3', zh: '相鄰友軍 DEF ×1.3', ja: '隣接味方DEF×1.3' } }],
+  Q: [{ k: 'prism', lv: 1, mp: 12, pow: 1.3, r: [1, 2], splash: .5, en: 'Kaleidoscope', zh: '萬華鏡', ja: '万華鏡' },
+    { k: 'waltz', lv: 7, mp: 22, pow: 2.1, r: [1, 2], en: 'Final Waltz', zh: '終焉圓舞', ja: '終焉円舞' }],
+  K: [{ k: 'decree', lv: 1, mp: 10, buff: 'atkAll', en: 'Royal Decree', zh: '王令', ja: '王令', d: { en: 'every ally: ATK ×1.2 this turn', zh: '全軍今回合 ATK ×1.2', ja: '全軍このターンATK×1.2' } },
+    { k: 'flash', lv: 5, mp: 16, pow: 1.9, r: [1, 1], en: 'Fated Flash', zh: '天命一閃', ja: '天命一閃' }],
+};
+const SR_SPIRIT = [
+  { k: 'focus', sp: 10, en: 'Focus', zh: '集中', ja: '集中', d: { en: '+30 hit and evade this turn', zh: '今回合命中、迴避 +30', ja: 'このターン命中・回避+30' } },
+  { k: 'strike', sp: 15, en: 'Strike', zh: '必中', ja: '必中', d: { en: 'the next attack never misses', zh: '下一次攻擊必定命中', ja: '次の攻撃が必ず命中' } },
+  { k: 'wall', sp: 20, en: 'Iron Wall', zh: '鐵壁', ja: '鉄壁', d: { en: 'damage taken ×¼ until your next turn', zh: '到你下回合前受傷 ×¼', ja: '次の自ターンまで被ダメ×¼' } },
+  { k: 'valor', sp: 30, en: 'Valor', zh: '熱血', ja: '熱血', d: { en: 'the next attack deals ×2', zh: '下一次攻擊傷害 ×2', ja: '次の攻撃ダメージ×2' } },
+  { k: 'again', sp: 55, en: 'Act Again', zh: '再動', ja: '再動', d: { en: 'this unit may act once more this turn', zh: '呢隻棋今回合可以再行動一次', ja: 'このターンもう一度行動' } },
+];
+const SR_TER = {
+  F: { en: 'Forest', zh: '森林', ja: '森', g: '♣', c: '#33a860', def: .25, eva: 15, d: { en: 'DEF +25% · evade +15 · stops a slide', zh: 'DEF +25% · 迴避 +15 · 滑行到此停', ja: 'DEF+25% · 回避+15 · 滑走停止' } },
+  U: { en: 'Ruins', zh: '遺跡', ja: '遺跡', g: '▲', c: '#9aa0ab', def: .4, d: { en: 'DEF +40% · stops a slide', zh: 'DEF +40% · 滑行到此停', ja: 'DEF+40% · 滑走停止' } },
+  C: { en: 'Crystal', zh: '水晶', ja: '水晶', g: '✦', c: '#36d0ff', atk: .15, mp: 8, d: { en: 'ATK +15% · MP +8 a turn', zh: 'ATK +15% · 每回合 MP +8', ja: 'ATK+15% · 毎ターンMP+8' } },
+  L: { en: 'Lava', zh: '熔岩', ja: '溶岩', g: '♨', c: '#ff5a1f', burn: .1, d: { en: 'lose 10% HP at the start of your turn', zh: '每回合開始扣 10% HP', ja: 'ターン開始時HP10%減少' } },
+  S: { en: 'Red-moon stele', zh: '紅月石碑', ja: '紅月の石碑', g: '☾', c: '#d0213a', d: { en: '“The queen who pays in blood and spirit wakes the red moon.”', zh: '碑文：「以血與魂為代價，女王將喚醒紅月。」', ja: '碑文：「血と魂を捧げし女王、紅月を呼び覚ます」' } },
+};
+const SR_PH = [
+  { en: 'Phase 1 · Command', zh: '第一階段 · 指揮', ja: '第1段階 · 指揮' },
+  { en: 'Phase 2 (≤ 66% HP) · summons two guards, ATK +15%', zh: '第二階段（HP ≤ 66%）· 召喚兩名護衛、ATK +15%', ja: '第2段階（HP≤66%）· 護衛2体召喚、ATK+15%' },
+  { en: 'Phase 3 (≤ 33% HP) · frenzy: ATK +20%, range +1, a shockwave every turn', zh: '第三階段（HP ≤ 33%）· 狂暴：ATK +20%、射程 +1、每回合衝擊波', ja: '第3段階（HP≤33%）· 狂乱：ATK+20%・射程+1・毎ターン衝撃波' },
+];
+const srCheb = (a, b) => Math.max(Math.abs(E.fileOf(a) - E.fileOf(b)), Math.abs(E.rankOf(a) - E.rankOf(b)));
+const srClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const srAt = (f, r) => f >= 0 && f < 8 && r >= 0 && r < 8 ? r * 8 + f : -1;
+const srL = (en, zh, ja) => tl({ en, zh, ja });
+function srRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+// the battlefield for boss i: hero and enemy start squares, terrain, the stele from boss 3 on
+const SR_HERO = [['R', 2], ['Q', 3], ['K', 4], ['B', 5], ['N', 6], ['P', 10], ['P', 11], ['P', 12], ['P', 13]];
+function srRoster(i) {
+  const Bo = BOSSES[i], champ = Bo.champT === 'P' ? 59 : Bo.champ, list = [{ T: Bo.champT, sq: champ, boss: true }];
+  const files = [2, 3, 4, 5, ...(i >= 3 ? [1, 6] : []), ...(i >= 6 ? [0, 7] : [])];
+  for (const f of files) list.push({ T: 'P', sq: 48 + f });
+  const extra = [[1, 'N', 57], [2, 'B', 58], [3, 'R', 56], [4, 'N', 62], [5, 'Q', 59], [6, 'R', 63], [6, 'B', 61]];
+  for (const [n, T, sq] of extra) if (i >= n && !list.some(u => u.sq === sq)) list.push({ T, sq });
+  return list;
+}
+function srTerrain(i) {
+  const rnd = srRng(7919 * (i + 3)), ter = {}, n = 8 + i, kinds = 'FFFFUUUCCLLL';
+  const free = []; for (let q = 16; q < 48; q++) free.push(q);
+  for (let k = 0; k < n && free.length; k++) { const j = Math.floor(rnd() * free.length), q = free.splice(j, 1)[0]; ter[q] = kinds[Math.floor(rnd() * kinds.length)]; }
+  if (i >= 2) ter[35] = 'S';   // d5: the red-moon stele
+  return ter;
+}
+function srLv(T, team, i, boss) { return team === 'w' ? rpgU(T).lv : Math.max(1, 1 + Math.floor(i * 1.5) + (boss ? 2 : 0)); }
+function srMk(T, team, sq, i, boss = false) {
+  const u = { id: Math.random().toString(36).slice(2, 8), T, team, sq, boss, lv: srLv(T, team, i, boss), buf: {}, sp: {}, acted: false, bz: 0, xpGain: 0 };
+  srStats(u, true); return u;
+}
+function srStats(u, fresh) {
+  const B = SR_BASE[u.T], g = 1 + .07 * (u.lv - 1), ev = u.team === 'w' ? 1 + .05 * EVO.indexOf(evoOf(u.lv)) : 1, bm = u.boss ? { hp: 3.2, atk: 1.15, def: 1.12 } : { hp: 1, atk: 1, def: 1 };
+  const old = fresh ? null : { hp: u.hp / u.hpMax, mp: u.mp / u.mpMax };
+  u.hpMax = Math.round(B.hp * g * ev * bm.hp); u.mpMax = Math.round(B.mp * g);
+  u.atk = Math.round(B.atk * g * ev * bm.atk * (u.ph2 ? 1.15 : 1) * (u.ph3 ? 1.2 : 1)); u.def = Math.round(B.def * g * ev * bm.def); u.spd = Math.round(B.spd + (u.lv - 1) * .6) + (u.ph3 ? 4 : 0);
+  u.r = [B.r[0], B.r[1] + (u.ph3 ? 1 : 0)];
+  u.hp = old ? Math.max(1, Math.round(u.hpMax * old.hp)) : u.hpMax; u.mp = old ? Math.round(u.mpMax * old.mp) : u.mpMax;
+}
+const srSkills = u => (SR_SK[u.T] || []).filter(s => u.team === 'b' || u.lv >= s.lv);
+const srUnits = team => Object.values(SR.units).filter(u => !team || u.team === team);
+function srStart(i) {
+  rpgModal.hidden = true; const pv = $('srPv'); if (pv) pv.hidden = true;
+  if (SR) srClear();
+  SR = srNew(i);
+  if (RPG) RPG = null;
+  if (TOUR) TOUR.live = false;
+  startGame.srpg = true;
+  if (document.body.classList.contains('intro')) startGame('ai-w'); else { settings.mode = 'ai-w'; newGame(); }
+}
+function srNew(i) {
+  const Bo = BOSSES[i], units = {};
+  for (const [T, sq] of SR_HERO) units[sq] = srMk(T, 'w', sq, i);
+  for (const e of srRoster(i)) units[e.sq] = srMk(e.T, 'b', e.sq, i, !!e.boss);
+  return { i, boss: Bo, units, ter: srTerrain(i), turn: 0, phase: 'w', sp: 40, aw: 0, log: [], sel: -1, mode: 'idle', from: -1, sk: null, tg: [], mv: [], bph: 1, busy: false, over: false, bzUsed: false, t0: Date.now(), lost: 0, xp: 0 };
+}
+// newGame(): the board is the SRPG army instead of the chess position (RETRY rebuilds the same battle from the start)
+function srSetup() {
+  if (SR.turn > 0 || SR.over) { const i = SR.i; for (const u of Object.values(SR.units)) srBarKill(u); srEndEl.hidden = true; SR = srNew(i); }
+  const b = Array(64).fill(null);
+  for (const q in SR.units) { const u = SR.units[q]; u.sq = +q; b[q] = u.team === 'w' ? u.T : u.T.toLowerCase(); }
+  state = { ...E.initialState(), board: b, turn: 'w', castle: { K: false, Q: false, k: false, q: false }, ep: -1 };
+}
+function srAfterSync() {
+  document.body.classList.add('srpg');
+  for (const q in SR.units) srDress(SR.units[q]);
+  srDrawTerrain(); srHud(); renderMoves();
+  if (!SR.turn) setTimeout(() => srPhase('w'), 700);
+  if (!srFrame.on) { srFrame.on = true; requestAnimationFrame(srFrame); }
+}
+function srRestart() {   // RETRY: the same boss from the start (units re-made at their current levels)
+  const i = SR.i; srClear(); srStart(i);
+}
+function srClear() {
+  if (!SR) return;
+  for (const u of Object.values(SR.units)) srBarKill(u);
+  srTerGroup.clear(); srMarks(); SR = null;
+  document.body.classList.remove('srpg'); srMenuEl.hidden = true; srCardEl.hidden = true; srHudEl.hidden = true;
+}
+function srDress(u) {
+  const r = rigs[u.sq]; if (!r) return;
+  let sc = 1, c = null;
+  if (u.team === 'w') { const e = evoOf(u.lv); sc = e.s; c = e.c; }
+  if (u.boss) { sc = 1.55; c = [1, .12, .08]; }
+  if (u.bz) { sc = 1.3; c = [1, .05, .12]; }
+  r.sc = sc; r.root.scale.setScalar(PIECE_SCALE * sc);
+  r.evo ??= new THREE.Vector4(0, 0, 0, 0); if (c) r.evo.set(c[0], c[1], c[2], 1); else r.evo.set(0, 0, 0, 0);
+  srBar(u);
+}
+/* HP / MP bars over every unit (a small sprite) */
+function srBar(u) {
+  if (!u.bar) { const cv = document.createElement('canvas'); cv.width = 160; cv.height = 40; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false, transparent: true, toneMapped: false })); sp.renderOrder = 14; sp.scale.set(1.05, .26, 1); boardGroup.add(sp); u.bar = { cv, tex, sp }; }
+  const g = u.bar.cv.getContext('2d'), W = 160, H = 40; g.clearRect(0, 0, W, H);
+  g.globalAlpha = u.acted && SR && SR.phase === 'w' && u.team === 'w' ? .45 : 1;
+  g.fillStyle = 'rgba(6,8,12,.82)'; g.fillRect(0, 4, W, 32);
+  g.fillStyle = u.boss ? '#ff4040' : u.team === 'w' ? '#ffd23c' : '#ff8a80'; g.font = '700 17px "IBM Plex Mono", monospace'; g.textBaseline = 'middle'; g.fillText((u.boss ? '☠' : '') + u.lv, 4, 18);
+  const x0 = u.boss ? 46 : 34, w = W - x0 - 4, k = srClamp(u.hp / u.hpMax, 0, 1);
+  g.fillStyle = '#2a2d33'; g.fillRect(x0, 9, w, 13); g.fillStyle = u.team === 'w' ? (k > .3 ? '#3ddc84' : '#ffb02e') : '#ff4d4d'; g.fillRect(x0, 9, w * k, 13);
+  g.fillStyle = '#2a2d33'; g.fillRect(x0, 25, w, 6); g.fillStyle = '#5aa9ff'; g.fillRect(x0, 25, w * srClamp(u.mp / u.mpMax, 0, 1), 6);
+  if (u.bz) { g.fillStyle = '#ff2a4a'; g.fillText('☾', W - 18, 18); }
+  u.bar.tex.needsUpdate = true;
+}
+function srBarKill(u) { if (u.bar) { u.bar.sp.removeFromParent(); u.bar.tex.dispose(); u.bar.sp.material.dispose(); u.bar = null; } }
+function srFrame() {
+  if (!SR) { srFrame.on = false; return; }
+  for (const u of Object.values(SR.units)) { const r = rigs[u.sq]; if (!u.bar || !r) continue; const p = r.root.position; u.bar.sp.position.set(p.x, p.y + 1.55 * (r.sc || 1) + .25, p.z); u.bar.sp.visible = !galleryOn; }
+  requestAnimationFrame(srFrame);
+}
+/* terrain tiles */
+const srTerGroup = new THREE.Group(); boardGroup.add(srTerGroup);
+const srTerTex = {};
+function srTerTile(k) {
+  if (srTerTex[k]) return srTerTex[k];
+  const T = SR_TER[k], img = new Image(); img.src = `assets/terrain_${k}.webp`;
+  const tex = canvasTex(256, (g, S) => { g.clearRect(0, 0, S, S); g.fillStyle = T.c + '66'; g.fillRect(6, 6, S - 12, S - 12); g.lineWidth = 10; g.strokeStyle = T.c; g.strokeRect(10, 10, S - 20, S - 20);
+    g.font = `700 ${S * .5}px 'Noto Sans Symbols 2', serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.globalAlpha = .9; g.fillText(T.g, S / 2, S / 2 + 6); });
+  img.onload = () => { const c = tex.image; if (!c || !c.getContext) return; const g = c.getContext('2d'), S = c.width; g.clearRect(0, 0, S, S); g.globalAlpha = 1; g.drawImage(img, 0, 0, S, S); g.lineWidth = 8; g.strokeStyle = T.c; g.strokeRect(6, 6, S - 12, S - 12); tex.needsUpdate = true; };
+  return srTerTex[k] = tex;
+}
+function srDrawTerrain() {
+  srTerGroup.clear();
+  for (const q in SR.ter) { const m = flatSprite(srTerTile(SR.ter[q]), 0xffffff, .98, .92); m.position.copy(sqPos(+q)).setY(.016); m.renderOrder = 3; srTerGroup.add(m); }
+}
+/* highlight squares: blue = move, red = attack, green = heal */
+let srMk2 = [];
+function srMarks(list = []) {
+  srMk2.forEach(m => m.removeFromParent()); srMk2 = [];
+  for (const [q, col, op = .8] of list) { const m = flatSprite(relTileTex, col, .96, op); m.position.copy(sqPos(q)).setY(.04); m.renderOrder = 5; m.material.toneMapped = false; markGroup.add(m); srMk2.push(m); }
+  drawMap();
+}
+/* movement: chess shapes, never onto an occupied square; sliders stop in forest / ruins */
+function srMoves(u) {
+  const out = [], f0 = E.fileOf(u.sq), r0 = E.rankOf(u.sq), occ = q => !!SR.units[q];
+  if (u.T === 'N') { for (const [df, dr] of [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]]) { const q = srAt(f0 + df, r0 + dr); if (q >= 0 && !occ(q)) out.push(q); } if (u.bz) out.push(...srSlide(u, 2)); return [...new Set(out)]; }
+  if (u.T === 'P') { const dir = u.team === 'w' ? 1 : -1, q1 = srAt(f0, r0 + dir); if (q1 >= 0 && !occ(q1)) { out.push(q1); const q2 = srAt(f0, r0 + 2 * dir); if (r0 === (u.team === 'w' ? 1 : 6) && q2 >= 0 && !occ(q2)) out.push(q2); } return out; }
+  return srSlide(u, u.T === 'K' ? 1 : SR_BASE[u.T].mv + (u.bz ? 2 : 0));
+}
+function srSlide(u, max) {
+  const out = [], f0 = E.fileOf(u.sq), r0 = E.rankOf(u.sq);
+  const dirs = u.T === 'R' ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : u.T === 'B' ? [[1, 1], [1, -1], [-1, 1], [-1, -1]] : [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  for (const [df, dr] of dirs) for (let k = 1; k <= max; k++) { const q = srAt(f0 + df * k, r0 + dr * k); if (q < 0 || SR.units[q]) break; out.push(q); if (SR.ter[q] === 'F' || SR.ter[q] === 'U') break; }
+  return out;
+}
+function srTargets(u, sk, from = u.sq) {
+  const r = sk ? sk.r : u.r, ally = sk && sk.ally;
+  return srUnits(ally ? u.team : otherSide(u.team)).filter(t => { const d = srCheb(from, t.sq); return d >= r[0] && d <= r[1] && (!ally || t.hp < t.hpMax); });
+}
+/* the numbers: damage, hit, crit */
+function srCalc(a, d, sk, sure) {
+  const ta = SR_TER[SR.ter[a.sq]] || {}, td = SR_TER[SR.ter[d.sq]] || {};
+  const A = a.atk * (1 + (ta.atk || 0)) * (a.buf.atk ? 1.2 : 1) * (a.bz ? 1.6 : 1);
+  const D = d.def * (1 + (td.def || 0)) * (d.buf.def ? 1.5 : 1) * (d.buf.wall ? 1.3 : 1);
+  let dmg = Math.max(2, Math.round(A * (sk && sk.pow || 1) * 1.25 - D * .5));
+  if (a.sp.valor) dmg *= 2; if (d.sp.wall) dmg = Math.ceil(dmg / 4);
+  const hit = sure || a.sp.strike ? 100 : srClamp(Math.round(85 + (a.spd + (a.bz ? 6 : 0) - d.spd) * 2 + (a.sp.focus ? 30 : 0) - (d.sp.focus ? 30 : 0) - (td.eva || 0)), 35, 99);
+  const crit = srClamp(4 + a.spd - d.spd, 2, 25);
+  return { dmg, hit, crit };
+}
+const srCanCounter = (d, a, sk) => !(sk && (sk.noCounter || sk.ult)) && d.hp > 0 && srCheb(a.sq, d.sq) >= d.r[0] && srCheb(a.sq, d.sq) <= d.r[1];
+const SR_ULT = T => ({ k: 'ult', ult: true, pow: 2.4, r: [1, 2], splash: .4, en: ULTS[T].en, zh: ULTS[T].zh, ja: ULTS[T].ja });
+function srForecast(a, d, sk) {
+  const f = srCalc(a, d, sk, sk && sk.ult), c = srCanCounter({ ...d, hp: d.hp - f.dmg }, a, sk) ? srCalc(d, a, null) : null;
+  return { a: f, c, aHp: a.hp, dHp: d.hp };
+}
+/* ---------- UI: HUD (turn · SP · awakening · boss HP · End turn), command menu, unit card / forecast ---------- */
+const srHudEl = document.createElement('div'); srHudEl.id = 'srHud'; srHudEl.hidden = true; document.body.appendChild(srHudEl);
+const srMenuEl = document.createElement('div'); srMenuEl.id = 'srMenu'; srMenuEl.hidden = true; document.body.appendChild(srMenuEl);
+const srCardEl = document.createElement('div'); srCardEl.id = 'srCard'; srCardEl.hidden = true; document.body.appendChild(srCardEl);
+function srHud() {
+  if (!SR) { srHudEl.hidden = true; return; }
+  const boss = srUnits('b').find(u => u.boss), ready = srUnits('w').filter(u => !u.acted).length;
+  srHudEl.hidden = document.body.classList.contains('intro') || galleryOn;
+  srHudEl.innerHTML = `<div class="sb"><b>${SR.boss.g} ${tl(SR.boss)}</b><em class="mono">${srL('PHASE', '階段', '段階')} ${SR.bph}/3</em><i><s style="width:${boss ? (100 * boss.hp / boss.hpMax).toFixed(1) : 0}%"></s></i><small class="mono">${boss ? `HP ${boss.hp}/${boss.hpMax}` : ''}</small></div>
+    <div class="sl mono"><span class="tn">${srL('TURN', '回合', 'ターン')} ${SR.turn}</span><span class="ph ${SR.phase}">${SR.phase === 'w' ? srL('PLAYER', '我方', '自軍') : srL('ENEMY', '敵方', '敵軍')}</span><span title="Spirit points">SP <b>${SR.sp}</b></span><span class="aw${SR.aw >= 100 ? ' full' : ''}">${srL('AWAKEN', '覺醒', '覚醒')} <i><s style="width:${SR.aw}%"></s></i></span></div>
+    <button id="srEnd" class="mono"${SR.phase !== 'w' || SR.busy || SR.over ? ' disabled' : ''}>${srL('End turn', '結束回合', 'ターン終了')}${SR.phase === 'w' ? ` · ${ready}` : ''}</button>`;
+  $('srEnd').onclick = () => { if (SR && SR.phase === 'w' && !SR.busy && !SR.over) { srCancel(); srEnemyPhase(); } };
+  setStatus(SR.over ? '' : `${srL('Turn', '第', 'ターン')} ${SR.turn}${srL('', ' 回合', '')} · ${SR.phase === 'w' ? srL(`your phase — ${ready} unit(s) ready`, `我方階段 — 仲有 ${ready} 隻未行動`, `自軍フェイズ — 未行動 ${ready}`) : srL('enemy phase…', '敵方階段…', '敵軍フェイズ…')}`);
+}
+setInterval(() => { if (SR) { srHudEl.hidden = document.body.classList.contains('intro') || galleryOn; if (srHudEl.hidden) { srMenuEl.hidden = true; srCardEl.hidden = true; } } else srHudEl.hidden = true; }, 400);
+const srName = u => `${PT_GLYPH[u.T]} ${t(PT_NAME[u.T])}${u.boss ? ' · ' + tl(SR.boss) : ''}`;
+function srInfo(u) {
+  const T = SR_TER[SR.ter[u.sq]], sk = srSkills(u), nx = u.team === 'w' ? (SR_SK[u.T] || []).find(s => s.lv > u.lv) : null, need = unitNeed(u.lv), xp = u.team === 'w' ? rpgU(u.T).xp : 0;
+  const mv = u.T === 'N' ? 'L' : u.T === 'P' ? '1' : u.T === 'K' ? '1' : String(SR_BASE[u.T].mv + (u.bz ? 2 : 0));
+  srCardEl.className = 'u ' + u.team; srCardEl.hidden = false;
+  srCardEl.innerHTML = `<div class="uh"><b>${srName(u)}</b><span class="mono">Lv ${u.lv}${u.team === 'w' ? ` · EXP ${xp}/${need}` : ''}</span><button class="x" aria-label="close">✕</button></div>
+    <div class="bars"><i class="hp"><s style="width:${100 * u.hp / u.hpMax}%"></s><em class="mono">HP ${u.hp}/${u.hpMax}</em></i><i class="mp"><s style="width:${100 * u.mp / u.mpMax}%"></s><em class="mono">MP ${u.mp}/${u.mpMax}</em></i></div>
+    <div class="st mono"><span>ATK <b>${u.atk}</b></span><span>DEF <b>${u.def}</b></span><span>SPD <b>${u.spd}</b></span><span>MV <b>${mv}</b></span><span>${srL('RNG', '射程', '射程')} <b>${u.r[0]}–${u.r[1]}</b></span></div>
+    <div class="sk mono">${sk.map(s => `<span>${tl(s)} <small>MP${s.mp}</small></span>`).join('')}${nx ? `<span class="nx">Lv ${nx.lv} → ${tl(nx)}</span>` : ''}</div>
+    ${T ? `<div class="tr mono" style="--tc:${T.c}">${T.g} ${tl(T)} · ${tl(T.d)}</div>` : ''}${u.bz ? `<div class="tr mono" style="--tc:#ff2a4a">☾ ${srL('Berserker', '狂戰士', 'バーサーカー')} · ${u.bz} ${srL('turn(s)', '回合', 'ターン')}</div>` : ''}`;
+  srCardEl.querySelector('.x').onclick = () => { srCardEl.hidden = true; if (SR.mode === 'move' || SR.mode === 'idle') srCancel(); };
+}
+function srTerInfo(q) {
+  const T = SR_TER[SR.ter[q]]; if (!T) { srCardEl.hidden = true; return; }
+  srCardEl.className = 'u t'; srCardEl.hidden = false;
+  srCardEl.innerHTML = `<div class="uh"><b style="color:${T.c}">${T.g} ${tl(T)}</b><span class="mono">${E.sqName(q)}</span><button class="x" aria-label="close">✕</button></div><div class="tr mono" style="--tc:${T.c}">${tl(T.d)}</div>`;
+  srCardEl.querySelector('.x').onclick = () => { srCardEl.hidden = true; };
+}
+function srMenu(u) {
+  const atk = srTargets(u, null).length > 0, sks = srSkills(u), ult = SR.aw >= 100 && srTargets(u, SR_ULT(u.T)).length > 0;
+  const stele = u.T === 'Q' && SR.ter[u.sq] === 'S' && !SR.bzUsed && !u.bz;
+  const it = (k, ic, label, sub, on = true) => `<button data-c="${k}"${on ? '' : ' disabled'}><i>${ic}</i><b>${label}</b>${sub ? `<small class="mono">${sub}</small>` : ''}</button>`;
+  srMenuEl.hidden = false; srMenuEl.className = '';
+  srMenuEl.innerHTML = `<div class="mh mono">${PT_GLYPH[u.T]} ${srL('COMMAND', '指令', 'コマンド')}</div>
+    ${it('atk', '⚔', srL('Attack', '攻擊', '攻撃'), `${u.r[0]}–${u.r[1]}`, atk)}
+    ${it('sk', '✦', srL('Skill', '技能', 'スキル'), `MP ${u.mp}`, sks.length > 0)}
+    ${it('sp', '✧', srL('Spirit', '精神', '精神'), `SP ${SR.sp}`)}
+    ${it('ult', '☀', srL('Awaken', '覺醒', '覚醒'), SR.aw >= 100 ? 'READY' : SR.aw + '%', ult)}
+    ${stele ? it('bz', '☾', srL('Red-moon pact', '紅月契約', '紅月の契約'), '40 SP · 40% HP', SR.sp >= 40) : ''}
+    ${it('wait', '⏸', srL('Wait', '待機', '待機'), '')}
+    ${it('back', '↶', srL('Cancel', '取消', '取消'), '', SR.from >= 0)}`;
+  srMenuEl.querySelectorAll('button').forEach(b => b.onclick = () => srCmd(b.dataset.c));
+}
+function srSubMenu(kind) {
+  const u = SR.units[SR.sel]; if (!u) return;
+  const it = (k, label, sub, d, on) => `<button data-k="${k}"${on ? '' : ' disabled'}><b>${label}</b><small class="mono">${sub}</small>${d ? `<em>${d}</em>` : ''}</button>`;
+  srMenuEl.className = 'sub';
+  srMenuEl.innerHTML = `<div class="mh mono">${kind === 'sk' ? srL('SKILLS', '技能', 'スキル') : srL('SPIRIT', '精神指令', '精神コマンド')}</div>` + (kind === 'sk'
+    ? srSkills(u).map(s => it(s.k, tl(s), `MP ${s.mp}${s.r ? ` · ${s.r[0]}–${s.r[1]}` : ''}${s.pow ? ` · ×${s.pow}` : ''}`, s.d ? tl(s.d) : s.noCounter ? srL('no counter', '對手唔能反擊', '反撃不可') : s.splash ? srL('hits neighbours too', '波及相鄰敵人', '周囲にも命中') : '', u.mp >= s.mp && (s.buff || srTargets(u, s).length > 0))).join('')
+    : SR_SPIRIT.map(s => it(s.k, tl(s), `SP ${s.sp}`, tl(s.d), SR.sp >= s.sp && !(s.k === 'again' ? u.again : u.sp[s.k]))).join(''))
+    + `<button data-k="back"><b>↶ ${srL('Back', '返回', '戻る')}</b></button>`;
+  srMenuEl.querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.k === 'back' ? srMenu(u) : kind === 'sk' ? srPickSkill(b.dataset.k) : srSpirit(b.dataset.k));
+}
+/* ---------- the player's phase ---------- */
+async function srTap(s) {
+  if (!SR || SR.over || SR.busy || SR.phase !== 'w' || cineActive()) return;
+  const u = SR.units[s];
+  if (SR.mode === 'target') {
+    const ok = SR.tg.some(t => t.sq === s);
+    if (ok) return srShowForecast(SR.units[s]);
+    if (u) srInfo(u);
+    return;
+  }
+  if (SR.mode === 'menu' || SR.mode === 'confirm') { if (u) srInfo(u); else if (SR.ter[s]) srTerInfo(s); return; }
+  if (SR.mode === 'move') {
+    if (s === SR.sel) { SR.from = s; return srAfterMove(SR.units[s]); }
+    if (SR.mv.includes(s)) return srDoMove(SR.units[SR.sel], s);
+  }
+  if (u && u.team === 'w' && !u.acted) return srSelect(s);
+  srCancel();
+  if (u) { srInfo(u); srMarks(srThreat(u).map(q => [q, 0xff3b30, .45])); }
+  else if (SR.ter[s]) srTerInfo(s);
+}
+function srThreat(u) {   // an enemy's danger zone: every square it could attack after moving
+  const sqs = new Set(); for (const p of [u.sq, ...srMoves(u)]) for (let q = 0; q < 64; q++) { const d = srCheb(p, q); if (d >= u.r[0] && d <= u.r[1]) sqs.add(q); }
+  return [...sqs];
+}
+function srSelect(s) {
+  const u = SR.units[s]; SR.sel = s; SR.mode = 'move'; SR.mv = srMoves(u); SR.from = -1;
+  srMenuEl.hidden = true; srInfo(u);
+  srMarks([[s, 0xffd23c, .9], ...SR.mv.map(q => [q, 0x1fa8ff, .8])]);
+  try { sfx('click'); } catch (e) { /* audio */ }
+}
+function srCancel() {
+  if (!SR) return;
+  SR.sel = -1; SR.mode = 'idle'; SR.mv = []; SR.tg = []; SR.sk = null; SR.from = -1; srMenuEl.hidden = true; srMarks();
+}
+async function srDoMove(u, to) {
+  SR.busy = true; srMarks(); SR.from = u.sq;
+  await srMoveAnim(u, to);
+  if (!SR) return; SR.busy = false; srAfterMove(u);
+}
+function srAfterMove(u) {
+  SR.sel = u.sq; SR.mode = 'menu'; srInfo(u); srMenu(u);
+  srMarks([[u.sq, 0xffd23c, .9], ...srTargets(u, null).map(t => [t.sq, 0xff3b30, .55])]);
+}
+async function srMoveAnim(u, to) {
+  const r = rigs[u.sq], from = u.sq;
+  delete SR.units[from]; SR.units[to] = u; u.sq = to; rigs[to] = r; rigs[from] = null; srSyncBoard();
+  srLog(`${u.team === 'w' ? '' : '▼ '}${PT_GLYPH[u.T]}${E.sqName(from)}–${E.sqName(to)}`); SR.lastMv = SR.log.length;
+  if (!r) return;
+  const dir = sqPos(to).sub(sqPos(from)); if (dir.lengthSq() > .01) await turn(r, yawFor(dir), .18);
+  if (u.T !== 'P') morph(r, 1, .35);
+  await glide(r, sqPos(to), { jump: u.T === 'N' ? 1 : 0 });
+  if (!u.bz) morph(r, formTarget(r), .45);
+}
+function srSyncBoard() {
+  const b = Array(64).fill(null);
+  for (const q in SR.units) { const u = SR.units[q]; b[q] = u.team === 'w' ? u.T : u.T.toLowerCase(); }
+  state = { ...state, board: b, turn: SR.phase };
+  drawMap();
+}
+function srCmd(c) {
+  const u = SR.units[SR.sel]; if (!u) return;
+  if (c === 'back') { if (SR.from >= 0 && SR.from !== u.sq) { if (SR.lastMv === SR.log.length) { SR.log.pop(); renderMoves(); } const r = rigs[u.sq], q = u.sq; delete SR.units[q]; SR.units[SR.from] = u; u.sq = SR.from; rigs[SR.from] = r; rigs[q] = null; if (r) r.root.position.copy(sqPos(u.sq)); srSyncBoard(); }
+    return srSelect(u.sq); }
+  if (c === 'wait') return srDone(u);
+  if (c === 'sk' || c === 'sp') return srSubMenu(c);
+  if (c === 'atk') return srAim(u, null);
+  if (c === 'ult') return srAim(u, SR_ULT(u.T));
+  if (c === 'bz') return srBerserk(u);
+}
+function srAim(u, sk) {
+  SR.sk = sk; SR.tg = srTargets(u, sk); SR.mode = 'target';
+  srMenuEl.className = 'aim'; srMenuEl.innerHTML = `<div class="mh mono">${sk ? tl(sk) : srL('Attack', '攻擊', '攻撃')}</div><p class="mono">${srL('Tap a red target', '撳紅色目標', '赤い目標をタップ')}</p><button data-k="back"><b>↶ ${srL('Back', '返回', '戻る')}</b></button>`;
+  srMenuEl.querySelector('button').onclick = () => { SR.mode = 'menu'; srAfterMove(u); };
+  srMarks([[u.sq, 0xffd23c, .9], ...SR.tg.map(t => [t.sq, sk && sk.ally ? 0x3ddc84 : 0xff3b30, .9])]);
+  if (SR.tg.length === 1) srShowForecast(SR.tg[0]);
+}
+function srPickSkill(k) {
+  const u = SR.units[SR.sel], s = srSkills(u).find(x => x.k === k); if (!s || u.mp < s.mp) return;
+  if (s.buff) return srBuff(u, s);
+  srAim(u, s);
+}
+function srSpirit(k) {
+  const u = SR.units[SR.sel], s = SR_SPIRIT.find(x => x.k === k); if (!u || !s || SR.sp < s.sp) return;
+  SR.sp -= s.sp; if (k === 'again') u.again = true; else u.sp[k] = true;
+  skillBanner(tl(s), srL('SPIRIT', '精神指令', '精神コマンド'), '#7fe3ff'); srLog(`${PT_GLYPH[u.T]}${E.sqName(u.sq)} ✧${tl(s)}`);
+  const r = rigs[u.sq]; if (r) { pulseLight(r.root.position.clone().setY(1.4), 0x7fe3ff, 8, 4, .5); for (let i = 0; i < 18; i++) emitSpark(r.root.position.clone().setY(.2 + Math.random() * 1.4), new V3((Math.random() - .5) * 1.5, 1.5 + Math.random() * 2, (Math.random() - .5) * 1.5), 0x9fefff, .7); }
+  srHud(); srMenu(u); srInfo(u);
+}
+async function srBuff(u, s) {
+  u.mp -= s.mp; SR.busy = true; srMenuEl.hidden = true;
+  skillBanner(tl(s), srL('SKILL', '技能', 'スキル'), ELEM[u.T] ? '#' + ELEM[u.T][0].toString(16).padStart(6, '0') : '#d9a8ff');
+  const hit = s.buff === 'atkAll' ? srUnits('w') : s.buff === 'wallAll' ? srUnits('w').filter(x => srCheb(x.sq, u.sq) <= 1) : [u];
+  for (const x of hit) { if (s.buff === 'atkAll') x.buf.atk = true; else if (s.buff === 'wallAll') x.buf.wall = true; else x.buf.def = true; const r = rigs[x.sq]; if (r) flash(r.root.position.clone().setY(1), s.buff === 'atkAll' ? 0xffd23c : 0x9fd0ff, 1.6); srBar(x); }
+  srLog(`${PT_GLYPH[u.T]}${E.sqName(u.sq)} ✦${tl(s)}`);
+  await realWait(500); if (!SR) return; SR.busy = false; srDone(u);
+}
+async function srBerserk(u) {
+  SR.sp -= 40; u.hp = Math.max(1, Math.round(u.hp * .6)); u.bz = 3; SR.bzUsed = true; SR.busy = true; srMenuEl.hidden = true;
+  const r = rigs[u.sq];
+  const run = async () => { skillBanner(srL('Berserker Queen', '狂戰士女王', 'バーサーカー・クイーン'), srL('RED-MOON PACT', '紅月契約', '紅月の契約'), '#ff2a4a');
+    if (r) { pulseLight(r.root.position.clone().setY(1.6), 0xff1030, 16, 7, .8); shake(.2); for (let i = 0; i < 50; i++) emitSpark(r.root.position.clone().setY(.3 + Math.random() * 2), new V3((Math.random() - .5) * 3, 2 + Math.random() * 3, (Math.random() - .5) * 3), 0xff2040, .9); await morph(r, 1, .4); }
+    srDress(u); await realWait(600); };
+  if (cineOn() && !rmOn && r) await cineShot(r.root.position.clone(), run, 1, cineDist() * .7); else await run();
+  if (!SR) return; srLog(`${PT_GLYPH[u.T]}${E.sqName(u.sq)} ☾${srL('Berserker', '狂戰士', 'バーサーカー')}`);
+  SR.busy = false; srInfo(u); srMenu(u); srHud();
+}
+function srShowForecast(d) {
+  const a = SR.units[SR.sel], sk = SR.sk; SR.mode = 'confirm';
+  srMarks([[a.sq, 0xffd23c, .9], [d.sq, sk && sk.ally ? 0x3ddc84 : 0xff3b30, 1]]);
+  srCardEl.hidden = false; srCardEl.className = 'fc';
+  if (sk && sk.ally) {
+    const amt = Math.min(d.hpMax - d.hp, Math.round(d.hpMax * sk.heal));
+    srCardEl.innerHTML = `<div class="fh mono">${tl(sk)} · MP ${sk.mp}</div><div class="fx"><div><b>${srName(d)}</b><span class="mono">HP ${d.hp} → <b class="g">${d.hp + amt}</b></span></div></div><div class="fb"><button id="srGo" class="go">${srL('Heal', '治療', '回復')}</button><button id="srNo">${srL('Back', '返回', '戻る')}</button></div>`;
+  } else {
+    const f = srForecast(a, d, sk), left = Math.max(0, d.hp - f.a.dmg), cdm = f.c ? f.c.dmg : 0;
+    const col = (u, hp0, hp1, x, me) => `<div class="${me ? 'me' : 'foe'}"><b>${srName(u)}</b><i class="hpb"><s style="width:${100 * hp1 / u.hpMax}%"></s><u style="width:${100 * (hp0 - hp1) / u.hpMax}%;left:${100 * hp1 / u.hpMax}%"></u></i><span class="mono">HP ${hp0} → <b>${hp1}</b></span>
+      ${x ? `<span class="mono">DMG <b>${x.dmg}</b>${sk && sk.splash && me ? ` +${srL('splash', '波及', '波及')}` : ''}</span><span class="mono">HIT <b>${x.hit}%</b> · CRIT <b>${x.crit}%</b></span>` : `<span class="mono dim">${srL('no counter', '無反擊', '反撃なし')}</span>`}</div>`;
+    srCardEl.innerHTML = `<div class="fh mono">${srL('BATTLE FORECAST', '戰鬥預測', '戦闘予測')} · ${sk ? tl(sk) + (sk.mp ? ` · MP ${sk.mp}` : '') : srL('Attack', '攻擊', '攻撃')}${SR_TER[SR.ter[d.sq]] ? ` · ${SR_TER[SR.ter[d.sq]].g} ${tl(SR_TER[SR.ter[d.sq]])}` : ''}</div>
+      <div class="fx">${col(a, a.hp, Math.max(0, a.hp - (left > 0 ? cdm : 0)), f.a, true)}<em class="vs">VS</em>${col(d, d.hp, left, left > 0 ? f.c : null, false)}</div>
+      ${left === 0 && f.a.hit >= 100 ? `<div class="ko mono">KO</div>` : ''}
+      <div class="fb"><button id="srGo" class="go">${srL('ATTACK', '出擊', '出撃')}</button><button id="srNo">${srL('Back', '返回', '戻る')}</button></div>`;
+  }
+  $('srGo').onclick = () => srExec(a, d, sk);
+  $('srNo').onclick = () => { srCardEl.hidden = true; srAim(a, sk); };
+}
+async function srExec(a, d, sk) {
+  if (SR.busy) return; SR.busy = true; srCardEl.hidden = true; srMenuEl.hidden = true; srMarks();
+  if (sk && sk.mp) a.mp -= sk.mp;
+  if (sk && sk.ult) SR.aw = 0;
+  try { if (sk && sk.ally) await srHeal(a, d, sk); else await srCombat(a, d, sk); } catch (e) { console.warn('srpg', e); }
+  if (!SR) return; SR.busy = false;
+  if (SR.over) return;
+  srDone(a);
+}
+function srDone(u) {
+  if (!SR) return;
+  if (u.again && SR.units[u.sq] === u) { u.again = false; srCancel(); srBar(u); srHud(); return srSelect(u.sq); }
+  u.acted = true; srCancel(); srBar(u); srCardEl.hidden = true; srHud();
+  if (!srUnits('w').some(x => !x.acted)) setTimeout(() => { if (SR && SR.phase === 'w' && !SR.busy && !SR.over) srEnemyPhase(); }, 650);
+}
+/* ---------- combat ---------- */
+function srPop(u, text, cls = '') {
+  const r = rigs[u.sq]; if (!r) return;
+  const v = r.root.getWorldPosition(new V3()); v.y += 1.6 * (r.sc || 1); v.project(camera);
+  const el = document.createElement('div'); el.className = 'srPop ' + cls; el.textContent = text;
+  el.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; el.style.top = ((1 - v.y) / 2 * innerHeight) + 'px';
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
+}
+async function srSwing(a, d, res, sk) {
+  const ra = rigs[a.sq], rd = rigs[d.sq]; if (!ra || !rd) return;
+  const p0 = ra.root.position.clone(), pd = rd.root.position.clone(), dir = pd.clone().sub(p0), far = srCheb(a.sq, d.sq) > 1;
+  await turn(ra, yawFor(dir), .15);
+  if (a.T !== 'P' || sk) await morph(ra, 1, .3);
+  const col = sk && sk.ult ? (ULTS[a.T] ? new THREE.Color(ULTS[a.T].col).getHex() : 0xffd23c) : ELEM[a.T] ? ELEM[a.T][0] : new THREE.Color().setHSL(Math.random(), .85, .68).getHex();
+  if (far) { for (let k = 0; k <= 10; k++) { const p = p0.clone().lerp(pd, k / 10).setY(.9 + Math.sin(k / 10 * PI) * .6); emitSpark(p, new V3((Math.random() - .5) * .6, .5, (Math.random() - .5) * .6), col, .45); await wait(.025); } }
+  else await tween(.16, k => { ra.root.position.lerpVectors(p0, p0.clone().addScaledVector(dir, .42), easeOut(k)); });
+  if (res.hit) {
+    flash(pd.clone().setY(.9), col, res.crit || (sk && sk.ult) ? 2.6 : 1.6); hitStop(res.crit ? 110 : 55); shake(res.crit ? .16 : .07);
+    for (let i = 0; i < (res.crit ? 36 : 18); i++) emitSpark(pd.clone().setY(.6 + Math.random() * .6), new V3((Math.random() - .5) * 3, 1 + Math.random() * 3, (Math.random() - .5) * 3), col, .55);
+    try { sfx(res.crit ? 'alert' : 'hit'); } catch (e) { /* audio */ }
+    const back = dir.clone().normalize().multiplyScalar(.18); await tween(.12, k => { rd.root.position.copy(pd).addScaledVector(back, Math.sin(k * PI)); });
+    srPop(d, (res.crit ? '!' : '') + '−' + res.dmg, res.crit ? 'crit' : '');
+  } else { const side = new V3(-dir.z, 0, dir.x).normalize().multiplyScalar(.3); await tween(.2, k => { rd.root.position.copy(pd).addScaledVector(side, Math.sin(k * PI)); }); srPop(d, 'MISS', 'miss'); }
+  if (!far) await tween(.18, k => { ra.root.position.lerpVectors(p0.clone().addScaledVector(dir, .42), p0, easeOut(k)); });
+  ra.root.position.copy(p0);
+}
+function srRoll(a, d, sk) {
+  const f = srCalc(a, d, sk, sk && sk.ult), hit = Math.random() * 100 < f.hit, crit = hit && Math.random() * 100 < f.crit;
+  return { hit, crit, dmg: hit ? Math.round(f.dmg * (crit ? 1.5 : 1)) : 0 };
+}
+async function srCombat(a, d, sk, quiet = false) {
+  const res = srRoll(a, d, sk), splash = [];
+  if (a.sp.valor) a.sp.valor = false; if (a.sp.strike) a.sp.strike = false;
+  const big = !quiet && cineOn() && !rmOn && (a.team === 'w' || a.boss || (sk && sk.ult));
+  if (sk && (sk.ult || sk.k)) skillBanner(tl(sk), sk.ult ? srL('AWAKENING', '覺醒必殺', '覚醒必殺') : srL('SKILL', '技能', 'スキル'), sk.ult && ULTS[a.T] ? ULTS[a.T].col : '#9fd0ff');
+  let counter = null;
+  const run = async () => {
+    await srSwing(a, d, res, sk);
+    d.hp = Math.max(0, d.hp - res.dmg); srBar(d);
+    if (res.hit && sk && sk.splash) for (const o of srUnits(d.team)) if (o !== d && srCheb(o.sq, d.sq) === 1) { const dm = Math.max(1, Math.round(srCalc(a, o, sk).dmg * sk.splash)); o.hp = Math.max(0, o.hp - dm); srBar(o); srPop(o, '−' + dm); splash.push([o, dm]); const r = rigs[o.sq]; if (r) flash(r.root.position.clone().setY(.9), 0xd9a8ff, 1.2); }
+    if (d.hp > 0 && srCanCounter(d, a, sk)) { await realWait(180); counter = srRoll(d, a, null); await srSwing(d, a, counter, null); a.hp = Math.max(0, a.hp - counter.dmg); srBar(a); }
+  };
+  const mid = sqPos(a.sq).add(sqPos(d.sq)).multiplyScalar(.5);
+  if (big) await cineShot(mid, run, .7, cineDist() * .72); else await run();
+  if (!SR) return;
+  // gauge, EXP, log, deaths
+  const me = a.team === 'w' ? a : d;
+  SR.aw = Math.min(100, SR.aw + (a.team === 'w' ? (res.hit ? 10 : 4) : (res.hit ? 7 : 2)) + (counter && counter.hit ? 5 : 0));
+  srLog(`${a.team === 'w' ? '' : '▼ '}${PT_GLYPH[a.T]}${E.sqName(a.sq)}${sk ? ' ' + tl(sk) : ' ⚔'} → ${PT_GLYPH[d.T]}${E.sqName(d.sq)} ${res.hit ? '−' + res.dmg + (res.crit ? '!' : '') : 'MISS'}${splash.length ? ` (+${splash.length})` : ''}${counter ? ` ↺${counter.hit ? '−' + counter.dmg : 'MISS'}` : ''}`);
+  const dead = [d, ...splash.map(x => x[0]), a].filter(u => u.hp <= 0);
+  for (const u of dead) await srKill(u, u === a ? d : a);
+  if (me.team === 'w' && me.hp > 0) await srExp(me, me === a ? d : a, dead.includes(me === a ? d : a), me === a ? 1 : .4);
+  srBossCheck(); srHud(); srCheckEnd();
+}
+async function srHeal(a, d, sk) {
+  const amt = Math.min(d.hpMax - d.hp, Math.round(d.hpMax * sk.heal));
+  skillBanner(tl(sk), srL('SKILL', '技能', 'スキル'), '#3ddc84');
+  const r = rigs[d.sq]; if (r) { pulseLight(r.root.position.clone().setY(1.3), 0x3ddc84, 9, 4, .6); for (let i = 0; i < 24; i++) emitSpark(r.root.position.clone().setY(.2 + Math.random() * 1.6), new V3((Math.random() - .5), 1 + Math.random() * 2, (Math.random() - .5)), 0x9fffc8, .8); }
+  d.hp += amt; srBar(d); srPop(d, '+' + amt, 'heal'); srLog(`${PT_GLYPH[a.T]}${E.sqName(a.sq)} ${tl(sk)} → ${PT_GLYPH[d.T]}${E.sqName(d.sq)} +${amt}`);
+  await realWait(550); await srExp(a, d, false, .6); srHud();
+}
+async function srKill(u, by) {
+  const r = rigs[u.sq];
+  delete SR.units[u.sq]; rigs[u.sq] = null; srBarKill(u); srSyncBoard();
+  if (u.team === 'w') SR.lost++;
+  if (r) { inkBurst(r.root.position.clone(), 14, u.team === 'w' ? 0x8fc4ff : 0xff5040); const y0 = r.yaw.rotation.y, s0 = r.root.scale.x;
+    await tween(.5, k => { r.root.scale.setScalar(s0 * (1 - k * .92)); r.yaw.rotation.y = y0 + k * 5; r.root.position.y = k * .9; }); r.dispose(); }
+  srLog(`✕ ${PT_GLYPH[u.T]}${E.sqName(u.sq)}${u.boss ? ' · BOSS' : ''}`);
+  if (by && by.team === 'w') SR.aw = Math.min(100, SR.aw + 15);
+}
+async function srExp(u, foe, kill, mul) {
+  const xp = Math.round((srClamp(12 + 6 * (foe.lv - u.lv), 4, 40) + (kill ? 25 : 0) + (kill && foe.boss ? 80 : 0)) * mul);
+  if (xp <= 0) return;
+  const L0 = u.lv, g = unitGainXp(u.T, xp); u.xpGain += xp; SR.xp = (SR.xp || 0) + xp;
+  srPop(u, `+${xp} EXP`, 'xp');
+  if (g.up) {
+    for (const o of srUnits('w').filter(o => o.T === u.T)) { o.lv = g.lv; srStats(o); o.hp = Math.min(o.hpMax, o.hp + Math.round(o.hpMax * .2)); srDress(o); }
+    const learned = (SR_SK[u.T] || []).filter(s => s.lv > L0 && s.lv <= g.lv);
+    await realWait(350);
+    skillBanner(`LEVEL UP! ${PT_GLYPH[u.T]} Lv ${g.lv}`, learned.length ? srL('learned ', '學會 ', '習得 ') + learned.map(s => tl(s)).join('・') : g.evo ? '★ ' + tl(g.evo.n) : '', '#ffd23c');
+    try { sfx('alert'); } catch (e) { /* audio */ }
+    srLog(`▲ ${PT_GLYPH[u.T]} Lv ${g.lv}${learned.length ? ' · ' + learned.map(s => tl(s)).join('・') : ''}`);
+  }
+}
+function srBossCheck() {
+  const b = srUnits('b').find(u => u.boss); if (!b) return;
+  const k = b.hp / b.hpMax;
+  if (SR.bph === 1 && k <= .66) {
+    SR.bph = 2; b.ph2 = true; srStats(b); srBar(b);
+    skillBanner(`PHASE 2 · ${tl(SR.boss)}`, srL('summons guards', '召喚護衛', '護衛召喚'), '#ff4d4d');
+    let n = 0; for (let q = 0; q < 64 && n < 2; q++) if (!SR.units[q] && srCheb(q, b.sq) === 1 && SR.ter[q] !== 'S') { const g = srMk('P', 'b', q, SR.i); SR.units[q] = g; rigs[q] = spawn('p', q); morph(rigs[q], 1, .01); srDress(g); n++; vfx('pillar', sqPos(q).setY(0), 2.6, { anchor: 'bottom', dur: .8, color: 0xff5050 }); }
+    srSyncBoard(); srLog(`☠ PHASE 2 (+${n})`);
+  }
+  if (SR.bph === 2 && k <= .33) {
+    SR.bph = 3; b.ph3 = true; srStats(b); srBar(b);
+    skillBanner(`PHASE 3 · ${tl(SR.boss)}`, srL('FRENZY', '狂暴化', '狂乱'), '#ff2020'); shake(.2);
+    srLog('☠ PHASE 3');
+  }
+}
+function srCheckEnd() {
+  if (!SR || SR.over) return true;
+  const boss = srUnits('b').find(u => u.boss), king = srUnits('w').find(u => u.T === 'K');
+  if (!boss) { srEnd(true); return true; }
+  if (!king || !srUnits('w').length) { srEnd(false); return true; }
+  return false;
+}
+/* ---------- phases ---------- */
+async function srPhase(side) {
+  if (!SR || SR.over) return;
+  SR.phase = side; srSyncBoard();
+  const us = srUnits(side);
+  if (side === 'w') { SR.turn++; SR.sp = Math.min(100, SR.sp + (SR.turn > 1 ? 10 : 0)); }
+  for (const u of us) {
+    u.acted = false; u.again = false; u.buf = {}; u.sp.focus = false; u.sp.wall = false;
+    const T = SR_TER[SR.ter[u.sq]]; u.mp = Math.min(u.mpMax, u.mp + 3 + (T && T.mp || 0));
+    if (T && T.burn) { const dm = Math.max(1, Math.round(u.hpMax * T.burn)); u.hp = Math.max(1, u.hp - dm); srPop(u, '−' + dm, 'burn'); }
+    if (side === 'w' && u.bz) { u.bz--; if (!u.bz) srDress(u); }
+    srBar(u);
+  }
+  skillBanner(side === 'w' ? `TURN ${SR.turn} · PLAYER PHASE` : 'ENEMY PHASE', side === 'w' ? srL('your move — every unit acts once', '我方階段 — 每隻棋行動一次', '自軍フェイズ — 各ユニット1回行動') : srL('the boss army moves', '魔王軍行動', 'ボス軍の行動'), side === 'w' ? '#3ad0ff' : '#ff4d4d');
+  srHud(); updateTurnUI();
+}
+async function srEnemyPhase() {
+  if (!SR || SR.over) return;
+  SR.busy = true; srCardEl.hidden = true; srMenuEl.hidden = true;
+  for (const u of srUnits('w')) { u.acted = true; srBar(u); }
+  await srPhase('b'); await realWait(700); if (!SR) return;
+  const order = srUnits('b').sort((x, y) => y.spd - x.spd);
+  for (const u of order) {
+    if (!SR || SR.over) return;
+    if (!SR.units[u.sq] || SR.units[u.sq] !== u) continue;
+    try { await srAiAct(u); } catch (e) { console.warn('srpg ai', e); } await realWait(120);
+    if (!SR) return; if (srCheckEnd()) { SR.busy = false; return; }
+  }
+  const b = srUnits('b').find(u => u.boss);
+  if (b && SR.bph === 3) {   // the frenzied boss: a shockwave on every hero within 2
+    const hit = srUnits('w').filter(h => srCheb(h.sq, b.sq) <= 2);
+    if (hit.length) { skillBanner(srL('Shockwave', '魔王衝擊波', '魔王衝撃波'), tl(SR.boss), '#ff2020'); const p = sqPos(b.sq); pulseLight(p.clone().setY(1.5), 0xff2020, 16, 7, .6); shake(.2);
+      for (const h of hit) { const dm = Math.max(2, Math.round(srCalc(b, h, { pow: .7 }).dmg)); h.hp = Math.max(0, h.hp - dm); srBar(h); srPop(h, '−' + dm); }
+      srLog(`☠ ${srL('Shockwave', '衝擊波', '衝撃波')} ×${hit.length}`); await realWait(700);
+      for (const h of hit.filter(h => h.hp <= 0)) await srKill(h, b);
+      if (!SR) return; if (srCheckEnd()) { SR.busy = false; return; } }
+  }
+  if (!SR) return; SR.busy = false;
+  await srPhase('w');
+}
+// the enemy's unit AI: the best attack it can reach (kills first), else close in; the boss holds its ground until a hero comes near
+async function srAiAct(u) {
+  const heroes = srUnits('w'); if (!heroes.length) return;
+  const spots = [u.sq, ...srMoves(u)], skills = srSkills(u).filter(s => s.pow && u.mp >= s.mp);
+  let best = null;
+  for (const p of spots) {
+    for (const sk of [null, ...skills]) {
+      const r = sk ? sk.r : u.r;
+      for (const h of heroes) { const d = srCheb(p, h.sq); if (d < r[0] || d > r[1]) continue;
+        const fake = { ...u, sq: p }, f = srCalc(fake, h, sk), exp = f.dmg * f.hit / 100, kill = f.dmg >= h.hp;
+        const cnt = !kill && srCanCounter(h, fake, sk) ? srCalc(h, fake, null).dmg * .5 : 0;
+        const score = exp + (kill ? 80 + (h.T === 'K' ? 200 : 0) : 0) - cnt + (SR.ter[p] === 'F' || SR.ter[p] === 'U' ? 4 : 0) - (sk ? sk.mp * .3 : 0) + (h.T === 'K' ? 6 : 0);
+        if (!best || score > best.score) best = { p, h, sk, score }; }
+    }
+  }
+  const near = Math.min(...heroes.map(h => srCheb(u.sq, h.sq)));
+  if (u.boss && SR.bph === 1 && near > 3 && !(best && best.p === u.sq)) return;
+  if (best) {
+    if (best.p !== u.sq) await srMoveAnim(u, best.p);
+    if (best.sk) u.mp -= best.sk.mp;
+    await srCombat(u, best.h, best.sk);
+    return;
+  }
+  // nobody in reach: step toward the nearest hero (the king first when it is close)
+  let to = u.sq, bd = near;
+  for (const p of srMoves(u)) { const d = Math.min(...heroes.map(h => srCheb(p, h.sq) - (h.T === 'K' ? .5 : 0))); if (d < bd) { bd = d; to = p; } }
+  if (to !== u.sq) await srMoveAnim(u, to);
+}
+/* ---------- the end ---------- */
+const srEndEl = document.createElement('div'); srEndEl.className = 'modal'; srEndEl.id = 'srEndModal'; srEndEl.hidden = true; document.body.appendChild(srEndEl);
+function srEnd(win) {
+  if (!SR || SR.over) return;
+  SR.over = true; gameOver = true; srCancel(); srCardEl.hidden = true;
+  const i = SR.i, first = win && i === rpg.cleared;
+  if (first) rpg.cleared = Math.min(BOSSES.length, rpg.cleared + 1);
+  const coins = win ? (first ? 400 + 250 * i : 100 + 50 * i) : 0;
+  saveRpg(); if (coins) addCoins(coins, '', false);
+  if (win && first && i === BOSSES.length - 1) setTimeout(() => addCoins(10000, tl({ en: 'RPG cleared', zh: 'RPG 全破', ja: 'RPG 制覇' })), 1500);
+  setStatus(win ? 'BOSS DOWN' : srL('Defeat', '戰敗', '敗北'), 'over'); srHud();
+  skillBanner(win ? 'BOSS DOWN' : srL('DEFEAT', '戰敗', '敗北'), tl(SR.boss), win ? '#ffd23c' : '#ff4d4d');
+  const gains = {}; for (const u of [...srUnits('w')]) gains[u.T] = (gains[u.T] || 0) + u.xpGain;
+  const L = srL;
+  setTimeout(() => {
+    srEndEl.innerHTML = `<div class="card cardwrap srend ${win ? 'win' : 'lose'}"><h2>${win ? 'BOSS DOWN' : L('DEFEAT', '戰敗', '敗北')}</h2><p class="mono">${SR.boss.g} ${tl(SR.boss)} · ${L('turns', '回合', 'ターン')} ${SR.turn} · ${L('units lost', '損失', '損失')} ${SR.lost}</p>
+      <div class="rw mono"><span>EXP <b>+${SR.xp || 0}</b></span>${coins ? `<span>🪙 <b>+${fmtC(coins)}</b>${first ? ' · ' + L('first clear', '首次通關', '初クリア') : ''}</span>` : ''}</div>
+      <div class="army mono">${'KQRBNP'.split('').map(T => `<span>${PT_GLYPH[T]} Lv ${rpgU(T).lv}</span>`).join('')}</div>
+      <div class="tb"><button class="btn" id="srAgain">${L('Retry', '再戰', '再戦')}</button><button class="btn" id="srArmy">${L('Army & bosses', '軍隊／魔王', '軍・ボス')}</button><button class="btn" id="srMenuB">${t('← Menu').replace(/^←\s*/, '')}</button></div></div>`;
+    srEndEl.hidden = false;
+    $('srAgain').onclick = () => { srEndEl.hidden = true; srStart(i); };
+    $('srArmy').onclick = () => { srEndEl.hidden = true; openRpg(); };
+    $('srMenuB').onclick = () => { srEndEl.hidden = true; srClear(); $('bMenu').click(); };
+  }, 1400);
+}
+/* ---------- boss preview: stats, phases, roster, the map, rewards ---------- */
+function srPreview(i) {
+  const Bo = BOSSES[i], ter = srTerrain(i), ros = srRoster(i), boss = srMk(Bo.champT, 'b', ros[0].sq, i, true), first = i === rpg.cleared;
+  const c = 14; let g = '';
+  for (let q = 0; q < 64; q++) { const f = E.fileOf(q), r = E.rankOf(q), x = f * c, y = (7 - r) * c; g += `<rect x="${x}" y="${y}" width="${c}" height="${c}" fill="${(f + r) % 2 ? '#d8dce1' : '#5b616a'}"/>`;
+    if (ter[q]) g += `<rect x="${x + 1}" y="${y + 1}" width="${c - 2}" height="${c - 2}" fill="${SR_TER[ter[q]].c}" opacity=".75"/>`; }
+  const glyph = (q, s, col) => { const x = E.fileOf(q) * c, y = (7 - E.rankOf(q)) * c; return `<text x="${x + c / 2}" y="${y + c * .8}" text-anchor="middle" font-size="${c * .9}" font-weight="700" font-family="'Noto Sans Symbols 2',serif" fill="${col}" stroke="#000" stroke-width=".5">${s}</text>`; };
+  for (const [T, q] of SR_HERO) g += glyph(q, GLYPH[T] || PT_GLYPH[T], '#fff');
+  for (const e of ros) g += glyph(e.sq, PT_GLYPH[e.T], e.boss ? '#ff3030' : '#111');
+  let el = $('srPv'); if (!el) { el = document.createElement('div'); el.id = 'srPv'; el.className = 'modal'; document.body.appendChild(el); }
+  const L = srL;
+  el.innerHTML = `<div class="card cardwrap srpv"><button class="mback mono" id="srPvBack">← ${L('Back', '返回', '戻る')}</button>
+    <div class="ph"><span class="bg">${Bo.g}</span><div><b>${String(i + 1).padStart(2, '0')} · ${tl(Bo)}</b><small class="mono">${tl(Bo.d)}</small></div></div>
+    <div class="st mono"><span>Lv <b>${boss.lv}</b></span><span>HP <b>${boss.hpMax}</b></span><span>ATK <b>${boss.atk}</b></span><span>DEF <b>${boss.def}</b></span><span>SPD <b>${boss.spd}</b></span><span>${L('RNG', '射程', '射程')} <b>${boss.r[0]}–${boss.r[1]}</b></span></div>
+    <div class="lab mono">${L('Phases', '階段', '段階')}</div><ol class="phs">${SR_PH.map(p => `<li>${tl(p)}</li>`).join('')}</ol>
+    <div class="mp"><svg viewBox="-1 -1 ${8 * c + 2} ${8 * c + 2}"><rect x="-1" y="-1" width="${8 * c + 2}" height="${8 * c + 2}" fill="#0a0b0d"/>${g}</svg>
+      <div class="lg mono">${Object.keys(SR_TER).filter(k => Object.values(ter).includes(k)).map(k => `<span style="--tc:${SR_TER[k].c}"><i></i>${SR_TER[k].g} ${tl(SR_TER[k])}${k === 'S' ? ' · ???' : ''}</span>`).join('')}
+        <span>${L('enemies', '敵軍', '敵')} <b>${ros.length}</b> · ${L('you', '我軍', '自軍')} <b>${SR_HERO.length}</b></span></div></div>
+    <div class="lab mono">${L('Rewards', '獎勵', '報酬')}</div><p class="mono rw">EXP · 🪙 ${fmtC(first ? 400 + 250 * i : 100 + 50 * i)}${first ? ' · ' + L('first clear', '首次通關', '初クリア') : ''}${i === BOSSES.length - 1 && first ? ' · 🪙 10,000' : ''}</p>
+    <p class="mono dim rule">${L('Win: defeat the boss. Lose: your king falls.', '勝利：擊倒魔王。敗北：你嘅王被擊倒。', '勝利：ボス撃破。敗北：キングが倒れる。')}</p>
+    <button class="btn go" id="srGoB">${L('SORTIE', '出擊', '出撃')}</button></div>`;
+  el.hidden = false;
+  $('srPvBack').onclick = () => { el.hidden = true; };
+  $('srGoB').onclick = () => { el.hidden = true; srStart(i); };
+}
+function srLog(s) { if (!SR) return; SR.log.push(s); renderMoves(); }
+window.__srpg = { get s() { return SR; }, warp: (a, b) => srMoveAnim(SR.units[a], b), start: srStart, preview: srPreview, tap: s => srTap(s), cmd: c => srCmd(c), spirit: k => srSpirit(k), skill: k => srPickSkill(k), go: () => $('srGo') && $('srGo').click(), end: () => srEnemyPhase(), units: () => srUnits().map(u => `${u.team}${u.T}${E.sqName(u.sq)}:${u.hp}/${u.hpMax}`), moves: sq => SR.units[sq] ? srMoves(SR.units[sq]) : [] };   // test hook
+
 setTimeout(() => { $('tSiege').onclick = openSiege; }, 0);
 setInterval(() => { const n = $('tRpgN'); if (n) n.textContent = 'Lv ' + rpgTop(); }, 1000);
 window.__rpg = { get rpg() { return rpg; }, set lv(v) { for (const T of 'KQRBNP') { const u = rpgU(T); u.lv = v; u.sp = Math.max(u.sp, v); } saveRpg(); }, duel: () => DU, turn: c => { state = { ...state, turn: c }; }, board: f => { const b = state.board.slice(); f(b); state = withBoard(state, b); syncAll(); refreshStatus(); }, win: () => DU && duHit(DU.foe, 1e5, DU.me.root.position, true), lose: () => DU && duHit(DU.me, 1e5, DU.foe.root.position, true), U: rpgU, xp: unitGainXp, start: rpgStart, get on() { return RPG; }, use: usePower, fire: firePower, get pw() { return PW; }, wipe: () => { state = withBoard(state, state.board.map(p => p && p !== 'k' && p === p.toLowerCase() ? null : p)); syncAll(); refreshStatus(); updateTurnUI(); } };   // test hook
@@ -10012,6 +10713,7 @@ const TRAP_PN = { P: ['pawn', '兵', 'ポーン'], N: ['knight', '馬', 'ナイ�
 const trapPieces = arr => { const L = LANG === 'en' ? 0 : LANG === 'ja' ? 2 : 1; const o = [...arr].sort((a, b) => (b.p.toUpperCase() === 'K') - (a.p.toUpperCase() === 'K') || pval(b.p) - pval(a.p)); return o.map(x => TRAP_PN[x.p.toUpperCase()][L]).join(L === 1 ? '、' : ', '); };
 window.__trapEval = { trapOutcome, evalMoves: (st, d, T) => evalMoves(st, d, T), chooseMove: (st, d, sl, T) => chooseMove(st, d, sl, T), knownTraps, T: (h, mi, mb) => ({ holes: new Set(h || []), mines: new Set(mi || []), maybe: new Set(mb || []) }) };   // test hook
 async function aiTurn() {
+  if (SR) return;   // tactics battles run their own enemy phase
   if (gameOver || isHuman(state.turn) || busy) return;
   if (DC && dcHolding) { setTimeout(aiTurn, 400); return; }
   busy = true;
@@ -10359,7 +11061,7 @@ var RESUME = null;
 var RESIGNED = false;   // this game ended by the player's resignation
 function saveGame() {
   try {
-    if (!['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || (TOUR && TOUR.live) || DC || PRACTICE || RPG) return;
+    if (!['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || (TOUR && TOUR.live) || DC || PRACTICE || RPG || SR) return;
     if (gameOver) { localStorage.removeItem('cf-save'); return; }
     if (!history.length && !(TC && TC.placed)) return;   // a fresh board never replaces a saved game until a move is made (or a trap is hidden)
     localStorage.setItem('cf-save', JSON.stringify({ mode: settings.mode, level: settings.level, state, history, t: Date.now(), money: MONEY ? { ...MONEY, armed: false } : null, tc: tcSnap(), geared }));
@@ -10384,9 +11086,11 @@ function newGame() {
   else if (MONEY && MONEY.armed) MONEY.armed = false;   // the Money Match just staked
   else if (MONEY) { if (!gameOverPrev) toast('MONEY MATCH', 2200, tl({ en: 'stake forfeited', zh: '注碼沒收', ja: '賭け金没収' })); MONEY = null; }
   if (RPG && !history.length) rpgSetup();
+  if (SR) srSetup();
   disarmResign(); ENDPAID = false; RESIGNED = false; twResult.done = false; const fresh = !history.length && !resumed; if (fresh) cardPerks(); if (fresh || resumed) persStart(); if (TOWER() && fresh) twSetup(); if (DLY && fresh) dlySetup();
   PW = { used: {}, banana: null }; ultReset(); powerUI();
   deselect(); syncAll(); renderMoves(); refreshStatus();
+  if (SR) srAfterSync();
   setCameraForSide(['ai-w', 'pvp', 'tutor'].includes(settings.mode) ? 'w' : 'b');   // Black's view by default (COM vs COM too)
   if (!isHuman(state.turn)) setTimeout(aiTurn, 500);
 }
@@ -10728,6 +11432,7 @@ function startGame(mode) {
   if (!startGame.practice) PRACTICE = false; startGame.practice = false;
   if (!startGame.rpg && RPG) { RPG = null; syncLevelUI(); }
   startGame.rpg = false; if (!RPG && bossBar) bossBar.hidden = true;
+  if (!startGame.srpg && SR) srClear(); startGame.srpg = false;
   if (!startGame.tower && TW) TW.live = false; startGame.tower = false;
   if (!startGame.daily) DLY = null; startGame.daily = false;
   if (!startGame.seed) SEED = plainGame ? seedFresh() : null; startGame.seed = false; gearCuts = 0;
@@ -10748,7 +11453,7 @@ function startGame(mode) {
     newGame();
     servo(true, .5);
     if (DC) dcStart();
-    if (['ai-w', 'ai-b', 'pvp'].includes(mode) && !DC && !(TOUR && TOUR.live) && !TOWER() && !DLY) setTimeout(offerTutorial, 1800);
+    if (['ai-w', 'ai-b', 'pvp'].includes(mode) && !DC && !(TOUR && TOUR.live) && !TOWER() && !DLY && !SR) setTimeout(offerTutorial, 1800);
     if (DC) { /* handled above */ } else if (mode !== 'tutor') setTimeout(() => mode === 'demo' ? toast(t('Demo'), 1600, t('COM vs COM')) : toast(t('Game Start'), 1800, REL && playMode() === 'party' && mode !== 'pvp' ? tl({ en: 'Party · random traps armed — any square can blow', zh: '派對 · 隨機陷阱已啟動 — 任何一格都可能爆', ja: 'パーティー · ランダム罠作動 — どのマスも危険' }) : t('Channel 01')), 500);
   });
 }
@@ -12079,6 +12784,7 @@ canvas.addEventListener('pointerup', e => {
   // screen, with the lower body counting most; the square under the finger and the pieces you can act on get a bonus.
   let tsq = -1;
   { const th = ray.intersectObject(tiles, true)[0]; let o = th && th.object; while (o && o.userData.square === undefined) o = o.parent; if (o) tsq = o.userData.square; }
+  if (SR) { const pick = SR.mode === 'move' && SR.mv.includes(tsq) ? tsq : hitSq.find(q => SR.mode === 'target' && SR.tg.some(t => t.sq === q)) ?? hitSq[0] ?? tsq; if (pick >= 0) onSquare(pick); return; }   // tactics: the piece under the finger, or the floor square
   if (TC.arming && tsq >= 0) return onSquare(tsq);   // hiding a trap targets the square itself, never the piece standing in front of it
   // the finger is on a piece's visible body: that piece (the front-most one drawn there) wins outright
   if (hitSq.length) return onSquare(hitSq[0]);
