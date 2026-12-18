@@ -407,8 +407,8 @@
   .sgBase i { position: relative; display: block; height: 10px; margin-top: 3px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.45); overflow: hidden; }
   .sgBase s { position: absolute; inset: 0 auto 0 0; transition: width .3s; } .sgBase.me s { background: linear-gradient(90deg, #1b5fbf, #5fd0ff); } .sgBase.foe s { left: auto; right: 0; background: linear-gradient(90deg, #ff3b2f, #8a0f12); }
   .sgMid { display: flex; gap: 6px; }
-  #sgAuto { pointer-events: auto; background: rgba(0,0,0,.55); color: #cfd6df; border: 1px solid rgba(255,255,255,.5); padding: 4px 8px; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
-  #sgAuto.on { background: #ffd23a; color: #07080a; border-color: #ffd23a; box-shadow: 0 0 12px rgba(255,210,58,.7); }
+  #sgAuto, #sgSpd { pointer-events: auto; background: rgba(0,0,0,.55); color: #cfd6df; border: 1px solid rgba(255,255,255,.5); padding: 4px 8px; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+  #sgSpd.on, #sgAuto.on { background: #ffd23a; color: #07080a; border-color: #ffd23a; box-shadow: 0 0 12px rgba(255,210,58,.7); }
   #sgQuit { pointer-events: auto; background: rgba(0,0,0,.55); color: #fff; border: 1px solid rgba(255,255,255,.5); padding: 4px 9px; font-size: 13px; }
   .sgMap { position: absolute; left: 14px; right: 14px; top: calc(env(safe-area-inset-top, 0px) + 62px); height: 14px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.25); }
   .sgMap .tw { position: absolute; top: 1px; bottom: 1px; width: 6px; } .sgMap .tw.me { left: 2px; background: #5fb6ff; } .sgMap .tw.foe { right: 2px; background: #ffc23a; }
@@ -477,7 +477,7 @@
   #sgHud .sgBase b small { font: 700 italic 15px var(--cn); opacity: .6; margin-left: 1px; }
   #sgHud .sgBase i { height: 16px; margin-top: 4px; transform: skewX(var(--sk)); background: #000; border: 1px solid #fff; box-shadow: 2px 2px 0 rgba(255,255,255,.25); }
   #sgHud .sgBase.me s { background: linear-gradient(90deg, #0891b2, var(--cy) 70%, #a5f3fc); } #sgHud .sgBase.foe s { background: linear-gradient(90deg, #ff4d64, #9f1239); }
-  #sgHud #sgAuto, #sgHud #sgQuit, #sgHud .sgZ, #sgHud #sgUp { pointer-events: auto; transform: skewX(var(--sk)); background: #000; color: #fff; border: 2px solid #fff; box-shadow: 3px 3px 0 rgba(255,255,255,.22); font: 800 italic 15px/1 var(--cn); letter-spacing: .04em; padding: 5px 10px; }
+  #sgHud #sgAuto, #sgHud #sgSpd, #sgHud #sgQuit, #sgHud .sgZ, #sgHud #sgUp { pointer-events: auto; transform: skewX(var(--sk)); background: #000; color: #fff; border: 2px solid #fff; box-shadow: 3px 3px 0 rgba(255,255,255,.22); font: 800 italic 15px/1 var(--cn); letter-spacing: .04em; padding: 5px 10px; }
   #sgHud .sgZ { min-width: 30px; padding: 4px 6px; font-size: 18px; } #sgHud #sgAuto.on { background: #fff; color: #000; box-shadow: 3px 3px 0 var(--cy), 0 0 12px rgba(255,255,255,.6); }
   #sgHud #sgUp:disabled { opacity: .5; } #sgHud .sgMid { gap: 6px; }
   #sgHud .sgMap { background: rgba(0,0,0,.85); border: 1px solid #fff; } #sgHud #sgView { border: 2px solid #fff; box-shadow: 0 0 6px rgba(255,255,255,.5); }
@@ -688,6 +688,22 @@
   .ulthint { font-size: 10px; margin: 0 0 8px; line-height: 1.5; }
   #ultPv { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; background: rgba(4,5,8,.82); }
   #ultPv[hidden] { display: none; }
+  /* ---------- P1: captions, large text, calendar, tower preview, share ---------- */
+  #capStrip { position: fixed; z-index: 75; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 46%); transform: translateX(-50%); padding: 5px 12px; background: rgba(0,0,0,.82); color: #fff; font: 600 13px var(--mono); border-radius: 4px; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+  #capStrip.on { opacity: 1; }
+  html body.bigTxt #panel, html body.bigTxt .modal > .card, html body.bigTxt #srCard, html body.bigTxt #srMenu, html body.bigTxt #toast, html body.bigTxt #oppSay { zoom: 1.12; }
+  html body.bigTxt .mono small, html body.bigTxt small { font-size: max(10.5px, 1em); }
+  button:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ffd23c !important; outline-offset: 2px; }
+  .dcal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin: 10px 0; font-size: 11px; text-align: center; }
+  .dcal b { opacity: .6; font-weight: 600; } .dcal i { font-style: normal; padding: 6px 0; background: rgba(255,255,255,.05); }
+  .dcal i.ok { background: #ffd23c; color: #111; font-weight: 800; } .dcal i.now { outline: 2px solid #ffd23c; } .dcal i.fut { opacity: .35; }
+  .twpv { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; font-size: 11px; }
+  .twpv li { display: grid; gap: 1px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.03); } .twpv li.now { border-color: #ffd23c; }
+  .twpv b { font-size: 12px; } .twpv em { font-style: normal; opacity: .75; }
+  #shareModal { z-index: 66; background: rgba(4,5,7,.8) !important; } #shareModal .card { text-transform: none; } .sharecard .pgn { text-transform: none !important; letter-spacing: 0 !important; } .sharecard .ecurve { width: 100%; height: auto; display: block; margin: 4px 0 8px; }
+  .sharecard .pgn { width: 100%; box-sizing: border-box; font-size: 11px; background: #0d1015; color: #e9edf2; border: 1px solid rgba(255,255,255,.2); padding: 6px; resize: vertical; }
+  .sharecard .shb { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .sharecard .shb .primary { grid-column: 1 / -1; }
+  html body.srpg #wbShare { display: none; }
   /* ---------- Tactics RPG (SRPG) ---------- */
   html body.srpg #evalRow, html body.srpg #evalBar, html body.srpg #hintBtn, html body.srpg #hintBox, html body.srpg #advCard, html body.srpg #oppSay, html body.srpg #bossBar, html body.srpg #powerBar, html body.srpg #fab { display: none !important; }
   #srHud { position: fixed; z-index: 40; top: calc(env(safe-area-inset-top, 0px) + 58px); left: calc(clamp(84px, 11.4vh, 104px) + 20px); right: 10px; display: grid; gap: 4px; pointer-events: none; font-size: 11px; }
@@ -3012,6 +3028,11 @@
       <button id="aiArrBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">➚ AI arrows</button>
       <button id="cineBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">🎥 Close-ups</button>
       <button id="rmBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">◐ Reduced motion</button>
+      <button id="sfxBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">🔊 Sound effects</button>
+      <button id="hapBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">📳 Haptics</button>
+      <button id="capBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">💬 Captions</button>
+      <button id="bigBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">🔠 Large text</button>
+      <button id="trlBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">🎬 Replay trailer</button>
       <div class="mono verTag cfgVer" aria-label="Version"></div>
       <button id="advTog" class="mono rel-only" type="button">Advanced +</button>
       <div class="qhead mono">Graphics quality</div>
@@ -3106,7 +3127,7 @@
 </div>
 
 <div id="toast" aria-live="polite"><div class="bar"></div><div class="txt"></div><div class="sub mono"></div></div>
-<div id="winBand" aria-live="polite"><div class="bar"></div><div class="txt"></div><div class="sub mono"></div><div class="acts"><button class="primary" id="wbRetry">Retry</button><button id="wbReview">Review</button><button id="wbMenu">Menu</button></div></div>
+<div id="winBand" aria-live="polite"><div class="bar"></div><div class="txt"></div><div class="sub mono"></div><div class="acts"><button class="primary" id="wbRetry">Retry</button><button id="wbReview">Review</button><button id="wbMenu">Menu</button><button id="wbShare">Share</button></div></div>
 <div id="reviewCard" class="mono" hidden></div>
 <div id="cutin" aria-hidden="true"><div class="panel"><div class="stripe"></div><img alt=""><div class="word"></div><div class="label mono"></div><div class="label2 mono">CH.02 — Battle feed</div></div></div>
 <div id="flash"></div>
@@ -3164,7 +3185,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '270', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '271', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -6843,6 +6864,8 @@ $('wbRetry').onclick = () => { hideWinBand(); $('bNew').click(); };
 $('wbReview').onclick = () => { hideWinBand(); openReview(); };
 winFx.addEventListener('click', () => { if (replayOn) skipReplay('skip'); });   // tap during the replay: straight to the result
 $('wbMenu').onclick = () => { hideWinBand(); $('bMenu').click(); };
+$('wbShare').onclick = () => { try { openShare(); } catch (e) { console.warn('share', e); } };
+setInterval(() => { const b = $('wbShare'); if (b) { b.textContent = tl({ en: 'Share', zh: '分享', ja: '共有' }); b.hidden = !history.length || !!SR; } }, 1000);
 $('winBand').addEventListener('click', e => { if (!e.target.closest('button')) hideWinBand(); });   // tap the band to look at the board
 
 /* ---------- selection ---------- */
@@ -9012,13 +9035,14 @@ const SG_X = 7, SG_CAP = 8;
 var sgCol = 'b'; try { sgCol = localStorage.getItem('cf-sgcol') === 'w' ? 'w' : 'b'; } catch (e) { /* storage */ }
 const sgSkin = team => sgCol === 'b' ? (team === 'w' ? 'b' : 'w') : team;   // you always hold the left tower; this only picks which colour your army wears   // towers at x = ∓7; at most 8 pieces per side on the lane
 const sgEl = document.createElement('div'); sgEl.id = 'sgHud'; sgEl.hidden = true;
-sgEl.innerHTML = `<div class="sgTop"><div class="sgBase me"><b></b><i><s></s></i></div><span class="sgMid"><button id="sgAuto" class="mono">AUTO</button><button id="sgZo" class="sgZ" aria-label="zoom out">−</button><button id="sgZi" class="sgZ" aria-label="zoom in">＋</button><button id="sgQuit" class="mono">✕</button></span><div class="sgBase foe"><b></b><i><s></s></i></div></div>
+sgEl.innerHTML = `<div class="sgTop"><div class="sgBase me"><b></b><i><s></s></i></div><span class="sgMid"><button id="sgAuto" class="mono">AUTO</button><button id="sgSpd" class="mono">×1</button><button id="sgZo" class="sgZ" aria-label="zoom out">−</button><button id="sgZi" class="sgZ" aria-label="zoom in">＋</button><button id="sgQuit" class="mono">✕</button></span><div class="sgBase foe"><b></b><i><s></s></i></div></div>
   <div class="sgMap"><i class="tw me"></i><i class="tw foe"></i><div id="sgDots"></div><u id="sgView"></u></div>
   <div class="sgBot"><div class="sgTraps">${SG_TRAPS.map((T, i) => `<button class="sgt" data-t="${i}"><em class="wf"></em><i><img class="tic" src="assets/fx/q1_t_${T.k}.webp" alt="${T.ic}"></i><b></b><small class="mono">${T.cost}</small></button>`).join('')}<button class="sgt frz" id="sgFrz"><em class="wf"></em><i><img class="tic" src="assets/fx/q1_t_clock.webp" alt="❄"></i><b></b><small class="mono"></small><u></u></button></div><div class="sgEn"><div class="sgEnBar"><s></s><span class="mono"></span></div><button id="sgUp" class="mono"></button><button id="sgCan"><i></i><b class="cs"><svg viewBox="0 0 48 48" aria-label="cannon" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 27 L33 14 L37 21 L13 34 Z"/><path d="M37 21 L41 19"/><circle cx="17" cy="35" r="6.5"/><circle cx="17" cy="35" r="1.6" fill="currentColor"/><path d="M8 41 H34"/></svg></b><small></small></button></div>
   <div class="sgCards">${SG_UNITS.map((u, i) => `<button class="sgc${u.sz >= 1.5 ? ' big' : ''}" data-i="${i}" data-t="${u.T}"><span class="pt"><img src="assets/fx/q1_${u.T}.webp" alt="${PT_GLYPH[u.T]}" draggable="false"></span><i>${PT_GLYPH[u.T]}</i><b></b><em class="lv"></em><small class="mono">${u.cost}</small></button>`).join('')}</div></div>
   <div id="sgMsg"></div>`;
 document.body.appendChild(sgEl);
 const sgModal = document.createElement('div'); sgModal.className = 'modal'; sgModal.id = 'sgModal'; sgModal.hidden = true; document.body.appendChild(sgModal);
+var sgSpd = (() => { try { return Math.min(3, Math.max(1, +localStorage.getItem('cf-sgspd') || 1)); } catch (e) { return 1; } })();
 function openSiege() {
   const L = (en, zh, ja) => tl({ en, zh, ja });
   sgModal.innerHTML = `<div class="card cardwrap sgwrap"><button class="mback mono" id="sgClose">${'← ' + tl({ en: 'Back', zh: '返回', ja: '戻る' })}</button><div class="shead"><h2>${L('Siege', '推塔戰', '攻城戦')}</h2><div class="rlv mono">★ <b>${sgSave.cleared}</b>/${SG_STAGES.length}</div></div>
@@ -9576,6 +9600,7 @@ function sgCannonShot() {
   $('sgFrz').addEventListener('pointerdown', e => { e.preventDefault(); const b = $('sgFrz'); if (!sgFreeze()) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); } });
   $('sgQuit').onclick = () => { if (SG) sgEnd('menu'); };
   $('sgAuto').classList.toggle('on', sgAutoOn);
+  $('sgSpd').textContent = '×' + sgSpd; $('sgSpd').onclick = () => { sgSpd = sgSpd >= 3 ? 1 : sgSpd + 1; $('sgSpd').textContent = '×' + sgSpd; $('sgSpd').classList.toggle('on', sgSpd > 1); try { localStorage.setItem('cf-sgspd', sgSpd); } catch (e) { /* storage */ } };
   $('sgAuto').onclick = () => { sgAutoOn = !sgAutoOn; $('sgAuto').classList.toggle('on', sgAutoOn); try { localStorage.setItem('cf-sgauto', sgAutoOn ? '1' : '0'); } catch (e) { /* storage */ } };
   // drag the lane to look around
   // two fingers pinch to zoom (like a side-scrolling tower battler); mouse wheel and the −/＋ buttons too
@@ -10414,13 +10439,13 @@ const trapFx = document.createElement('div'); trapFx.id = 'trapFx'; trapFx.inner
 function sfxTone(type, f0, f1, t, dur, vol, q) {
   const a = ac(), o = a.createOscillator(), g = a.createGain();
   o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + (q || .006)); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  vol *= SFXV ?? 1; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(Math.max(.0006, vol), t + (q || .006)); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
   o.connect(g).connect(out()); o.start(t); o.stop(t + dur + .05);
 }
 function sfxNoise(t, dur, vol, f0, f1, type = 'lowpass') {
   const a = ac(), s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
   s.buffer = noiseBuf(dur, 1.4); f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  g.gain.setValueAtTime(Math.max(.0006, vol * (SFXV ?? 1)), t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
   s.connect(f).connect(g).connect(out()); s.start(t);
 }
 const SFX = {
@@ -10446,7 +10471,7 @@ const SFX = {
   lose() { const t = ac().currentTime; [392, 370, 349, 262].forEach((f, i) => sfxTone('triangle', f, f * .98, t + i * .28, .5, .12, .02)); },
   boom() { const t = ac().currentTime; sfxNoise(t, 1.8, 1.0, 1800, 70); sfxTone('sine', 70, 28, t, 1.4, .8, .004); sfxTone('sawtooth', 120, 40, t, .5, .18); sfxNoise(t + .15, 1.2, .3, 5000, 800, 'highpass'); },
 };
-const sfx = (k, ...a) => { if (!soundOn) return; try { SFX[k](...a); } catch (e) { /* audio blocked */ } };
+const sfx = (k, ...a) => { try { caption(k); } catch (e) { /* captions not ready */ } if (!soundOn || SFXV === 0) return; try { SFX[k](...a); } catch (e) { /* audio blocked */ } };
 const realWait = ms => new Promise(r => setTimeout(r, (typeof replayCut !== 'undefined' && replayCut) ? 0 : ms));   // a skipped replay does not wait
 async function trapAlert(at, dist) {
   if (typeof replayCut !== 'undefined' && replayCut === 'cancel') return;
@@ -11651,6 +11676,11 @@ const TW_SVG = `<svg class="cup" width="110" height="132" viewBox="0 0 110 132" 
   <path d="M55 2l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#fff3c4"/><rect x="20" y="112" width="70" height="14" rx="2" fill="#1b1d22" stroke="url(#twg)" stroke-width="2"/>
   <text x="55" y="122.5" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="7.5" fill="#f7d77a" letter-spacing="1.5">FLOOR 10</text></svg>`;
 function twMenuN() { const n = $('tTowerN'); if (n) n.textContent = !TW ? 'F1' : TW.over ? (TW.best ? '★ ' + TW.best : 'F1') : 'F' + TW.floor; }
+function twPreview() {   // the next floors: who waits there, the twist, the reward
+  const rows = []; for (let f = TW.floor; f <= Math.min(10, TW.floor + 2); f++) { const lv = Math.max(1, TW_LV[f - 1] - twCount('slow')), L = LEVELS[lv - 1], boss = f === 5 || f === 10;
+    rows.push(`<li class="${f === TW.floor ? 'now' : ''}"><b>F${f}${boss ? ' ♛ BOSS' : ''}</b><span>${tl(L)} · ${L.elo}${boss ? ' · ' + tl({ en: '+1 knight', zh: '對手多一隻馬', ja: '敵ナイト+1' }) : ''}</span><em>🪙 ${fmtC(WIN_PAY[lv - 1])}${f === 10 ? ' + 3,000' : ''} · ${f < 10 ? tl({ en: 'pick a boost', zh: '揀一個強化', ja: '強化を選択' }) : tl({ en: 'the summit', zh: '登頂', ja: '頂上' })}</em></li>`); }
+  return `<ol class="twpv mono">${rows.join('')}</ol>`;
+}
 function twShow(score) {
   const bk = tl({ en: 'Back', zh: '返回', ja: '戻る' }), own = TW.boosts.length || TW.undo
     ? `<div class="twown">${TW.boosts.map(b => `<span title="${tl(TW_BOOST[b])}">${TW_BOOST[b].i}</span>`).join('')}${TW.undo ? `<span>↶ ${TW.undo}</span>` : ''}</div>` : '';
@@ -11664,6 +11694,7 @@ function twShow(score) {
   else body += `${score === .5 ? `<p class="note">½ ${tl({ en: 'Draw — climb this floor again', zh: '和局 — 再挑戰呢一層', ja: '引き分け — この階に再挑戦' })}</p>` : ''}
     <div class="vs"><div class="who">${tl({ en: 'You', zh: '你', ja: 'あなた' })}<small>${t('Black')}</small></div><span class="x">F${TW.floor}</span><div class="who r">${twBoss() ? 'BOSS' : 'AI'}<small>${lvName(twLevel())}${twBoss() ? ' · +♞' : ''}</small></div></div>${own}
     <p class="note">${tl({ en: 'Rules: one life · no undo (unless Rewind) · trap cards and mech skills on', zh: '規則：一條命 · 唔可以悔棋（除非有時光倒流）· 陷阱卡同機甲技能開咗', ja: 'ルール：1ライフ・待ったなし（巻き戻し以外）・罠カードとメカスキルあり' })}</p>
+    ${twPreview()}
     <div class="tb"><button class="btn primary" id="twPlay">${tl({ en: `Climb floor ${TW.floor}`, zh: `挑戰第 ${TW.floor} 層`, ja: `${TW.floor}階に挑む` })}</button></div>`;
   twModal.innerHTML = `<div class="card tourcard"><button class="mback mono" id="twMenu">← ${bk}</button><h2>${t('Tower')}</h2><div class="tsub">${tl({ en: '10 floors · one life · build your army', zh: '10 層 · 一條命 · 一路強化你嘅軍隊', ja: '10階・1ライフ・軍を強化せよ' })}</div>${body}</div>`;
   twModal.hidden = false;
@@ -11764,7 +11795,7 @@ function dlyResult(sc) {
   if (!DLY || sc !== 1) return;
   const D = dlyLoad(); if (D.done[DLY.day]) return;
   const y = dayKey(new Date(Date.now() - 864e5));
-  D.done = { [DLY.day]: 1 }; D.streak = D.last === y ? D.streak + 1 : 1; D.last = DLY.day; D.best = Math.max(D.best || 0, D.streak); dlySave(D);
+  D.done[DLY.day] = 1; { const ks = Object.keys(D.done).sort(); while (ks.length > 62) delete D.done[ks.shift()]; }   // keep two months for the calendar D.streak = D.last === y ? D.streak + 1 : 1; D.last = DLY.day; D.best = Math.max(D.best || 0, D.streak); dlySave(D);
   ach('daily'); if (D.streak >= 3) ach('streak3'); dlyMenuN();
   if (!autoUsed) setTimeout(() => addCoins(400 + 100 * Math.min(D.streak, 10), t('Daily') + ' ♨' + D.streak), 3200);
 }
@@ -11775,9 +11806,12 @@ function dlyShow() {
     <div class="vs"><div class="who">${tl(TW1)}<small>${tl(TW1.d)}</small></div><span class="x"></span><div class="who r">AI<small>${lvName(curLevel())}</small></div></div>
     <p class="note">${done ? '✓ ' + tl({ en: 'Cleared today — come back tomorrow for a new one (you can still replay)', zh: '今日已完成 — 聽日再嚟有新挑戰（仍然可以再玩）', ja: '本日クリア — 明日また新しい挑戦（再プレイ可）' }) : tl({ en: 'Win to keep your streak. Mech skills on; not rated.', zh: '贏咗就延續連勝。機甲技能開咗；唔計棋力分。', ja: '勝てば連勝継続。メカスキルあり・レート対象外。' })}</p>
     <p class="note">♨ ${tl({ en: `Streak ${D.streak || 0} · best ${D.best || 0}`, zh: `連勝 ${D.streak || 0} 日 · 最佳 ${D.best || 0} 日`, ja: `連勝 ${D.streak || 0} · 最高 ${D.best || 0}` })}</p>
+    ${dlyCalendar(D)}
+    <div class="tb"><button class="btn" id="dlyShare">🖼 ${tl({ en: 'Share card', zh: '分享卡', ja: 'シェアカード' })}</button></div>
     <div class="tb"><button class="btn primary" id="dlyPlay">${tl({ en: 'Play today’s challenge', zh: '開始今日挑戰', ja: '今日の挑戦を始める' })}</button></div></div>`;
   twModal.hidden = false;
   $('dlyBack').onclick = () => { twModal.hidden = true; };
+  $('dlyShare').onclick = () => dlyShareCard();
   $('dlyPlay').onclick = () => { twModal.hidden = true; if (TOUR) TOUR.live = false; sidePick(false); startGame.daily = true; DLY = dlyToday(); startGame('ai-b');
     setTimeout(() => toast(t('Daily') + ' · ' + tl(DLY_TW[T.tw]), 2000, tl(DLY_TW[T.tw].d)), 900); };
 }
@@ -14095,7 +14129,7 @@ function frame(ts = performance.now()) {
   updateCamera(dt);
   gmUpdate(dt);
   duUpdate(dt);
-  sgUpdate(dt);
+  sgUpdate(SG ? dt * sgSpd : dt);
   for (const d of moveDots) {
     if (d.userData.pulse === undefined) continue;   // steady markers (release tiles and dots) — an undefined pulse made their scale NaN
     const k = .85 + Math.sin(time * 4 + d.userData.pulse) * .12;
@@ -14592,6 +14626,148 @@ $('rmBtn').onclick = () => { rmOn = !rmOn; try { localStorage.setItem('cf-rm', r
 $('cineBtn').onclick = () => { try { localStorage.setItem('cf-cineCam', closeUps() ? '0' : '1'); } catch (e) { /* storage */ } b11UI(); };
 $('aiArrBtn').onclick = () => { try { localStorage.setItem('cf-aiArr', aiArrOn() ? '0' : '1'); } catch (e) { /* storage */ } b11UI(); };
 $('lang').addEventListener('change', () => setTimeout(b11UI, 0)); b11UI();
+/* ---------- Beta 1.1 P1: sound / haptics / captions, large text, trailer replay, idle life, share card (seed · PGN · eval curve) ---------- */
+var SFXV = (() => { try { const v = localStorage.getItem('cf-sfxv'); return v === null ? 1 : +v; } catch (e) { return 1; } })();
+var hapOn = (() => { try { return localStorage.getItem('cf-hap') !== '0'; } catch (e) { return true; } })();
+var capOn = (() => { try { return localStorage.getItem('cf-cap') === '1'; } catch (e) { return false; } })();
+var bigTxt = (() => { try { return localStorage.getItem('cf-big') === '1'; } catch (e) { return false; } })();
+try { const v0 = navigator.vibrate ? navigator.vibrate.bind(navigator) : null; if (v0) navigator.vibrate = p => hapOn ? v0(p) : false; } catch (e) { /* read-only */ }
+const CAPS = { coin: { en: '[coins]', zh: '［金幣聲］', ja: '［コイン］' }, alert: { en: '[alert sting]', zh: '［警報］', ja: '［警告音］' }, warn: { en: '[warning beeps]', zh: '［警告嗶聲］', ja: '［警告ビープ］' },
+  whoosh: { en: '[whoosh]', zh: '［呼嘯］', ja: '［風切り音］' }, crash: { en: '[crash]', zh: '［撞擊］', ja: '［衝突音］' }, rumble: { en: '[rumble]', zh: '［隆隆聲］', ja: '［地鳴り］' }, fall: { en: '[falling]', zh: '［墜落］', ja: '［落下音］' },
+  squeak: { en: '[squeak]', zh: '［吱吱聲］', ja: '［キュッ］' }, flat: { en: '[flatline]', zh: '［長鳴］', ja: '［心停止音］' }, shatter: { en: '[shattering]', zh: '［碎裂］', ja: '［粉砕音］' }, heart: { en: '[heartbeat]', zh: '［心跳］', ja: '［鼓動］' },
+  lose: { en: '[defeat jingle]', zh: '［落敗音樂］', ja: '［敗北ジングル］' }, boom: { en: '[explosion]', zh: '［爆炸］', ja: '［爆発］' }, hit: { en: '[hit]', zh: '［擊中］', ja: '［ヒット］' }, beat: { en: '[drum]', zh: '［鼓聲］', ja: '［ドラム］' } };
+const capEl = document.createElement('div'); capEl.id = 'capStrip'; capEl.setAttribute('aria-live', 'polite'); capEl.setAttribute('role', 'status'); document.body.appendChild(capEl);
+let capT = 0, capLast = '';
+function caption(k) {
+  if (!capOn || !CAPS[k]) return;
+  const s = tl(CAPS[k]); if (s === capLast && capEl.classList.contains('on')) return;
+  capLast = s; capEl.textContent = s; capEl.classList.add('on'); clearTimeout(capT); capT = setTimeout(() => { capEl.classList.remove('on'); capLast = ''; }, 1600);
+}
+function p1UI() {
+  document.body.classList.toggle('bigTxt', bigTxt);
+  const set = (id, txt) => { const b = $(id); if (b) b.textContent = txt; };
+  set('sfxBtn', '🔊 ' + tl({ en: 'Sound effects: ', zh: '音效：', ja: '効果音：' }) + (SFXV ? Math.round(SFXV * 100) + '%' : tl({ en: 'off', zh: '關', ja: 'オフ' })));
+  set('hapBtn', '📳 ' + tl(hapOn ? { en: 'Haptics: on', zh: '震動：開', ja: '振動：オン' } : { en: 'Haptics: off', zh: '震動：關', ja: '振動：オフ' }));
+  set('capBtn', '💬 ' + tl(capOn ? { en: 'Sound captions: on', zh: '聲音字幕：開', ja: '音声字幕：オン' } : { en: 'Sound captions: off', zh: '聲音字幕：關', ja: '音声字幕：オフ' }));
+  set('bigBtn', '🔠 ' + tl(bigTxt ? { en: 'Large text: on', zh: '大字體：開', ja: '大きな文字：オン' } : { en: 'Large text: off', zh: '大字體：關', ja: '大きな文字：オフ' }));
+  set('trlBtn', '🎬 ' + tl({ en: 'Replay opening trailer', zh: '重播開場片', ja: 'オープニングを再生' }));
+}
+const p1Save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage */ } };
+$('sfxBtn').onclick = () => { SFXV = SFXV >= 1 ? .6 : SFXV >= .6 ? .3 : SFXV > 0 ? 0 : 1; p1Save('cf-sfxv', SFXV); p1UI(); sfx('coin'); };
+$('hapBtn').onclick = () => { hapOn = !hapOn; p1Save('cf-hap', hapOn ? '1' : '0'); p1UI(); try { navigator.vibrate && navigator.vibrate(30); } catch (e) { /* no haptics */ } };
+$('capBtn').onclick = () => { capOn = !capOn; p1Save('cf-cap', capOn ? '1' : '0'); p1UI(); caption('coin'); };
+$('bigBtn').onclick = () => { bigTxt = !bigTxt; p1Save('cf-big', bigTxt ? '1' : '0'); p1UI(); };
+$('trlBtn').onclick = () => trailerReplay();
+$('lang').addEventListener('change', () => setTimeout(p1UI, 0)); p1UI();
+// the opening film, again — any time from Settings; tap or SKIP to leave
+function trailerReplay() {
+  const intro = $('intro'), vid = $('introVid'); if (!intro || !vid) return;
+  const close = () => { if (intro.hidden) return; vid.pause(); intro.classList.add('gone'); setTimeout(() => { intro.hidden = true; intro.classList.remove('replay'); }, 500); setMusic(document.body.classList.contains('intro') ? 'title' : 'game'); };
+  intro.classList.remove('fadeout', 'gone'); intro.classList.add('replay'); intro.hidden = false;
+  try { $('introEnd').classList.remove('on'); } catch (e) { /* no end card */ }
+  vid.currentTime = 0; vid.muted = !soundOn; vid.volume = .85 * Math.max(.3, SFXV || .3);
+  try { if (musicEl) musicEl.pause(); } catch (e) { /* no music */ }
+  vid.play().catch(() => { vid.muted = true; vid.play().catch(close); });
+  vid.addEventListener('ended', close, { once: true });
+  const sk = $('skip'); if (sk) { const h = e => { if (!intro.classList.contains('replay')) return; e.stopImmediatePropagation(); close(); }; sk.addEventListener('click', h, { capture: true, once: true }); }
+  intro.addEventListener('pointerup', e => { if (e.target.closest && e.target.closest('#skip')) return; close(); }, { once: true });
+}
+// idle life: while the board waits for you, the army fidgets — a glance, a stretch, a little hop (never in reduced motion)
+let idleAt = performance.now();
+addEventListener('pointerdown', () => { idleAt = performance.now(); }, true);
+setInterval(() => {
+  try {
+    if (rmOn || galleryOn || busy || gameOver || SR || GM || document.body.classList.contains('intro') || settings.mode === 'idle' || settings.mode === 'tutor' || cineActive()) return;
+    if (!isHuman(state.turn) || performance.now() - idleAt < 6000 || Math.random() < .45) return;
+    const mine = rigs.map((r, q) => r && q !== selected && r.team === state.turn ? r : null).filter(Boolean); if (!mine.length) return;
+    const r = mine[Math.floor(Math.random() * mine.length)], kind = Math.random();
+    if (kind < .5) { const y0 = r.yaw.rotation.y, d = (Math.random() - .5) * 1.2; tween(.5, k => { r.yaw.rotation.y = y0 + d * Math.sin(k * PI); }); }
+    else if (kind < .8) { const y0 = r.root.position.y; tween(.42, k => { r.root.position.y = y0 + .16 * Math.sin(k * PI); }); }
+    else { const s0 = r.root.scale.x; tween(.6, k => { r.root.scale.setScalar(s0 * (1 + .06 * Math.sin(k * PI))); }); }
+  } catch (e) { /* not in a game yet */ }
+}, 2200);
+// accessibility: every icon-only button gets a spoken name; status lines are announced
+setInterval(() => { document.querySelectorAll('button:not([aria-label])').forEach(b => { const tx = (b.textContent || '').trim(); if (!tx || tx.length <= 2) { const n = b.title || b.dataset.c || b.id; if (n) b.setAttribute('aria-label', n); } }); }, 3000);
+try { $('status').setAttribute('role', 'status'); $('status').setAttribute('aria-live', 'polite'); } catch (e) { /* no status line */ }
+/* ---------- share card: the seed link, the PGN, an evaluation curve and an image ---------- */
+function gamePGN() {
+  const d = new Date(), res = LAST_END ? (LAST_END.win === 'w' ? '1-0' : LAST_END.win === 'b' ? '0-1' : '1/2-1/2') : '*';
+  const head = [['Event', 'Chess Fantasia'], ['Site', 'kennethsoh24.github.io/chess/beta11'], ['Date', `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`],
+    ['White', isHumanBase('w') ? 'You' : 'AI'], ['Black', isHumanBase('b') ? 'You' : 'AI'], ['Result', res], ...(SEED ? [['Seed', SEED.code]] : [])].map(([k, v]) => `[${k} "${v}"]`).join('\n');
+  let body = ''; history.forEach((h, i) => { if (i % 2 === 0) body += `${i / 2 + 1}. `; body += h.san + ' '; });
+  return `${head}\n\n${body.trim()} ${res}`;
+}
+function evalCurve() {   // the engine's view after every ply (White's point of view, pawns, clamped to ±10)
+  const pts = [];
+  for (const h of history) { const st = h.after || h.state; try { const sc = E.scoreMoves(st, 1); const v = sc.length ? sc[0].v / 100 : (E.inCheck(st, st.turn) ? -99 : 0); pts.push(Math.max(-10, Math.min(10, st.turn === 'w' ? v : -v))); } catch (e) { pts.push(pts.length ? pts[pts.length - 1] : 0); } }
+  return pts;
+}
+function curveSVG(pts, w = 300, h = 80) {
+  if (!pts.length) return '';
+  const x = i => (pts.length < 2 ? w / 2 : i * w / (pts.length - 1)), y = v => h / 2 - v / 10 * (h / 2 - 3);
+  const line = pts.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  return `<svg class="ecurve" viewBox="0 0 ${w} ${h}" role="img" aria-label="evaluation curve"><rect width="${w}" height="${h}" fill="#101318"/><path d="${line}L${w},${h / 2}L0,${h / 2}Z" fill="rgba(255,255,255,.18)"/><line x1="0" x2="${w}" y1="${h / 2}" y2="${h / 2}" stroke="#555" stroke-dasharray="3 3"/><path d="${line}" fill="none" stroke="#ffd23c" stroke-width="2"/></svg>`;
+}
+function shareImage(pts) {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
+  g.fillStyle = '#0a0b0d'; g.fillRect(0, 0, 1080, 1350); g.fillStyle = '#ffd23c'; g.fillRect(0, 0, 1080, 14);
+  g.fillStyle = '#fff'; g.font = '900 84px "Archivo Black", "Arial Black", sans-serif'; g.fillText('CHESS FANTASIA', 60, 140);
+  g.font = '700 34px "IBM Plex Mono", monospace'; g.fillStyle = '#ffd23c'; g.fillText(`BETA 1.1 · ${LAST_END ? (LAST_END.win === mySide() ? tl({ en: 'VICTORY', zh: '勝利', ja: '勝利' }) : LAST_END.win ? tl({ en: 'DEFEAT', zh: '落敗', ja: '敗北' }) : tl({ en: 'DRAW', zh: '和局', ja: '引き分け' })) : ''} · ${Math.ceil(history.length / 2)} ${tl({ en: 'moves', zh: '步', ja: '手' })}`, 60, 200);
+  const B = (LAST_END && LAST_END.st || state).board, S = 92, ox = 172, oy = 250, fl = mySide() === 'b';
+  for (let q = 0; q < 64; q++) { const f = E.fileOf(q), r = E.rankOf(q), x = ox + (fl ? 7 - f : f) * S, y = oy + (fl ? r : 7 - r) * S;
+    g.fillStyle = (f + r) % 2 ? '#d8dce1' : '#5b616a'; g.fillRect(x, y, S, S);
+    const p = B[q]; if (p) { const T = p.toUpperCase(), w = p === T; g.font = `700 ${S * .82}px 'Noto Sans Symbols 2', 'Segoe UI Symbol', serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = w ? '#000' : '#fff'; g.fillStyle = w ? '#fff' : '#0a0b0d';
+      const gl = ({ P: '♟', N: '♞', B: '♝', R: '♜', Q: '♛', K: '♚' })[T]; g.strokeText(gl, x + S / 2, y + S / 2 + 4); g.fillText(gl, x + S / 2, y + S / 2 + 4); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; } }
+  const cy = 1030, ch = 170; g.fillStyle = '#101318'; g.fillRect(60, cy, 960, ch); g.strokeStyle = '#555'; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(60, cy + ch / 2); g.lineTo(1020, cy + ch / 2); g.stroke(); g.setLineDash([]);
+  if (pts.length > 1) { g.strokeStyle = '#ffd23c'; g.lineWidth = 5; g.beginPath(); pts.forEach((v, i) => { const x = 60 + i * 960 / (pts.length - 1), y = cy + ch / 2 - v / 10 * (ch / 2 - 6); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+  g.fillStyle = '#9aa3ad'; g.font = '600 26px "IBM Plex Mono", monospace'; g.fillText(tl({ en: 'evaluation (White +)', zh: '形勢曲線（白方 +）', ja: '評価値（白 +）' }), 60, cy - 14);
+  g.fillStyle = '#fff'; g.font = '700 40px "IBM Plex Mono", monospace'; g.fillText(SEED ? `${tl({ en: 'Seed', zh: '種子碼', ja: 'シード' })} ${SEED.code}` : '', 60, 1270);
+  g.fillStyle = '#9aa3ad'; g.font = '500 26px "IBM Plex Mono", monospace'; g.fillText('kennethsoh24.github.io/chess/beta11' + (SEED ? '/?seed=' + SEED.code : ''), 60, 1315);
+  return c;
+}
+const shareEl = document.createElement('div'); shareEl.className = 'modal'; shareEl.id = 'shareModal'; shareEl.hidden = true; document.body.appendChild(shareEl);
+function openShare() {
+  const pts = evalCurve(), pgn = gamePGN(), url = location.origin + location.pathname + (SEED ? '?seed=' + SEED.code : '');
+  const L = (en, zh, ja) => tl({ en, zh, ja });
+  shareEl.innerHTML = `<div class="card cardwrap sharecard"><button class="mback mono" id="shBack">← ${L('Back', '返回', '戻る')}</button><h2>${L('Share this game', '分享呢局', 'この対局を共有')}</h2>
+    ${SEED ? `<p class="mono">${L('Seed', '種子碼', 'シード')} <b>${SEED.code}</b> — ${L('friends who open the link play the same luck', '朋友開條連結會玩到同一個運氣', 'リンクを開いた友達は同じ運で対局')}</p>` : ''}
+    <div class="lab mono">${L('Evaluation curve', '形勢曲線', '評価グラフ')}</div>${curveSVG(pts) || `<p class="mono dim">${L('No moves yet', '未有棋步', 'まだ手がない')}</p>`}
+    <div class="lab mono">PGN</div><textarea class="pgn mono" readonly rows="5">${pgn.replace(/</g, '&lt;')}</textarea>
+    <div class="tb shb"><button class="btn" id="shLink">🔗 ${L('Copy link', '複製連結', 'リンクをコピー')}</button><button class="btn" id="shPgn">♟ ${L('Copy PGN', '複製 PGN', 'PGNをコピー')}</button><button class="btn primary" id="shImg">🖼 ${L('Share image', '分享圖片', '画像を共有')}</button></div></div>`;
+  shareEl.hidden = false;
+  const copy = (txt, ok) => { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(ok, 1400), () => { const ta = shareEl.querySelector('.pgn'); ta.value = txt; ta.select(); toast(L('Selected — copy it', '已選取 — 請複製', '選択済み — コピーして'), 1600); }); };
+  $('shBack').onclick = () => { shareEl.hidden = true; };
+  $('shLink').onclick = () => copy(url, L('Link copied', '已複製連結', 'リンクをコピーしました'));
+  $('shPgn').onclick = () => copy(pgn, L('PGN copied', '已複製 PGN', 'PGNをコピーしました'));
+  $('shImg').onclick = () => { const c = shareImage(pts); c.toBlob(b => { if (!b) return; const f = new File([b], `chess-fantasia-${SEED ? SEED.code : 'game'}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'Chess Fantasia', text: url }).catch(() => {});
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast(L('Image saved', '圖片已儲存', '画像を保存しました'), 1500); } }, 'image/png'); };
+}
+window.__p1 = { pgn: gamePGN, curve: evalCurve, share: openShare, trailer: trailerReplay, img: () => shareImage(evalCurve()).toDataURL().length, caption };   // test hook
+/* ---------- Daily: a month calendar and a share card ---------- */
+function dlyCalendar(D) {
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate(), today = now.getDate();
+  const wd = LANG === 'en' ? ['S', 'M', 'T', 'W', 'T', 'F', 'S'] : LANG === 'ja' ? ['日', '月', '火', '水', '木', '金', '土'] : ['日', '一', '二', '三', '四', '五', '六'];
+  let h = wd.map(x => `<b>${x}</b>`).join('') + '<i></i>'.repeat(first);
+  for (let d = 1; d <= days; d++) { const k = y * 10000 + (m + 1) * 100 + d, done = D.done && D.done[k]; h += `<i class="${done ? 'ok' : ''}${d === today ? ' now' : ''}${d > today ? ' fut' : ''}">${done ? '✓' : d}</i>`; }
+  return `<div class="dcal mono" aria-label="calendar">${h}</div>`;
+}
+function dlyShareCard() {
+  const D = dlyLoad(), T = dlyToday(), c = document.createElement('canvas'); c.width = 1080; c.height = 1080; const g = c.getContext('2d');
+  g.fillStyle = '#0a0b0d'; g.fillRect(0, 0, 1080, 1080); g.fillStyle = '#ffd23c'; g.fillRect(0, 0, 1080, 14);
+  g.fillStyle = '#fff'; g.font = '900 72px "Archivo Black", "Arial Black", sans-serif'; g.fillText('CHESS FANTASIA', 60, 130);
+  g.font = '700 44px "IBM Plex Mono", monospace'; g.fillStyle = '#ffd23c'; g.fillText(tl({ en: 'DAILY CHALLENGE', zh: '每日挑戰', ja: 'デイリーチャレンジ' }) + ' · ' + T.day, 60, 210);
+  g.fillStyle = '#fff'; g.font = '800 64px sans-serif'; g.fillText(tl(DLY_TW[T.tw]), 60, 330);
+  g.font = '700 50px "IBM Plex Mono", monospace'; g.fillText((D.done[T.day] ? '✓ ' + tl({ en: 'Cleared', zh: '已完成', ja: 'クリア' }) : '…') + `   ♨ ${D.streak || 0}`, 60, 430);
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate(), S = 120;
+  for (let d = 1; d <= days; d++) { const idx = first + d - 1, x = 60 + (idx % 7) * (S + 13), yy = 500 + Math.floor(idx / 7) * (S * .7 + 10), k = y * 10000 + (m + 1) * 100 + d, ok = D.done[k];
+    g.fillStyle = ok ? '#ffd23c' : '#1b1f26'; g.fillRect(x, yy, S, S * .7); g.fillStyle = ok ? '#111' : '#7d8590'; g.font = '700 34px "IBM Plex Mono", monospace'; g.fillText(ok ? '✓' : String(d), x + 14, yy + 52); }
+  g.fillStyle = '#9aa3ad'; g.font = '500 28px "IBM Plex Mono", monospace'; g.fillText('kennethsoh24.github.io/chess/beta11', 60, 1050);
+  c.toBlob(b => { if (!b) return; const f = new File([b], `daily-${T.day}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'Chess Fantasia · Daily' }).catch(() => {});
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } }, 'image/png');
+}
+
 // seed codes: the same code gives the same trap luck (where traps are on) — send it to a friend, play it, like it. No coins, no power.
 var SEED = null, SEEDR = null;
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
