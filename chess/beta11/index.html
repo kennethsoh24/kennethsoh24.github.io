@@ -359,6 +359,14 @@
   #powerBar button i { width: 24px; height: 24px; display: grid; place-items: center; } #powerBar button i svg { width: 24px; height: 24px; }
   #powerBar button em { position: absolute; top: 2px; right: 3px; font: 700 9px var(--mono); font-style: normal; color: #07080a; background: #f2c14e; border-radius: 6px; padding: 0 3px; }
   #powerBar button:disabled { opacity: .3; filter: grayscale(1); }
+  #powerBar button.ultb i { width: 30px; height: 30px; margin: -3px 0; border-radius: 50%; background: conic-gradient(var(--uc) var(--g), rgba(255,255,255,.12) 0); padding: 2px; box-sizing: border-box; }
+  #powerBar button.ultb i img { width: 100%; height: 100%; border-radius: 50%; display: block; background: #0b0d12; }
+  #powerBar button.ultb span { color: var(--uc); font-weight: 700; }
+  #powerBar button.ultb.full i { animation: ultPulse 1s ease-in-out infinite; }
+  #powerBar button.ultb.on { background: color-mix(in srgb, var(--uc) 28%, transparent); border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--uc); }
+  #powerBar button.ultb .ug { position: absolute; top: 1px; right: 1px; font: 700 8px var(--mono); color: #ffb0a8; background: rgba(40,8,8,.85); border-radius: 5px; padding: 0 3px; }
+  @keyframes ultPulse { 50% { box-shadow: 0 0 12px 3px var(--uc); transform: scale(1.08); } }
+  html body.rm #powerBar button.ultb.full i { animation: none; box-shadow: 0 0 8px 2px var(--uc); }
   #powerBar.wait button { opacity: .45; pointer-events: none; }
   .rv { font: 900 20px/1 var(--sans); color: #9fe8ff; }
   #bossBar { position: fixed; z-index: 7; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 47px); transform: translateX(-50%); width: min(360px, 76vw); pointer-events: none; font-family: var(--mono); }
@@ -674,9 +682,22 @@
   .iitem .ic { width: 44px; height: 44px; display: grid; place-items: center; background: #000; border: 1px solid rgba(242,193,78,.5); overflow: hidden; } .iitem .ic svg { width: 30px; height: 30px; } .iitem .ic img { width: 100%; height: 100%; object-fit: cover; }
   .iitem .it b { display: block; font: 800 14px var(--sans); color: #fff; } .iitem .it small { font: 500 9.5px/1.4 var(--mono); opacity: .7; }
   .iitem .sbtn { min-width: 86px; }
+  .ultit .ic { border-radius: 50%; border-color: var(--uc); } .ultit .ic img { width: 100%; height: 100%; }
+  .ultit .it b { font-size: 13px; } .ultit.top { border-color: var(--uc); background: linear-gradient(90deg, color-mix(in srgb, var(--uc) 20%, transparent), rgba(255,255,255,.02)); box-shadow: none; } .ultit.top .it b { color: var(--uc); font-size: 13px; }
+  .ulpv { all: unset; cursor: pointer; margin-top: 4px; font-size: 10px; color: var(--uc); letter-spacing: .08em; padding: 4px 0; }
+  .ulthint { font-size: 10px; margin: 0 0 8px; line-height: 1.5; }
+  #ultPv { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; background: rgba(4,5,8,.82); }
+  #ultPv[hidden] { display: none; }
+  #ultPv .card { width: min(340px, calc(100vw - 32px)); text-align: center; padding: 18px 16px; border: 1px solid var(--uc); background: #0b0d12; }
+  #ultPv img.em { width: 110px; height: 110px; border-radius: 50%; box-shadow: 0 0 28px var(--uc); animation: ultPulse 1.6s ease-in-out infinite; }
+  #ultPv h3 { margin: 10px 0 4px; font: 800 18px var(--sans); color: var(--uc); }
+  #ultPv .pvb { display: grid; grid-template-columns: repeat(5, 30px); gap: 2px; justify-content: center; margin: 12px auto; }
+  #ultPv .pvb i { width: 30px; height: 30px; display: grid; place-items: center; font: 700 18px 'Noto Sans Symbols 2', serif; font-style: normal; background: #b9a582; color: #111; }
+  #ultPv .pvb i.d { background: #6e5b45; } #ultPv .pvb i.me { box-shadow: inset 0 0 0 2px var(--uc); } #ultPv .pvb i.hit { animation: ultHit 1.6s ease-in-out infinite; color: #c00; }
+  @keyframes ultHit { 0%, 40% { opacity: 1; } 60%, 80% { opacity: .1; background: var(--uc); } 100% { opacity: 1; } }
   .iitem.top { border-color: #ff3b2f; background: linear-gradient(90deg, rgba(255,40,30,.18), rgba(255,255,255,.02)); box-shadow: 0 0 22px rgba(255,40,30,.2); }
   .iitem.top .it b { color: #ff6b5f; font-size: 16px; }
-  .stabs { grid-template-columns: repeat(4, 1fr) !important; }
+  .stabs { grid-template-columns: repeat(5, 1fr) !important; } .stabs .stab { font-size: 11px; padding-left: 2px; padding-right: 2px; }
   /* skin chips: title row and gallery row */
   .ghost { visibility: hidden; }
   .skin-row { margin-top: -4px; }
@@ -3086,7 +3107,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '268', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '269', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -7197,6 +7218,7 @@ function rarOdds(left, W) {   // rarities still available → percentages in ten
   raw.sort((a, b) => (b.v % 1) - (a.v % 1)).slice(0, rest).forEach(x => o[x.r]++);
   return o;   // tenths of a percent
 }
+const packPay = r => Math.min(1350, Math.round((CARD_COIN[r] || 0) * .45 / 5) * 5);
 function packOdds() {   // the chance of each rarity in the next pack, from the cards still missing
   let left = CARDS.filter(c => !myCards.includes(c.id)); if (!left.length) left = CARDS.slice();
   const o = rarOdds(left, RAR_W), out = {};
@@ -7214,7 +7236,7 @@ function awardCard(forceId, src = 'win') {
     const pool = left.filter(x => x.r === rar); c = pool[Math.floor(Math.random() * pool.length)];
   }
   if (!dup) { myCards.push(c.id); saveCards(); }
-  const val = CARD_COIN[c.r] || 0;
+  const val = src === 'pack' ? packPay(c.r) : CARD_COIN[c.r] || 0;   // a pack card pays 45% (max 1,350) — a pack never returns more coins than it costs
   addCoins(val, '', false); setTimeout(() => popCoins(val, tl({ en: 'Card', zh: '收藏卡', ja: 'カード' }) + ' · ' + tl({ en: RARITY[c.r][0], zh: RARITY[c.r][1], ja: RARITY[c.r][2] })), 1100);
   cardModal.innerHTML = `<div class="card cardwrap"><div class="tsub mono" style="text-align:center;letter-spacing:.2em">${src === 'pack' ? tl({ en: 'Card pack', zh: '卡包', ja: 'カードパック' }) : tl({ en: 'Victory reward', zh: '勝利獎勵', ja: '勝利報酬' })}</div>
     <div class="reveal" data-r="${c.r}">${cardHTML(c, true, `<span class="newtag">${dup ? tl({ en: 'DUPLICATE', zh: '重複', ja: '重複' }) : tl({ en: 'NEW', zh: '新卡', ja: 'NEW' })}</span>`)}</div>
@@ -7328,7 +7350,7 @@ const boardOpen = k => !k || OWN.b.includes(k);
 const SH = {
   title: { en: 'Shop', zh: '商店', ja: 'ショップ' },
   skin: { en: 'Skins', zh: '外觀', ja: 'スキン' }, board: { en: 'Boards', zh: '棋盤', ja: '盤' },
-  pack: { en: 'Cards', zh: '卡包', ja: 'カード' }, item: { en: 'Items', zh: '道具', ja: 'アイテム' }, mm: { en: 'Money Match', zh: '賭局對戰', ja: 'マネーマッチ' },
+  pack: { en: 'Cards', zh: '卡包', ja: 'カード' }, ult: { en: 'Ultimates', zh: '必殺技', ja: '必殺技' }, item: { en: 'Items', zh: '道具', ja: 'アイテム' }, mm: { en: 'Money Match', zh: '賭局對戰', ja: 'マネーマッチ' },
   owned: { en: 'Owned', zh: '已擁有', ja: '所持' }, on: { en: 'Equipped', zh: '使用中', ja: '装備中' }, use: { en: 'Equip', zh: '使用', ja: '装備' },
   sure: { en: 'Buy?', zh: '確定買？', ja: '購入？' }, poor: { en: 'Not enough coins', zh: '金幣唔夠', ja: 'コイン不足' },
 };
@@ -7361,21 +7383,26 @@ function openShop(tab) {
   shopModal.hidden = false;
 }
 function renderShop() {
-  const tabs = ['skin', 'board', 'item', 'pack'].map(k => `<button class="stab${shopTab === k ? ' on' : ''}" data-tab="${k}">${tl(SH[k])}</button>`).join('');
+  const tabs = ['skin', 'board', 'ult', 'item', 'pack'].map(k => `<button class="stab${shopTab === k ? ' on' : ''}" data-tab="${k}">${tl(SH[k])}</button>`).join('');
   let body = '';
   if (shopTab === 'skin') body = `<div class="lab mono">${tl({ en: 'Finish · free', zh: '基本外觀 · 免費', ja: '基本仕上げ · 無料' })}</div><div class="sgrid fins">${Object.keys(FIN_NAME).map(g => { const on = !SKIN_ID && GFX === g;
       return `<div class="sitem${on ? ' cur' : ''}"><img class="fsw" src="assets/finish_${g}.webp" alt=""><b>${t(FIN_NAME[g])}</b>${on ? `<button class="sbtn on" disabled>${tl(SH.on)}</button>` : `<button class="sbtn" data-act="fin" data-id="${g}">${tl(SH.use)}</button>`}</div>`; }).join('')}</div>
     <div class="lab mono">${tl({ en: 'Colour skins', zh: '顏色外觀', ja: 'カラースキン' })}</div><div class="sgrid">${SKIN_LIST.map((_, k) => k ? shopItem('skin', k) : '').join('')}</div>`;
   else if (shopTab === 'board') body = `<div class="sgrid">${BOARD_THEMES.map((_, k) => shopItem('board', k)).join('')}</div>`;
-  else if (shopTab === 'item') body = `<div class="ilist">${ITEMS.map(x => { const own = OWN.i.includes(x.id), id = 'item_' + x.id;
+  else if (shopTab === 'item') body = `<div class="ilist">${ITEMS.filter(x => x.id !== 'gm' || OWN.i.includes('gm')).map(x => { const own = OWN.i.includes(x.id), id = 'item_' + x.id;
     return `<div class="iitem${x.id === 'gm' ? ' top' : ''}"><i class="ic">${x.id === 'gm' ? '<img src="assets/berserker.webp" alt="">' : trIcon(x.id)}</i><div class="it"><b>${tl(x)}</b><small>${tl(x.d)}${x.id === 'gm' ? '' : ' · ' + tl({ en: 'once per game', zh: '每局用一次', ja: '1局1回' })}</small></div>
       ${own ? `<button class="sbtn on" disabled>${tl(SH.owned)}</button>` : `<button class="sbtn buy${shopArm === id ? ' arm' : ''}${COINS < x.price ? ' poor' : ''}" data-act="buy" data-id="${id}">${shopArm === id ? tl(SH.sure) : COIN + fmtC(x.price)}</button>`}</div>`; }).join('')}</div>`;
+  else if (shopTab === 'ult') { const own = ultOwned(), eq = ultEquipped();
+    body = `<p class="mono dim ulthint">${tl({ en: 'Party mode only · both sides carry the same ultimate · once per game · never in Pure, rated, daily, Tower or RPG.', zh: '只限派對模式 · 雙方用同一招 · 每局一次 · 純棋、排名、每日、塔、RPG 一律停用。', ja: 'パーティーのみ · 両陣営とも同じ技 · 1局1回 · ピュア・レート・デイリー・塔・RPGでは無効。' })}</p><div class="ilist">${ULT_T.split('').map(T => { const U = ULTS[T], o = own.includes(T), id = 'ult_' + T;
+      return `<div class="iitem ultit${eq === T ? ' top' : ''}" style="--uc:${U.col}"><i class="ic"><img src="assets/ult_${T}.webp" alt=""></i><div class="it"><b>${tl(U)}</b><small>${tl(U.d)}</small><button class="ulpv mono" data-act="ulpv" data-id="${T}">▶ ${tl({ en: 'Preview', zh: '預覽', ja: 'プレビュー' })}</button></div>
+        ${!o ? `<button class="sbtn buy${shopArm === id ? ' arm' : ''}${COINS < U.price ? ' poor' : ''}" data-act="buy" data-id="${id}">${shopArm === id ? tl(SH.sure) : COIN + fmtC(U.price)}</button>` : eq === T ? `<button class="sbtn on" data-act="ulq" data-id="">${tl({ en: 'Equipped ✓', zh: '已裝備 ✓', ja: '装備中 ✓' })}</button>` : `<button class="sbtn" data-act="ulq" data-id="${T}">${tl({ en: 'Equip', zh: '裝備', ja: '装備' })}</button>`}</div>`; }).join('')}</div>`;
+  }
   else if (shopTab === 'pack') {
     const done = myCards.length >= CARDS.length;
     body = `<div class="spack"><div class="pk"><span>CHESS<br>FANTASIA</span><small>${tl({ en: 'card pack', zh: '卡包', ja: 'カードパック' })}</small></div>
       <p class="mono">${done ? tl({ en: 'Collection complete — every pack is a duplicate that cashes in for coins.', zh: '已經集齊 — 每包都係重複卡，自動換做金幣。', ja: 'コンプリート済み — 中身はすべてコインに換金されます。' })
-        : tl({ en: 'One random card you do not own yet — and it pays its coins too.', zh: '隨機一張未有嘅卡 — 仲會即刻換到金幣。', ja: '未所持のカード1枚 — コインももらえる。' })}</p>
-      <div class="rates mono">${Object.entries(CARD_COIN).map(([r, v]) => `<span data-r="${r}">${tl({ en: RARITY[r][0], zh: RARITY[r][1], ja: RARITY[r][2] })} ${packOdds()[r] || 0}% · ${COIN}${fmtC(v)}</span>`).join('')}</div>
+        : tl({ en: 'One random card you do not own yet — plus a small coin refund (shown per rarity).', zh: '隨機一張未有嘅卡 — 另外退返少少金幣（每種稀有度見下面）。', ja: '未所持のカード1枚 — 少しコインも戻る（レア度ごとに表示）。' })}</p>
+      <div class="rates mono">${Object.entries(CARD_COIN).map(([r, v]) => `<span data-r="${r}">${tl({ en: RARITY[r][0], zh: RARITY[r][1], ja: RARITY[r][2] })} ${packOdds()[r] || 0}% · ${COIN}${fmtC(packPay(r))}</span>`).join('')}</div>
       <button class="sbtn buy big${shopArm === 'pack' ? ' arm' : ''}${COINS < PACK_PRICE ? ' poor' : ''}" data-act="buy" data-id="pack">${shopArm === 'pack' ? tl(SH.sure) : tl({ en: 'Open a pack', zh: '開卡包', ja: 'パックを開ける' }) + ' · ' + COIN + fmtC(PACK_PRICE)}</button>
       <p class="mono dim">${tl({ en: `Collection ${myCards.length} / ${CARDS.length}`, zh: `收藏 ${myCards.length} / ${CARDS.length}`, ja: `コレクション ${myCards.length} / ${CARDS.length}` })}</p></div>`;
   }
@@ -7390,6 +7417,8 @@ function renderShop() {
 function shopAct(act, id) {
   if (act === 'fin') { clearSkin(); setGfx(id); setTimeout(renderShop, 50); return; }
   if (act === 'pv') { shopModal.hidden = true; previewSkin(+id.slice(4)); return; }
+  if (act === 'ulq') { try { id ? localStorage.setItem('cf-ultEq', id) : localStorage.removeItem('cf-ultEq'); } catch (e) { /* storage */ } if (!busy && history.length === 0) { ultReset(); powerUI(); } return renderShop(); }
+  if (act === 'ulpv') return ultPreview(id);
   if (act === 'use') {
     const k = +id.replace(/\D/g, '');
     if (id.startsWith('skin')) setSkin(k);
@@ -7397,13 +7426,15 @@ function shopAct(act, id) {
     return renderShop();
   }
   // buy: first tap arms, second tap pays
-  const price = id === 'pack' ? PACK_PRICE : id.startsWith('item_') ? ITEMS.find(x => 'item_' + x.id === id).price : id.startsWith('skin') ? SKIN_PRICE[+id.slice(4)] : BOARD_PRICE[+id.slice(5)];
+  const price = id === 'pack' ? PACK_PRICE : id.startsWith('ult_') ? ULTS[id.slice(4)].price : id.startsWith('item_') ? ITEMS.find(x => 'item_' + x.id === id).price : id.startsWith('skin') ? SKIN_PRICE[+id.slice(4)] : BOARD_PRICE[+id.slice(5)];
   if (COINS < price) { toast(tl(SH.poor), 1500, `${fmtC(price - COINS)} 🪙`); return; }
   if (shopArm !== id) { shopArm = id; return renderShop(); }
   shopArm = '';
   addCoins(-price, '', false);
   try { sfx('coin'); } catch (e) { /* audio */ }
   if (id === 'pack') { shopModal.hidden = true; awardCard(null, 'pack'); return; }
+  if (id.startsWith('ult_')) { const T = id.slice(4), o = ultOwned(); if (!o.includes(T)) o.push(T); try { localStorage.setItem('cf-ults', JSON.stringify(o)); localStorage.setItem('cf-ultEq', T); } catch (e) { /* storage */ }
+    if (history.length === 0) { ultReset(); powerUI(); } toast(tl(ULTS[T]), 2600, tl({ en: 'Equipped — fill the gauge in a Party game', zh: '已裝備 — 派對模式對局入面儲滿能量就用得', ja: '装備しました — パーティー対局でゲージを溜めよう' })); return renderShop(); }
   if (id.startsWith('item_')) { const x = ITEMS.find(y => 'item_' + y.id === id); OWN.i.push(x.id); saveWallet(); powerUI(); toast(tl(x), 2200, x.id === 'gm' ? tl(x.d) : tl({ en: 'On the left of the board in every game', zh: '每局喺棋盤左邊有掣', ja: '対局中、盤の左にボタン' })); renderShop(); return; }
   const k = +id.replace(/\D/g, '');
   if (id.startsWith('skin')) { OWN.s.push(k); saveWallet(); skinRows(); buildSkinUI(); setSkin(k); shopModal.hidden = true; previewSkin(k); return; }
@@ -7458,6 +7489,106 @@ var ITEMS = [
 const POWER_NAME = { ...Object.fromEntries(ITEMS.map(x => [x.id, x])), revive: { en: 'Revive', zh: '復活', ja: '復活' } };
 if (!OWN.i) OWN.i = [];
 var PW = { used: {}, banana: null };
+/* ---------- Party ultimates (Beta 1.1): one named ultimate per piece type, bought in the Shop (🪙 800–3,000), one equipped.
+   Party mode only — never Pure, rated, daily, Tower, RPG or a tournament. Both sides carry the SAME ultimate and fill the
+   same gauge (+10 a move, +20 a capture, +15 when you lose a piece). At 100 it can be armed ONCE per game: the next move
+   made with that piece type fires it on arrival. Every effect is small on purpose — it takes at most two pawns / minor
+   pieces, never a queen, a rook or a king — so it spices a game up without deciding it. ---------- */
+const ULTS = {
+  P: { price: 800, col: '#bfe6ff', en: 'Stardust Thrust · Peerless Pawn', zh: '星屑突刺・小卒無雙', ja: '星屑突き・小卒無双',
+    d: { en: 'After the pawn moves: pierces the enemy pawn, knight or bishop right in front of it.', zh: '兵行完之後：刺穿正前方一格嘅敵方兵、馬或象。', ja: 'ポーン移動後：真正面の敵ポーン・ナイト・ビショップを貫く。' } },
+  N: { price: 1500, col: '#58b4ff', en: 'Azure Thunder Leap · Pegasus Rend', zh: '蒼雷跳斬・天馬裂空', ja: '蒼雷跳斬・天馬裂空',
+    d: { en: 'After the knight lands: lightning slashes the strongest adjacent enemy pawn, knight or bishop.', zh: '馬落地之後：雷斬旁邊最強一隻敵方兵、馬或象。', ja: 'ナイト着地後：隣の最も強い敵ポーン・ナイト・ビショップを雷で斬る。' } },
+  B: { price: 1500, col: '#fff1b8', en: 'Holy Judgement · Saltire', zh: '聖光裁決・斜十字', ja: '聖光裁決・斜十字',
+    d: { en: 'After the bishop moves: light falls on its 4 diagonal neighbours — up to 2 enemy pawns vanish.', zh: '象行完之後：斜角四格落聖光 — 最多消滅 2 隻敵方兵。', ja: 'ビショップ移動後：斜め4マスに聖光 — 敵ポーン最大2体が消える。' } },
+  R: { price: 2000, col: '#ff6a1f', en: 'Inferno Fortress Cannon', zh: '炎獄城塞砲', ja: '炎獄城塞砲',
+    d: { en: 'After the rook moves: fires on along the same line — the first piece hit, if an enemy pawn, knight or bishop, is destroyed.', zh: '車行完之後：沿住同一條線開炮 — 打中第一隻棋，如果係敵方兵、馬或象就擊毀。', ja: 'ルーク移動後：同じ線の先へ砲撃 — 最初の駒が敵ポーン・ナイト・ビショップなら撃破。' } },
+  Q: { price: 3000, col: '#d9a8ff', en: 'Kaleidoscope · Final Waltz', zh: '萬華鏡・終焉圓舞', ja: '万華鏡・終焉円舞',
+    d: { en: 'After the queen moves: a prism waltz around her — up to 2 adjacent enemy pawns shatter.', zh: '后行完之後：佢周圍跳萬華鏡圓舞 — 最多擊碎 2 隻相鄰敵方兵。', ja: 'クイーン移動後：周囲で万華鏡の円舞 — 隣接する敵ポーン最大2体が砕ける。' } },
+  K: { price: 2500, col: '#ffd23c', en: 'Sovereign Awakening · Fated Flash', zh: '王權覺醒・天命一閃', ja: '王権覚醒・天命一閃',
+    d: { en: 'After the king moves: one flash removes an adjacent enemy pawn or knight.', zh: '王行完之後：一閃消滅一隻相鄰嘅敵方兵或馬。', ja: 'キング移動後：一閃で隣接する敵ポーンかナイトを1体消す。' } },
+};
+const ULT_T = 'PNBRQK';
+var ULT = { eq: null, g: { w: 0, b: 0 }, used: { w: false, b: false }, armed: { w: false, b: false } };
+const ultOwned = () => { try { return JSON.parse(localStorage.getItem('cf-ults') || '[]'); } catch (e) { return []; } };
+const ultEquipped = () => { try { const e = localStorage.getItem('cf-ultEq'); return e && ultOwned().includes(e) ? e : null; } catch (e) { return null; } };
+const ultOn = () => REL && playMode() === 'party' && !!ULT.eq && ['ai-w', 'ai-b', 'pvp'].includes(settings.mode) && !RPG && !DLY && !TOWER() && !(TOUR && TOUR.live) && !PRACTICE && !DC && !GM && !SEED_RANKED();
+var SEED_RANKED = () => false;   // (a rated / ranked seed never carries ultimates — kept as a hook)
+function ultReset() { ULT = { eq: ultEquipped(), g: { w: 0, b: 0 }, used: { w: false, b: false }, armed: { w: false, b: false } }; }
+// the squares an ultimate hits after move m (board = the board after the move, c = the mover)
+function ultTargets(board, m, c, T = m.piece.toUpperCase()) {
+  const at = (f, r) => f >= 0 && f < 8 && r >= 0 && r < 8 ? r * 8 + f : -1, t = m.to, f0 = E.fileOf(t), r0 = E.rankOf(t);
+  const foe = (q, types) => q >= 0 && board[q] && E.colorOf(board[q]) !== c && types.includes(board[q].toUpperCase());
+  const ring = []; for (let dr = -1; dr <= 1; dr++) for (let df = -1; df <= 1; df++) if (df || dr) ring.push(at(f0 + df, r0 + dr));
+  const best = (qs, n) => qs.sort((a, b) => pval(board[b]) - pval(board[a])).slice(0, n);
+  if (T === 'P') { const q = at(f0, r0 + (c === 'w' ? 1 : -1)); return foe(q, 'PNB') ? [q] : []; }
+  if (T === 'N') return best(ring.filter(q => foe(q, 'PNB')), 1);
+  if (T === 'B') return best([[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => at(f0 + a, r0 + b)).filter(q => foe(q, 'P')), 2);
+  if (T === 'Q') return best(ring.filter(q => foe(q, 'P')), 2);
+  if (T === 'K') return best(ring.filter(q => foe(q, 'PN')), 1);
+  if (T === 'R') { if (m.castle) return []; const df = Math.sign(f0 - E.fileOf(m.from)), dr = Math.sign(r0 - E.rankOf(m.from)); if (!df && !dr) return [];
+    for (let f = f0 + df, r = r0 + dr; at(f, r) >= 0; f += df, r += dr) { const q = at(f, r); if (board[q]) return foe(q, 'PNB') ? [q] : []; } return []; }
+  return [];
+}
+function ultGain(mover, m) {
+  if (!ultOn()) return;
+  const add = (c, v) => { if (!ULT.used[c]) ULT.g[c] = Math.min(100, ULT.g[c] + v); };
+  add(mover, m.captured || m.enPassant ? 30 : 10); if (m.captured || m.enPassant) add(otherSide(mover), 15);
+  powerUI();
+}
+function ultArm() {
+  const c = state.turn; if (!ultOn() || busy || gameOver || !isHuman(c) || ULT.used[c]) return;
+  if (ULT.g[c] < 100) { toast(tl(ULTS[ULT.eq]), 1600, tl({ en: `Gauge ${ULT.g[c]} / 100`, zh: `能量 ${ULT.g[c]} / 100`, ja: `ゲージ ${ULT.g[c]} / 100` })); return; }
+  ULT.armed[c] = !ULT.armed[c]; powerUI();
+  const nm = tl({ P: { en: 'pawn', zh: '兵', ja: 'ポーン' }, N: { en: 'knight', zh: '馬', ja: 'ナイト' }, B: { en: 'bishop', zh: '象', ja: 'ビショップ' }, R: { en: 'rook', zh: '車', ja: 'ルーク' }, Q: { en: 'queen', zh: '后', ja: 'クイーン' }, K: { en: 'king', zh: '王', ja: 'キング' } }[ULT.eq]);
+  toast(tl(ULTS[ULT.eq]), 2400, ULT.armed[c] ? tl({ en: `Armed — move a ${nm} to unleash it`, zh: `已準備 — 用${nm}行一步就會發動`, ja: `準備完了 — ${nm}を動かすと発動` }) : tl({ en: 'Stood down', zh: '已取消', ja: '解除' }));
+}
+// fire after the move has been played (state is the position after it); returns true when it hit something
+async function ultFire(m, c) {
+  const T = ULT.eq, U = ULTS[T], qs = ultTargets(state.board, m, c, T); if (!qs.length) return false;
+  ULT.armed[c] = false; ULT.used[c] = true; ULT.g[c] = 0; powerUI();
+  skillBanner(tl(U), tl({ en: 'ULTIMATE', zh: '必殺技', ja: '必殺技' }), U.col);
+  const at = sqPos(m.to), col = new THREE.Color(U.col).getHex();
+  const run = async () => {
+    pulseLight(at.clone().setY(1.6), col, 14, 7, .5); flash(at.clone().setY(.9), col, 2.4); shake(.16); try { sfx('alert'); } catch (e) { /* audio */ }
+    for (let i = 0; i < 40; i++) { const a = Math.random() * PI * 2, v = 2 + Math.random() * 3; emitSpark(at.clone().setY(.4), new V3(Math.cos(a) * v, 1.5 + Math.random() * 3, Math.sin(a) * v), T === 'Q' ? new THREE.Color().setHSL(i / 40, .85, .65).getHex() : col, .7); }
+    await wait(.25);
+    for (const q of qs) { const p = sqPos(q), rig = rigs[q];
+      flash(p.clone().setY(.8), col, 2); inkBurst(p.clone(), 14, col); hitStop(50);
+      for (let i = 0; i < 26; i++) emitSpark(p.clone().setY(.5), new V3((Math.random() - .5) * 4, 2 + Math.random() * 3, (Math.random() - .5) * 4), col, .6);
+      if (rig) { rigs[q] = null; const y0 = rig.yaw.rotation.y; tween(.45, k => { rig.root.scale.setScalar(PIECE_SCALE * (1 - k * .9)); rig.yaw.rotation.y = y0 + k * 6; rig.root.position.y = k * 1.2; }).then(() => rig.dispose()); }
+      await wait(.18); }
+    await wait(.35);
+  };
+  if (cineOn() && !rmOn) await cineShot(at.clone(), run, 1, cineDist() * .8); else await run();
+  const b = state.board.slice(); for (const q of qs) b[q] = null; state = withBoard(state, b); syncLook();
+  const h = history[history.length - 1]; if (h) { h.ev = (h.ev || '') + ' ✦'; h.ult = { T, by: c, lost: qs.map(q => ({ sq: q, p: h.after?.board?.[q] || null })) }; renderMoves(); }
+  return true;
+}
+window.__ult = { get s() { return ULT; }, on: () => ultOn(), arm: () => ultArm(), targets: (b, m, c) => ultTargets(b, m, c), reset: () => { ultReset(); powerUI(); }, preview: T => ultPreview(T) };   // test hook
+// Shop preview: the emblem, the effect in words and a little 5×5 diagram (X = your piece after the move, ! = hit, lower case = untouched)
+const ULT_PV = { P: '.....|..!..|..X..|.....|.....', N: '.....|.!q..|..X..|..p..|.....', B: '.....|.!.!.|..X..|.r...|.....', R: '..!..|.....|..X..|..^..|.....', Q: '.....|.!.p.|.bX!.|.....|.....', K: '.....|..!r.|..X..|.....|.....' };
+function ultPreview(T) {
+  const U = ULTS[T], G = { X: { P: '♟', N: '♞', B: '♝', R: '♜', Q: '♛', K: '♚' }[T], '!': T === 'K' || T === 'Q' || T === 'B' ? '♙' : '♘', q: '♕', p: '♙', b: '♗', r: '♖', '^': '↑', '.': '' };
+  const rows = ULT_PV[T].split('|'), cells = rows.map((r, y) => r.split('').map((c, x) => `<i class="${(x + y) % 2 ? 'd' : ''}${c === 'X' ? ' me' : c === '!' ? ' hit' : ''}">${G[c] || ''}</i>`).join('')).join('');
+  let el = $('ultPv'); if (!el) { el = document.createElement('div'); el.id = 'ultPv'; document.body.appendChild(el); }
+  el.style.setProperty('--uc', U.col); el.hidden = false;
+  el.innerHTML = `<div class="card"><img class="em" src="assets/ult_${T}.webp" alt=""><h3>${tl(U)}</h3><p class="mono" style="font-size:11px;line-height:1.5;margin:0">${tl(U.d)}</p><div class="pvb">${cells}</div>
+    <p class="mono dim" style="font-size:10px;margin:0 0 12px">${tl({ en: 'Never takes a king, queen or rook (the rook cannon hits only P/N/B). Gauge: +10 a move, +30 a capture, +15 when you lose a piece.', zh: '永遠唔會打王、后、車（城塞砲只打兵／馬／象）。能量：每步 +10、食子 +30、被食 +15。', ja: 'キング・クイーン・ルークは対象外（城塞砲はP/N/Bのみ）。ゲージ：1手+10、取る+30、取られる+15。' })}</p>
+    <button class="btn" id="ultPvOk" style="width:100%;padding:10px">${tl({ en: 'Close', zh: '關閉', ja: '閉じる' })}</button></div>`;
+  $('ultPvOk').onclick = () => { el.hidden = true; }; el.onclick = e => { if (e.target === el) el.hidden = true; };
+}
+// the AI: once its gauge is full it looks for a move with the equipped piece type that hits something and is not much worse than its choice
+function ultAiPick(st, m) {
+  const c = st.turn; if (!ultOn() || isHumanBase(c) || ULT.used[c] || ULT.g[c] < 100) return m;
+  let sc = []; try { sc = E.scoreMoves(st, 1); } catch (e) { return m; }
+  const base = (sc.find(x => x.m.from === m.from && x.m.to === m.to) || sc[0] || { v: 0 }).v;
+  let pick = null, pv = -1e9;
+  for (const x of sc) { if (x.m.piece.toUpperCase() !== ULT.eq) continue; const after = E.makeMove(st, x.m); const qs = ultTargets(after.board, x.m, c); if (!qs.length) continue;
+    const gain = qs.reduce((a, q) => a + pval(after.board[q]) * 100, 0), v = x.v + gain; if (v >= base - 40 && v > pv) { pv = v; pick = x.m; } }
+  if (pick) { ULT.armed[c] = true; return pick; }
+  return m;
+}
 /* ---------- trap cards (release, "Trap cards" mode): each side holds 3. Setting one is your move: tap SET TRAP, then an empty
    square. It stays hidden from the opponent; the first enemy piece (never a king) to land there falls through the floor. ---------- */
 var TOWER = () => false;   // the Tower run (set further down)
@@ -7587,8 +7718,12 @@ function powerUI() {
   const tcBtn = cardsOn() ? `<button data-tc="1" class="tcb${TC.arming ? ' on' : ''}"${TC[mySide()].left > 0 ? '' : ' disabled'}><i>${trIcon('hole')}</i><span>${TC.arming ? tl({ en: '✕ Cancel', zh: '✕ 取消', ja: '✕ 取消' }) : tl({ en: 'Set trap', zh: '佈陷阱', ja: '罠を仕掛ける' })}</span><em title="${tl({ en: 'cards left', zh: '剩餘陷阱卡', ja: '残りカード' })}">${tl({ en: TC[mySide()].left + ' left', zh: '剩' + TC[mySide()].left, ja: '残' + TC[mySide()].left })}</em></button>` : '';
   powerBar.innerHTML = tcBtn + ks.map(k => { const left = powerUses() - (PW.used[k] || 0);
     return `<button data-pw="${k}"${left > 0 ? '' : ' disabled'} title="${tl(POWER_NAME[k])}"><i>${trIcon(k)}</i><span>${tl(POWER_NAME[k])}</span>${left > 0 ? `<em>${left}</em>` : ''}</button>`; }).join('');
-  powerBar.querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.tc ? tcArm() : usePower(b.dataset.pw));
-  powerBar.dataset.n = ks.length + (tcBtn ? 1 : 0);
+  let ub = '';
+  if (ultOn()) { const c = settings.mode === 'pvp' ? state.turn : mySide(), g = ULT.g[c], U = ULTS[ULT.eq], ai = otherSide(c), full = g >= 100 && !ULT.used[c];
+    ub = `<button data-ult="1" class="ultb${ULT.armed[c] ? ' on' : ''}${full ? ' full' : ''}"${ULT.used[c] ? ' disabled' : ''} title="${tl(U)}" style="--g:${g * 3.6}deg;--uc:${U.col}"><i><img src="assets/ult_${ULT.eq}.webp" alt=""></i><span>${ULT.used[c] ? tl({ en: 'Used', zh: '已用', ja: '使用済' }) : ULT.armed[c] ? tl({ en: 'ARMED', zh: '已準備', ja: '準備完了' }) : full ? tl({ en: 'ULTIMATE!', zh: '必殺技！', ja: '必殺技！' }) : g + '%'}</span>${settings.mode === 'pvp' ? '' : `<b class="ug" title="${tl({ en: 'Opponent gauge', zh: '對手能量', ja: '相手ゲージ' })}">${ULT.used[ai] ? '✓' : ULT.g[ai] + '%'}</b>`}</button>`; }
+  powerBar.insertAdjacentHTML('beforeend', ub);
+  powerBar.querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.ult ? ultArm() : b.dataset.tc ? tcArm() : usePower(b.dataset.pw));
+  powerBar.dataset.n = ks.length + (tcBtn ? 1 : 0) + (ub ? 1 : 0);
 }
 $('optPowers').value = powersOn ? '1' : '0';
 $('optPowers').onchange = e => { powersOn = e.target.value === '1'; try { localStorage.setItem('cf-powers', powersOn ? '1' : '0'); } catch (er) { /* storage blocked */ } powerUI(); };
@@ -7596,6 +7731,7 @@ setInterval(() => {
   const inGame = !document.body.classList.contains('intro') && !galleryOn && settings.mode !== 'idle';
   powerBar.hidden = !inGame || !+powerBar.dataset.n || !!GM || gameOver;
   powerBar.classList.toggle('wait', busy || !isHuman(state.turn));
+  if (!!powerBar.querySelector('.ultb') !== ultOn()) powerUI();   // the Party/Pure chip flips mid-session
 }, 300);
 async function usePower(k) {
   if (busy || gameOver || GM || !isHuman(state.turn) || (PW.used[k] || 0) >= powerUses()) return;
@@ -8779,12 +8915,20 @@ function gmFixImgs() { gmEl.querySelectorAll('img').forEach(i => { if (i.complet
 function gmSecretTap(s) {
   const p = state.board[s], now = performance.now();
   if (!p || p.toUpperCase() !== 'Q' || E.colorOf(p) !== state.turn || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || (TOUR && TOUR.live)) { gmTaps.n = 0; return false; }
-  if (gmTaps.sq !== s || now - gmTaps.t > 1500) gmTaps = { sq: s, n: 0, t: now };   // each tap within 1.5 s of the last
+  if (gmTaps.sq !== s || now - gmTaps.t > 1500) gmTaps = { sq: s, n: 0, t: now, offer: gmTaps.offer || 0 };   // each tap within 1.5 s of the last
   gmTaps.t = now;
   if (gmTaps.n === 0) gmPreload();
   if (++gmTaps.n >= 5) {
     gmTaps.n = 0;
-    if (!gmOwned()) { toast(tl(ITEMS[0]), 2400, tl({ en: 'Unlock it in the Shop', zh: '去商店解鎖', ja: 'ショップで解放' }) + ' · 🪙 ' + ITEMS[0].price.toLocaleString('en-US')); return false; }
+    if (!gmOwned()) {   // hidden: never listed in the Shop. The queen whispers a riddle; five more taps within 10 s pays the price.
+      const P = ITEMS[0].price;
+      if (gmTaps.offer && now - gmTaps.offer < 10000) { gmTaps.offer = 0;
+        if (COINS < P) { toast(tl({ en: '…not yet', zh: '……仲未夠', ja: '……まだ足りぬ' }), 2400, tl({ en: `The queen wants 🪙 ${fmtC(P)}. You have ${fmtC(COINS)}.`, zh: `佢要 🪙 ${fmtC(P)}，你得 ${fmtC(COINS)}。`, ja: `求めるは 🪙 ${fmtC(P)}。所持 ${fmtC(COINS)}。` })); return false; }
+        addCoins(-P, '', false); OWN.i.push('gm'); saveWallet(); try { sfx('alert'); } catch (e) { /* audio */ }
+        toast(tl(ITEMS[0]), 3000, tl({ en: 'Unlocked. Tap your queen 5 times in any game.', zh: '解鎖咗。任何一局連撳自己隻后 5 下。', ja: '解放。どの対局でもクイーンを5回タップ。' })); return false; }
+      gmTaps.offer = now;
+      toast(tl({ en: '“…set me free.”', zh: '「……放我出嚟。」', ja: '「……解き放て」' }), 3200, tl({ en: `The queen trembles. Five more taps within 10 s — and 🪙 ${fmtC(P)} — wakes something.`, zh: `隻后震咗一下。10 秒內再撳 5 下 — 加 🪙 ${fmtC(P)} — 會喚醒某啲嘢。`, ja: `クイーンが震えた。10秒以内にあと5回 — と 🪙 ${fmtC(P)} — で何かが目覚める。` }));
+      return false; }
     gmEnter(s); return true;
   }
   return false;
@@ -9213,6 +9357,7 @@ async function play(m) {
   if (slip) { PW.banana = null; PW.firing = true; try { await trapBanana(m); } catch (e) { console.warn('banana', e); } PW.firing = false; }
   else if (trapsLive()) { try { if (!(banana && await trapBanana(m))) await trapAfter(m); } catch (e) { console.warn('trap', e); } }
   if (cardsOn() || tcLive()) { try { await tcTrigger(m); } catch (e) { console.warn('trap card', e); } }
+  if (ultOn()) { const mv = E.colorOf(m.piece); try { if (ULT.armed[mv] && m.piece.toUpperCase() === ULT.eq && state.board[m.to] === (m.promo ? (mv === 'w' ? m.promo.toUpperCase() : m.promo.toLowerCase()) : m.piece)) await ultFire(m, mv); else if (!isHumanBase(mv)) ULT.armed[mv] = false; ultGain(mv, m); } catch (e) { console.warn('ultimate', e); } }
   { const hh = history[history.length - 1]; if (hh && hh.move === m) hh.after = state; }   // the board after this move and its traps (the review reads it)
   if (settings.mode === 'demo') commentate(before, m);
   try { persAfter(before, m); } catch (e) { /* a line never breaks a move */ }
@@ -9885,6 +10030,7 @@ async function aiTurn() {
   try { const K = knownTraps(asked.turn), ent = { san: m ? E.toSAN(asked, m) : '-', level: tl(L), mode: DLY ? 'daily' : playMode(), known: [...K.holes, ...K.maybe].map(E.sqName).join(',') };
     (window.__aiLog ||= []).push(ent); if (window.__aiLog.length > 200) window.__aiLog.shift();
     if (K.holes.size || K.maybe.size) console.debug('[AI]', ent.mode, ent.level, 'knows traps on', ent.known, '→ plays', ent.san); } catch (e) { /* log only */ }   // a small ring of AI decisions (tests / debugging)   // the opponent's style, inside its level's slack   // the game changed while thinking (undo / new game)
+  if (m && !mine && !demo) m = ultAiPick(asked, m);
   if (demo) await new Promise(r => setTimeout(r, 450 / SPEED));
   if (m && !demo && !mine && !gameOver && aiArrOn()) { await aiTelegraph(asked, m); if (state !== asked || gameOver) { busy = false; return; } }   // the AI shows what it weighed, then plays
   busy = false;
@@ -10239,7 +10385,7 @@ function newGame() {
   else if (MONEY) { if (!gameOverPrev) toast('MONEY MATCH', 2200, tl({ en: 'stake forfeited', zh: '注碼沒收', ja: '賭け金没収' })); MONEY = null; }
   if (RPG && !history.length) rpgSetup();
   disarmResign(); ENDPAID = false; RESIGNED = false; twResult.done = false; const fresh = !history.length && !resumed; if (fresh) cardPerks(); if (fresh || resumed) persStart(); if (TOWER() && fresh) twSetup(); if (DLY && fresh) dlySetup();
-  PW = { used: {}, banana: null }; powerUI();
+  PW = { used: {}, banana: null }; ultReset(); powerUI();
   deselect(); syncAll(); renderMoves(); refreshStatus();
   setCameraForSide(['ai-w', 'pvp', 'tutor'].includes(settings.mode) ? 'w' : 'b');   // Black's view by default (COM vs COM too)
   if (!isHuman(state.turn)) setTimeout(aiTurn, 500);
