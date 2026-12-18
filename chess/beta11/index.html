@@ -3060,7 +3060,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '260', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '261', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -12315,10 +12315,18 @@ let worldYaw = 0; const LIGHT_BASE = new Map();
 // the lit opening sits beside the board, fixed: a side light for both players (on White's left, Black's right);
 // the world never turns
 const SIDE_YAW = +(new URLSearchParams(location.search).get('yaw') ?? 1.1);   // ~63°: a diagonal side light, not a flat 90°
+// the overhead spot's mirror highlight landed on the near frame and your back rank (glossy chrome + piano lacquer), washing out the pieces there:
+// the spot leans a little toward the camera, which pushes that reflection off the board (in front of it) — the lighting itself hardly changes
+function spotGlare() {
+  if (!abyssSpot.visible || !abyssSpot.userData.p0) return;
+  const p0 = abyssSpot.userData.p0, c = camera.position, k = .4;
+  abyssSpot.position.set(p0.x + (c.x - p0.x) * k, p0.y, p0.z + (c.z - p0.z) * k);
+}
 function setWorldYaw(a) {
   worldYaw = a; abyss.rotation.y = a;
   const c = Math.cos(a), s = Math.sin(a), rot = (v, b) => v.set(b.x * c + b.z * s, b.y, -b.x * s + b.z * c);
   for (const L of [sun, rim, abyssSpot]) { if (!LIGHT_BASE.has(L)) LIGHT_BASE.set(L, L.position.clone()); rot(L.position, LIGHT_BASE.get(L)); }
+  abyssSpot.userData.p0 = abyssSpot.position.clone();   // spotGlare() moves it from here each frame
   for (const m of abyss.userData.shafts || []) {
     const u = m.material.uniforms; m.userData.A ??= u.uA.value.clone(); m.userData.B ??= u.uB.value.clone();
     rot(u.uA.value, m.userData.A); rot(u.uB.value, m.userData.B);
@@ -13116,6 +13124,7 @@ function frame(ts = performance.now()) {
   }
   // the title menu is opaque and covers the whole canvas: don't draw a 3D frame nobody can see
   const covered = !titleEl.classList.contains('hide');
+  spotGlare();
   if (!covered) { SKIP_HIDDEN = true; try { if (usePost() && composer) composer.render(); else renderer.render(scene, camera); } finally { SKIP_HIDDEN = false; } }
   if (off) camera.position.sub(off);
   shakeAmt *= .86;
