@@ -2909,6 +2909,7 @@
       <button id="persMem" class="mono rel-only" type="button">◉ Opponent memory</button>
       <button id="minHudBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">▢ Minimal HUD</button>
       <button id="aiArrBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">➚ AI arrows</button>
+      <button id="cineBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">🎥 Close-ups</button>
       <div class="mono verTag cfgVer" aria-label="Version"></div>
       <button id="advTog" class="mono rel-only" type="button">Advanced +</button>
       <div class="qhead mono">Graphics quality</div>
@@ -3060,7 +3061,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '263', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '264', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -3342,6 +3343,7 @@ rim.position.set(6, 5, -8);
 scene.add(rim);
 
 const SY_Q = new URLSearchParams(location.search).get('sy');
+const PFOV = () => window.__fov ?? 50;   // portrait lens: a touch longer than before (58) — flatter perspective, the far half of the board and its pieces come up larger
 const SY_P = () => SY_Q !== null ? +SY_Q : GFX.startsWith('monolith') ? -.03 : .07;   // Monolith on phones: frame lower so the lit opening shows above the board
 function resize() {
   const w = innerWidth, h = innerHeight;
@@ -3350,7 +3352,7 @@ function resize() {
   if (inkPass) inkPass.uniforms.uRes.value.set(w * renderer.getPixelRatio(), h * renderer.getPixelRatio());
   if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); }
   camera.aspect = w / h;
-  camera.fov = w < h ? 58 : 36;
+  camera.fov = w < h ? PFOV() : 36;
   // keep the board clear of the side panel (desktop) or bottom sheet (phone)
   const wide = w > 760, gal = document.body.classList.contains('gallery');
   const sx = wide && !gal ? -Math.min(150, w * .11) : 0;
@@ -5311,20 +5313,38 @@ const speedLines = on => document.body.classList.toggle('lines', on);
 }
 
 let camSaved = null;
-function camFocus(point, dist = 6.2, dur = .45) {
+// close-ups (Config: 🎥 Close-ups, on by default): GEAR UP and every capture push the camera in on the action, hold, then ease back.
+// A tap anywhere cuts a close-up short. cineTok: a newer shot (or a skip) stops an older one's tweens.
+const cineOn = () => { try { return localStorage.getItem('cf-cineCam') !== '0'; } catch (e) { return true; } };
+let cineTok = 0, cineSkipFn = null;
+const realDur = sec => sec * SPEED;   // tween() runs at game speed; camera moves keep their own real-time pace
+addEventListener('pointerdown', () => { if (cineSkipFn) { const f = cineSkipFn; cineSkipFn = null; f(); } }, true);
+const cineDist = () => isMobile || innerWidth < innerHeight ? 6.4 : 5.6;
+function camFocus(point, dist = 6.2, dur = .45, tok = 0) {
   camSaved ??= { pos: camera.position.clone(), target: controls.target.clone() };
   const p0 = camera.position.clone(), t0 = controls.target.clone();
   const t1 = point.clone().setY(.9);
   const d = p0.clone().sub(t0).normalize().applyAxisAngle(new V3(0, 1, 0), (Math.random() < .5 ? 1 : -1) * (.25 + Math.random() * .2));
   d.y = Math.max(d.y, .38); d.normalize();
   const p1 = t1.clone().addScaledVector(d, dist);
-  return tween(dur, k => { const e = easeIO(k); controls.target.lerpVectors(t0, t1, e); camera.position.lerpVectors(p0, p1, e); });
+  return tween(dur, k => { if (tok && tok !== cineTok) return; const e = easeIO(k); controls.target.lerpVectors(t0, t1, e); camera.position.lerpVectors(p0, p1, e); });
 }
 function camRestore(dur = .6) {
   if (!camSaved) return Promise.resolve();
   const { pos, target } = camSaved; camSaved = null;
-  const p0 = camera.position.clone(), t0 = controls.target.clone();
-  return tween(dur, k => { const e = easeIO(k); controls.target.lerpVectors(t0, target, e); camera.position.lerpVectors(p0, pos, e); });
+  const p0 = camera.position.clone(), t0 = controls.target.clone(), tok = cineTok;
+  return tween(dur, k => { if (tok !== cineTok) return; const e = easeIO(k); controls.target.lerpVectors(t0, target, e); camera.position.lerpVectors(p0, pos, e); });
+}
+// one close-up: push in (.5 s) on a point, run what happens there, hold at least `hold` s, ease back (.7 s); a tap goes straight back
+async function cineShot(point, run, hold = 1) {
+  const tok = ++cineTok; let cut = false;
+  cineSkipFn = () => { if (tok !== cineTok) return; cut = true; ++cineTok; camRestore(realDur(.35)); };
+  await camFocus(point, cineDist(), realDur(.5), tok);
+  const job = run(), t1 = performance.now();
+  // hold `hold` s (at least, when the action is short) and at most 1.2 s, then ease back while the action finishes
+  await Promise.race([job.catch(() => {}).then(() => new Promise(r => setTimeout(r, Math.max(0, hold * 1000 - (performance.now() - t1))))), new Promise(r => setTimeout(r, 1200))]);
+  const back = !cut && tok === cineTok ? (cineSkipFn = null, camRestore(realDur(.7))) : null;
+  try { await job; } finally { if (back) await back; }
 }
 function burst(pos, n) {
   if (!Q.particles) n = Math.ceil(n / 4);
@@ -6120,14 +6140,16 @@ async function battle(att, vic, dir) {
 async function battleInner(att, vic, dir) {
   const vp = vic.root.position.clone();
   if (settings.cam === 'cine' || FINALE) camBehind(att, vp, FINALE ? { dist: isMobile ? 2.6 : 2.1, h: 1.3, side: .8, k: 3.5 } : { dist: isMobile ? 4.2 : 3.3, h: 2.2, side: 1.15, k: 6 });
-  else { await camFocus(att.root.position.clone().lerp(vp, .55), isMobile ? 7.5 : 6.3); }
+  else if (cineOn() && !DC) return cineShot(att.root.position.clone().lerp(vp, .7), () => battleHit(att, vic, vp), .9);   // close-up centred on the target square (the attacker comes into it)
+  return battleHit(att, vic, vp);
+}
+async function battleHit(att, vic, vp) {
   speedLines(true); await wait(.12); speedLines(false);
   const play = skel(att) && !att.scu && CHOREO[att.type + 'skel'] ? att.type + 'skel' : att.type;
   if (att.scu && skel(att)) scAttack(att);
   const style = await CHOREO[play](att, vic, towards(att.root.position, vp), vp);
   await finish(vic, towards(att.root.position, vp), style);
   if (att.pose) await poseTo(att, REST, .15);
-  if (settings.cam !== 'cine') await camRestore();
 }
 
 /* ================================================================
@@ -9612,7 +9634,8 @@ async function animateMoveInner(m) {
     ]);
     await turn(rig, yawFor(vp.clone().sub(rig.root.position)), .15);
     rigs[victimSq] = null;
-    if (settings.battle === 'quick') { await attack(rig, victim); await die(victim, toV.clone().normalize()); }
+    if (settings.battle === 'quick') { const hit = async () => { await attack(rig, victim); await die(victim, toV.clone().normalize()); };
+      if (cineOn() && settings.cam !== 'cine' && !FINALE && !DC && settings.mode !== 'tutor') await cineShot(rig.root.position.clone().lerp(victim.root.position, .7), hit, .8); else await hit(); }
     else await battle(rig, victim, toV.clone().normalize());
   }
 
@@ -10147,13 +10170,13 @@ function fitPortrait(elev, dist0) {
   const dockNow = document.body.classList.contains('dock');
   const band = dockNow ? (window.__laneTop || 52) + 56 : 0;   // the lane top, not the line's live position (it steps down under a banner): a banner never re-sizes the board   // phones: header + the comment band above the board (the opponent's line and banners live there)
   const bottom = (pr && pTop > h * .3 && pTop < h ? pTop : h * .62) - 10 - (tutor || rev ? 0 : DOCK_H), top = dockNow ? Math.max(62, band) : 62;
-  const cam = new THREE.PerspectiveCamera(w < h ? 58 : 36, w / h, .1, 300);
+  const cam = new THREE.PerspectiveCamera(w < h ? PFOV() : 36, w / h, .1, 300);
   const near = new V3(0, 0, 4.75 * sgn), far = new V3(0, 1.55, -4.6 * sgn);
   let dist = dist0;
-  for (let i = 0; i < 80; i++, dist += .25) {
+  for (let i = 0; i < 200; i++, dist += .25) {
     cam.position.set(0, Math.sin(elev) * dist, Math.cos(elev) * dist * sgn); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
     const yn = (1 - near.clone().project(cam).y) / 2 * h, yf = (1 - far.clone().project(cam).y) / 2 * h;
-    const xn = (new V3(4.62 * sgn, 0, 4.4 * sgn).project(cam).x + 1) / 2 * w;   // sgn: from Black's side +x is on the left of the screen — measure the right-hand edge either way   // the rank numbers beside the near squares stay on screen too   // the front corner (and the pieces on it) stays on screen
+    const xn = (new V3((window.__xe ?? 4.5) * sgn, 0, 4.4 * sgn).project(cam).x + 1) / 2 * w;   // sgn: from Black's side +x is on the left of the screen — measure the right-hand edge either way   // the rank numbers beside the near squares stay on screen too   // the front corner (and the pieces on it) stays on screen
     if (yn - yf <= bottom - top && xn <= w - 6) return { dist, fill: (yn - yf) / (bottom - top), sy: dockNow ? (yn + yf) / 2 - (top + bottom) / 2 : xn > w - 30 ? Math.min(yn - bottom, (yn + yf) / 2 - (top + bottom) / 2 + 40) : (yn + yf) / 2 - (top + bottom) / 2 };   // phones: centred between the comment band and the tool row (the map and GEAR UP moved into the row)
   }
   return { dist, sy: 0, fill: 1 };
@@ -10166,6 +10189,7 @@ function refitBoard(animate = true) {
   refitT = setTimeout(() => { if (busy || camFollow || camReturning || galleryOn || document.body.classList.contains('intro') || typeof GM !== 'undefined' && GM) return; setCameraForSide(flipped ? 'b' : 'w', animate); }, 60);
 }
 function setCameraForSide(side, animate = true) {
+  try { ++cineTok; cineSkipFn = null; camSaved = null; } catch (e) { /* booting: no close-up yet */ }   // a close-up in flight stops; the new seat is home
   if (camFollow || camReturning) { camHome = null; camFollow = null; camReturning = false; controls.enabled = true; controls.minDistance = 5; }
   flipped = side === 'b';
   if (COORD_MESH && COORD_MESH.material.map !== COORD_TEX[side]) { COORD_MESH.material.map = COORD_TEX[side]; COORD_MESH.material.needsUpdate = true; }   // coordinates read upright from the side you play
@@ -10175,12 +10199,14 @@ function setCameraForSide(side, animate = true) {
   const asp = innerWidth / innerHeight, vf = camera.fov * PI / 180;
   const hf = 2 * Math.atan(Math.tan(vf / 2) * asp);
   let dist = Math.max(12.6, 4.7 / Math.tan(hf / 2));
+  if (asp < 1) dist *= (window.__camK ?? .6);   // phones: start the fit nearer — fitPortrait steps back only until the whole board (all ranks, files, labels) fits, so the default view sits as close as it can
   let elev = ABYSS() ? (asp < 1 ? ELEV_P : .5) : asp < 1 ? 1.0 : .87;   // Monolith sits lower, so the towers rise behind the board
   if (asp < 1) {   // phones: a width-bound board leaves a tall empty band — tilt the camera up (more top-down) until the board fills the height, so it is the visual centre
     let best = null;
     const cap = $('panel').classList.contains('folded') ? 1.36 : 1.18;   // a folded panel hands its height to the board: it may tilt further to fill it
     for (const e of document.body.classList.contains('dock') ? [0, .08, .16, .24, .32, .40, .48, .56].map(d => elev + d).filter(e => e <= cap) : [elev]) {
       const f = fitPortrait(e, dist); if (!best || f.fill > best.fill + .01) best = { ...f, e }; if (f.fill >= .94) break; }
+    if (window.__camE) { const f = fitPortrait(window.__camE, dist); best = { ...f, e: window.__camE }; }
     elev = best.e; dist = best.dist; BOARD_SY = best.sy; resize(); }
   const target = new V3(0, Math.sin(elev) * dist, Math.cos(elev) * dist * (flipped ? -1 : 1));
   camSideHome = target.clone();
@@ -10205,6 +10231,10 @@ async function gearUp() {
   setFab();
   const list = allRigs().sort((a, b) => a.root.position.z - b.root.position.z);
   list.forEach((r, i) => setTimeout(() => morph(r, formTarget(r), .9), i * 45));
+  if (geared && cineOn() && ['ai-w', 'ai-b', 'pvp'].includes(settings.mode) && !document.body.classList.contains('briefing') && !camFollow && !camReturning && !gameOver && !FINALE) {
+    const me = mySide(), star = list.find(r => r.team === me && r.type === 'Q') || list.find(r => r.team === me && r.type === 'K');
+    if (star) cineShot(star.root.position.clone(), () => new Promise(r => setTimeout(r, 200)), 1.1);   // the transformation, up close: your queen as she turns
+  }
   // the button plays the transformation alongside the army: arrows turn, the strip fills, for as long as the morph runs
   const f = $('fab'), dur = list.length * 45 + 900; f.style.setProperty('--gd', dur + 'ms');
   f.classList.remove('busy'); void f.offsetWidth; f.classList.add('busy'); clearTimeout(f._bt); f._bt = setTimeout(() => f.classList.remove('busy'), dur);
@@ -13571,12 +13601,14 @@ function b11UI() {
   document.body.classList.toggle('minHud', minHud());
   const h = $('minHudBtn'); if (h) h.textContent = (minHud() ? '▣ ' : '▢ ') + tl(minHud() ? { en: 'Minimal HUD: on', zh: '精簡介面：開', ja: 'ミニマルHUD：オン' } : { en: 'Minimal HUD: off', zh: '精簡介面：關', ja: 'ミニマルHUD：オフ' });
   const a = $('aiArrBtn'); if (a) a.textContent = '➚ ' + tl(aiArrOn() ? { en: 'AI arrows: on', zh: 'AI 思路箭咀：開', ja: 'AIの矢印：オン' } : { en: 'AI arrows: off', zh: 'AI 思路箭咀：關', ja: 'AIの矢印：オフ' });
+  const cb = $('cineBtn'); if (cb) cb.textContent = '🎥 ' + tl(cineOn() ? { en: 'Close-ups: on', zh: '特寫鏡頭：開', ja: 'クローズアップ：オン' } : { en: 'Close-ups: off', zh: '特寫鏡頭：關', ja: 'クローズアップ：オフ' });
   const ba = $('briefAgain'); if (ba) ba.textContent = '▶ ' + tl({ en: 'Briefing', zh: '戰術簡報', ja: 'ブリーフィング' });
   const sl = $('seedLbl'); if (sl) sl.textContent = tl({ en: 'Seed —', zh: '種子碼 —', ja: 'シード —' });
   const g = $('seedGo'); if (g) g.textContent = tl({ en: 'Play', zh: '開始', ja: 'プレイ' });
   const n = $('seedNew'); if (n) n.textContent = tl({ en: 'New', zh: '新碼', ja: '新規' });
 }
 $('minHudBtn').onclick = () => { try { localStorage.setItem('cf-minHud', minHud() ? '0' : '1'); } catch (e) { /* storage */ } b11UI(); hudWake(); };
+$('cineBtn').onclick = () => { try { localStorage.setItem('cf-cineCam', cineOn() ? '0' : '1'); } catch (e) { /* storage */ } b11UI(); };
 $('aiArrBtn').onclick = () => { try { localStorage.setItem('cf-aiArr', aiArrOn() ? '0' : '1'); } catch (e) { /* storage */ } b11UI(); };
 $('lang').addEventListener('change', () => setTimeout(b11UI, 0)); b11UI();
 // seed codes: the same code gives the same trap luck (where traps are on) — send it to a friend, play it, like it. No coins, no power.
