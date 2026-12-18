@@ -1134,10 +1134,27 @@
   html body #panel #bResign.arm::before, html body #panel #bResign.arm::after { display: none !important; }   /* the hover fill (sticky after a tap on phones) used to cover the red: white on white */
   html body #panel #bResign.dim:not(.arm), html body #panel #bDraw.dim { opacity: .45; }
   html body:has(#winBand.show) #panel #bNew, html body:has(#winBand.show) #panel #bResign.rev { display: none !important; }   /* the result band carries Retry / Review: never two of each on screen */
-  #cineSkip { position: fixed; z-index: 14; right: max(12px, env(safe-area-inset-right)); bottom: calc(var(--skipB, 340px)); padding: 9px 14px; font: 600 12px/1 var(--mono, monospace); letter-spacing: .18em; color: #0a0a0a; background: #ffd23c; border: 0; border-radius: 3px; box-shadow: 0 2px 10px rgba(0,0,0,.45); opacity: 0; pointer-events: none; transform: translateY(6px); transition: opacity .18s, transform .18s; }
+  #skBan { position: fixed; z-index: 12; left: 0; right: 0; top: 33%; height: 78px; pointer-events: none; opacity: 0; display: grid; place-items: center; }
+  #skBan i { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(6,7,9,.86) 12%, rgba(6,7,9,.86) 88%, transparent); border-top: 2px solid var(--sk); border-bottom: 2px solid var(--sk); transform: skewY(-4deg) scaleX(0); transform-origin: left; }
+  #skBan b { position: relative; font: 900 italic clamp(24px, 7.6vw, 44px)/1 var(--cond, system-ui, sans-serif); letter-spacing: .06em; color: #fff; text-shadow: 0 0 18px var(--sk), 3px 3px 0 var(--sk); transform: translateX(-30px); opacity: 0; }
+  #skBan s { position: relative; text-decoration: none; margin-top: -26px; font: 600 10px/1 var(--mono, monospace); letter-spacing: .32em; color: var(--sk); transform: translateY(26px); opacity: 0; }
+  #skBan.on { opacity: 1; }
+  #skBan.on i { animation: skI 1.5s cubic-bezier(.2,.9,.2,1) forwards; }
+  #skBan.on b { animation: skB 1.5s cubic-bezier(.2,.9,.2,1) forwards; }
+  #skBan.on s { animation: skS 1.5s ease forwards; }
+  #skBan.rm i, #skBan.rm b, #skBan.rm s { animation-name: skF; transform: none; }
+  @keyframes skI { 0% { transform: skewY(-4deg) scaleX(0); } 18% { transform: skewY(-4deg) scaleX(1); } 82% { transform: skewY(-4deg) scaleX(1); opacity: 1; } 100% { transform: skewY(-4deg) scaleX(1); opacity: 0; } }
+  @keyframes skB { 0% { transform: translateX(-40px); opacity: 0; } 22% { transform: translateX(0); opacity: 1; } 80% { transform: translateX(6px); opacity: 1; } 100% { transform: translateX(40px); opacity: 0; } }
+  @keyframes skS { 0%, 20% { opacity: 0; } 30%, 80% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes skF { 0%, 100% { opacity: 0; } 15%, 85% { opacity: 1; } }
+  #cineBar { position: fixed; z-index: 60; right: max(12px, env(safe-area-inset-right)); bottom: calc(var(--skipB, 340px)); display: flex; gap: 6px; pointer-events: none; }
+  #cineX2 { padding: 9px 10px; font: 700 12px/1 var(--mono, monospace); color: #ffd23c; background: rgba(10,10,10,.78); border: 1px solid #ffd23c; border-radius: 3px; opacity: 0; pointer-events: none; transition: opacity .18s; }
+  #cineX2[aria-pressed="true"] { background: #ffd23c; color: #0a0a0a; }
+  body.camCine #cineX2 { opacity: 1; pointer-events: auto; }
+  #cineSkip { padding: 9px 14px; font: 600 12px/1 var(--mono, monospace); letter-spacing: .18em; color: #0a0a0a; background: #ffd23c; border: 0; border-radius: 3px; box-shadow: 0 2px 10px rgba(0,0,0,.45); opacity: 0; pointer-events: none; transform: translateY(6px); transition: opacity .18s, transform .18s; }
   body.camCine #cineSkip { opacity: 1; pointer-events: auto; transform: none; }
   body.camCine #sideTools { opacity: 0 !important; pointer-events: none !important; transition: opacity .15s; }
-  body.gallery #cineSkip, body.intro #cineSkip { display: none; }
+  body.gallery #cineBar, body.intro #cineBar { display: none; }
   html body.gallery #winBand, html body.gallery #seedLikeG, html body.gallery #oppSay, html body.gallery #trapBan, html body.gallery #panel, html body.gallery #fab { display: none !important; }   /* the gallery is its own screen: the last game's result band must not sit over it */
   html body #panel #bResign.arm { animation: armPulse .7s ease-in-out infinite alternate; font-weight: 700 !important; }
   html body.uix.ui3 #panel .player.active, html body.uix.ui3 #panel .player.active *, html body.uix.ui4 #panel .player.active, html body.uix.ui4 #panel .player.active * { color: #07080a !important; text-shadow: none !important; }
@@ -1193,7 +1210,7 @@
   /* 2D view: the map becomes the main board, large and tappable (the 3D board keeps playing the transformations and battles) */
   html body.map2d #miniMap { left: 50%; transform: translateX(-50%); top: 66px; width: min(94vw, calc(100vh - 340px), 560px); height: auto; aspect-ratio: 1; opacity: 1; pointer-events: auto; cursor: pointer; z-index: 7; box-shadow: 0 10px 40px rgba(0,0,0,.7); }
   html body.dock.map2d #miniMap { top: calc(var(--laneTop, 56px) + 62px) !important; }
-  html body.dock:not(.map2d) #miniMap { top: calc(var(--laneTop, 56px) + 4px) !important; left: max(10px, env(safe-area-inset-left, 0px)) !important; width: 84px !important; height: 84px !important; pointer-events: auto; cursor: pointer; opacity: .94; transition: opacity .2s; }   /* phones: the mini board sits top left under ← MENU (clear of the 3D board); tap = 2D board */
+  html body.dock:not(.map2d) #miniMap { top: calc(var(--laneTop, 56px) + 4px) !important; left: max(10px, env(safe-area-inset-left, 0px)) !important; width: clamp(84px, 11.4vh, 104px) !important; height: clamp(84px, 11.4vh, 104px) !important; pointer-events: auto; cursor: pointer; opacity: .94; transition: opacity .2s; }   /* phones: the mini board sits top left under ← MENU (clear of the 3D board); tap = 2D board */
   html body.dock:not(.map2d):has(#toast.show, #oppSay.on, #trapBan.on) #miniMap { opacity: 0 !important; pointer-events: none !important; }   /* a banner in the HUD lane takes the strip for its few seconds, then the map comes back */
   html body.dock.map2d.toastUp #oppSay { top: var(--laneTop, 56px) !important; opacity: 0 !important; }
   html body.map2d #miniMap svg { display: block; width: 100%; height: 100%; }
@@ -1222,7 +1239,8 @@
        character even where the browser reports no inset), full width, two lines max; the language buttons leave the game HUD (Language is in Config) */
     html body.dock #langSw { display: none !important; }
     html body.dock :is(#miniMap, #sideTools, #hintBtn, #powerBar, #fab) { transition: opacity .25s; }
-    html body.dock.camCine :is(#miniMap, #sideTools, #hintBtn, #powerBar, #fab) { opacity: .12; pointer-events: none; }
+    html body.dock.camCine :is(#sideTools, #hintBtn, #powerBar, #fab) { opacity: .12; pointer-events: none; }   /* the mini-map stays: it is the readable board while the 3D one is cinematic */
+    html body.dock.camCine:not(:has(#toast.show, #oppSay.on, #trapBan.on)) #miniMap { opacity: 1 !important; box-shadow: 0 0 0 1px rgba(255,210,60,.55), 0 6px 18px rgba(0,0,0,.55); }
     html body.dock #oppSay { transition: top .25s cubic-bezier(.2,.8,.2,1), opacity .25s; }
     html body.dock.toastUp #oppSay { top: calc(var(--laneTop, 56px) + var(--toastH, 50px) + 6px) !important; }
     html body.dock #oppSay { top: var(--laneTop, calc(env(safe-area-inset-top, 0px) + 56px)) !important; bottom: auto !important; left: 8px; right: 8px; max-width: none; max-height: 58px; overflow: hidden; padding: 5px 10px 5px 6px; gap: 7px; box-sizing: border-box; z-index: 12; }
@@ -2915,6 +2933,7 @@
       <button id="minHudBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">▢ Minimal HUD</button>
       <button id="aiArrBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">➚ AI arrows</button>
       <button id="cineBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">🎥 Close-ups</button>
+      <button id="rmBtn" class="mono rel-only" type="button" style="display:block;margin:6px 0;background:none;border:1px solid currentColor;color:inherit;padding:6px 10px;font-size:11px;letter-spacing:.1em;cursor:pointer">◐ Reduced motion</button>
       <div class="mono verTag cfgVer" aria-label="Version"></div>
       <button id="advTog" class="mono rel-only" type="button">Advanced +</button>
       <div class="qhead mono">Graphics quality</div>
@@ -2952,7 +2971,7 @@
 
 <div id="langSw" class="mono" role="group" aria-label="Language"><span id="fps" hidden>-- FPS</span><button data-lang="ja">日本語</button><button data-lang="zh">繁中</button><button data-lang="en">EN</button></div>
 <button id="hintBtn" class="mono" hidden title="Suggest a move"><span class="hi">?</span><span>Hint</span></button>
-<button id="cineSkip" class="mono" type="button" aria-label="Skip camera">SKIP ▸▸</button>
+<div id="cineBar"><button id="cineX2" class="mono" type="button" aria-pressed="false" aria-label="Double speed">×2</button><button id="cineSkip" class="mono" type="button" aria-label="Skip camera">SKIP ▸▸</button></div>
 <div id="sideTools" class="mono" hidden><button id="stView" title="View"><i>⟲</i><span>View</span></button><button id="stMap" title="Map"><i>▦</i><span>Map</span></button><button id="stAdv" title="Advisor"><i>✦</i><span>Advisor</span></button><button id="stAuto" title="Auto"><i>▶▶</i><span>Auto</span></button><button id="stCom" title="Commentary" hidden><i>🎙</i><span>Commentary</span></button></div>
 <div id="miniMap" hidden aria-hidden="true"></div>
 <div id="gmBox"><button id="gmTog" type="button">GM MODE</button><button id="gmReset" type="button">RESET ALL</button></div>
@@ -3067,7 +3086,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '267', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '268', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -5067,7 +5086,20 @@ function glide(rig, to, { jump = 0, steps = 0, dur } = {}) {
     // lean into the move, tuck on a jump
     setPose(rig, jump ? { lean: .25 * Math.sin(PI * k), sq: 1 - .18 * Math.sin(PI * k) } : { lean: .15 * Math.sin(PI * k), sq: 1 - .05 * Math.abs(Math.sin(e * steps * PI)) });
     if (skel(rig)) walkPose(rig, e * steps * PI, Math.sin(PI * k), jump);
+    if (trailOn(rig) && Math.random() < (rmOn ? .25 : .9)) elemTrail(rig, k);
   });
+}
+// every piece leaves its element behind as it moves: stardust (pawn), lightning (knight), holy light (bishop), fire (rook), prism (queen), gold (king)
+const ELEM = { P: [0xcfe8ff, 0x8fc4ff], N: [0x58b4ff, 0xe6f4ff], B: [0xfff1b8, 0xffffff], R: [0xff6a1f, 0xffc04a], Q: null, K: [0xffd23c, 0xfff2b0] };
+const trailOn = rig => !galleryOn && !(typeof SG !== 'undefined' && SG) && !(typeof GM !== 'undefined' && GM) && settings.mode !== 'idle';
+function elemTrail(rig, k) {
+  const p = rig.root.position, T = rig.type || 'P', c = ELEM[T], n = T === 'N' ? 2 : 1;
+  for (let i = 0; i < n; i++) {
+    const col = c ? c[Math.random() < .7 ? 0 : 1] : new THREE.Color().setHSL((performance.now() / 900 + Math.random() * .2) % 1, .85, .68).getHex();
+    const at = new V3(p.x + (Math.random() - .5) * .35, .15 + Math.random() * (.6 + (rig.t || 0) * .9), p.z + (Math.random() - .5) * .35);
+    const v = T === 'R' ? new V3((Math.random() - .5) * .6, 1.6 + Math.random(), (Math.random() - .5) * .6) : T === 'N' ? new V3((Math.random() - .5) * 2.4, 2 + Math.random() * 1.5, (Math.random() - .5) * 2.4) : new V3((Math.random() - .5) * .5, 1.1 + Math.random() * .8, (Math.random() - .5) * .5);
+    emitSpark(at, v, col, .35 + Math.random() * .35);
+  }
 }
 // mech gait: legs stride, arms counter-swing, the turret walks on diagonal leg pairs; env fades it in and out
 function walkPose(r, ph, env, jump) {
@@ -5302,7 +5334,7 @@ function screenFlash() {
   f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
   f.onanimationend = () => f.classList.remove('on');
 }
-const speedLines = on => document.body.classList.toggle('lines', on);
+const speedLines = on => document.body.classList.toggle('lines', on && !rmOn);
 // the radial speed lines are drawn once into a bitmap: a live conic gradient under a radial mask was recomputed by
 // the compositor on every frame they showed (every attack), at the phone's full resolution
 {
@@ -5321,8 +5353,11 @@ const speedLines = on => document.body.classList.toggle('lines', on);
 let camSaved = null;
 // close-ups (Config: 🎥 Close-ups, on by default): GEAR UP and every capture push the camera in on the action, hold, then ease back.
 // A tap anywhere cuts a close-up short. cineTok: a newer shot (or a skip) stops an older one's tweens.
+// reduced motion (Config; follows the phone's setting until changed): no camera flights, no shake, no speed lines, smaller cut-ins
+var rmOn = (() => { try { const v = localStorage.getItem('cf-rm'); return v === null ? matchMedia('(prefers-reduced-motion: reduce)').matches : v === '1'; } catch (e) { return false; } })();
+var x2On = (() => { try { return localStorage.getItem('cf-x2') === '1'; } catch (e) { return false; } })(), baseSpeed = 1.6;
 const closeUps = () => { try { return localStorage.getItem('cf-cineCam') !== '0'; } catch (e) { return true; } };
-const cineOn = () => !(typeof settings !== 'undefined' && settings.cam === 'off') && closeUps();
+const cineOn = () => !rmOn && !(typeof settings !== 'undefined' && settings.cam === 'off') && closeUps();
 let cineTok = 0, cineSkipFn = null;
 const realDur = sec => sec * SPEED;   // tween() runs at game speed; camera moves keep their own real-time pace
 // the player's own angle: one-finger orbit / pinch at any time (a cinematic in flight gives way at once). It is kept:
@@ -5344,6 +5379,8 @@ function cineSkip() {
 }
 $('cineSkip').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); cineSkip(); });
 $('cineSkip').addEventListener('click', e => e.stopPropagation());
+$('cineX2').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); x2On = !x2On; try { localStorage.setItem('cf-x2', x2On ? '1' : '0'); } catch (er) { /* storage */ } SPEED = baseSpeed * (x2On ? 2 : 1); e.currentTarget.setAttribute('aria-pressed', x2On); });
+$('cineX2').addEventListener('click', e => e.stopPropagation()); $('cineX2').setAttribute('aria-pressed', x2On);
 // a finger on the board during a cinematic: the camera stops and is yours. Lifted without moving = a skip (and never a piece pick);
 // dragged = orbit / pinch from there, and that angle is remembered
 canvas.addEventListener('pointerdown', e => { if (galleryOn || !cineActive()) return; skipDown = [e.clientX, e.clientY]; cineAbort(); }, true);
@@ -5376,7 +5413,11 @@ function camRestore(dur = .6) {
 }
 // one close-up: push in (.5 s) on a point, run what happens there, hold at least `hold` s, ease back (.7 s); a tap goes straight back
 async function cineShot(point, run, hold = 1, dist = cineDist()) {
-  if (userDrag) return run();
+  if (userDrag || rmOn) return run();
+  if (camFollow || camReturning || camHome) {   // a move's follow shot is still on: this close-up replaces it and comes back to the same home
+    const h = camHome || homeView(); ++moveCamTok; camFollow = null; camReturning = false; camHome = null; camSaved = { pos: h.pos.clone(), target: h.target.clone() };
+    controls.enabled = true; }
+  controls.minDistance = Math.min(5, dist);
   const tok = ++cineTok; let cut = false;
   cineSkipFn = () => { if (tok !== cineTok) return; cut = true; ++cineTok; camRestore(realDur(.35)); };
   await camFocus(point, dist, realDur(.5), tok);
@@ -5384,7 +5425,7 @@ async function cineShot(point, run, hold = 1, dist = cineDist()) {
   // hold `hold` s (at least, when the action is short) and at most 1.2 s, then ease back while the action finishes
   await Promise.race([job.catch(() => {}).then(() => new Promise(r => setTimeout(r, Math.max(0, hold * 1000 - (performance.now() - t1))))), new Promise(r => setTimeout(r, 1200))]);
   const back = !cut && tok === cineTok ? (cineSkipFn = null, camRestore(realDur(.7))) : null;
-  try { await job; } finally { if (back) await back; }
+  try { await job; } finally { if (back) await back; if (tok === cineTok) controls.minDistance = 5; }
 }
 function burst(pos, n) {
   if (!Q.particles) n = Math.ceil(n / 4);
@@ -6133,7 +6174,7 @@ let camFollow = null, camHome = null, camReturning = false;
 var camSideHome = null;   // where the camera rests for the side being played (set by setCameraForSide); var: set before this line runs
 var FINALE = false;   // the game-winning move is playing (slow motion, close camera)
 function camBehind(rig, look, o = {}) {
-  if (settings.cam === 'off' || (settings.cam !== 'cine' && !FINALE) || galleryOn || cineCut || userDrag) return;
+  if (rmOn || settings.cam === 'off' || (settings.cam !== 'cine' && !FINALE) || galleryOn || cineCut || userDrag) return;
   // come back to the proper seat for this side, not wherever the camera happened to be (e.g. half way
   // through the turn to Black's side when White's first move starts a follow: the board ended up askew)
   if (!camHome) camHome = homeView();
@@ -6149,14 +6190,24 @@ function camHomeBack() {
   if (camHome) camReturning = true;
 }
 const _cp = new V3(), _ct = new V3();
+// the camera never ends up inside a piece, under the board or out in the scenery (that was the grey screen)
+const _cgq = new V3();
+function camGuard(p) {
+  p.x = Math.max(-9, Math.min(9, p.x)); p.z = Math.max(-9, Math.min(9, p.z)); p.y = Math.max(1.05, p.y);
+  for (const r of allRigs()) { if (!r.root.visible) continue; _cgq.copy(r.root.position);
+    const dx = p.x - _cgq.x, dz = p.z - _cgq.z, d = Math.hypot(dx, dz), R = .62 + .35 * (r.t || 0), top = 1.5 + 1.2 * (r.t || 0);
+    if (d < R && p.y < top) { if (d < 1e-3) { p.y = top; continue; } p.x = _cgq.x + dx / d * R; p.z = _cgq.z + dz / d * R; } }
+  return p;
+}
 let camCineCls = false;
 window.__cam = () => ({ follow: !!camFollow, ret: camReturning, home: !!camHome, saved: !!camSaved, skip: !!cineSkipFn, cut: cineCut, drag: userDrag, user: userView && [...userView.pos.toArray(), ...userView.target.toArray()].map(v => +v.toFixed(2)), hp: camHome && camHome.pos.toArray().map(v => +v.toFixed(2)), en: controls.enabled, minD: controls.minDistance });
 // SKIP sits where the side tools are (they cannot be used mid-move): bottom-right of the 3D view, clear of the board's labels, the comment bar and the panel
-function placeSkip() { const st = $('sideTools'), b = $('cineSkip'); if (!b) return; let y = innerHeight - 340;
+function placeSkip() { const st = $('sideTools'), b = $('cineBar'); if (!b) return; let y = innerHeight - 340;
   if (st && !st.hidden) { const r = st.getBoundingClientRect(); if (r.height) y = r.top + Math.min(r.height, 44) / 2 - 16; }
   else { const pn = $('panel'); if (pn) { const r = pn.getBoundingClientRect(); if (r.top > innerHeight * .4) y = r.top - 52; } }
   b.style.setProperty('--skipB', Math.max(12, innerHeight - y - 32) + 'px'); }
 function updateCamera(dt) {
+  if ((cineSkipFn || camSaved) && !galleryOn && !userDrag) camGuard(camera.position);
   { const on = cineActive() && !galleryOn; if (on !== camCineCls || on !== document.body.classList.contains('camCine')) { camCineCls = on; document.body.classList.toggle('camCine', on); if (on) placeSkip(); } }
   if (camFollow) {
     const f = camFollow, p = f.rig.root.getWorldPosition(new V3());
@@ -6170,7 +6221,7 @@ function updateCamera(dt) {
     const ahead = f.look ? Math.min(2.2, Math.max(.8, f.look.clone().sub(p).setY(0).length())) : 1.4;
     if (f.aim === 'self') _ct.copy(p).setY(.95); else _ct.copy(p).addScaledVector(f.dir, ahead).setY(1.0);
     const a = 1 - Math.exp(-dt * f.k);
-    camera.position.lerp(_cp, a); controls.target.lerp(_ct, a);
+    camGuard(_cp); camera.position.lerp(_cp, a); controls.target.lerp(_ct, a);
   } else if (camReturning && camHome) {
     const a = 1 - Math.exp(-dt * 5.5);
     camera.position.lerp(camHome.pos, a); controls.target.lerp(camHome.target, a);
@@ -6834,7 +6885,8 @@ function drawMap() {
     const p = state.board[sq];
     if (p) {
       const white = p === p.toUpperCase();
-      g += `<text x="${x + c / 2}" y="${y + c * .8}" text-anchor="middle" font-size="${c * .92}" fill="${white ? '#ffffff' : '#0a0b0d'}" stroke="${white ? '#0a0b0d' : '#ffffff'}" stroke-width=".55" paint-order="stroke">${'♚♛♜♝♞♟'['kqrbnp'.indexOf(p.toLowerCase())]}</text>`;
+      if (p.toUpperCase() === 'K' && E.inCheck(state, white ? 'w' : 'b')) g += `<circle cx="${x + c / 2}" cy="${y + c / 2}" r="${c * .48}" fill="rgba(255,59,48,.55)" stroke="#ff3b30" stroke-width="1.2"/>`;   // the king in check, unmissable
+      g += `<text x="${x + c / 2}" y="${y + c * .8}" text-anchor="middle" font-size="${c * .95}" font-weight="700" font-family="'Noto Sans Symbols 2','Segoe UI Symbol','DejaVu Sans',sans-serif" fill="${white ? '#ffffff' : '#0a0b0d'}" stroke="${white ? '#0a0b0d' : '#ffffff'}" stroke-width=".7" paint-order="stroke">${'♚♛♜♝♞♟'['kqrbnp'.indexOf(p.toLowerCase())]}\uFE0E</text>`;
     }
   }
   try {   // your own hidden traps (and the opponent's possible "?" squares) — only you see these
@@ -7432,6 +7484,7 @@ function skillMoves(st, s) {
 }
 function skillUse(m) {
   const c = E.colorOf(m.piece), T = m.piece.toUpperCase(); TC.sk[c][T] = Math.max(0, TC.sk[c][T] - 1); ach('skill');
+  skillBanner(tl(SKILL_NAME[T]), tl({ en: 'MECH SKILL', zh: '機甲技能', ja: 'メカスキル' }), '#3fe0ff');
   toast(tl({ en: 'MECH SKILL', zh: '機甲技能', ja: 'メカスキル' }), 1600, tl(SKILL_NAME[T]) + ' · ' + (TC.sk[c][T] ? tl({ en: `${TC.sk[c][T]} left`, zh: `仲有 ${TC.sk[c][T]} 次`, ja: `残り ${TC.sk[c][T]}` }) : tl({ en: 'used for this game', zh: '今局已用', ja: 'この対局で使用済み' })));
 }
 var TC = { w: { left: 3, sq: [] }, b: { left: 3, sq: [] }, arming: false, placed: false, sus: [], aiLast: -99, sk: { w: { P: 1, N: 1, B: 1, R: 1, Q: 1 }, b: { P: 1, N: 1, B: 1, R: 1, Q: 1 } } };
@@ -9566,7 +9619,7 @@ async function trapAlert(at, dist) {
 }
 function trapZoom(at, dist) {
   if (REPLAY_FOCUS >= 0) { at = sqPos(REPLAY_FOCUS); dist = 5.2; }   // replay of a trap KO: the camera on the king that falls
-  if (settings.cam === 'off' || userDrag) return Promise.resolve();   // camera Off: nothing moves the camera but the player
+  if (rmOn || settings.cam === 'off' || userDrag) return Promise.resolve();   // camera Off / reduced motion: nothing moves the camera but the player
   if (!camHome) camHome = homeView();
   camFollow = null; camReturning = false; controls.enabled = false;
   const p0 = camera.position.clone(), t0 = controls.target.clone();
@@ -9672,7 +9725,8 @@ async function animateMoveInner(m) {
   const isKnight = m.piece.toUpperCase() === 'N';
   rig.root.position.y = 0;
 
-  await Promise.all([turn(rig, yawFor(dir)), doMorph ? morph(rig, 1) : null]);
+  const quickM = !victim && !m.promo && !FINALE;   // a plain move: a snappy transform (whole move ≈ 1 s); captures and promotion keep the full one
+  await Promise.all([turn(rig, yawFor(dir)), doMorph ? morph(rig, 1, quickM ? .6 : 1.25) : null]);
 
   if (victim) {
     if (victim.type !== 'P') cutIn(rig);   // cut-in tiers: a pawn taken plays on with no portrait; minor = portrait, rook = + band, queen = + full (tierCut)
@@ -9719,6 +9773,9 @@ async function animateMoveInner(m) {
     const nr = spawn(m.promo, m.to);
     nr.t = 1; nr.apply();
     rigs[m.to] = nr;
+    if (camFollow) camFollow.rig = nr;
+    skillBanner(tl({ en: 'Promotion', zh: '升變', ja: 'プロモーション' }), t({ Q: 'Queen', R: 'Rook', B: 'Bishop 2.0', N: 'Knight' }[m.promo.toUpperCase()]), team === 'w' ? '#6f9bff' : '#ffd23a');
+    if (settings.cam === 'fixed' && cineOn() && !FINALE) cineShot(to.clone(), () => new Promise(r => setTimeout(r, 500)), 1, cineDist() * .8);
     nr.root.position.y = .5;
     await tween(.35, k => { nr.root.position.y = .5 * (1 - easeIO(k)); });
     toast('Promotion', 1600, { Q: 'Queen', R: 'Rook', B: 'Bishop 2.0', N: 'Knight' }[m.promo.toUpperCase()]);
@@ -9726,7 +9783,7 @@ async function animateMoveInner(m) {
     return;
   }
 
-  await Promise.all([turn(rig, homeYaw(rig.team, rig.type)), tm === 'always' ? null : morph(rig, 0, .95)]);
+  await Promise.all([turn(rig, homeYaw(rig.team, rig.type)), tm === 'always' ? null : morph(rig, 0, quickM ? .5 : .95)]);
 }
 
 /* ---------- AI ---------- */
@@ -11750,7 +11807,8 @@ $('bMenu').onclick = () => {
   document.body.classList.add('intro');
   $('title').classList.remove('hide');
 };
-$('speed').onchange = e => { SPEED = +e.target.value; };
+$('speed').onchange = e => { baseSpeed = +e.target.value; SPEED = baseSpeed * (x2On ? 2 : 1); };
+SPEED = baseSpeed * (x2On ? 2 : 1);
 $('lang').onchange = e => setLang(e.target.value);
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
 $('battle').onchange = e => { settings.battle = e.target.value; };
@@ -13193,7 +13251,7 @@ function frame(ts = performance.now()) {
   }
   if (checkMark.visible) checkMark.material.opacity = .55 + Math.sin(time * 6) * .3;
   controls.update();
-  const off = shakeAmt > .002 ? new V3((Math.random() - .5) * shakeAmt, (Math.random() - .5) * shakeAmt, (Math.random() - .5) * shakeAmt) : null;
+  const off = shakeAmt > .002 && !rmOn ? new V3((Math.random() - .5) * shakeAmt, (Math.random() - .5) * shakeAmt, (Math.random() - .5) * shakeAmt) : null;
   if (off) camera.position.add(off);
   // shadows are redrawn only while something moves (same picture, but the 32 pieces aren't drawn
   // a second time into the shadow map on every still frame)
@@ -13622,7 +13680,20 @@ function fitMenuText() { for (const t of document.querySelectorAll('#title nav .
 setInterval(() => { if (document.body.classList.contains('intro')) fitMenuText(); }, 600);
 // cut-ins in three tiers
 var gearCuts = 0;
+// skill-name banner: the move's name, big, across the board for a moment (skills, promotion, ultimates)
+function skillBanner(title, sub, col = '#ffd23c') {
+  let el = $('skBan'); if (!el) { el = document.createElement('div'); el.id = 'skBan'; el.setAttribute('aria-live', 'polite'); el.innerHTML = '<i></i><b></b><s></s>'; document.body.append(el); }
+  el.className = ''; void el.offsetWidth; el.querySelector('b').textContent = title; el.querySelector('s').textContent = sub || ''; el.style.setProperty('--sk', col);
+  el.className = 'on' + (rmOn ? ' rm' : ''); clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, 1500);
+  try { navigator.vibrate && navigator.vibrate(18); } catch (e) { /* no haptics */ }
+}
+function checkCam() {   // check: the camera goes to the king in danger
+  if (!cineOn() || gameOver || ['tutor', 'idle', 'demo'].includes(settings.mode) || FINALE || DC) return;
+  const k = state.board.findIndex(p => p === (state.turn === 'w' ? 'K' : 'k')); if (k < 0 || !rigs[k]) return;
+  cineShot(rigs[k].root.position.clone(), () => new Promise(r => setTimeout(r, 350)), .9, cineDist() * .82);
+}
 function tierCut(tier, txt, bad) {
+  if (rmOn) tier = 1;
   let el = $('cutIn'); if (!el) { el = document.createElement('div'); el.id = 'cutIn'; el.innerHTML = '<div class="cb"><b></b></div>'; document.body.append(el); }
   el.className = ''; void el.offsetWidth; el.querySelector('b').textContent = txt; el.className = 'on t' + tier + (bad ? ' bad' : '');
   clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, tier === 3 ? 1400 : tier === 2 ? 1100 : 900);
@@ -13637,7 +13708,7 @@ function cutAfter(before, m) {
   if (lost) { const whose = before.board.find((p, i) => p && p.toUpperCase() === lost && state.board[i] !== p); const mine = me && whose && E.colorOf(whose) === me;
     if (m.captured && 'NB'.includes(lost)) return;   // a minor piece taken: the comic portrait is the tier-1 cut-in
     const nm = tl(CUT_PN[lost]); tierCut(lost === 'Q' ? 3 : lost === 'R' ? 2 : 1, tl({ en: nm + ' down', zh: nm + '陣亡', ja: nm + '撃破' }), mine); return; }
-  if (E.inCheck(state)) tierCut(1, tl({ en: 'Check', zh: '將軍', ja: 'チェック' }), me && state.turn === me);
+  if (E.inCheck(state)) { tierCut(1, tl({ en: 'Check', zh: '將軍', ja: 'チェック' }), me && state.turn === me); checkCam(); }
 }
 // the AI shows its thinking: two moves it weighed (grey) and the one it plays (red), for a moment, before it moves
 const aiArrOn = () => { try { return localStorage.getItem('cf-aiArr') !== '0'; } catch (e) { return true; } };
@@ -13656,6 +13727,7 @@ function b11UI() {
   document.body.classList.toggle('minHud', minHud());
   const h = $('minHudBtn'); if (h) h.textContent = (minHud() ? '▣ ' : '▢ ') + tl(minHud() ? { en: 'Minimal HUD: on', zh: '精簡介面：開', ja: 'ミニマルHUD：オン' } : { en: 'Minimal HUD: off', zh: '精簡介面：關', ja: 'ミニマルHUD：オフ' });
   const a = $('aiArrBtn'); if (a) a.textContent = '➚ ' + tl(aiArrOn() ? { en: 'AI arrows: on', zh: 'AI 思路箭咀：開', ja: 'AIの矢印：オン' } : { en: 'AI arrows: off', zh: 'AI 思路箭咀：關', ja: 'AIの矢印：オフ' });
+  const rb = $('rmBtn'); if (rb) rb.textContent = '◐ ' + tl(rmOn ? { en: 'Reduced motion: on', zh: '減少動態：開', ja: '視差効果を減らす：オン' } : { en: 'Reduced motion: off', zh: '減少動態：關', ja: '視差効果を減らす：オフ' });
   const sk = $('cineSkip'); if (sk) sk.textContent = tl({ en: 'SKIP ▸▸', zh: '跳過 ▸▸', ja: 'スキップ ▸▸' });
   const cb = $('cineBtn'); if (cb) { cb.style.opacity = settings.cam === 'off' ? .45 : ''; } if (cb) cb.textContent = '🎥 ' + tl(closeUps() ? { en: 'Close-ups: on', zh: '特寫鏡頭：開', ja: 'クローズアップ：オン' } : { en: 'Close-ups: off', zh: '特寫鏡頭：關', ja: 'クローズアップ：オフ' });
   const ba = $('briefAgain'); if (ba) ba.textContent = '▶ ' + tl({ en: 'Briefing', zh: '戰術簡報', ja: 'ブリーフィング' });
@@ -13664,6 +13736,7 @@ function b11UI() {
   const n = $('seedNew'); if (n) n.textContent = tl({ en: 'New', zh: '新碼', ja: '新規' });
 }
 $('minHudBtn').onclick = () => { try { localStorage.setItem('cf-minHud', minHud() ? '0' : '1'); } catch (e) { /* storage */ } b11UI(); hudWake(); };
+$('rmBtn').onclick = () => { rmOn = !rmOn; try { localStorage.setItem('cf-rm', rmOn ? '1' : '0'); } catch (e) { /* storage */ } if (rmOn && cineActive()) cineSkip(); b11UI(); };
 $('cineBtn').onclick = () => { try { localStorage.setItem('cf-cineCam', closeUps() ? '0' : '1'); } catch (e) { /* storage */ } b11UI(); };
 $('aiArrBtn').onclick = () => { try { localStorage.setItem('cf-aiArr', aiArrOn() ? '0' : '1'); } catch (e) { /* storage */ } b11UI(); };
 $('lang').addEventListener('change', () => setTimeout(b11UI, 0)); b11UI();
