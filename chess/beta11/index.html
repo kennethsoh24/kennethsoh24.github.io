@@ -1248,7 +1248,7 @@
   #fab.coach { animation: coachPulse 1.1s ease-in-out infinite; } @keyframes coachPulse { 50% { box-shadow: 0 0 0 10px rgba(255,210,58,.45), 0 0 30px rgba(255,210,58,.6); transform: scale(1.06); } }
   body.rel:not(.advOn) #settings .adv { display: none !important; }   /* release: everyday settings first, the rest behind Advanced */
   #advTog { margin-top: 10px; padding: 8px 10px; width: 100%; background: transparent; color: inherit; border: 1px solid currentColor; font: inherit; letter-spacing: .1em; opacity: .8; }
-  body:not(.selOn) :is(.pset-row, .ui-row, .psetSw, .uiSw) { display: none !important; }   /* the look pickers are hidden: five quick taps anywhere bring them back */
+  body:not(.selOn) :is(.pset-row, .ui-row, .psetSw, .uiSw) { display: none !important; }   /* the look pickers are hidden: fifteen quick taps anywhere on the menu bring them back */
   #title .left > .brand { overflow: clip; min-height: max-content; }   /* hidden made it a scroll box the grid could squeeze when the options below are tall: never cut FANTASIA */
   #title .left { grid-template-rows: max-content max-content 1fr auto; }
   .brand::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 26%; background: #fff; mix-blend-mode: difference;
@@ -3060,7 +3060,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '262', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '263', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -7327,7 +7327,7 @@ window.__eco = { get coins() { return COINS; }, set coins(v) { COINS = v; saveWa
 /* ---------- powers: the traps as buttons you fire at the opponent (bought in the Shop, or RPG skills);
    the Berserker Queen is the Shop's top prize (5 seconds of rampage) ---------- */
 var ITEMS = [
-  { id: 'gm', price: 12000, en: 'Berserker Queen', zh: '狂戰士女王', ja: 'バーサーカー・クイーン', d: { en: 'Tap your queen 15 times: 5 seconds of free rampage', zh: '連撳自己隻后 15 下：5 秒任斬', ja: 'クイーンを15回タップ：5秒間の暴走' } },
+  { id: 'gm', price: 50000, en: 'Berserker Queen', zh: '狂戰士女王', ja: 'バーサーカー・クイーン', d: { en: 'Tap your queen 5 times: 5 seconds of free rampage', zh: '連撳自己隻后 5 下：5 秒任斬', ja: 'クイーンを5回タップ：5秒間の暴走' } },
   { id: 'hand', price: 9000, en: 'The Hand', zh: '神之手', ja: '神の手', d: { en: 'Sweeps the three rows where the enemy is thickest', zh: '一掌掃走對手最多棋嗰三行', ja: '敵の多い三列を払い飛ばす' } },
   { id: 'mine', price: 7000, en: 'Landmine', zh: '地雷', ja: '地雷', d: { en: '9-square blast where the enemy is thickest', zh: '喺對手最密嘅地方九格爆炸', ja: '敵の密集地で3×3大爆発' } },
   { id: 'hole', price: 5000, en: 'Black Hole', zh: '黑洞', ja: 'ブラックホール', d: { en: "Swallows the enemy's best piece (never the king)", zh: '吞走對手最強嗰隻棋（王除外）', ja: '敵の最強の駒を飲み込む（キング以外）' } },
@@ -8636,7 +8636,7 @@ function sgCannonShot() {
 window.__sg = { get on() { return SG; }, get col() { return sgCol; }, get cam() { return camera; }, start: sgStart, spawn: sgSpawn, fire: sgFireCannon, trap: sgTrap, freeze: sgFreeze, get auto() { return sgAutoOn; }, end: sgEnd, set en(v) { if (SG) SG.en = v; }, set zoom(z) { if (SG) { SG.zt = SG.zoom = z; } } };   // test hook
 
 /* ================================================================
-   GM mode (hidden): tap your own queen 15 times quickly (5 was too easy to hit by accident). She becomes the berserker —
+   GM mode (hidden): tap your own queen 5 times quickly. She becomes the berserker —
    free movement on the board in third or first person, slash any number of enemy pieces,
    then END TURN: she settles on the nearest free square and the turn passes.
    ================================================================ */
@@ -8659,9 +8659,9 @@ function gmSecretTap(s) {
   if (gmTaps.sq !== s || now - gmTaps.t > 1500) gmTaps = { sq: s, n: 0, t: now };   // each tap within 1.5 s of the last
   gmTaps.t = now;
   if (gmTaps.n === 0) gmPreload();
-  if (++gmTaps.n >= 15) {
+  if (++gmTaps.n >= 5) {
     gmTaps.n = 0;
-    if (!gmOwned()) { toast(tl(ITEMS[0]), 2400, tl({ en: 'Unlock it in the Shop · 🪙 50,000', zh: '去商店解鎖 · 🪙 50,000', ja: 'ショップで解放 · 🪙 50,000' })); return false; }
+    if (!gmOwned()) { toast(tl(ITEMS[0]), 2400, tl({ en: 'Unlock it in the Shop', zh: '去商店解鎖', ja: 'ショップで解放' }) + ' · 🪙 ' + ITEMS[0].price.toLocaleString('en-US')); return false; }
     gmEnter(s); return true;
   }
   return false;
@@ -13455,12 +13455,12 @@ refreshStatus();
 frame();
 
 // small hook for automated checks
-// five quick taps anywhere show (or hide again) the Mech / Atelier and UI-style pickers
+// fifteen quick taps anywhere on the menu show (or hide again) the style pickers and GM MODE (five were hit by accident)
 try { if (localStorage.getItem('cf-selOn') === '1') document.body.classList.add('selOn'); } catch (e) { /* none */ }
 { let n = 0, last = 0;
   addEventListener('pointerdown', e => { if ($('title').classList.contains('hide') || !$('intro').hidden || (e.target.closest && e.target.closest('#gmBox, .modal:not([hidden])'))) return;
     const t = performance.now(); n = t - last < 380 ? n + 1 : 1; last = t;
-    if (n < 5) return; n = 0; const on = document.body.classList.toggle('selOn');
+    if (n < 15) return; n = 0; const on = document.body.classList.toggle('selOn');
     try { localStorage.setItem('cf-selOn', on ? '1' : '0'); } catch (e) { /* none */ }
     toast(on ? tl({ en: 'Style pickers + GM shown', zh: '已顯示風格選擇同 GM', ja: 'スタイル選択と GM を表示' }) : tl({ en: 'Style pickers hidden', zh: '已隱藏風格選擇', ja: 'スタイル選択を非表示' }), 1600); }, true); }
 // GM mode: unlimited coins (your real balance comes back when it is switched off) · RESET ALL wipes every record on this device
