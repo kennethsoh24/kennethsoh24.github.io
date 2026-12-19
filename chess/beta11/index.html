@@ -92,7 +92,8 @@
   .sidepick { display: grid; grid-template-columns: 44px 1fr 1fr; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--edge, var(--ink)); animation: spFade .18s ease-out both; }
   @keyframes spFade { from { opacity: .3; } to { opacity: 1; } }   /* fade only: a moving row would catch taps meant for its neighbours */
   .mi.settled { animation: none; }
-  .sidepick[hidden], .mi[hidden] { display: none; }
+  .sidepick[hidden], .mi[hidden], .sidepick .sp[hidden] { display: none !important; }
+  .sidepick.one { grid-template-columns: 44px 1fr; }
   .sidepick button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-content: center; text-align: center; padding: 8px 6px; border: 1px solid rgba(217,222,228,.35); }
   .sidepick .sp b { font-weight: 800; font-stretch: 75%; font-size: 21px; text-transform: uppercase; letter-spacing: .01em; line-height: 1.05; }
   .sidepick .sp small { font: 500 9.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-top: 3px; }
@@ -388,6 +389,11 @@
   #sgModal .boss { background: linear-gradient(90deg, rgba(0,0,0,.9) 28%, rgba(0,0,0,.25) 75%, rgba(0,0,0,.05)), var(--sgbg) right center / cover no-repeat; min-height: 66px; border-color: rgba(255,255,255,.3); }
   #sgModal .boss.now { box-shadow: inset 0 0 0 1px #fff; } #sgModal .boss.lock { filter: grayscale(1) brightness(.55); }
   .sgSide { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; font-size: 12px; } .sgSide button { padding: 7px 14px; font-size: 13px; background: rgba(0,0,0,.35); color: inherit; border: 1px solid rgba(255,255,255,.35); }
+  .sgTutC { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(0,0,0,.55); }
+  .sgTutC .tc { width: min(360px, 88vw); padding: 14px 16px; background: linear-gradient(180deg, rgba(14,19,24,.97), rgba(3,4,6,.98)); border: 1px solid #22d3ee; border-left: 4px solid #ffd23c; display: grid; gap: 8px; color: #e9edf2; }
+  .sgTutC small { color: #22d3ee; font-size: 10px; } .sgTutC b { font-size: 16px; } .sgTutC p { margin: 0; font-size: 13px; line-height: 1.5; color: #cfd8e0; }
+  .sgTutC .tb { display: flex; gap: 8px; justify-content: flex-end; } .sgTutC button { background: #0b0f12; color: #ffd23c; border: 1px solid #ffd23c; padding: 9px 14px; font-size: 12px; } .sgTutC button.n { color: #cfe9f2; border-color: #22d3ee; }
+  .sgSide button[disabled] { opacity: 1; cursor: default; }
   .sgSide button.on { background: #fff; color: #000; border-color: #ffd23c; box-shadow: 0 0 0 1px #ffd23c, 0 0 10px rgba(255,210,60,.35); font-weight: 800; }
   .sgSide button[data-c="b"] { background: #07090b; color: #e6f6ff; } .sgSide button[data-c="b"].on { background: #07090b; color: #ffd23c; }
   .sidepick .sp.on { box-shadow: 0 0 0 2px #ffd23c, 0 0 12px rgba(255,210,60,.35) !important; border-color: #ffd23c !important; }
@@ -410,7 +416,9 @@
   .sgBase i { position: relative; display: block; height: 10px; margin-top: 3px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.45); overflow: hidden; }
   .sgBase s { position: absolute; inset: 0 auto 0 0; transition: width .3s; } .sgBase.me s { background: linear-gradient(90deg, #1b5fbf, #5fd0ff); } .sgBase.foe s { left: auto; right: 0; background: linear-gradient(90deg, #ff3b2f, #8a0f12); }
   .sgMid { display: flex; gap: 6px; }
-  #sgAuto, #sgSpd { pointer-events: auto; background: rgba(0,0,0,.55); color: #cfd6df; border: 1px solid rgba(255,255,255,.5); padding: 4px 8px; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+  #sgPause.on { background: #ffd23a !important; color: #07080a !important; }
+  #sgHud.paused::after { content: '❚❚ PAUSE'; position: fixed; left: 50%; top: 42%; transform: translateX(-50%); font: 900 22px var(--mono, monospace); color: #fff; letter-spacing: .2em; text-shadow: 0 2px 6px #000; pointer-events: none; }
+  #sgAuto, #sgSpd, #sgPause { pointer-events: auto; background: rgba(0,0,0,.55); color: #cfd6df; border: 1px solid rgba(255,255,255,.5); padding: 4px 8px; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
   #sgSpd.on, #sgAuto.on { background: #ffd23a; color: #07080a; border-color: #ffd23a; box-shadow: 0 0 12px rgba(255,210,58,.7); }
   #sgQuit { pointer-events: auto; background: rgba(0,0,0,.55); color: #fff; border: 1px solid rgba(255,255,255,.5); padding: 4px 9px; font-size: 13px; }
   .sgMap { position: absolute; left: 14px; right: 14px; top: calc(env(safe-area-inset-top, 0px) + 62px); height: 14px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.25); }
@@ -483,7 +491,7 @@
   #sgHud .sgBase b small { font: 700 italic 15px var(--cn); opacity: .6; margin-left: 1px; }
   #sgHud .sgBase i { height: 16px; margin-top: 4px; transform: skewX(var(--sk)); background: #000; border: 1px solid #fff; box-shadow: 2px 2px 0 rgba(255,255,255,.25); }
   #sgHud .sgBase.me s { background: linear-gradient(90deg, #0891b2, var(--cy) 70%, #a5f3fc); } #sgHud .sgBase.foe s { background: linear-gradient(90deg, #ff4d64, #9f1239); }
-  #sgHud #sgAuto, #sgHud #sgSpd, #sgHud #sgQuit, #sgHud .sgZ, #sgHud #sgUp { pointer-events: auto; transform: skewX(var(--sk)); background: #000; color: #fff; border: 2px solid #fff; box-shadow: 3px 3px 0 rgba(255,255,255,.22); font: 800 italic 15px/1 var(--cn); letter-spacing: .04em; padding: 5px 10px; }
+  #sgHud #sgAuto, #sgHud #sgSpd, #sgHud #sgPause, #sgHud #sgQuit, #sgHud .sgZ, #sgHud #sgUp { pointer-events: auto; transform: skewX(var(--sk)); background: #000; color: #fff; border: 2px solid #fff; box-shadow: 3px 3px 0 rgba(255,255,255,.22); font: 800 italic 15px/1 var(--cn); letter-spacing: .04em; padding: 5px 10px; }
   #sgHud .sgZ { min-width: 30px; padding: 4px 6px; font-size: 18px; } #sgHud #sgAuto.on { background: #fff; color: #000; box-shadow: 3px 3px 0 var(--cy), 0 0 12px rgba(255,255,255,.6); }
   #sgHud #sgUp:disabled { opacity: .5; } #sgHud .sgMid { gap: 6px; }
   #sgHud .sgMap { background: rgba(0,0,0,.85); border: 1px solid #fff; } #sgHud #sgView { border: 2px solid #fff; box-shadow: 0 0 6px rgba(255,255,255,.5); }
@@ -510,7 +518,8 @@
   #sgHud .sgc > i { display: none; }
   #sgHud .sgc .lv { position: absolute; right: 8px; top: 3px; z-index: 2; transform: skewX(calc(-1 * var(--sk))); padding: 0 4px; font: 900 italic 12px/16px var(--cn); color: #000; background: var(--cy); box-shadow: 1px 1px 0 #000; pointer-events: none; }
   #sgHud .sgc .lv:empty { display: none; }
-  #sgHud .sgc .lv { top: auto; bottom: 22px; right: 6px; }   /* clear of the cost number */
+  #sgHud .sgc .lv { top: auto; bottom: 22px; right: 6px; }
+  .sgc .rng { position: absolute; left: 6px; top: 26px; z-index: 2; font-style: normal; font-size: 10px; font-weight: 800; color: #9fe9f7; text-shadow: 0 1px 2px #000; pointer-events: none; } #sgHud .sgc .rng { transform: skewX(calc(-1 * var(--sk))); }   /* clear of the cost number */
   #sgHud .sgc .cdn { transform: skewX(calc(-1 * var(--sk))); font: 900 italic 22px/1 var(--cn); background: rgba(0,0,0,.35); } #sgHud .sgc .cdn:empty { background: none; }
   #sgHud .sgc .pt { position: absolute; inset: 0 -14px; transform: skewX(calc(-1 * var(--sk))); pointer-events: none; }
   #sgHud .sgc .pt img { position: absolute; right: 0; bottom: 0; height: 100%; width: auto; }
@@ -804,6 +813,11 @@
   .fbTut .tc, .fbAsk .tc { width: min(360px, 88vw); padding: 14px 16px; background: linear-gradient(180deg, rgba(14,19,24,.97), rgba(3,4,6,.98)); border: 1px solid #22d3ee; border-left: 4px solid #ffd23c; display: grid; gap: 8px; }
   .fbTut small { color: #22d3ee; font-size: 10px; } .fbTut b, .fbAsk b { font-size: 16px; } .fbTut p { margin: 0; font-size: 13px; line-height: 1.5; color: #cfd8e0; }
   .fbTut button, .fbAsk button { justify-self: end; background: #0b0f12; color: #ffd23c; border: 1px solid #ffd23c; padding: 9px 14px; font-size: 12px; }
+  .fbTut .tb { display: flex; gap: 8px; justify-content: flex-end; } .fbTut button.n { color: #cfe9f2; border-color: #22d3ee; }
+  .fbEhp { position: absolute; inset: 0; pointer-events: none; } .fbEhp i { position: absolute; width: 46px; height: 5px; margin-left: -23px; background: rgba(0,0,0,.65); border: 1px solid rgba(255,255,255,.55); }
+  .fbEhp i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); background: #ff2a3a; } .fbEhp i.boss { width: 70px; margin-left: -35px; height: 6px; }
+  .fbpv .lab .fbMy { color: #ffd23c; }
+  .fbCmd button em .ko { color: #ff6b6b; font-size: 9px; }
   .fbAsk .tb { display: flex; gap: 8px; justify-content: flex-end; } .fbAsk button.n { color: #cfe9f2; border-color: #22d3ee; }
   #fbCine { position: absolute; inset: 0; pointer-events: none; display: none; }
   body.fbCine #fbCine { display: block; }
@@ -3113,6 +3127,8 @@
       <summary class="mono"><span>03 — Config</span></summary>
       <label class="field mono">Language
         <select id="lang"><option value="en">English</option><option value="zh">繁體中文</option><option value="ja">日本語</option></select></label>
+      <label class="field mono"><span id="mySideL">Side</span>
+        <select id="mySide"><option value="b">♚ Black</option><option value="w">♔ White</option></select></label>
       <label class="field mono">AI
         <select id="level"></select></label>
       <label class="field mono">Morph
@@ -3308,7 +3324,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '273', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '274', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -5312,7 +5328,7 @@ function glide(rig, to, { jump = 0, steps = 0, dur } = {}) {
   });
 }
 // every piece leaves its element behind as it moves: stardust (pawn), lightning (knight), holy light (bishop), fire (rook), prism (queen), gold (king)
-const ELEM = { P: [0xcfe8ff, 0x8fc4ff], N: [0x58b4ff, 0xe6f4ff], B: [0xfff1b8, 0xffffff], R: [0xff6a1f, 0xffc04a], Q: null, K: [0xffd23c, 0xfff2b0] };
+const ELEM = { P: [0xcfe8ff, 0x8fc4ff], N: [0x3ef0ff, 0xe6fdff], B: [0xffd76a, 0xfff6d8], R: [0xff6a1f, 0xffc04a], Q: null, K: [0xffd23c, 0xfff2b0] };
 const trailOn = rig => !galleryOn && !(typeof SG !== 'undefined' && SG) && !(typeof GM !== 'undefined' && GM) && settings.mode !== 'idle';
 function elemTrail(rig, k) {
   const p = rig.root.position, T = rig.type || 'P', c = ELEM[T], n = T === 'N' ? 2 : 1;
@@ -8808,8 +8824,9 @@ function fbTut() {
     const el = document.createElement('div'); el.className = 'fbTut'; $('ffb').appendChild(el);
     let k = 0;
     const draw = () => {
-      el.innerHTML = `<div class="tc"><small class="mono">${k + 1} / 3</small><b>${steps[k][0]}</b><p>${steps[k][1]}</p><button id="fbTutNext" class="mono">${k < 2 ? L('Next ▸', '下一步 ▸', '次へ ▸') : L('Start ▸', '開始 ▸', '開始 ▸')}</button></div>`;
-      $('fbTutNext').onclick = () => { if (++k < 3) return draw(); try { localStorage.setItem('cf-ffTut', '1'); } catch (e) { /* private */ } el.remove(); res(); };
+      el.innerHTML = `<div class="tc"><small class="mono">${k + 1} / 3</small><b>${steps[k][0]}</b><p>${steps[k][1]}</p><div class="tb"><button id="fbTutSkip" class="mono n">${L('Skip', '略過', 'スキップ')}</button><button id="fbTutNext" class="mono">${k < 2 ? L('Next ▸', '下一步 ▸', '次へ ▸') : L('Start ▸', '開始 ▸', '開始 ▸')}</button></div></div>`;
+      const fin = () => { try { localStorage.setItem('cf-ffTut', '1'); } catch (e) { /* private */ } el.remove(); res(); };
+      $('fbTutNext').onclick = () => { if (++k < 3) return draw(); fin(); }; $('fbTutSkip').onclick = fin;
     };
     draw();
   });
@@ -8837,9 +8854,9 @@ function fbFore(a, d, pow, el) {
 const FB_SK = {
   P: [{ k: 'star', lv: 1, mp: 5, pow: 1.55, tg: 'one', fx: 'star', col: 0xbfe6ff, en: 'Stardust Thrust', zh: '星屑突刺', ja: '星屑突き' },
     { k: 'guard', lv: 3, mp: 6, tg: 'self', buff: 'def', col: 0x9fd0ff, en: 'Phalanx', zh: '方陣', ja: '方陣' }],
-  N: [{ k: 'bolt', lv: 1, mp: 7, pow: 1.6, tg: 'one', fx: 'bolt', col: 0x58b4ff, en: 'Thunder Slash', zh: '雷斬', ja: '雷斬' },
-    { k: 'storm', lv: 4, mp: 14, pow: 1.05, tg: 'all', fx: 'bolt', col: 0x58b4ff, en: 'Thunderstorm', zh: '雷暴', ja: '雷嵐' }],
-  B: [{ k: 'holy', lv: 1, mp: 8, pow: 1.5, tg: 'one', fx: 'pillar', col: 0xfff1b8, en: 'Holy Ray', zh: '聖光', ja: '聖光' },
+  N: [{ k: 'bolt', lv: 1, mp: 7, pow: 1.6, tg: 'one', fx: 'bolt', col: 0x3ef0ff, en: 'Thunder Slash', zh: '雷斬', ja: '雷斬' },
+    { k: 'storm', lv: 4, mp: 14, pow: 1.05, tg: 'all', fx: 'bolt', col: 0x3ef0ff, en: 'Thunderstorm', zh: '雷暴', ja: '雷嵐' }],
+  B: [{ k: 'holy', lv: 1, mp: 8, pow: 1.5, tg: 'one', fx: 'pillar', col: 0xffd76a, en: 'Holy Ray', zh: '聖光', ja: '聖光' },
     { k: 'heal', lv: 1, mp: 8, heal: .45, tg: 'ally', fx: 'heal', col: 0x8dffb0, en: 'Heal', zh: '治癒', ja: '治癒' },
     { k: 'heal2', lv: 5, mp: 18, heal: .3, tg: 'party', fx: 'heal', col: 0x8dffb0, en: 'Mass Heal', zh: '全體治癒', ja: '全体治癒' }],
   R: [{ k: 'cannon', lv: 1, mp: 9, pow: 1.7, tg: 'one', fx: 'fire', col: 0xff6a1f, en: 'Fortress Cannon', zh: '城塞砲', ja: '城塞砲' },
@@ -9040,13 +9057,13 @@ function fbStart(i, party) {
   (party || fbParty()).slice(0, 4).forEach((T, k) => { const u = fbMk(T, 'w', i); u.slot = k; FB.units.push(u); fbRig(u, ...FB_PSLOT[k + (4 - Math.min(4, (party || fbParty()).length) > 1 ? 1 : 0)]); });
   fbRoster(i).forEach((e, k) => { const u = fbMk(e.T, 'b', i, e.boss); FB.units.push(u); fbRig(u, ...FB_ESLOT[k]); });
   FB.bossU = FB.units.find(u => u.boss);
-  fbUI(); setMusic('game');
+  fbUI(); setMusic('game'); FB.actPh = 1;
   fbIntro().then(() => fbTut()).then(() => fbNext());
 }
 function fbEnd(result) {
   if (!FB) return;
   const d = FB; FB = null;
-  renderer.domElement.removeEventListener('pointerdown', d.onDown); removeEventListener('pointermove', d.onMove); removeEventListener('pointerup', d.onUp);
+  renderer.domElement.removeEventListener('pointerdown', d.onDown); renderer.domElement.removeEventListener('wheel', d.onWheel); removeEventListener('pointermove', d.onMove); removeEventListener('pointerup', d.onUp);
   document.querySelectorAll('#ffb .fbTut, #ffb .fbAsk').forEach(e => e.remove());
   d.units.forEach(u => u.r && u.r.dispose());
   d.stage.removeFromParent(); d.stage.traverse(o => { if (o.geometry && o.geometry !== fbPlane) o.geometry.dispose(); if (o.material) { if (o.material.map && !o.userData.keepMap && !Object.values(FBX).includes(o.material.map)) o.material.map.dispose(); o.material.dispose(); } });
@@ -9079,7 +9096,7 @@ function fbUpdate(dt) {
       r.yaw.position.y = Math.sin(time * 2.2 + r.phase) * .03 + (r.lift || 0);
       r.yaw.rotation.x = Math.sin(time * 1.3 + r.phase) * .025;   // breathing sway
     }
-    if (u.core) { const p = .8 + .25 * Math.sin(time * 3 + r.phase); u.core.material.opacity = u.dead ? 0 : p; u.core.scale.setScalar(.42 + .1 * p); }
+    if (u.core) { const p = .8 + .25 * Math.sin(time * 3 + r.phase), big = u.boss ? 1 + .35 * (FB.phase - 1) : 1; u.core.material.opacity = u.dead ? 0 : p; u.core.scale.setScalar((.42 + .1 * p) * big); }   // the boss keeps white armour; only its red core grows with each form
     if (u.mark) {
       const act = FB.actor === u || (FB.point === u && FB.waiting), gold = 0xffd23c;
       u.mark.material.color.setHex(act ? gold : u.team === 'w' ? 0x2a8cff : 0xff2a3a); u.mark.visible = !u.dead;
@@ -9090,6 +9107,7 @@ function fbUpdate(dt) {
   // the waiting camera: home, turned by your drag, leaning toward the unit you point at
   if (FB.waiting && !FB.tw.length) {
     const a = FB.orb || 0, hp = FB_HOME.p.clone().sub(FB_HOME.l).applyAxisAngle(new V3(0, 1, 0), a).add(FB_HOME.l);
+    const zm = FB.zoom || 1; hp.sub(FB_HOME.l).multiplyScalar(zm).add(FB_HOME.l);
     const tl2 = FB.point ? FB_HOME.l.clone().lerp(FB.point.home.clone().setY(.6), .3) : FB_HOME.l, k = 1 - Math.exp(-dt * 4);
     FB.cp.lerp(FB.point ? hp.clone().lerp(FB.point.home.clone().setY(hp.y * .8), .12) : hp, k); FB.cl.lerp(tl2, k); FB.fov += (FB_HOME.fov - FB.fov) * k;
   }
@@ -9108,7 +9126,7 @@ function fbUI() {
     <div class="fbSkName" id="fbSkName"></div>
     <div class="fbBot"><div class="fbWin fbCmd" id="fbCmd"></div><div class="fbWin fbParty" id="fbPartyW">${FB.units.filter(u => u.team === 'w').map((u, k) => `<div class="fbRow" data-k="${k}"><b><span><i class="g">${PT_GLYPH[u.T]}</i>${t(PT_NAME[u.T])}</span><em class="mono">Lv${u.lv}</em></b><span class="mono hp"><i>HP</i><u></u><s></s></span><span class="mono mp"><i>MP</i><u></u><s></s></span><span class="mono lb">LIMIT</span><span class="lim"><s></s></span><span class="bufs mono"></span></div>`).join('')}</div></div>
     <div class="fbCine" id="fbCine"><div class="bar t"></div><div class="bar b"></div><div class="fbLim" id="fbLim"></div><button class="fbSkip mono" id="fbSkip">SKIP ▸▸</button></div>
-    <div class="fbFlash" id="fbFlash"></div><div class="fbDmgs" id="fbDmgs"></div><div class="fbCursor" id="fbCursor">▼</div><div class="fbTip" id="fbTip" hidden></div>`;
+    <div class="fbEhp" id="fbEhp"></div><div class="fbFlash" id="fbFlash"></div><div class="fbDmgs" id="fbDmgs"></div><div class="fbCursor" id="fbCursor">▼</div><div class="fbTip" id="fbTip" hidden></div>`;
   el.hidden = false;
   $('fbQuit').onclick = () => { if (FB && !FB.over) fbAsk(L('Flee from this battle? Nothing is earned.', '撤退？今場唔會有獎勵。', '撤退する？報酬なし。'), L('Flee', '撤退', '撤退'), L('Keep fighting', '繼續打', '戦う'), y => { if (y && FB) fbEnd('menu'); }); };
   const AN = [L('AUTO', 'AUTO', 'AUTO'), L('AUTO · balanced', 'AUTO · 平衡', 'AUTO · バランス'), L('AUTO · heal first', 'AUTO · 治療優先', 'AUTO · 回復優先'), L('AUTO · all-out', 'AUTO · 全力', 'AUTO · 全力')];
@@ -9118,10 +9136,15 @@ function fbUI() {
   $('fbSkip').onclick = () => { if (FB && FB.cine) FB.skip = true; };
   drawA();
   // drag on the arena (while you choose) turns the camera a little; it comes back on its own when the action starts
-  const cv = renderer.domElement; let dx = null;
-  FB.onDown = e => { if (FB && FB.waiting) dx = e.clientX; };
-  FB.onMove = e => { if (FB && dx != null && FB.waiting) { FB.orb = Math.max(-.6, Math.min(.6, (FB.orb || 0) - (e.clientX - dx) * .005)); dx = e.clientX; } };
-  FB.onUp = () => { dx = null; };
+  const cv = renderer.domElement; let dx = null; const pts = new Map(); let pd = 0;
+  const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+  FB.onDown = e => { if (!FB) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2) { pd = dist(); dx = null; } else if (FB.waiting) dx = e.clientX; };
+  FB.onMove = e => { if (!FB) return; if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2 && FB.waiting) { const d = dist(); FB.zoom = Math.max(.75, Math.min(1.3, (FB.zoom || 1) * pd / d)); pd = d; return; }   // pinch: closer / further
+    if (dx != null && FB.waiting) { FB.orb = Math.max(-.6, Math.min(.6, (FB.orb || 0) - (e.clientX - dx) * .005)); dx = e.clientX; } };
+  FB.onUp = e => { if (e) pts.delete(e.pointerId); dx = null; };
+  FB.onWheel = e => { if (FB && FB.waiting) FB.zoom = Math.max(.75, Math.min(1.3, (FB.zoom || 1) * (e.deltaY > 0 ? 1.06 : .94))); };
+  cv.addEventListener('wheel', FB.onWheel, { passive: true });
   cv.addEventListener('pointerdown', FB.onDown); addEventListener('pointermove', FB.onMove); addEventListener('pointerup', FB.onUp);
 }
 function fbBars() {
@@ -9140,6 +9163,11 @@ function fbBars() {
   });
   const b = FB.bossU, bb = $('fbBoss');
   if (b && bb) { bb.querySelector('.hpb s').style.width = (100 * b.hp / b.hpMax) + '%'; bb.querySelector('.brb s').style.width = Math.min(100, FB.brk) + '%'; bb.classList.toggle('broken', !!b.broken); }
+  // a red HP bar over every enemy (the boss too), kept clear of the HUD
+  const eh = $('fbEhp');
+  if (eh) { const foes = FB.units.filter(x => x.team === 'b' && x.r && !x.boss);   /* the boss has its own bar in the HUD */ while (eh.children.length < foes.length) eh.appendChild(document.createElement('i'));
+    foes.forEach((x, k) => { const n = eh.children[k], p = x.r.root.position.clone().setY(2.75 * (x.r.sc || 1) * PIECE_SCALE + .15).project(camera), on = !x.dead && p.z < 1 && !document.body.classList.contains('fbCine');
+      n.style.display = on ? '' : 'none'; if (!on) return; n.style.left = `${(p.x + 1) / 2 * innerWidth}px`; n.style.top = `${(1 - p.y) / 2 * innerHeight}px`; n.style.setProperty('--w', (100 * x.hp / x.hpMax).toFixed(1) + '%'); n.classList.toggle('boss', !!x.boss); }); }
   const cur = $('fbCursor');
   if (cur) { const u = FB.point; if (u && u.r && FB.waiting) { const p = u.r.root.position.clone().setY(2.9 * (u.r.sc || 1) * PIECE_SCALE + .3).project(camera); cur.style.left = `${(p.x + 1) / 2 * innerWidth}px`; cur.style.top = `${(1 - p.y) / 2 * innerHeight}px`; cur.hidden = false; } else cur.hidden = true; }
 }
@@ -9217,7 +9245,7 @@ function fbMenu(u, view = 'root') {
     const [, kind, act] = view.split(':'), list = kind === 'enemy' ? fbAlive('b') : kind === 'dead' ? FB.units.filter(x => x.team === 'w' && x.dead) : fbAlive('w');
     const sk = act.startsWith('s_') ? fbSkills(u).find(x => x.k === act.slice(2)) : null, it = act.startsWith('i_') ? act.slice(2) : null;
     const fore = x => {
-      if (kind === 'enemy') { const [a, b] = fbFore(u, x, sk ? sk.pow : 1, FB_EL[u.T]); return `≈${a}–${b}${x.boss && FB_EL[u.T] === FB.weak ? ' <b class="wk">WEAK</b>' : ''}`; }
+      if (kind === 'enemy') { const [a, b] = fbFore(u, x, sk ? sk.pow : 1, FB_EL[u.T]); return `≈${a}–${b}${x.boss && FB_EL[u.T] === FB.weak ? ' <b class="wk">WEAK</b>' : ''}${!x.boss && a >= x.hp ? ' <b class="ko">KO</b>' : !x.boss && b >= x.hp ? ' <b class="ko">KO?</b>' : ''}`; }
       if (sk && sk.heal) return `+${Math.min(x.hpMax - x.hp, Math.round(x.hpMax * sk.heal))}`;
       if (it === 'potion') return `+${Math.min(x.hpMax - x.hp, Math.round(x.hpMax * .5))}`;
       if (it === 'tonic') return `+${Math.min(x.mpMax - x.mp, Math.round(x.mpMax * .5))} MP`;
@@ -9257,7 +9285,7 @@ function fbMenu(u, view = 'root') {
 }
 async function fbGo(u, act) {
   if (!FB) return;
-  FB.waiting = null; FB.point = null; FB.busy = true; fbCmdHide(); FB.orb = 0;
+  FB.waiting = null; FB.point = null; FB.busy = true; fbCmdHide(); FB.orb = 0; FB.actPh = FB.phase;
   try { await fbDo(u, act); } catch (e) { console.warn('fb act', e); }
   if (!FB) return;
   FB.skip = false; await fbHome(.5); fbNext();
@@ -9299,6 +9327,8 @@ function fbDmg(a, d, pow, o = {}) {
 function fbHurt(d, v, crit, from, o = {}) {
   if (!FB || d.dead) return;
   if (o.cap != null) v = Math.max(1, Math.min(v, o.cap));
+  // phase lock: one action never skips a form — from form 1 it stops inside form 2, from form 2 the boss survives into its final form
+  if (d.boss && from && from.team === 'w' && FB.actPh < 3) { const floor = FB.actPh === 1 ? Math.floor(d.hpMax * .34) : 1; v = Math.max(0, Math.min(v, d.hp - floor)); if (v <= 0) { fbPop(d, 'GUARD', 'buf'); return; } }
   d.hp = Math.max(0, d.hp - v); FB.hits++;
   fbPop(d, String(v), crit ? 'crit' : d.team === 'w' ? 'hurt' : '');
   FB.stop = Math.max(FB.stop || 0, crit ? .09 : .045);
@@ -9481,11 +9511,11 @@ function fbLimCard(U, sub, col) {
 }
 // LIMIT: the first time a piece uses it, the full cinematic (~9 s): name card, charge close-up, orbit, leap, its own attack, finish.
 // After that (or with reduced motion) the short cut (~4 s): name card, its attack, finish. SKIP ends either at once.
-// Damage is capped against a boss: at most 20% of its max HP (all enemies) or 30% (one target, the queen) per Limit, combo hits included.
+// Damage is capped against a boss: at most 25% of its max HP (all enemies) or 30% (one target, the queen) per Limit, combo hits included.
 async function fbLimit(u) {
   const T = u.T, U = ULTS[T], col = new THREE.Color(U.col).getHex(), all = fbAlive('b'), main = all.find(x => x.boss) || all[0];
   const single = T === 'Q', foes = single ? [main] : all, long = !fbSeenLim().includes(T) && !rmOn;
-  FB.cine = true; FB.skip = false; FB.hits = 0; FB.limAcc = new Map(); FB.limCap = single ? .3 : .2; fbLetter(true);
+  FB.cine = true; FB.skip = false; FB.hits = 0; FB.limAcc = new Map(); FB.limCap = single ? .3 : .25; fbLetter(true);
   const c = foes.reduce((a, x) => a.add(x.home), new V3()).multiplyScalar(1 / Math.max(1, foes.length));
   if (!rmOn) fbFlash('#000', 500); fbS('charge');
   const h = u.home;
@@ -9537,6 +9567,7 @@ function fbChip(foes, u, n = 1) {
   for (const x of foes) if (!x.dead) {
     let { v } = fbDmg(u, x, .1 * n, { noCrit: true });
     if (x.boss && u.team === 'w' && FB.limAcc) { const room = Math.round(x.hpMax * FB.limCap * .5) - (FB.limAcc.get(x) || 0); v = Math.max(0, Math.min(v, room)); FB.limAcc.set(x, (FB.limAcc.get(x) || 0) + v); }
+    if (x.boss && u.team === 'w' && FB.actPh < 3) v = Math.max(0, Math.min(v, x.hp - (FB.actPh === 1 ? Math.floor(x.hpMax * .34) : 1)));
     x.hp = Math.max(1, x.hp - v); FB.hits++; fbPop(x, String(v), 'chip');
   }
 }
@@ -9747,7 +9778,7 @@ function fbPreview(i) {
     <div class="ph"><span class="bg">${Bo.g}</span><div><b>${String(i + 1).padStart(2, '0')} · ${tl(Bo)}</b><small class="mono">Lv ${boss.lv} · HP ${boss.hpMax} · ATK ${boss.atk} · DEF ${boss.df} · SPD ${boss.spd}</small></div></div>
     <div class="fbWk mono"><span>${L('Weak to', '弱點', '弱点')} <b style="color:${W.c}">${W.g} ${tl(W)} ×1.5</b></span><span>${L('Guards', '護衛', '護衛')} ${ros.filter(e => !e.boss).map(e => PT_GLYPH[e.T]).join(' ')}</span></div>
     <p class="mono ens">${L('Boss moves', '魔王招式', 'ボスの技')}：${tl(FB_BSK[Bo.champT])} · ${L('ultimate', '奧義', '奥義')}「${tl(FB_BULT[Bo.champT])}」${L('below 33% HP', 'HP 33% 以下', 'HP33%以下')}</p>
-    <div class="lab mono">${mySideTxt()} · ${L('pick up to 4', '揀最多 4 隻', '最大4体')} · ${L('recommended', '推薦', 'おすすめ')} ${rec.map(T => PT_GLYPH[T]).join('')}</div>
+    <div class="lab mono"><b class="fbMy">${mySideTxt()}</b> · ${L('pick up to 4', '揀最多 4 隻', '最大4体')} · ${L('recommended', '推薦', 'おすすめ')} ${rec.map(T => PT_GLYPH[T]).join('')}</div>
     <div class="fbPick">${'KQRBNP'.split('').map(T => { const on = party.includes(T), u = fbMk(T, 'w', i), E = FB_ELN[FB_EL[T]], sk = fbSkills(u).map(s => tl(s)).join(' · ');
       return `<button class="${on ? 'on' : ''}" data-t="${T}"><span class="pt"><i>${PT_GLYPH[T]}</i>${rec.includes(T) ? '<em class="mono">★</em>' : ''}</span><span class="tx"><b>${t(PT_NAME[T])} <small class="mono">Lv${u.lv}</small></b><small class="mono">${tl(FB_ROLE[T])} · <i style="color:${E.c}">${E.g}</i></small><small class="mono st">HP ${u.hpMax} · MP ${u.mpMax} · ATK ${u.atk} · SPD ${u.spd}</small><small class="sk">${sk}</small></span></button>`; }).join('')}</div>
     <p class="mono syn">${syn.join(' · ')}</p>
@@ -10152,10 +10183,10 @@ const SG_X = 7, SG_CAP = 8;
 var sgCol = 'b'; try { sgCol = (localStorage.getItem('cf-mycol') || localStorage.getItem('cf-sgcol')) === 'w' ? 'w' : 'b'; } catch (e) { /* storage */ }
 const sgSkin = team => sgCol === 'b' ? (team === 'w' ? 'b' : 'w') : team;   // you always hold the left tower; this only picks which colour your army wears   // towers at x = ∓7; at most 8 pieces per side on the lane
 const sgEl = document.createElement('div'); sgEl.id = 'sgHud'; sgEl.hidden = true;
-sgEl.innerHTML = `<div class="sgTop"><div class="sgBase me"><b></b><i><s></s></i></div><span class="sgMid"><button id="sgAuto" class="mono">AUTO</button><button id="sgSpd" class="mono">×1</button><button id="sgZo" class="sgZ" aria-label="zoom out">−</button><button id="sgZi" class="sgZ" aria-label="zoom in">＋</button><button id="sgQuit" class="mono">✕</button></span><div class="sgBase foe"><b></b><i><s></s></i></div></div>
+sgEl.innerHTML = `<div class="sgTop"><div class="sgBase me"><b></b><i><s></s></i></div><span class="sgMid"><button id="sgAuto" class="mono">AUTO</button><button id="sgSpd" class="mono">×1</button><button id="sgPause" class="mono" aria-label="pause">❚❚</button><button id="sgZo" class="sgZ" aria-label="zoom out">−</button><button id="sgZi" class="sgZ" aria-label="zoom in">＋</button><button id="sgQuit" class="mono">✕</button></span><div class="sgBase foe"><b></b><i><s></s></i></div></div>
   <div class="sgMap"><i class="tw me"></i><i class="tw foe"></i><div id="sgDots"></div><u id="sgView"></u></div>
   <div class="sgBot"><div class="sgTraps">${SG_TRAPS.map((T, i) => `<button class="sgt" data-t="${i}"><em class="wf"></em><i><img class="tic" src="assets/fx/q1_t_${T.k}.webp" alt="${T.ic}"></i><b></b><small class="mono">${T.cost}</small></button>`).join('')}<button class="sgt frz" id="sgFrz"><em class="wf"></em><i><img class="tic" src="assets/fx/q1_t_clock.webp" alt="❄"></i><b></b><small class="mono"></small><u></u></button></div><div class="sgEn"><div class="sgEnBar"><s></s><span class="mono"></span></div><button id="sgUp" class="mono"></button><button id="sgCan"><i></i><b class="cs"><svg viewBox="0 0 48 48" aria-label="cannon" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 27 L33 14 L37 21 L13 34 Z"/><path d="M37 21 L41 19"/><circle cx="17" cy="35" r="6.5"/><circle cx="17" cy="35" r="1.6" fill="currentColor"/><path d="M8 41 H34"/></svg></b><small></small></button></div>
-  <div class="sgCards">${SG_UNITS.map((u, i) => `<button class="sgc${u.sz >= 1.5 ? ' big' : ''}" data-i="${i}" data-t="${u.T}"><span class="pt"><img src="assets/fx/q1_${u.T}.webp" alt="${PT_GLYPH[u.T]}" draggable="false"></span><i>${PT_GLYPH[u.T]}</i><b></b><em class="lv"></em><small class="mono">${u.cost}</small><u class="cdn mono"></u></button>`).join('')}</div></div>
+  <div class="sgCards">${SG_UNITS.map((u, i) => `<button class="sgc${u.sz >= 1.5 ? ' big' : ''}" data-i="${i}" data-t="${u.T}"><span class="pt"><img src="assets/fx/q1_${u.T}.webp" alt="${PT_GLYPH[u.T]}" draggable="false"></span><i>${PT_GLYPH[u.T]}</i><b></b><em class="lv"></em><small class="mono">${u.cost}</small><u class="cdn mono"></u><var class="rng mono">${u.rng >= 2.5 ? '◎' : '⚔'}${u.rng}</var></button>`).join('')}</div></div>
   <div id="sgMsg"></div>`;
 document.body.appendChild(sgEl);
 const sgModal = document.createElement('div'); sgModal.className = 'modal'; sgModal.id = 'sgModal'; sgModal.hidden = true; document.body.appendChild(sgModal);
@@ -10167,7 +10198,7 @@ function openSiege() {
       '即時橫向對戰。能量會自己儲 — 撳卡就派嗰隻棋出陣，佢哋會自己行、自己打。炮喺遠距離轟炸，狂戰士后一刀斬晒身邊所有敵人。儲滿 👑 王炮可以轟成條路。打爆對面座塔就贏。',
       'リアルタイムの横スクロール対戦。エネルギーが溜まったらカードをタップして出撃。駒は自分で進み戦う。大砲は遠距離から砲撃、バーサーカーは周囲をなぎ払う。👑 王の大砲で一掃。敵の塔を壊せば勝利。')}</p>
     <p class="mono dim" style="font-size:11px;line-height:1.6;margin-top:-4px">${L('Traps ⚡🔥🗡 hit the enemy front line. Every 60 s you earn a ❄ Time Freeze: 8 s of frozen enemies, and every piece — Queens too — is free.', '陷阱 ⚡🔥🗡 專打敵人最前嗰隻。每 60 秒儲到一個 ❄ 時間停止：敵人凍結 8 秒，期間所有棋（包括后）免費任出。', 'トラップ ⚡🔥🗡 は敵の先頭を攻撃。60 秒ごとに ❄ 時間停止：8 秒間敵が止まり、クイーンも含め全ユニット無料。')}</p>
-    <div class="sgSide"><span class="mono dim">${L('Your army', '你嘅棋', '自軍')}</span><button class="mono${sgCol === 'w' ? ' on' : ''}" data-c="w">♔ ${L('White', '白', '白')}</button><button class="mono${sgCol === 'b' ? ' on' : ''}" data-c="b">♚ ${L('Black', '黑', '黒')}</button></div>
+    <div class="sgSide"><button class="mono on" data-c="${sgCol}" disabled>${sgCol === 'b' ? L('♚ Black defends ✓', '♚ 黑方守塔 ✓', '♚ 黒軍が守る ✓') : L('♔ White defends ✓', '♔ 白方守塔 ✓', '♔ 白軍が守る ✓')}</button><span class="mono dim">${L('change in Config', '陣營喺設定改', '陣営は設定で変更')}</span></div>
     <div class="bosses">${SG_STAGES.map((S, i) => { const st = i < sgSave.cleared ? 'done' : i === sgSave.cleared ? 'now' : 'lock';
       return `<button class="boss ${st}" data-i="${i}"${st === 'lock' ? ' disabled' : ''} style="--sgbg:url(assets/fx/sg_st${i}.webp)"><span class="bg">${['♜', '♞', '♝', '♛', '♚'][i]}</span><span class="bt"><b>${String(i + 1).padStart(2, '0')} · ${tl(S)}</b><small>${L('tower', '塔', '塔')} HP ${S.hp} · 🪙 ${(600 + 500 * i).toLocaleString('en-US')}</small></span><span class="bs">${st === 'done' ? '✓' : st === 'now' ? '▶' : '🔒'}</span></button>`; }).join('')}</div>
     </div>`;
@@ -10273,9 +10304,11 @@ function sgStart(i) {
   sgEl.hidden = false; sgHud(); setMusic('game'); sgFrame();
   camera.position.set(SG.camX, SG.eye, SG.d); controls.target.set(SG.camX, 2.1, 0); camera.lookAt(controls.target);
   sgLandscape(true);
-  sgSay(tl(S), `${tl({ en: 'Stage', zh: '關卡', ja: 'ステージ' })} ${String(i + 1).padStart(2, '0')}`);
+  sgSay(tl(S), `${tl({ en: 'Stage', zh: '關卡', ja: 'ステージ' })} ${String(i + 1).padStart(2, '0')} · ${sgCol === 'b' ? tl({ en: '♚ Black defends', zh: '♚ 黑方守塔', ja: '♚ 黒軍が守る' }) : tl({ en: '♔ White defends', zh: '♔ 白方守塔', ja: '♔ 白軍が守る' })}`);
+  sgTut();
 }
 function sgEnd(result, idx) {
+  document.querySelectorAll('.sgTutC').forEach(e => e.remove()); try { $('sgPause').textContent = '❚❚'; $('sgPause').classList.remove('on'); sgEl.classList.remove('paused'); } catch (e) { /* hud */ }
   if (!SG) return;
   const d = SG; SG = null; if (idx == null) idx = d.i;
   d.units.forEach(u => u.r.dispose()); sgEl.classList.remove('frozen'); d.shots.forEach(s => { s.sp.removeFromParent(); s.sp.material.dispose(); });
@@ -10460,6 +10493,23 @@ function sgAuto(dt) {
   let pick = ready(4) ? 4 : ready(3) && !mine.some(u => u.D.T === 'R') ? 3 : -1;
   if (pick < 0 && SG.en > (foes.length ? 120 : 420)) pick = tank <= rng ? (ready(1) && Math.random() < .5 ? 1 : 0) : ready(2) ? 2 : 0;
   if (pick >= 0 && ready(pick) && sgSpawn('w', pick)) { SG.en -= SG_UNITS[pick].cost; SG.cd[SG_UNITS[pick].T] = SG_UNITS[pick].cd; }
+}
+// a deploy: a cyan transform flash where your pieces step onto the lane
+function sgDeployFx() { if (!SG) return; const x = -SG_X + 1.3; pulseLight(new V3(x, 1.2, 0), 0x22d3ee, 5, 5, .25); for (let n = 0; n < 10; n++) emitSpark(new V3(x, .3 + Math.random() * 1.4, (Math.random() - .5) * 1.2), new V3((Math.random() - .5) * 2, 1 + Math.random() * 2, (Math.random() - .5) * 2), 0x22d3ee, .5); }
+// the first siege: three short cards (deploy, SP, the king's cannon); the battle waits; skip any time
+function sgTut() {
+  let done = false; try { done = localStorage.getItem('cf-sgTut') === '1'; } catch (e) { /* private */ }
+  if (done || !SG) return;
+  const L = (en, zh, ja) => tl({ en, zh, ja }), st = [
+    [L('Deploy', '出兵', '出撃'), L('Tap a card at the bottom: the piece steps out of your tower (cyan flash) and walks the lane. ⚔ melee · ◎ ranged, with its reach.', '撳底下嘅卡：棋子會由你座塔（青光位）出發行上前。⚔ 近戰 · ◎ 遠程，後面係射程。', '下のカードをタップ：駒が自軍の塔（シアンの光）から出撃。⚔近接・◎遠隔と射程。')],
+    [L('SP', 'SP 點儲', 'SP'), L('SP refills on its own and a little on each kill. Card number = SP cost; a dark card counts down its cooldown in seconds. Lv↑ raises the SP cap and refill.', 'SP 會自己回復，打低敵人會回少少。卡上數字 = SP 成本；冷卻中會顯示秒數。Lv↑ 提升 SP 上限同回復速度。', 'SPは自動回復、撃破でも少し回復。カードの数字＝コスト、冷却中は秒数表示。Lv↑で上限と回復が上がる。')],
+    [L('King\'s cannon', '王炮大招', '王の大砲'), L('The round button charges in 25 s — then FIRE hits every enemy near your tower. ❚❚ pauses, ×1/×2/×3 sets speed.', '圓形掣 25 秒儲滿 — FIRE 會轟晒你座塔附近嘅敵人。❚❚ 暫停，×1/×2/×3 改速度。', '丸ボタンは25秒で充填 — FIREで塔付近の敵を一掃。❚❚で一時停止、×1/×2/×3で速度。')],
+  ];
+  SG.pause = true; let k = 0; const el = document.createElement('div'); el.className = 'sgTutC'; document.body.appendChild(el);
+  const fin = () => { try { localStorage.setItem('cf-sgTut', '1'); } catch (e) { /* private */ } el.remove(); if (SG) SG.pause = false; };
+  const draw = () => { el.innerHTML = `<div class="tc"><small class="mono">${k + 1} / 3</small><b>${st[k][0]}</b><p>${st[k][1]}</p><div class="tb"><button class="mono n" id="sgTutSkip">${L('Skip', '略過', 'スキップ')}</button><button class="mono" id="sgTutNext">${k < 2 ? L('Next ▸', '下一步 ▸', '次へ ▸') : L('Start ▸', '開始 ▸', '開始 ▸')}</button></div></div>`;
+    $('sgTutNext').onclick = () => { if (++k < 3) draw(); else fin(); }; $('sgTutSkip').onclick = fin; };
+  draw();
 }
 function sgSay(txt, sub = '', cls = '') { const m = $('sgMsg'); m.className = cls; m.innerHTML = `<b>${txt}</b>${sub ? `<span>${sub}</span>` : ''}`; void m.offsetWidth; m.classList.add('on'); }
 const sgMaxEn = () => 300 + 200 * SG.lvl, sgRate = () => (20 + 9 * (SG.lvl - 1)) * 1.15, sgUpCost = () => 80 * SG.lvl;
@@ -10713,7 +10763,7 @@ function sgCannonShot() {
     const i = +b.dataset.i, D = SG_UNITS[i];
     const free = SG.frz > 0;
     if (!free && ((SG.cd[D.T] || 0) > 0 || SG.en < D.cost)) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; }
-    if (sgSpawn('w', i)) { if (!free) { SG.en -= D.cost; SG.cd[D.T] = D.cd; } try { navigator.vibrate && navigator.vibrate(15); } catch (er) { /* none */ } }
+    if (sgSpawn('w', i)) { if (!free) { SG.en -= D.cost; SG.cd[D.T] = D.cd; } sgDeployFx(); try { navigator.vibrate && navigator.vibrate(15); } catch (er) { /* none */ } }
   }));
   $('sgUp').onclick = () => { if (!SG || SG.lvl >= 6 || SG.en < sgUpCost()) return; SG.en -= sgUpCost(); SG.lvl++; try { sfx('alert'); } catch (e) { /* audio */ } };
   $('sgCan').onclick = sgFireCannon;
@@ -10721,6 +10771,7 @@ function sgCannonShot() {
     if (!sgTrap(+b.dataset.t)) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); } else try { navigator.vibrate && navigator.vibrate(25); } catch (er) { /* none */ } }));
   $('sgFrz').addEventListener('pointerdown', e => { e.preventDefault(); const b = $('sgFrz'); if (!sgFreeze()) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); } });
   $('sgQuit').onclick = () => { if (SG) sgEnd('menu'); };
+  $('sgPause').onclick = () => { if (!SG) return; SG.pause = !SG.pause; $('sgPause').textContent = SG.pause ? '▶' : '❚❚'; $('sgPause').classList.toggle('on', !!SG.pause); sgEl.classList.toggle('paused', !!SG.pause); };
   $('sgAuto').classList.toggle('on', sgAutoOn);
   $('sgSpd').textContent = '×' + sgSpd; $('sgSpd').onclick = () => { sgSpd = sgSpd >= 3 ? 1 : sgSpd + 1; $('sgSpd').textContent = '×' + sgSpd; $('sgSpd').classList.toggle('on', sgSpd > 1); try { localStorage.setItem('cf-sgspd', sgSpd); } catch (e) { /* storage */ } };
   $('sgAuto').onclick = () => { sgAutoOn = !sgAutoOn; $('sgAuto').classList.toggle('on', sgAutoOn); try { localStorage.setItem('cf-sgauto', sgAutoOn ? '1' : '0'); } catch (e) { /* storage */ } };
@@ -12976,8 +13027,16 @@ addEventListener('gamepadconnected', () => { if (GP.on) return; GP.on = true; to
 // Single play: the row opens into White / Black in place (one menu line instead of two)
 // the row comes back in place: without .settled it would replay its entrance (invisible, sliding up from below)
 // and for half a second a tap meant for it landed on the Versus row underneath
-const sidePick = open => { $('tSingle').classList.add('settled'); $('sidePick').hidden = !open; $('tSingle').hidden = open; if (open) { const m = myCol(); $('sidePick').querySelectorAll('.sp').forEach(b => b.classList.toggle('on', b.dataset.mode === 'ai-' + m)); $('sidePick').querySelector(m === 'w' ? '.sp-w' : '.sp-b').focus(); } };
+const sidePick = open => { $('tSingle').classList.add('settled'); $('sidePick').hidden = !open; $('tSingle').hidden = open; if (open) { const m = myCol(); $('sidePick').querySelectorAll('.sp').forEach(b => { const me = b.dataset.mode === 'ai-' + m; b.classList.toggle('on', me); b.hidden = !me; }); $('sidePick').classList.add('one'); $('sidePick').querySelector(m === 'w' ? '.sp-w' : '.sp-b').focus(); } };   // your side comes from Config only: the row shows that one side (gold edge)
 $('tSingle').onclick = () => sidePick(true);
+function sideUI() {   // Config ▸ Side is the one place to change it; every mode reads myCol()
+  const sel = $('mySide'); if (!sel) return; sel.value = myCol();
+  sel.options[0].textContent = tl({ en: '♚ Black', zh: '♚ 黑方', ja: '♚ 黒' }); sel.options[1].textContent = tl({ en: '♔ White', zh: '♔ 白方', ja: '♔ 白' });
+  $('mySideL').textContent = tl({ en: 'Side · all modes', zh: '陣營 · 全部模式', ja: '陣営 · 全モード' });
+  const a = $('tSingle').querySelector('.a'); if (a) a.textContent = myGlyph() + ' →';
+}
+$('mySide').addEventListener('change', e => { setMyCol(e.target.value); try { localStorage.setItem('cf-lastSide', 'ai-' + myCol()); } catch (er) { /* storage */ } sideUI(); });
+setTimeout(sideUI, 0); setInterval(() => { if (!$('title').classList.contains('hide')) sideUI(); }, 1500);
 // grouped menu: a group header opens its entries in place; ← goes back
 const menuGroup = g => { const nav = document.querySelector('#title nav'); if (g) nav.dataset.g = g; else delete nav.dataset.g; sidePick(false);
   const f = g ? nav.querySelector(`.mi[data-in="${g}"]`) : nav.querySelector('.grp'); if (f) f.focus(); };
@@ -15251,7 +15310,7 @@ function frame(ts = performance.now()) {
   updateCamera(dt);
   gmUpdate(dt);
   duUpdate(dt);
-  sgUpdate(SG ? dt * sgSpd : dt);
+  sgUpdate(SG ? (SG.pause ? 0 : dt * sgSpd) : dt);
   fbUpdate(dt);
   for (const d of moveDots) {
     if (d.userData.pulse === undefined) continue;   // steady markers (release tiles and dots) — an undefined pulse made their scale NaN
