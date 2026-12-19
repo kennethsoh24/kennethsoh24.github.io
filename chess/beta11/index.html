@@ -707,6 +707,87 @@
   /* ---------- Tactics RPG (SRPG) ---------- */
   html body.srpg #evalRow, html body.srpg #evalBar, html body.srpg #hintBtn, html body.srpg #hintBox, html body.srpg #advCard, html body.srpg #oppSay, html body.srpg #bossBar, html body.srpg #powerBar, html body.srpg #fab { display: none !important; }
   #srHud { position: fixed; z-index: 40; top: calc(env(safe-area-inset-top, 0px) + 58px); left: calc(clamp(84px, 11.4vh, 104px) + 20px); right: 10px; display: grid; gap: 4px; pointer-events: none; font-size: 11px; }
+  /* ---- Boss battle (turn-based, its own arena): FF-style blue windows ---- */
+  body.ffb #panel, body.ffb #fab, body.ffb #hintBtn, body.ffb #sideTools, body.ffb #miniMap, body.ffb header, body.ffb #bossBar, body.ffb #powerBar, body.ffb #toast, body.ffb #langSw, body.ffb #hudtop, body.ffb #srHud, body.ffb #srMenu, body.ffb #srCard, body.ffb #oppSay, body.ffb #map3dX, body.ffb #capStrip { visibility: hidden !important; }
+  #fbPv, #fbEnd { z-index: 33; background: rgba(4,5,7,.78) !important; backdrop-filter: blur(6px); }
+  #fbPv .card, #fbEnd .card { width: min(440px, 95vw); background: linear-gradient(180deg, #0d1340, #07081a 180px) !important; color: #e9edf2 !important; border: 2px solid #c9d4ff !important; }
+  #fbPv[hidden], #fbEnd[hidden], #ffb[hidden] { display: none !important; }
+  .fbpv .ph .bg { background: #0a0f3a !important; border-color: #8fa8ff !important; } .fbpv .ph b { color: #cfe0ff !important; }
+  .fbpv .ens { font-size: 11px; margin: 2px 0 6px; } .fbpv .ens b { color: #ff6b6b; }
+  .fbPick { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 4px 0 6px; }
+  .fbPick button { display: grid; justify-items: center; gap: 1px; padding: 6px 2px; border-radius: 6px; background: #0b1030; border: 1px solid #39457a; color: #aab4d8; }
+  .fbPick button i { font: 400 24px 'Noto Sans Symbols 2', serif; font-style: normal; } .fbPick button b { font-size: 10px; } .fbPick button small { font-size: 8px; opacity: .75; line-height: 1.1; text-align: center; }
+  .fbPick button.on { background: linear-gradient(180deg, #2f47b8, #121c66); border-color: #e6ecff; color: #fff; box-shadow: 0 0 10px rgba(120,150,255,.5); }
+  .fbend .ups { display: grid; gap: 3px; font-size: 12px; margin: 8px 0; } .fbend .ups b { color: #ffd23c; }
+  #ffb { position: fixed; inset: 0; z-index: 30; pointer-events: none; color: #fff; }
+  #ffb button { pointer-events: auto; font-family: inherit; cursor: pointer; }
+  .fbTop { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 8px; right: 8px; display: flex; align-items: center; gap: 8px; transition: opacity .2s; }
+  .fbQuit, .fbAuto { background: rgba(10,16,48,.8); color: #cfe0ff; border: 1px solid rgba(160,190,255,.55); border-radius: 6px; padding: 7px 9px; font-size: 11px; }
+  .fbAuto.on { background: #2a4bd0; color: #fff; border-color: #fff; }
+  .fbOrder { flex: 1; display: flex; gap: 4px; justify-content: center; }
+  .fbOrder span { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 5px; font: 400 17px 'Noto Sans Symbols 2', serif; background: linear-gradient(#2c3f9e, #101a55); border: 1px solid #8fa8ff; }
+  .fbOrder span.b { background: linear-gradient(#7a1f2a, #30070d); border-color: #ff8a8a; } .fbOrder span.boss { box-shadow: inset 0 0 0 1px #ff3030; }
+  .fbOrder span.now { transform: scale(1.18); border-color: #ffd23c; box-shadow: 0 0 10px #ffd23c; }
+  .fbBoss { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 44px); left: 50%; transform: translateX(-50%); width: min(78vw, 360px); text-align: center; text-shadow: 0 1px 3px #000; transition: opacity .2s; }
+  .fbBoss b { font-size: 13px; letter-spacing: .04em; }
+  .fbBoss i { display: block; height: 7px; margin-top: 3px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.55); border-radius: 4px; overflow: hidden; }
+  .fbBoss i s { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff3d3d, #ffb03d); transition: width .4s; }
+  .fbBoss small { font-size: 9px; opacity: .8; letter-spacing: .2em; }
+  .fbSkName { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 88px); left: 50%; transform: translate(-50%, -12px); opacity: 0; min-width: 58vw; max-width: 92vw; padding: 7px 18px; text-align: center; background: linear-gradient(180deg, rgba(48,72,190,.96), rgba(12,20,80,.96)); border: 2px solid #dfe6ff; border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.5), inset 0 0 12px rgba(120,160,255,.4); transition: opacity .2s, transform .2s; z-index: 2; }
+  .fbSkName.on { opacity: 1; transform: translate(-50%, 0); }
+  .fbSkName b { display: block; font: 800 19px var(--sans, sans-serif); letter-spacing: .06em; text-shadow: 0 0 10px var(--sc), 0 2px 2px #000; }
+  .fbSkName small { font-size: 10px; opacity: .85; }
+  .fbBot { position: absolute; left: 6px; right: 6px; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); display: flex; gap: 6px; align-items: flex-end; transition: opacity .2s; }
+  .fbWin { background: linear-gradient(180deg, #2f47b8 0%, #16237a 55%, #0b1250 100%); border: 2px solid #e6ecff; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.4); padding: 6px 8px; }
+  .fbCmd { width: 41%; display: none; flex-direction: column; gap: 1px; max-height: 44vh; overflow: auto; pointer-events: auto; }
+  .fbCmd.on { display: flex; }
+  .fbCmd button { text-align: left; background: none; border: 0; color: #fff; font-size: 15px; padding: 6px 4px 6px 20px; position: relative; border-radius: 4px; display: flex; justify-content: space-between; gap: 4px; }
+  .fbCmd button:hover, .fbCmd button:focus-visible { background: rgba(255,255,255,.13); outline: none; }
+  .fbCmd button:hover::before, .fbCmd button:focus-visible::before { content: '☛'; position: absolute; left: 1px; }
+  .fbCmd button[disabled] { opacity: .38; }
+  .fbCmd button em { font-style: normal; font-size: 10px; opacity: .85; align-self: center; white-space: nowrap; }
+  .fbCmd button.lim.ready { color: #ffe066; text-shadow: 0 0 8px #ffb000; animation: fbPulse 1s infinite; }
+  .fbWho { font-size: 11px; color: #aac0ff; border-bottom: 1px solid rgba(255,255,255,.25); padding-bottom: 3px; margin-bottom: 2px; }
+  .fbHint { font-size: 10px; color: #ffd77a; }
+  .fbParty { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .fbRow { display: grid; grid-template-columns: 1.35fr 1fr; column-gap: 6px; row-gap: 1px; padding: 2px 4px; border-radius: 4px; }
+  .fbRow b { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+  .fbRow b em { font-style: normal; font-size: 10px; color: #aac0ff; }
+  .fbRow .hp, .fbRow .mp { position: relative; display: flex; gap: 4px; align-items: baseline; font-size: 10px; padding-bottom: 4px; }
+  .fbRow .hp i, .fbRow .mp i { font-style: normal; color: #8fdcff; font-size: 9px; } .fbRow .hp u, .fbRow .mp u { text-decoration: none; }
+  .fbRow .hp::after, .fbRow .mp::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(0,0,0,.5); border-radius: 2px; }
+  .fbRow .hp s, .fbRow .mp s { position: absolute; left: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #4fd1ff, #c8f4ff); border-radius: 2px; z-index: 1; transition: width .3s; }
+  .fbRow .mp s { background: linear-gradient(90deg, #6f7dff, #d2b8ff); }
+  .fbRow .hp.low u { color: #ffd23c; } .fbRow .hp.low s { background: #ff5a5a; }
+  .fbRow .lim { grid-column: 1 / -1; height: 4px; background: rgba(0,0,0,.55); border-radius: 2px; overflow: hidden; }
+  .fbRow .lim s { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff5fa2, #ffd23c); transition: width .3s; }
+  .fbRow.limr .lim s { animation: fbRainbow .7s linear infinite; }
+  .fbRow.act { background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px #ffd23c; }
+  .fbRow.dead { opacity: .45; } .fbRow.dead b { color: #ff8080; }
+  #fbCine { position: absolute; inset: 0; pointer-events: none; display: none; }
+  body.fbCine #fbCine { display: block; }
+  body.fbCine .fbBot, body.fbCine .fbTop, body.fbCine .fbBoss { opacity: 0; pointer-events: none; }
+  body.fbCine .fbTop button { pointer-events: none; }
+  #fbCine .bar { position: absolute; left: 0; right: 0; height: 10vh; background: #000; } #fbCine .bar.t { top: 0; animation: fbBarT .35s ease-out; } #fbCine .bar.b { bottom: 0; animation: fbBarB .35s ease-out; }
+  .fbSkip { position: absolute; right: 10px; bottom: calc(10vh + 12px); background: rgba(0,0,0,.55); color: #fff; border: 1px solid rgba(255,255,255,.55); border-radius: 14px; padding: 7px 13px; font-size: 11px; }
+  .fbLim { position: absolute; left: 0; right: 0; top: 12vh; text-align: center; opacity: 0; }
+  .fbLim.on { animation: fbLimIn 2.8s ease forwards; }
+  .fbLim small { display: block; font-size: 12px; letter-spacing: .5em; color: var(--lc); text-shadow: 0 0 8px var(--lc), 0 1px 2px #000; }
+  .fbLim b { display: block; font: 900 clamp(26px, 8.4vw, 46px)/1.15 var(--sans, sans-serif); letter-spacing: .05em; background: linear-gradient(180deg, #fff 35%, var(--lc)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 10px var(--lc)) drop-shadow(0 3px 0 #000); padding: 0 10px; }
+  .fbLim i { display: block; font-style: normal; font-size: 11px; opacity: .85; margin-top: 4px; text-shadow: 0 1px 2px #000; }
+  .fbFlash { position: absolute; inset: 0; opacity: 0; pointer-events: none; } .fbFlash.on { animation: fbFl .4s ease-out; }
+  .fbDmgs { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .fbDmg { position: absolute; transform: translate(-50%, -50%); font: 900 22px/1 system-ui, sans-serif; color: #fff; text-shadow: 0 2px 0 #000, 0 0 6px rgba(0,0,0,.85); animation: fbDmgA 1.2s ease-out forwards; white-space: nowrap; }
+  .fbDmg.crit { color: #ffd23c; font-size: 30px; } .fbDmg.hurt { color: #ffb0b0; } .fbDmg.heal { color: #8dffb0; } .fbDmg.buf { color: #9fd0ff; font-size: 15px; } .fbDmg.chip { font-size: 14px; opacity: .85; }
+  .fbCursor { position: absolute; left: -99px; top: 0; margin: -28px 0 0 -9px; font-size: 18px; text-shadow: 0 0 6px #ffd23c, 0 2px 0 #000; animation: fbBob .5s ease-in-out infinite alternate; }
+  .fbCursor[hidden] { display: none; }
+  @keyframes fbBob { to { margin-top: -34px; } }
+  @keyframes fbPulse { 50% { opacity: .6; } }
+  @keyframes fbRainbow { to { filter: hue-rotate(360deg); } }
+  @keyframes fbFl { 0% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes fbBarT { from { transform: translateY(-100%); } } @keyframes fbBarB { from { transform: translateY(100%); } }
+  @keyframes fbLimIn { 0% { opacity: 0; transform: scale(1.7); letter-spacing: .4em; } 12% { opacity: 1; transform: scale(1); } 82% { opacity: 1; } 100% { opacity: 0; transform: translateY(-12px); } }
+  @keyframes fbDmgA { 0% { transform: translate(-50%, -50%) scale(.5); } 15% { transform: translate(-50%, -95%) scale(1.2); } 30% { transform: translate(-50%, -70%) scale(1); } 80% { opacity: 1; } 100% { transform: translate(-50%, -115%); opacity: 0; } }
   #srPv, #srEndModal { z-index: 33; background: rgba(4,5,7,.78) !important; backdrop-filter: blur(6px); }
   #srPv .card, #srEndModal .card { width: min(440px, 95vw); background: linear-gradient(180deg, #160b0d, #08090c 160px) !important; color: #e9edf2 !important; border: 1px solid #7a2c2c !important; }
   #srPv .lab { margin-top: 6px; }
@@ -3185,7 +3266,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '271', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '272', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -7972,7 +8053,7 @@ function openRpg() {
     <div class="lab mono">${L('Bosses', '魔王', 'ボス')} · ${rpg.cleared} / ${BOSSES.length}</div>
     <div class="bosses">${BOSSES.map((Bo, i) => { const s2 = i < rpg.cleared ? 'done' : i === rpg.cleared ? 'now' : 'lock';
       return `<button class="boss ${s2}" data-i="${i}"${s2 === 'lock' ? ' disabled' : ''}><span class="bg">${Bo.g}</span><span class="bt"><b>${String(i + 1).padStart(2, '0')} · ${tl(Bo)}</b><small>${tl(Bo.d)} · ${L('boss', '魔王', 'ボス')} ${PT_GLYPH[Bo.champT]} Lv ${srLv(Bo.champT, 'b', i, true)}</small></span><span class="bs">${s2 === 'done' ? '✓' : s2 === 'now' ? '▶' : '🔒'}</span></button>`; }).join('')}</div>
-    <p class="mono dim earn">${L('Tactics battles: every piece is a unit with HP, MP, ATK, DEF, SPD and range. Move like chess (never onto an occupied square), then pick a command — Attack, Skill, Spirit, Awaken, Wait. Check the battle forecast, use terrain (forest, ruins, crystal, lava), level pieces up to learn skills, fill the Awakening gauge for the piece\'s ultimate. Bosses change phase at 2/3 and 1/3 HP. Some say a red-moon stele wakes something…', '戰棋戰鬥：每隻棋都係有 HP、MP、ATK、DEF、SPD、射程嘅單位。照棋子走法移動（唔可以停喺有棋嘅格），之後揀指令 — 攻擊、技能、精神、覺醒、待機。睇戰鬥預測、利用地形（森林、遺跡、水晶、熔岩）、升級學技能、儲滿覺醒放該棋子嘅必殺。魔王喺 2/3 同 1/3 HP 轉階段。聽講紅月石碑會喚醒某啲嘢……', 'タクティクス戦：駒はHP・MP・ATK・DEF・SPD・射程を持つユニット。チェスの動きで移動（駒のあるマスには止まれない）、コマンドを選択 — 攻撃・スキル・精神・覚醒・待機。戦闘予測を見て、地形（森・遺跡・水晶・溶岩）を活かし、レベルを上げてスキル習得、覚醒ゲージで必殺技。ボスはHP 2/3・1/3で段階変化。紅月の石碑が何かを目覚めさせるという……')}</p>
+    <p class="mono dim earn">${L('Boss battles are turn-based, in their own arena: pick a party of up to 4 pieces (in mech form). Turns come by speed. Attack, Skill, LIMIT, Item, Defend — skills play a named animation; a full LIMIT gauge unleashes the piece\'s ultimate as a long cinematic. Bosses change form at 66% and 33% HP and then use their own ultimate. EXP levels your pieces up.', '魔王戰係獨立戰場嘅回合制戰鬥：揀最多 4 隻棋（機械形態）組隊，按速度輪流行動。攻擊、技能、極限技、道具、防禦 — 技能會出招式名同動畫；極限槽儲滿就放該棋子嘅必殺技長篇動畫。魔王 HP 66% 同 33% 會變身，之後用埋自己嘅奧義。EXP 會幫你啲棋升級。', 'ボス戦は専用アリーナのターン制バトル：最大4体（メカ形態）でパーティーを組む。行動順は素早さ。たたかう・スキル・リミット・アイテム・ぼうぎょ — スキルは技名と演出、リミットゲージ満タンで駒の必殺技の長い演出。ボスはHP66%と33%で変身し、奥義を使う。EXPで駒がレベルアップ。')}</p>
     </div>`;
   rpgModal.hidden = false;
   $('rpgClose').onclick = () => { rpgModal.hidden = true; };
@@ -7980,7 +8061,7 @@ function openRpg() {
   const redo = () => { saveRpg(); const y = rpgModal.querySelector('.rpgwrap').scrollTop; openRpg(); rpgModal.querySelector('.rpgwrap').scrollTop = y; };
   rpgModal.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => { if (u.sp < 1) return; u.sp--; u.sk.push(b.dataset.learn); u.eq ??= []; if (u.eq.length < 3) u.eq.push(b.dataset.learn); try { sfx('alert'); } catch (er) { /* audio */ } redo(); });
   rpgModal.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { const k = b.dataset.eq; u.eq ??= []; if (u.eq.includes(k)) u.eq = u.eq.filter(x => x !== k); else { if (u.eq.length >= 3) u.eq.shift(); u.eq.push(k); } redo(); });
-  rpgModal.querySelectorAll('.boss:not([disabled])').forEach(b => b.onclick = () => srPreview(+b.dataset.i));
+  rpgModal.querySelectorAll('.boss:not([disabled])').forEach(b => b.onclick = () => fbPreview(+b.dataset.i));
 }
 function rpgStart(i) {
   rpgModal.hidden = true;
@@ -8643,6 +8724,807 @@ function srPreview(i) {
   $('srPvBack').onclick = () => { el.hidden = true; };
   $('srGoB').onclick = () => { el.hidden = true; srStart(i); };
 }
+/* ---------- Boss battle (Build 272): the RPG boss fights are a turn-based battle in their own arena — off the chessboard.
+   Your party (up to 4 piece types, in mech form) faces the boss and its guards. Turns come by speed (the order strip on top);
+   on your turn pick Attack / Skill / Limit / Item / Defend. Skills show their name and play a short multi-shot animation;
+   a full Limit gauge unleashes the piece's named ultimate as a long cinematic with many camera cuts (tap SKIP to cut it short).
+   All flipbook VFX (slash, fireball, lightning, shockwave, holy pillar, star burst, prism shards, magic circle, sword of light)
+   were rendered in Blender. The boss changes form at 66% and 33% HP; at 33% it uses its own ultimate every few turns. ---------- */
+var FB = null;
+const FB_L = (en, zh, ja) => tl({ en, zh, ja });
+const FB_SK = {
+  P: [{ k: 'star', lv: 1, mp: 5, pow: 1.55, tg: 'one', fx: 'star', col: 0xbfe6ff, en: 'Stardust Thrust', zh: '星屑突刺', ja: '星屑突き' },
+    { k: 'guard', lv: 3, mp: 6, tg: 'self', buff: 'def', col: 0x9fd0ff, en: 'Phalanx', zh: '方陣', ja: '方陣' }],
+  N: [{ k: 'bolt', lv: 1, mp: 7, pow: 1.6, tg: 'one', fx: 'bolt', col: 0x58b4ff, en: 'Thunder Slash', zh: '雷斬', ja: '雷斬' },
+    { k: 'storm', lv: 4, mp: 14, pow: 1.05, tg: 'all', fx: 'bolt', col: 0x58b4ff, en: 'Thunderstorm', zh: '雷暴', ja: '雷嵐' }],
+  B: [{ k: 'holy', lv: 1, mp: 8, pow: 1.5, tg: 'one', fx: 'pillar', col: 0xfff1b8, en: 'Holy Ray', zh: '聖光', ja: '聖光' },
+    { k: 'heal', lv: 1, mp: 8, heal: .45, tg: 'ally', fx: 'heal', col: 0x8dffb0, en: 'Heal', zh: '治癒', ja: '治癒' },
+    { k: 'heal2', lv: 5, mp: 18, heal: .3, tg: 'party', fx: 'heal', col: 0x8dffb0, en: 'Mass Heal', zh: '全體治癒', ja: '全体治癒' }],
+  R: [{ k: 'cannon', lv: 1, mp: 9, pow: 1.7, tg: 'one', fx: 'fire', col: 0xff6a1f, en: 'Fortress Cannon', zh: '城塞砲', ja: '城塞砲' },
+    { k: 'wall', lv: 4, mp: 10, tg: 'party', buff: 'def', col: 0xffa64a, en: 'Bulwark', zh: '鐵壁陣', ja: '鉄壁陣' }],
+  Q: [{ k: 'prism', lv: 1, mp: 12, pow: 1.15, tg: 'all', fx: 'shard', col: 0xd9a8ff, en: 'Kaleidoscope', zh: '萬華鏡', ja: '万華鏡' },
+    { k: 'waltz', lv: 6, mp: 20, pow: 2.2, tg: 'one', fx: 'shard', col: 0xd9a8ff, en: 'Final Waltz', zh: '終焉圓舞', ja: '終焉円舞' }],
+  K: [{ k: 'decree', lv: 1, mp: 10, tg: 'party', buff: 'atk', col: 0xffd23c, en: 'Royal Decree', zh: '王令', ja: '王令' },
+    { k: 'flash', lv: 4, mp: 16, pow: 2.0, tg: 'one', fx: 'slash', col: 0xffd23c, en: 'Fated Flash', zh: '天命一閃', ja: '天命一閃' }],
+};
+const FB_BSK = {
+  P: { en: 'Iron Tide', zh: '鋼鐵怒濤', ja: '鋼鉄怒濤', fx: 'slash', col: 0xff4d4d, tg: 'all', pow: .9 },
+  N: { en: 'Black Thunder', zh: '黑雷', ja: '黒雷', fx: 'bolt', col: 0x9b6bff, tg: 'one', pow: 1.7 },
+  B: { en: 'Eclipse Ray', zh: '蝕之光', ja: '蝕の光', fx: 'pillar', col: 0xb06bff, tg: 'one', pow: 1.7 },
+  R: { en: 'Siege Meteor', zh: '攻城隕石', ja: '攻城隕石', fx: 'fire', col: 0xff5a1f, tg: 'all', pow: 1 },
+  Q: { en: 'Crimson Waltz', zh: '緋紅圓舞', ja: '緋色円舞', fx: 'shard', col: 0xff3d6e, tg: 'all', pow: 1 },
+  K: { en: 'Tyrant Edict', zh: '暴君敕令', ja: '暴君勅令', fx: 'slash', col: 0xff3030, tg: 'all', pow: 1 },
+};
+const FB_BULT = {
+  P: { en: 'Legion Charge', zh: '萬兵突擊', ja: '万兵突撃', fx: 'slash', col: 0xff4d4d },
+  N: { en: 'Abyss Thunderfall', zh: '深淵雷墜', ja: '深淵雷墜', fx: 'bolt', col: 0x9b6bff },
+  B: { en: 'Black Sun', zh: '黑日', ja: '黒き太陽', fx: 'pillar', col: 0xb06bff },
+  R: { en: 'Doom Bombardment', zh: '滅世砲擊', ja: '滅世砲撃', fx: 'fire', col: 0xff5a1f },
+  Q: { en: 'Red Moon Requiem', zh: '紅月鎮魂曲', ja: '紅月鎮魂曲', fx: 'shard', col: 0xff3d6e },
+  K: { en: 'Throne of Ruin', zh: '滅亡王座', ja: '滅亡の玉座', fx: 'slash', col: 0xff3030 },
+};
+const FB_ITEMS = [
+  { k: 'potion', n: 3, g: '✚', en: 'Potion', zh: '回復藥', ja: '回復薬', d: { en: 'one ally: +50% HP', zh: '一名隊友 HP +50%', ja: '味方1人 HP+50%' } },
+  { k: 'tonic', n: 2, g: '✦', en: 'Mana Tonic', zh: '魔力藥', ja: '魔力薬', d: { en: 'one ally: +50% MP', zh: '一名隊友 MP +50%', ja: '味方1人 MP+50%' } },
+  { k: 'feather', n: 1, g: '❦', en: 'Revive Feather', zh: '復活羽毛', ja: '復活の羽根', d: { en: 'revive a fallen ally at 40% HP', zh: '復活一名倒下隊友（HP 40%）', ja: '倒れた味方をHP40%で復活' } },
+];
+const FB_PARTY0 = ['K', 'Q', 'N', 'B'];
+const fbParty = () => { try { const p = JSON.parse(localStorage.getItem('cf-ffParty') || 'null'); if (Array.isArray(p) && p.length >= 1 && p.length <= 4 && p.every(x => 'PNBRQK'.includes(x))) return p; } catch (e) { /* default */ } return FB_PARTY0.slice(); };
+function fbLvOf(T, team, i, boss) { return team === 'w' ? rpgU(T).lv : Math.max(1, 1 + Math.floor(i * 1.5) + (boss ? 2 : 0)); }
+function fbMk(T, team, i, boss = false) {
+  const B = SR_BASE[T], lv = fbLvOf(T, team, i, boss), g = 1 + .08 * (lv - 1), ev = team === 'w' ? 1 + .05 * EVO.indexOf(evoOf(lv)) : 1;
+  const bm = boss ? { hp: 5 + .4 * i, atk: 1.2, def: 1.1 } : { hp: 1.1, atk: 1, def: 1 };
+  const u = { T, team, boss, lv, buf: {}, ct: Math.random() * 30, lim: 0, def: 0, dead: false, xp: 0 };
+  u.hpMax = Math.round(B.hp * g * ev * bm.hp); u.mpMax = Math.round(B.mp * g);
+  u.atk0 = Math.round(B.atk * g * ev * bm.atk); u.def0 = Math.round(B.def * g * ev * bm.def); u.spd = Math.round(B.spd + (lv - 1) * .6) + (boss ? 2 : 0);
+  u.hp = u.hpMax; u.mp = u.mpMax; u.atk = u.atk0; u.df = u.def0;
+  return u;
+}
+const fbName = u => (u.boss ? tl(FB.boss) : t(PT_NAME[u.T]));
+const fbAlive = team => FB.units.filter(u => u.team === team && !u.dead);
+const fbSkills = u => (FB_SK[u.T] || []).filter(s => u.lv >= s.lv);
+// the boss's guards by stage: pawns early, knights/bishops later, rooks and a queen at the end
+function fbRoster(i) {
+  const Bo = BOSSES[i], list = [{ T: Bo.champT, boss: true }];
+  const g = i < 2 ? ['P', 'P'] : i < 4 ? ['N', 'B'] : i < 6 ? ['R', 'B', 'N'] : ['R', 'Q', 'B'];
+  g.forEach(T => list.push({ T }));
+  return list;
+}
+/* ---- flipbook VFX (Blender sheets: 4×4 frames, additive) ---- */
+const FBX = {};
+function fbTex(n) { if (!FBX[n]) { const tx = new THREE.TextureLoader().load(`assets/ff/fx_${n}.webp`); tx.colorSpace = THREE.SRGBColorSpace; FBX[n] = tx; } return FBX[n]; }
+function fbFx(name, pos, o = {}) {
+  if (!FB) return Promise.resolve();
+  const still = name === 'circle' || name === 'sword', base = fbTex(name), tx = still ? base : base.clone();
+  if (!still) { tx.repeat.set(.25, .25); tx.needsUpdate = true; }
+  const mt = new (o.flat ? THREE.MeshBasicMaterial : THREE.SpriteMaterial)({ map: tx, color: o.color ?? 0xffffff, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: o.depth ?? false, toneMapped: false, fog: false });
+  if (o.flat) mt.side = THREE.DoubleSide;
+  const op = o.op ?? 1; mt.opacity = op;
+  const m = o.flat ? new THREE.Mesh(fbPlane, mt) : new THREE.Sprite(mt);
+  if (o.flat) m.rotation.x = -PI / 2;
+  m.renderOrder = 20; m.position.copy(pos);
+  const sx = o.sx ?? o.size ?? 1, sy = o.sy ?? o.size ?? 1;
+  m.scale.set(sx, sy, 1);
+  if (o.rot != null) { if (o.flat) m.rotation.z = o.rot; else mt.rotation = o.rot; }
+  FB.fxRoot.add(m);
+  const dur = o.dur ?? .6, spin = o.spin || 0, grow = o.grow || 0, fadeIn = o.fadeIn || 0, hold = o.hold || 0;
+  return fbTw(dur, k => {
+    if (!still) { const f = Math.min(15, Math.floor(k * 16)); tx.offset.set((f % 4) * .25, .75 - Math.floor(f / 4) * .25); }
+    else mt.opacity = op * Math.min(fadeIn ? k / fadeIn : 1, hold ? (k < hold ? 1 : 1 - (k - hold) / (1 - hold)) : 1 - Math.max(0, (k - .7) / .3));
+    if (spin) { if (o.flat) m.rotation.z += spin * .016; else mt.rotation += spin * .016; }
+    if (grow) m.scale.set(sx * (1 + grow * k), sy * (1 + grow * k), 1);
+    if (o.follow) m.position.copy(o.follow());
+  }).then(() => { m.removeFromParent(); mt.dispose(); if (!still) tx.dispose(); });
+}
+const fbPlane = new THREE.PlaneGeometry(1, 1);
+/* ---- the battle's own clock: tweens that a SKIP finishes at once, and a slow-motion factor ---- */
+function fbTw(dur, fn) {
+  return new Promise(res => { if (!FB) { res(); return; } const w = { t: 0, d: Math.max(.001, dur), fn, res }; FB.tw.push(w); if (FB.skip && !w.keep) { try { fn(1); } catch (e) { /* frame */ } } });
+}
+const fbWait = d => fbTw(d, () => {});
+const fbE = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+// camera: FB.cp / FB.cl are the eye and the point it looks at; a cut sets them, a move tweens them
+function fbCut(p, l, fov) { FB.cp.copy(p); FB.cl.copy(l); if (fov) FB.fov = fov; }
+function fbMove(p, l, dur, fov) {
+  const p0 = FB.cp.clone(), l0 = FB.cl.clone(), f0 = FB.fov;
+  return fbTw(dur, k => { const e = fbE(k); FB.cp.lerpVectors(p0, p, e); FB.cl.lerpVectors(l0, l, e); if (fov) FB.fov = f0 + (fov - f0) * e; });
+}
+function fbOrbit(c, r, h, a0, a1, dur, ly = 1) {
+  return fbTw(dur, k => { const a = a0 + (a1 - a0) * fbE(k); FB.cp.set(c.x + Math.sin(a) * r, h, c.z + Math.cos(a) * r); FB.cl.set(c.x, ly, c.z); });
+}
+const FB_HOME = { p: new V3(3.6, 6.6, 11.6), l: new V3(0, -.1, -.5) };
+const fbHome = (dur = .7) => fbMove(FB_HOME.p, FB_HOME.l, dur, 52);
+/* ---- sound: a few battle sounds made from the game's own synth ---- */
+function fbS(k) {
+  if (!soundOn || SFXV === 0) return;
+  try {
+    const t0 = ac().currentTime;
+    if (k === 'slash') { sfxNoise(t0, .18, .5, 5000, 1200, 'bandpass'); sfxTone('sawtooth', 900, 200, t0, .12, .12); }
+    else if (k === 'hit') { sfxNoise(t0, .12, .6, 1800, 200); sfxTone('sine', 160, 50, t0, .2, .5, .005); }
+    else if (k === 'zap') { for (let i = 0; i < 4; i++) sfxNoise(t0 + i * .05, .08, .5, 7000, 2500, 'highpass'); sfxTone('square', 1400, 90, t0, .35, .12); }
+    else if (k === 'holy') { [784, 988, 1175, 1568].forEach((f, i) => sfxTone('sine', f, f, t0 + i * .07, 1.1, .1, .02)); }
+    else if (k === 'charge') { sfxTone('sawtooth', 110, 880, t0, 1.2, .1, .05); sfxNoise(t0, 1.2, .25, 400, 3000, 'bandpass'); }
+    else if (k === 'heal') { [523, 659, 784, 1046].forEach((f, i) => sfxTone('triangle', f, f, t0 + i * .09, .6, .1, .01)); }
+    else if (k === 'menu') sfxTone('square', 1320, 1320, t0, .05, .06, .002);
+    else if (k === 'boom') sfx('boom'); else if (k === 'crash') sfx('crash'); else if (k === 'whoosh') sfx('whoosh');
+  } catch (e) { /* audio blocked */ }
+}
+/* ---- the arena ---- */
+function fbSkyTex() {
+  return canvasTex(512, (g, s) => {
+    const gr = g.createLinearGradient(0, 0, 0, s); gr.addColorStop(0, '#05071a'); gr.addColorStop(.42, '#1b1450'); gr.addColorStop(.62, '#4a2a6e'); gr.addColorStop(.72, '#c0567a'); gr.addColorStop(.8, '#2a1438'); gr.addColorStop(1, '#07060c');
+    g.fillStyle = gr; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .8})`; g.fillRect(Math.random() * s, Math.random() * s * .55, 1.2, 1.2); }
+    // distant spires on the horizon
+    g.fillStyle = '#0b0712';
+    for (let x = 0; x < s; x += 6 + Math.random() * 14) { const h = 8 + Math.random() * 46 * (Math.random() < .15 ? 2 : 1); g.fillRect(x, s * .78 - h, 4 + Math.random() * 8, h + 4); }
+    g.fillRect(0, s * .78, s, s * .22);
+  });
+}
+function fbStage() {
+  const st = new THREE.Group();
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(60, 32, 16), new THREE.MeshBasicMaterial({ map: fbSkyTex(), side: THREE.BackSide, fog: false, toneMapped: false }));
+  sky.material.map.wrapS = THREE.RepeatWrapping; sky.material.map.repeat.set(3, 1); sky.position.y = -8; st.add(sky);
+  const gTex = new THREE.TextureLoader().load('assets/fx/sg_ground2.webp'); gTex.wrapS = gTex.wrapT = THREE.RepeatWrapping; gTex.repeat.set(10, 10); gTex.colorSpace = THREE.SRGBColorSpace;
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 64).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: gTex, color: 0x6c6a86, roughness: .9, metalness: .05 }));
+  floor.position.y = -.01; floor.receiveShadow = true; st.add(floor);
+  // the battle circle: a raised stone dais with the magic circle glowing in it
+  const dais = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 6.8, .25, 64), new THREE.MeshStandardMaterial({ color: 0x22202e, roughness: .55, metalness: .3 }));
+  dais.position.y = -.125; dais.receiveShadow = true; st.add(dais);
+  const rune = new THREE.Mesh(new THREE.PlaneGeometry(12, 12).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: fbTex('circle'), color: 0x5a7bff, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  rune.position.y = .012; rune.userData.keepMap = true; st.add(rune); FB.rune = rune;
+  // crystal spires around the edge
+  const cg = new THREE.OctahedronGeometry(1, 0);
+  for (let k = 0; k < 9; k++) {
+    const a = k / 9 * PI * 2 + .3, r = 17 + (k % 3) * 3, h = 2.2 + (k * 7 % 5) * .8;
+    const c = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ color: 0x6f8cff, emissive: 0x3044cc, emissiveIntensity: 1.2, roughness: .15, metalness: .4, transparent: true, opacity: .85 }));
+    c.scale.set(.6, h, .6); c.position.set(Math.cos(a) * r, h * .8, Math.sin(a) * r - 4); c.rotation.y = a; st.add(c);
+  }
+  st.add(new THREE.HemisphereLight(0xb8c4ff, 0x1a1024, 1.5));
+  const key = new THREE.DirectionalLight(0xfff0e0, 2.6); key.position.set(5, 10, 7); key.castShadow = true;
+  Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 }); key.shadow.mapSize.set(1024, 1024);
+  st.add(key); st.add(key.target);
+  const rim = new THREE.DirectionalLight(0xff7ab0, 1.6); rim.position.set(-6, 5, -9); st.add(rim);
+  return st;
+}
+const FB_PSLOT = [[-2.1, 2.5], [-.7, 2.9], [.7, 2.9], [2.1, 2.5]];
+const FB_ESLOT = [[0, -2.3], [-2.4, -1.5], [2.4, -1.5], [-1.3, -.6], [1.3, -.6]];
+function fbRig(u, x, z) {
+  const r = makeRig(u.T, u.team === 'w' ? 'w' : 'b');
+  const ev = u.team === 'w' ? evoOf(u.lv) : null, sc = u.boss ? 2.1 : u.team === 'w' ? 1.05 * ev.s : 1.05;
+  r.root.scale.setScalar(PIECE_SCALE * sc); r.sc = sc;
+  r.evo ??= new THREE.Vector4(0, 0, 0, 0);
+  if (u.boss) r.evo.set(1, .12, .08, 1); else if (ev && ev.c) r.evo.set(ev.c[0], ev.c[1], ev.c[2], 1);
+  r.root.position.set(x, 0, z); r.yaw.rotation.y = u.team === 'w' ? PI : 0;
+  r.t = 1; r.apply();
+  r.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  FB.stage.add(r.root);
+  u.r = r; u.home = new V3(x, 0, z); u.yaw0 = r.yaw.rotation.y;
+  return r;
+}
+/* ---- start / end ---- */
+function fbStart(i, party) {
+  if (FB || busy) return;
+  rpgModal.hidden = true; const pv = $('fbPv'); if (pv) pv.hidden = true;
+  if (typeof SR !== 'undefined' && SR) srClear();
+  if (RPG) RPG = null;
+  if (TOUR) TOUR.live = false;
+  document.body.classList.remove('intro'); $('title').classList.add('hide'); document.body.classList.add('ffb');
+  try { hideWinBand(); LAST_END = null; clearTimeout(victory.t); } catch (e) { /* none */ }
+  settings.mode = 'idle'; clearTimeout(demoTimer);
+  boardGroup.visible = false; controls.enabled = false; controls.autoRotate = false; camFollow = null; camReturning = false;
+  const Bo = BOSSES[i];
+  FB = { i, boss: Bo, units: [], tw: [], skip: false, slow: 1, turn: 0, cp: FB_HOME.p.clone(), cl: FB_HOME.l.clone(), fov: 52, items: {}, busy: true, over: false, phase: 1, bult: 0, log: [], auto: false, hits: 0,
+    ctrl: { min: controls.minDistance, max: controls.maxDistance, pol: controls.maxPolarAngle }, hidden: [] };
+  FB_ITEMS.forEach(it => { FB.items[it.k] = it.n; });
+  // everything of the board's world is put away while the arena is up (its lights too: the arena has its own)
+  for (const o of scene.children) if (o.visible && o !== fxGroup && o !== sparks && !LIGHT_POOL.includes(o)) { o.visible = false; FB.hidden.push(o); }
+  ['slash', 'fire', 'bolt', 'ring', 'pillar', 'star', 'shard', 'circle', 'sword'].forEach(fbTex);
+  FB.stage = fbStage(); FB.fxRoot = new THREE.Group(); FB.stage.add(FB.fxRoot); scene.add(FB.stage);
+  controls.minDistance = .05; controls.maxDistance = 200; controls.maxPolarAngle = PI;
+  (party || fbParty()).slice(0, 4).forEach((T, k) => { const u = fbMk(T, 'w', i); u.slot = k; FB.units.push(u); fbRig(u, ...FB_PSLOT[k + (4 - Math.min(4, (party || fbParty()).length) > 1 ? 1 : 0)]); });
+  fbRoster(i).forEach((e, k) => { const u = fbMk(e.T, 'b', i, e.boss); FB.units.push(u); fbRig(u, ...FB_ESLOT[k]); });
+  FB.bossU = FB.units.find(u => u.boss);
+  fbUI(); setMusic('game');
+  fbIntro().then(() => fbNext());
+}
+function fbEnd(result) {
+  if (!FB) return;
+  const d = FB; FB = null;
+  d.units.forEach(u => u.r && u.r.dispose());
+  d.stage.removeFromParent(); d.stage.traverse(o => { if (o.geometry && o.geometry !== fbPlane) o.geometry.dispose(); if (o.material) { if (o.material.map && !o.userData.keepMap && !Object.values(FBX).includes(o.material.map)) o.material.map.dispose(); o.material.dispose(); } });
+  d.hidden.forEach(o => { o.visible = true; });
+  controls.minDistance = d.ctrl.min; controls.maxDistance = d.ctrl.max; controls.maxPolarAngle = d.ctrl.pol;
+  const el = $('ffb'); if (el) el.hidden = true;
+  document.body.classList.remove('ffb', 'fbCine'); boardGroup.visible = true; controls.enabled = true;
+  resize();
+  if (result === 'retry') return fbStart(d.i, d.units.filter(u => u.team === 'w').map(u => u.T));
+  if (result === 'army') { $('bMenu').click(); setTimeout(openRpg, 300); return; }
+  $('bMenu').click();
+}
+/* ---- per frame ---- */
+function fbUpdate(dt) {
+  if (!FB) return;
+  const sd = dt * FB.slow;
+  for (const w of FB.tw.slice()) {
+    w.t += FB.skip && !w.keep ? 1e9 : sd;
+    const k = Math.min(1, w.t / w.d);
+    try { w.fn(k); } catch (e) { console.warn('fb tween', e); w.t = w.d; }
+    if (k >= 1) { FB.tw.splice(FB.tw.indexOf(w), 1); w.res(); }
+  }
+  if (!FB) return;
+  const time = clock.getElapsedTime();
+  for (const u of FB.units) {
+    const r = u.r; if (!r) continue;
+    r.apply(); r.idle?.(time);
+    if (!u.dead) r.yaw.position.y = Math.sin(time * 2.2 + r.phase) * .03 + (r.lift || 0);
+  }
+  if (FB.rune) FB.rune.rotation.y += dt * .05;
+  if (camera.fov !== FB.fov || camera.view?.enabled) { camera.fov = FB.fov; camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+  camera.position.copy(FB.cp); controls.target.copy(FB.cl); camera.lookAt(FB.cl);
+  fbBars();
+}
+/* ---- UI ---- */
+function fbUI() {
+  let el = $('ffb');
+  if (!el) { el = document.createElement('div'); el.id = 'ffb'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="fbTop"><button class="fbQuit mono" id="fbQuit">✕ ${FB_L('Flee', '撤退', '撤退')}</button><div class="fbOrder" id="fbOrder"></div><button class="fbAuto mono" id="fbAuto">AUTO</button></div>
+    <div class="fbBoss" id="fbBoss"><b>${FB.boss.g} ${tl(FB.boss)}</b><i><s></s></i><small class="mono" id="fbPh">PHASE 1</small></div>
+    <div class="fbSkName" id="fbSkName"></div>
+    <div class="fbBot"><div class="fbWin fbCmd" id="fbCmd"></div><div class="fbWin fbParty" id="fbPartyW">${FB.units.filter(u => u.team === 'w').map((u, k) => `<div class="fbRow" data-k="${k}"><b>${PT_GLYPH[u.T]} ${t(PT_NAME[u.T])}<em class="mono">Lv${u.lv}</em></b><span class="mono hp"><i>HP</i><u></u><s></s></span><span class="mono mp"><i>MP</i><u></u><s></s></span><span class="lim"><s></s></span></div>`).join('')}</div></div>
+    <div class="fbCine" id="fbCine"><div class="bar t"></div><div class="bar b"></div><div class="fbLim" id="fbLim"></div><button class="fbSkip mono" id="fbSkip">SKIP ▸▸</button></div>
+    <div class="fbFlash" id="fbFlash"></div><div class="fbDmgs" id="fbDmgs"></div><div class="fbCursor" id="fbCursor">▼</div>`;
+  el.hidden = false;
+  $('fbQuit').onclick = () => { if (FB && !FB.over && confirm(FB_L('Flee from this battle?', '撤退？今場唔計。', '撤退する？'))) fbEnd('menu'); };
+  $('fbAuto').onclick = () => { if (!FB) return; FB.auto = !FB.auto; $('fbAuto').classList.toggle('on', FB.auto); if (FB.auto && FB.waiting) { const u = FB.waiting; FB.waiting = null; fbCmdHide(); fbAutoAct(u); } };
+  $('fbSkip').onclick = () => { if (FB && FB.cine) FB.skip = true; };
+}
+function fbBars() {
+  const el = $('fbPartyW'); if (!el) return;
+  FB.units.filter(u => u.team === 'w').forEach((u, k) => {
+    const row = el.children[k]; if (!row) return;
+    row.classList.toggle('dead', u.dead); row.classList.toggle('act', FB.actor === u); row.classList.toggle('limr', u.lim >= 100);
+    const hp = row.querySelector('.hp'), mp = row.querySelector('.mp'), lim = row.querySelector('.lim s');
+    const ht = `${u.hp}/${u.hpMax}`, hu = hp.querySelector('u'); if (hu.textContent !== ht) hu.textContent = ht; hp.querySelector('s').style.width = (100 * u.hp / u.hpMax) + '%'; hp.classList.toggle('low', u.hp < u.hpMax * .25);
+    const mu = mp.querySelector('u'); if (mu.textContent !== String(u.mp)) mu.textContent = u.mp; mp.querySelector('s').style.width = (100 * u.mp / u.mpMax) + '%';
+    lim.style.width = Math.min(100, u.lim) + '%';
+  });
+  const b = FB.bossU, bb = $('fbBoss'); if (b && bb) bb.querySelector('s').style.width = (100 * b.hp / b.hpMax) + '%';
+  // the hand cursor floats over the unit being pointed at
+  const cur = $('fbCursor');
+  if (cur) { const u = FB.point; if (u && u.r) { const p = u.r.root.position.clone().setY(1.9 * (u.r.sc || 1) * PIECE_SCALE + .3).project(camera); cur.style.left = `${(p.x + 1) / 2 * innerWidth}px`; cur.style.top = `${(1 - p.y) / 2 * innerHeight}px`; cur.hidden = false; } else cur.hidden = true; }
+}
+function fbOrderUI() {
+  const el = $('fbOrder'); if (!el) return;
+  el.innerHTML = fbPeek(6).map((u, k) => `<span class="${u.team}${u.boss ? ' boss' : ''}${k === 0 ? ' now' : ''}">${PT_GLYPH[u.T]}</span>`).join('');
+}
+function fbPop(u, txt, cls = '') {
+  const el = $('fbDmgs'); if (!el || !u.r) return;
+  const p = u.r.root.position.clone().setY(1.4 * (u.r.sc || 1) * PIECE_SCALE + .2).project(camera);
+  const d = document.createElement('div'); d.className = 'fbDmg ' + cls; d.textContent = txt;
+  d.style.left = ((p.x + 1) / 2 * innerWidth + (Math.random() - .5) * 30) + 'px'; d.style.top = ((1 - p.y) / 2 * innerHeight) + 'px';
+  el.appendChild(d); setTimeout(() => d.remove(), 1300);
+}
+function fbName2(s, sub, col = '#9fd0ff') {
+  const el = $('fbSkName'); if (!el) return;
+  el.innerHTML = `<b>${s}</b>${sub ? `<small class="mono">${sub}</small>` : ''}`; el.style.setProperty('--sc', col); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(fbName2.t); fbName2.t = setTimeout(() => el.classList.remove('on'), 1800);
+}
+function fbFlash(col = '#fff', ms = 380) { const el = $('fbFlash'); if (!el) return; el.style.background = col; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); el.style.animationDuration = ms + 'ms'; }
+const fbHex = c => '#' + new THREE.Color(c).getHexString();
+/* ---- turn order (speed-based, like a charge-time battle) ---- */
+function fbPeek(n) {
+  const sim = FB.units.filter(u => !u.dead).map(u => ({ u, ct: u.ct })), out = [];
+  for (let s = 0; s < n && sim.length; s++) {
+    let best = null, bt = 1e9;
+    for (const x of sim) { const tt = (100 - x.ct) / (x.u.spd + 6); if (tt < bt) { bt = tt; best = x; } }
+    for (const x of sim) x.ct += bt * (x.u.spd + 6);
+    out.push(best.u); best.ct = 0;
+  }
+  return out;
+}
+function fbAdvance() {
+  const al = FB.units.filter(u => !u.dead); let best = null, bt = 1e9;
+  for (const u of al) { const tt = (100 - u.ct) / (u.spd + 6); if (tt < bt) { bt = tt; best = u; } }
+  for (const u of al) u.ct += bt * (u.spd + 6);
+  best.ct = 0; return best;
+}
+async function fbNext() {
+  if (!FB || FB.over) return;
+  if (!fbAlive('b').length) return fbFinish(true);
+  if (!fbAlive('w').length) return fbFinish(false);
+  const u = fbAdvance(); FB.actor = u; FB.turn++;
+  // buffs last until the unit's own next turn
+  if (u.buf.atk) { u.buf.atk--; } if (u.buf.def) { u.buf.def--; } u.def = 0;
+  fbOrderUI();
+  if (u.team === 'w') {
+    if (FB.auto) return fbAutoAct(u);
+    FB.waiting = u; FB.busy = false; fbMenu(u);
+  } else { FB.busy = true; await fbWait(.25); await fbEnemyAct(u); fbNext(); }
+}
+/* ---- the command window ---- */
+function fbCmdHide() { const c = $('fbCmd'); if (c) { c.innerHTML = ''; c.classList.remove('on'); } FB && (FB.point = null); }
+function fbMenu(u, view = 'root') {
+  const c = $('fbCmd'); if (!c || !FB) return;
+  c.classList.add('on');
+  const L = FB_L, back = `<button class="fbBack" data-v="root">◂ ${L('Back', '返回', '戻る')}</button>`;
+  let h = `<div class="fbWho mono">${PT_GLYPH[u.T]} ${t(PT_NAME[u.T])}</div>`;
+  if (view === 'root') {
+    h += `<button data-c="attack">${L('Attack', '攻擊', 'たたかう')}</button>`;
+    h += `<button data-v="skill">${L('Skill', '技能', 'スキル')} ▸</button>`;
+    h += `<button data-c="limit" class="lim${u.lim >= 100 ? ' ready' : ''}"${u.lim >= 100 ? '' : ' disabled'}>${L('LIMIT', '極限技', 'リミット')}${u.lim >= 100 ? ' ★' : ` ${Math.floor(u.lim)}%`}</button>`;
+    h += `<button data-v="item">${L('Item', '道具', 'アイテム')} ▸</button>`;
+    h += `<button data-c="defend">${L('Defend', '防禦', 'ぼうぎょ')}</button>`;
+  } else if (view === 'skill') {
+    h += fbSkills(u).map(s => `<button data-s="${s.k}"${u.mp < s.mp ? ' disabled' : ''}>${tl(s)}<em class="mono">${s.mp} MP</em></button>`).join('') + back;
+  } else if (view === 'item') {
+    h += FB_ITEMS.map(it => `<button data-i="${it.k}"${FB.items[it.k] ? '' : ' disabled'}>${it.g} ${tl(it)}<em class="mono">×${FB.items[it.k]}</em></button>`).join('') + back;
+  } else if (view.startsWith('tg:')) {
+    const [, kind, act] = view.split(':'), list = kind === 'enemy' ? fbAlive('b') : kind === 'dead' ? FB.units.filter(x => x.team === 'w' && x.dead) : fbAlive('w');
+    h += `<div class="fbHint mono">${L('Choose a target', '揀目標', 'ターゲットを選ぶ')}</div>` + list.map(x => `<button data-t="${FB.units.indexOf(x)}" data-a="${act}">${PT_GLYPH[x.T]} ${fbName(x)}<em class="mono">${Math.ceil(100 * x.hp / x.hpMax)}%</em></button>`).join('') + back;
+  }
+  c.innerHTML = h;
+  const first = c.querySelector('[data-t]'); FB.point = first ? FB.units[+first.dataset.t] : null;
+  c.querySelectorAll('[data-t]').forEach(b => { b.onpointerenter = () => { FB.point = FB.units[+b.dataset.t]; }; });
+  c.querySelectorAll('button').forEach(b => b.onclick = () => {
+    if (!FB || FB.waiting !== u) return; fbS('menu');
+    const d = b.dataset;
+    if (d.v) return fbMenu(u, d.v);
+    if (d.c === 'attack') return fbMenu(u, 'tg:enemy:attack');
+    if (d.c === 'defend') return fbGo(u, { k: 'defend' });
+    if (d.c === 'limit') return fbGo(u, { k: 'limit' });
+    if (d.s) { const s = fbSkills(u).find(x => x.k === d.s); if (s.tg === 'one') return fbMenu(u, 'tg:enemy:s_' + s.k); if (s.tg === 'ally') return fbMenu(u, 'tg:ally:s_' + s.k); return fbGo(u, { k: 'skill', s }); }
+    if (d.i) { if (d.i === 'feather') { if (!FB.units.some(x => x.team === 'w' && x.dead)) return; return fbMenu(u, 'tg:dead:i_feather'); } return fbMenu(u, 'tg:ally:i_' + d.i); }
+    if (d.t) {
+      const tg = FB.units[+d.t], a = d.a;
+      if (a === 'attack') return fbGo(u, { k: 'attack', tg });
+      if (a.startsWith('s_')) return fbGo(u, { k: 'skill', s: fbSkills(u).find(x => x.k === a.slice(2)), tg });
+      if (a.startsWith('i_')) return fbGo(u, { k: 'item', it: a.slice(2), tg });
+    }
+  });
+}
+async function fbGo(u, act) {
+  if (!FB) return;
+  FB.waiting = null; FB.busy = true; fbCmdHide();
+  try { await fbDo(u, act); } catch (e) { console.warn('fb act', e); }
+  if (!FB) return;
+  FB.skip = false; await fbHome(.5); fbNext();
+}
+function fbAutoAct(u) {
+  const foes = fbAlive('b'), weak = fbAlive('w').filter(x => x.hp < x.hpMax * .4), boss = foes.find(x => x.boss) || foes[0];
+  let act;
+  if (u.lim >= 100) act = { k: 'limit' };
+  else if (u.T === 'B' && weak.length && u.mp >= 8) act = { k: 'skill', s: FB_SK.B[1], tg: weak[0] };
+  else { const sk = fbSkills(u).filter(s => s.pow && u.mp >= s.mp); act = sk.length && Math.random() < .55 ? { k: 'skill', s: sk[sk.length - 1], tg: boss } : { k: 'attack', tg: foes.length > 1 && Math.random() < .4 ? foes[foes.length - 1] : boss }; }
+  FB.waiting = u; return fbGo(u, act);
+}
+/* ---- numbers ---- */
+function fbDmg(a, d, pow, o = {}) {
+  const atk = a.atk * (a.buf.atk ? 1.25 : 1) * (a.boss && FB.phase >= 2 ? 1.15 : 1) * (a.boss && FB.phase >= 3 ? 1.2 : 1);
+  const df = d.df * (d.buf.def ? 1.4 : 1);
+  let v = (atk * pow * 1.25 - df * .5) * (.9 + Math.random() * .2);
+  const crit = !o.noCrit && Math.random() < .06 + Math.max(0, a.spd - d.spd) * .005;
+  if (crit) v *= 1.6;
+  if (d.def) v *= .5;
+  return { v: Math.max(1, Math.round(v)), crit };
+}
+function fbHurt(d, v, crit, from) {
+  if (!FB || d.dead) return;
+  d.hp = Math.max(0, d.hp - v); FB.hits++;
+  fbPop(d, String(v), crit ? 'crit' : d.team === 'w' ? 'hurt' : '');
+  if (d.team === 'w') d.lim = Math.min(100, d.lim + v / d.hpMax * 140);
+  if (from && from.team === 'w') { from.lim = Math.min(100, from.lim + 2); from.xp += Math.round(v * .15); }
+  // knock back and flash
+  const r = d.r, h = d.home, dir = d.team === 'w' ? 1 : -1;
+  if (r) fbTw(.25, k => { r.root.position.z = h.z + dir * .25 * Math.sin(PI * k); setPose(r, { lean: -.3 * Math.sin(PI * k) }); });
+  if (d.hp <= 0) fbDie(d);
+  else if (d.boss) fbPhaseCheck();
+}
+function fbDie(d) {
+  d.dead = true; d.ct = 0; d.buf = {};
+  const r = d.r, p = r.root.position.clone();
+  if (d.team === 'b') {
+    fbFx('fire', p.clone().setY(1), { size: 2.6 * (d.boss ? 1.8 : 1), dur: .9 }); fbS('crash');
+    for (let k = 0; k < 30; k++) emitSpark(p.clone().setY(.5 + Math.random()), new V3((Math.random() - .5) * 4, 1 + Math.random() * 3, (Math.random() - .5) * 4), 0xff8030, .8);
+    fbTw(.9, k => { r.root.scale.setScalar(PIECE_SCALE * r.sc * (1 - k)); r.root.position.y = k * .5; }).then(() => { r.root.visible = false; });
+  } else {
+    fbTw(.5, k => { r.yaw.rotation.z = -1.2 * fbE(k); r.root.position.y = -.1 * k; });
+  }
+}
+function fbRevive(d, pct) {
+  d.dead = false; d.hp = Math.max(1, Math.round(d.hpMax * pct)); d.lim = 0;
+  const r = d.r; r.root.visible = true; fbTw(.4, k => { r.yaw.rotation.z = -1.2 * (1 - k); r.root.position.y = 0; });
+}
+function fbPhaseCheck() {
+  const b = FB.bossU; if (!b || b.dead) return;
+  const ph = b.hp <= b.hpMax * .33 ? 3 : b.hp <= b.hpMax * .66 ? 2 : 1;
+  if (ph > FB.phase) { FB.phase = ph; FB.phaseNew = ph; const pe = $('fbPh'); if (pe) pe.textContent = ph === 3 ? 'FINAL' : 'PHASE ' + ph; }
+}
+/* ---- actions ---- */
+const fbAt = (u, y = 1) => u.r.root.position.clone().setY(y * (u.r.sc || 1) * PIECE_SCALE);
+const fbO = (b, x, y, z) => b.clone().add(new V3(x * 1.45, y * 1.25, z * 1.45));
+const fbFront = (u, tg, gap = 1.1) => { const d = tg.home.clone().sub(u.home).setY(0).normalize(); return tg.home.clone().addScaledVector(d, -gap * Math.max(1, (tg.r.sc || 1) * .7)); };
+async function fbDash(u, to, dur = .35, jump = 0) {
+  const r = u.r, from = r.root.position.clone(), dir = to.clone().sub(from).setY(0);
+  if (dir.length() > .01) r.yaw.rotation.y = yawFor(dir);
+  await fbTw(dur, k => {
+    const e = fbE(k); r.root.position.lerpVectors(from, to, e); r.root.position.y = jump ? Math.sin(PI * k) * jump : 0;
+    setPose(r, { lean: .3 * Math.sin(PI * k) });
+    if (skel(r)) walkPose(r, e * 6 * PI, Math.sin(PI * k), jump);
+    if (Math.random() < .7) { const c = ELEM[u.T]; emitSpark(r.root.position.clone().setY(.3 + Math.random()), new V3((Math.random() - .5), .5 + Math.random(), (Math.random() - .5)), c ? c[0] : 0xd9a8ff, .4); }
+  });
+}
+async function fbBack(u, dur = .35) { await fbDash(u, u.home, dur); u.r.yaw.rotation.y = u.yaw0; setPose(u.r, { lean: 0 }); }
+async function fbStrike(u) { const r = u.r; await fbTw(.12, k => setPose(r, { lean: .55 * k, tw: .4 * k })); fbTw(.25, k => setPose(r, { lean: .55 * (1 - k), tw: .4 * (1 - k) })); }
+async function fbDo(u, act) {
+  if (act.k === 'defend') {
+    u.def = 1; u.mp = Math.min(u.mpMax, u.mp + Math.round(u.mpMax * .1));
+    fbName2(FB_L('Defend', '防禦', 'ぼうぎょ'), '', '#9fd0ff'); fbFx('ring', u.home.clone().setY(.05), { flat: true, size: 2.2, dur: .6, color: 0x9fd0ff });
+    await fbWait(.5); return;
+  }
+  if (act.k === 'attack') return fbAttack(u, act.tg);
+  if (act.k === 'item') return fbItem(u, act.it, act.tg);
+  if (act.k === 'skill') { u.mp -= act.s.mp; return fbSkill(u, act.s, act.tg); }
+  if (act.k === 'limit') { u.lim = 0; return fbLimit(u); }
+}
+async function fbAttack(u, tg) {
+  if (tg.dead) tg = fbAlive(u.team === 'w' ? 'b' : 'w')[0]; if (!tg) return;
+  const mid = u.home.clone().lerp(tg.home, .5), side = u.team === 'w' ? 1 : -1;
+  fbMove(new V3(mid.x + 4.2 * side, 2.4, mid.z + 3.2 * side), mid.clone().setY(.9), .4, 46);
+  await fbDash(u, fbFront(u, tg), .35);
+  const hits = u.T === 'Q' || u.T === 'N' ? 2 : 1;
+  for (let h = 0; h < hits; h++) {
+    await fbStrike(u); fbS('slash');
+    fbFx('slash', fbAt(tg, 1), { size: 2 * Math.max(1, tg.r.sc * .7), dur: .4, rot: (h ? -1 : 1) * (.4 + Math.random() * .4), color: ELEM[u.T] ? ELEM[u.T][0] : 0xffffff });
+    const { v, crit } = fbDmg(u, tg, h ? .55 : hits > 1 ? .6 : 1);
+    flash(fbAt(tg, 1), 0xffffff, crit ? 2.4 : 1.4); fbS('hit'); if (crit) { shake(.18); fbName2(FB_L('CRITICAL', '會心一擊', 'クリティカル'), '', '#ffd23c'); }
+    fbHurt(tg, v, crit, u);
+    await fbWait(.18);
+  }
+  if (u.team === 'w') u.lim = Math.min(100, u.lim + 6);
+  await fbBack(u);
+}
+async function fbItem(u, k, tg) {
+  FB.items[k]--; const it = FB_ITEMS.find(x => x.k === k);
+  fbName2(`${it.g} ${tl(it)}`, '', '#8dffb0'); fbS('heal');
+  await fbStrike(u);
+  fbFx('star', fbAt(tg, 1.1), { size: 1.8, dur: .6, color: 0x8dffb0 });
+  if (k === 'potion') { const v = Math.round(tg.hpMax * .5); tg.hp = Math.min(tg.hpMax, tg.hp + v); fbPop(tg, '+' + v, 'heal'); }
+  if (k === 'tonic') { const v = Math.round(tg.mpMax * .5); tg.mp = Math.min(tg.mpMax, tg.mp + v); fbPop(tg, '+' + v + ' MP', 'heal'); }
+  if (k === 'feather') { fbRevive(tg, .4); fbPop(tg, FB_L('REVIVE', '復活', '復活'), 'heal'); }
+  for (let i = 0; i < 18; i++) emitSpark(fbAt(tg, .2), new V3((Math.random() - .5) * .8, 1.5 + Math.random() * 1.5, (Math.random() - .5) * .8), 0x8dffb0, .8);
+  await fbWait(.6);
+}
+// a skill: the name in the top window, then a short scene — the caster charges on a magic circle, the camera cuts to the target, the effect lands
+async function fbSkill(u, s, tg) {
+  const col = s.col || 0xffffff, cs = fbHex(col);
+  fbName2(tl(s), u.team === 'w' ? t(PT_NAME[u.T]) : fbName(u), cs);
+  const foes = fbAlive(u.team === 'w' ? 'b' : 'w'), allies = fbAlive(u.team);
+  if (tg && tg.dead) tg = s.tg === 'one' ? foes[0] : tg;
+  // shot 1: the caster, low and close, on a spinning circle
+  const side = u.team === 'w' ? 1 : -1, sz = u.boss ? 1.9 : 1, cp = u.home.clone().add(new V3(1.8 * side * sz, 1.5 * sz, -3.4 * side * sz));
+  fbCut(cp, fbAt(u, 1.1), 40); fbS('charge');
+  fbFx('circle', u.home.clone().setY(.03), { flat: true, size: 2.6, dur: 1.1, spin: 3, color: col, fadeIn: .2 });
+  for (let i = 0; i < 26; i++) { const a = Math.random() * PI * 2, r0 = 1.4; emitSpark(u.home.clone().add(new V3(Math.cos(a) * r0, .2 + Math.random() * 1.5, Math.sin(a) * r0)), new V3(-Math.cos(a) * 2, .6, -Math.sin(a) * 2), col, .6); }
+  await fbTw(.8, k => { u.r.lift = .25 * Math.sin(PI * k); FB.cp.lerp(cp.clone().add(new V3(-.5 * side, -.2, .4 * side)), .04); });
+  if (s.buff || s.heal) {
+    // support: light washes over the allies
+    fbMove(new V3(0, 3.2, 7.5 * side), new V3(0, .8, u.home.z), .5, 50);
+    const list = s.tg === 'self' ? [u] : s.tg === 'ally' ? [tg] : allies;
+    fbS(s.heal ? 'heal' : 'holy');
+    for (const a of list) {
+      fbFx(s.heal ? 'pillar' : 'ring', s.heal ? fbAt(a, 1.2) : a.home.clone().setY(.05), s.heal ? { sx: 1.4, sy: 3, dur: .9, color: col } : { flat: true, size: 2.4, dur: .8, color: col });
+      if (s.heal) { const v = Math.round(a.hpMax * s.heal); a.hp = Math.min(a.hpMax, a.hp + v); fbPop(a, '+' + v, 'heal'); }
+      if (s.buff === 'def') { a.buf.def = 2; fbPop(a, 'DEF ▲', 'buf'); }
+      if (s.buff === 'atk') { a.buf.atk = 2; fbPop(a, 'ATK ▲', 'buf'); }
+      for (let i = 0; i < 14; i++) emitSpark(fbAt(a, .2), new V3((Math.random() - .5) * .8, 1.5 + Math.random() * 1.5, (Math.random() - .5) * .8), col, .8);
+    }
+    await fbWait(.9); return;
+  }
+  const targets = s.tg === 'all' ? foes : [tg];
+  // shot 2: from behind the caster towards the target(s)
+  const c = targets.length > 1 ? targets.reduce((a, x) => a.add(x.home), new V3()).multiplyScalar(1 / targets.length) : targets[0].home.clone();
+  fbCut(u.home.clone().add(new V3(1.5 * side * sz, 2.3 * sz, 3.6 * side * sz)), c.clone().setY(1), 48);
+  await fbStrike(u);
+  // shot 3: the target side, the effect lands
+  fbMove(c.clone().add(new V3(3.4 * side, 2.2, 3.6 * side)), c.clone().setY(1), .5, 50);
+  await fbSkillFx(s.fx, col, targets, u, s.pow);
+  if (u.team === 'w') u.lim = Math.min(100, u.lim + 8);
+  await fbWait(.35);
+}
+async function fbSkillFx(fx, col, targets, u, pow) {
+  const hitAll = (mul = 1, crit0) => { for (const x of targets) { if (x.dead) continue; const { v, crit } = fbDmg(u, x, pow * mul); fbHurt(x, v, crit || crit0, u); } };
+  if (fx === 'star') {
+    for (let h = 0; h < 3; h++) { for (const x of targets) fbFx('star', fbAt(x, 1).add(new V3((Math.random() - .5) * .6, (Math.random() - .5) * .6, 0)), { size: 1.6, dur: .4, color: col }); fbS('slash'); await fbWait(.12); }
+    for (const x of targets) { fbFx('star', fbAt(x, 1), { size: 3.4, dur: .7, color: col }); flash(fbAt(x, 1), col, 2.4); }
+    fbS('hit'); shake(.15); hitAll();
+  } else if (fx === 'bolt') {
+    for (let h = 0; h < 3; h++) { for (const x of targets) fbFx('bolt', x.home.clone().setY(2.6), { sx: 1.6, sy: 5.4, dur: .3, color: col }); flash(targets[0].home.clone().setY(1), col, 2); fbS('zap'); fbFlash('rgba(160,200,255,.35)', 160); await fbWait(.14); }
+    for (const x of targets) fbFx('ring', x.home.clone().setY(.05), { flat: true, size: 2.6, dur: .5, color: col });
+    shake(.2); hitAll();
+  } else if (fx === 'pillar') {
+    for (const x of targets) fbFx('circle', x.home.clone().setY(.04), { flat: true, size: 2.4, dur: 1.2, spin: 2, color: col });
+    await fbWait(.3); fbS('holy');
+    for (const x of targets) fbFx('pillar', x.home.clone().setY(2.4), { sx: 2, sy: 5.2, dur: 1, color: col });
+    await fbWait(.25); fbFlash('rgba(255,245,200,.5)', 260); shake(.16); hitAll();
+  } else if (fx === 'fire') {
+    const src = fbAt(u, 1.1);
+    for (const x of targets) {
+      const ball = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); ball.scale.setScalar(.8); FB.fxRoot.add(ball);
+      const to = fbAt(x, 1); fbS('whoosh');
+      await fbTw(.3, k => { ball.position.lerpVectors(src, to, k); ball.position.y += Math.sin(PI * k) * 1.2; emitSpark(ball.position, new V3((Math.random() - .5), .3, (Math.random() - .5)), col, .35); });
+      ball.removeFromParent(); ball.material.dispose();
+      fbFx('fire', to.clone().setY(to.y + .3), { size: 3.2 * Math.max(1, x.r.sc * .6), dur: .8 }); fbS('boom'); shake(.22);
+    }
+    hitAll();
+  } else if (fx === 'shard') {
+    for (const x of targets) fbFx('shard', fbAt(x, 1), { size: 3, dur: .8, color: col });
+    for (let h = 0; h < 4; h++) { for (const x of targets) fbFx('slash', fbAt(x, 1), { size: 2.2, dur: .3, rot: h * 1.3, color: new THREE.Color().setHSL((h * .23) % 1, .8, .7).getHex() }); fbS('slash'); await fbWait(.1); }
+    for (const x of targets) fbFx('ring', x.home.clone().setY(.05), { flat: true, size: 3, dur: .6, color: col });
+    shake(.15); hitAll();
+  } else {   // slash
+    for (const x of targets) { fbFx('slash', fbAt(x, 1), { size: 3.4, dur: .45, rot: .6, color: col }); fbFx('star', fbAt(x, 1), { size: 2.2, dur: .5, color: col }); }
+    fbS('slash'); flash(fbAt(targets[0], 1), col, 2.6); shake(.2); hitAll();
+  }
+}
+/* ---- the LIMIT: a long cinematic with many cuts — the name card, charge, orbit, leap, the piece's own attack, the finish ---- */
+function fbLetter(on) { document.body.classList.toggle('fbCine', on); }
+function fbLimCard(U, sub, col) {
+  const el = $('fbLim'); if (!el) return;
+  el.innerHTML = `<small class="mono">LIMIT BREAK</small><b>${tl(U)}</b><i class="mono">${sub}</i>`; el.style.setProperty('--lc', col);
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+}
+async function fbLimit(u) {
+  const T = u.T, U = ULTS[T], col = new THREE.Color(U.col).getHex(), foes = fbAlive('b');
+  FB.cine = true; FB.skip = false; FB.hits = 0; fbLetter(true);
+  const c = foes.reduce((a, x) => a.add(x.home), new V3()).multiplyScalar(1 / Math.max(1, foes.length));
+  // 1 — darkness, the caster in close-up, the name card
+  fbFlash('#000', 500); fbS('charge');
+  const h = u.home;
+  fbCut(h.clone().add(new V3(1.4, 1.2, -3.4)), fbAt(u, 1.6), 38);
+  fbLimCard(U, `${PT_GLYPH[T]} ${t(PT_NAME[T])}`, U.col);
+  fbFx('circle', h.clone().setY(.04), { flat: true, size: 3.4, dur: 3.2, spin: 2.4, color: col, fadeIn: .1, hold: .85 });
+  const auraTw = fbTw(3.2, k => { if (Math.random() < .9) { const a = Math.random() * PI * 2, r0 = 1.6; emitSpark(h.clone().add(new V3(Math.cos(a) * r0, .1 + Math.random() * 2, Math.sin(a) * r0)), new V3(-Math.cos(a) * 2.4, 1.2, -Math.sin(a) * 2.4), col, .55); } });
+  await fbMove(h.clone().add(new V3(.8, .9, -2.6)), fbAt(u, 1.8), 1.3);
+  // 2 — orbit the caster as it rises; shock rings
+  fbS('whoosh');
+  for (let k = 0; k < 3; k++) fbWait(.25 * k).then(() => fbFx('ring', h.clone().setY(.06), { flat: true, size: 3.5, dur: .7, color: col }));
+  fbTw(1.4, k => { u.r.lift = .6 * fbE(k); });
+  await fbOrbit(h, 4, 1.9, PI * .9, PI * 1.9, 1.4, 1.4);
+  pulseLight(fbAt(u, 1.2), col, 12, 6, .6); fbFlash('rgba(255,255,255,.6)', 220);
+  // 3 — wide: the leap towards the enemy line
+  fbCut(new V3(6.5, 2.2, .4), new V3(0, 1.2, 0), 50);
+  await fbDash(u, c.clone().add(new V3(0, 0, 1.6)), .55, 1.6);
+  u.r.lift = 0;
+  // 4 — the piece's own attack
+  await (FB_LIMFX[T] || FB_LIMFX.K)(u, foes, c, col);
+  // 5 — the finish: white-out, slow motion, shockwave, explosions, damage
+  fbFlash('rgba(255,255,255,.85)', 320); fbS('boom'); shake(.4);
+  FB.slow = .35;
+  fbCut(fbO(c, 3.6, 1.1, 4.6), c.clone().setY(1), 54);
+  fbFx('ring', c.clone().setY(.08), { flat: true, size: 9, dur: 1.1, op: .6, color: col });
+  for (const x of foes) fbFx('fire', fbAt(x, 1.1), { size: 2.8 * Math.max(1, x.r.sc * .5), dur: 1, op: .6 });
+  fbMove(fbO(c, 5, 2.4, 6.5), c.clone().setY(1), 1);
+  await fbWait(.35);
+  let total = 0;
+  for (const x of foes) { if (x.dead) continue; const { v } = fbDmg(u, x, 4.2, { noCrit: true }); total += v; fbHurt(x, v, true, u); }
+  FB.slow = 1;
+  fbName2(`${FB.hits} HITS · ${total}`, tl(U), U.col);
+  await fbWait(.9);
+  u.r.lift = 0; await fbBack(u, .4);
+  FB.cine = false; FB.skip = false; fbLetter(false);
+  const el = $('fbLim'); if (el) el.classList.remove('on');
+}
+// small hits during the limit scenes: they count toward the combo, the big number lands at the finish
+function fbChip(foes, u, n = 1) { for (const x of foes) if (!x.dead) { const { v } = fbDmg(u, x, .12 * n, { noCrit: true }); x.hp = Math.max(1, x.hp - v); FB.hits++; fbPop(x, String(v), 'chip'); } }
+const FB_LIMFX = {
+  // pawn: seven star-thrusts from every side, then one comet thrust
+  async P(u, foes, c, col) {
+    for (let h = 0; h < 7; h++) {
+      const x = foes[h % foes.length], a = h * 2.2, p = x.home.clone().add(new V3(Math.cos(a) * 1.3, 0, Math.sin(a) * 1.3));
+      fbCut(x.home.clone().add(new V3(Math.cos(a + 1.2) * 4.8, 1.2 + (h % 3) * .6, Math.sin(a + 1.2) * 4.8)), fbAt(x, 1), 44);
+      u.r.root.position.copy(p); u.r.yaw.rotation.y = yawFor(x.home.clone().sub(p));
+      fbStrike(u); fbS('slash');
+      fbFx('star', fbAt(x, 1).add(new V3((Math.random() - .5) * .5, (Math.random() - .5) * .5, 0)), { size: 2, dur: .35, color: col });
+      fbFx('slash', fbAt(x, 1), { size: 2.2, dur: .3, rot: a, color: col }); fbChip([x], u);
+      await fbWait(.17);
+    }
+    fbCut(fbO(c, 0, 7, .1), c.clone().setY(0), 60); fbS('charge');
+    await fbTw(.5, k => { u.r.root.position.set(c.x, 6 * (1 - k), c.z + 2); });
+    for (const x of foes) fbFx('star', fbAt(x, 1), { size: 5, dur: .8, color: col });
+  },
+  // knight: rises into the storm, lightning strikes everything again and again, then a diving slash
+  async N(u, foes, c, col) {
+    fbCut(fbO(c, 1.5, .4, 4.5), c.clone().setY(4), 58);
+    await fbTw(.5, k => { u.r.root.position.set(c.x, 5 * fbE(k), c.z + 1.2); });
+    for (let h = 0; h < 6; h++) {
+      if (h === 3) fbCut(fbO(c, -4, 2.5, 3), c.clone().setY(1.2), 50);
+      for (const x of foes) fbFx('bolt', x.home.clone().add(new V3((Math.random() - .5) * .6, 2.7, 0)), { sx: 1.8, sy: 5.6, dur: .28, color: col });
+      fbS('zap'); fbFlash('rgba(150,190,255,.45)', 140); flash(c.clone().setY(1), col, 3); fbChip(foes, u); shake(.12);
+      await fbWait(.16);
+    }
+    fbCut(fbO(c, 2.5, .3, 2.5), c.clone().setY(2.5), 46);
+    await fbTw(.25, k => { u.r.root.position.set(c.x, 5 * (1 - k), c.z + 1.2 - k); });
+    for (const x of foes) fbFx('slash', fbAt(x, 1), { size: 4, dur: .45, rot: -1.2, color: col });
+    fbS('slash');
+  },
+  // bishop: from high above — a circle under every enemy, then pillars of light falling in a cross
+  async B(u, foes, c, col) {
+    fbCut(fbO(c, 0, 9, 1.5), c.clone(), 55); fbS('holy');
+    for (const x of foes) fbFx('circle', x.home.clone().setY(.05), { flat: true, size: 3, dur: 2.2, spin: 2, color: col, fadeIn: .15 });
+    fbFx('circle', c.clone().setY(.06), { flat: true, size: 8, dur: 2.2, spin: -1, color: col, fadeIn: .15 });
+    await fbWait(.6);
+    fbCut(fbO(c, 4.5, .6, 4), c.clone().setY(2.4), 52);
+    const pts = [[-1.6, -1.6], [1.6, 1.6], [-1.6, 1.6], [1.6, -1.6], [0, 0]];
+    for (const [dx, dz] of pts) { fbFx('pillar', c.clone().add(new V3(dx, 2.6, dz)), { sx: 1.8, sy: 5.6, dur: .9, color: col }); fbS('holy'); fbFlash('rgba(255,240,190,.4)', 160); fbChip(foes, u); await fbWait(.2); }
+    for (const x of foes) fbFx('pillar', x.home.clone().setY(2.6), { sx: 2.6, sy: 6, dur: 1, color: col });
+    await fbWait(.3);
+  },
+  // rook: plants itself, the cannon charges, a barrage of fireballs, then a meteor
+  async R(u, foes, c, col) {
+    const p = u.r.root.position.clone();
+    fbCut(fbO(p, .8, 1.4, 2.4), c.clone().setY(1), 44); fbS('charge');
+    const core = fbAt(u, 1.1).add(new V3(0, 0, -.6));
+    fbFx('star', core, { size: 1, grow: 2, dur: .9, color: col }); await fbWait(.7);
+    for (let h = 0; h < 6; h++) {
+      const x = foes[h % foes.length], to = fbAt(x, 1).add(new V3((Math.random() - .5) * 1.2, 0, (Math.random() - .5) * .8));
+      const ball = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); ball.scale.setScalar(.9); FB.fxRoot.add(ball);
+      fbTw(.22, k => { ball.position.lerpVectors(core, to, k); emitSpark(ball.position, new V3(0, .3, 0), col, .3); }).then(() => { ball.removeFromParent(); ball.material.dispose(); fbFx('fire', to, { size: 2.6, dur: .7 }); fbS('boom'); fbChip([x], u); shake(.15); });
+      if (h === 3) fbCut(fbO(c, -3.5, 1.2, 3.5), c.clone().setY(1), 50);
+      await fbWait(.12);
+    }
+    await fbWait(.3);
+    fbCut(fbO(c, 1, .5, 6), c.clone().setY(3), 56);
+    const met = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffa040, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); met.scale.setScalar(2.6); FB.fxRoot.add(met);
+    fbS('whoosh');
+    await fbTw(.5, k => { met.position.set(c.x - 4 + 4 * k, 9 * (1 - k) + .5, c.z - 3 + 3 * k); for (let i = 0; i < 3; i++) emitSpark(met.position, new V3((Math.random() - .5) * 2, 2, (Math.random() - .5) * 2), 0xff7a20, .5); });
+    met.removeFromParent(); met.material.dispose();
+    fbFx('fire', c.clone().setY(1.2), { size: 7, dur: 1 });
+  },
+  // queen: dances a full circle round the enemies — prism shards, colour slashes, a rainbow ring
+  async Q(u, foes, c, col) {
+    for (let h = 0; h < 8; h++) {
+      const a = h / 8 * PI * 2, p = c.clone().add(new V3(Math.cos(a) * 2.6, 0, Math.sin(a) * 2.6));
+      if (h % 3 === 0) fbCut(c.clone().add(new V3(Math.cos(a + PI * .7) * 7, 1.6 + h * .25, Math.sin(a + PI * .7) * 7)), c.clone().setY(1.2), 50);
+      u.r.root.position.copy(p); u.r.yaw.rotation.y = yawFor(c.clone().sub(p));
+      fbStrike(u); fbS('slash');
+      const x = foes[h % foes.length], hc = new THREE.Color().setHSL(h / 8, .85, .7).getHex();
+      fbFx('slash', fbAt(x, 1), { size: 2.6, dur: .32, rot: a, color: hc }); fbFx('shard', fbAt(x, 1), { size: 2.2, dur: .5, color: hc }); fbChip([x], u);
+      await fbWait(.15);
+    }
+    fbCut(fbO(c, 0, 6, 4), c.clone(), 55);
+    for (let k = 0; k < 3; k++) fbWait(k * .15).then(() => fbFx('ring', c.clone().setY(.06 + k * .01), { flat: true, size: 4 + k * 2, dur: .9, op: .55, color: new THREE.Color().setHSL(k / 3, .85, .55).getHex() }));
+    for (const x of foes) fbFx('shard', fbAt(x, 1), { size: 3.6, dur: .9, op: .8, color: col });
+    await fbWait(.3);
+  },
+  // king: a giant sword of light descends from the sky behind him; one fated flash cuts the whole line
+  async K(u, foes, c, col) {
+    const p = u.r.root.position.clone();
+    fbCut(fbO(p, 2.8, .5, 4.8), p.clone().setY(3.6), 56); fbS('holy');
+    const sw = fbFx('sword', p.clone().add(new V3(0, 9, -.4)), { sx: 2.2, sy: 4.4, dur: 2.2, color: col, fadeIn: .15, hold: .9, depth: true, follow: null });
+    const swo = FB.fxRoot.children[FB.fxRoot.children.length - 1];
+    await fbTw(.9, k => { swo.position.y = 9 - 5.6 * fbE(k); });
+    pulseLight(swo.position, col, 14, 8, .6); fbFlash('rgba(255,230,150,.5)', 220);
+    fbCut(fbO(c, -5, 1.6, 4), c.clone().setY(1.5), 46);
+    await fbTw(.4, k => { swo.scale.set(2.2 + 1.4 * k, 4.4 + 2.8 * k, 1); swo.position.copy(p.clone().add(new V3(0, 3.4, -.4)).lerp(c.clone().setY(3), k)); });
+    fbS('slash');
+    for (let h = 0; h < 3; h++) { for (const x of foes) fbFx('slash', fbAt(x, 1), { size: 4.5 + h, dur: .4, rot: .3 + h * .9, color: col }); fbChip(foes, u); await fbWait(.12); }
+    fbCut(fbO(c, 0, 1, 7), c.clone().setY(1), 60);
+    for (const x of foes) fbFx('star', fbAt(x, 1), { size: 5, dur: .8, color: col });
+    await sw;
+  },
+};
+/* ---- the enemy turn ---- */
+async function fbEnemyAct(u) {
+  if (FB.phaseNew) { const ph = FB.phaseNew; FB.phaseNew = 0; await fbPhaseScene(ph); if (!FB) return; }
+  const party = fbAlive('w'); if (!party.length) return;
+  const pick = () => { const low = party.filter(x => x.hp < x.hpMax * .35); return low.length && Math.random() < .35 ? low[0] : party[Math.floor(Math.random() * party.length)]; };
+  if (u.boss) {
+    FB.bult--;
+    if (FB.phase >= 3 && FB.bult <= 0) { FB.bult = 3; return fbBossUlt(u); }
+    if (Math.random() < .4 + .1 * FB.phase) {
+      const S = FB_BSK[u.T]; return fbSkill(u, { ...S, mp: 0, pow: S.pow * (S.tg === 'all' ? .8 : 1) }, pick());
+    }
+  }
+  return fbAttack(u, pick());
+}
+async function fbPhaseScene(ph) {
+  const b = FB.bossU; if (!b || b.dead) return;
+  FB.cine = true; fbLetter(true);
+  fbCut(b.home.clone().add(new V3(0, 1.9, 8)), fbAt(b, 1), 46); fbS('charge');
+  fbFx('circle', b.home.clone().setY(.05), { flat: true, size: 5, dur: 1.6, spin: -3, color: 0xff3030, fadeIn: .1 });
+  for (let i = 0; i < 40; i++) emitSpark(fbAt(b, .3), new V3((Math.random() - .5) * 3, 2 + Math.random() * 3, (Math.random() - .5) * 3), 0xff3030, 1);
+  await fbTw(1.2, k => { b.r.root.scale.setScalar(PIECE_SCALE * b.r.sc * (1 + .12 * Math.sin(PI * k))); FB.cp.lerp(b.home.clone().add(new V3(0, 1.5, 6.2)), .03); });
+  b.r.sc *= 1.08; b.r.root.scale.setScalar(PIECE_SCALE * b.r.sc);
+  fbFlash('rgba(255,40,40,.5)', 300); shake(.25); fbS('boom');
+  fbName2(ph === 2 ? FB_L('PHASE 2 · ATK ▲', '第二形態 · 攻擊力 ▲', '第2形態 · 攻撃▲') : FB_L('FINAL FORM · ULTIMATE AWAKENS', '最終形態 · 魔王奧義解放', '最終形態 · 奥義解放'), tl(FB.boss), '#ff5050');
+  const pe = $('fbPh'); if (pe) pe.textContent = ph === 3 ? 'FINAL' : 'PHASE ' + ph;
+  if (ph === 2 && fbAlive('b').length < 3) {
+    // two fresh guards answer the call
+    for (const T of ['P', 'P']) { const k = FB.units.filter(x => x.team === 'b').length; if (k >= FB_ESLOT.length) break; const g = fbMk(T, 'b', FB.i); FB.units.push(g); fbRig(g, ...FB_ESLOT[k]); fbFx('ring', g.home.clone().setY(.05), { flat: true, size: 2.4, dur: .6, color: 0xff3030 }); }
+  }
+  if (ph === 3) FB.bult = 1;
+  await fbWait(1.1);
+  FB.cine = false; fbLetter(false);
+}
+// the boss's own ultimate: shorter than a Limit, but with its own name card and several cuts
+async function fbBossUlt(b) {
+  const U = FB_BULT[b.T] || FB_BULT.Q, col = U.col, party = fbAlive('w');
+  FB.cine = true; FB.skip = false; fbLetter(true);
+  const c = party.reduce((a, x) => a.add(x.home), new V3()).multiplyScalar(1 / party.length);
+  fbFlash('#000', 500); fbS('charge');
+  fbCut(b.home.clone().add(new V3(-2, 1.2, 5.4)), fbAt(b, 1.2), 40);
+  fbLimCard(U, `${FB.boss.g} ${tl(FB.boss)}`, fbHex(col));
+  fbFx('circle', b.home.clone().setY(.05), { flat: true, size: 5.5, dur: 2.2, spin: -3, color: col, fadeIn: .1 });
+  await fbOrbit(b.home, 4.5, 1.8, -.4, .6, 1.5, 1.6);
+  fbCut(c.clone().add(new V3(0, 7, 3)), c.clone(), 58);
+  for (let h = 0; h < 2; h++) { await fbSkillFx(U.fx, col, party, b, .0001); fbChip(party, b); }
+  fbFlash('#fff', 500); shake(.35); fbS('boom');
+  fbCut(c.clone().add(new V3(3, 1.5, 4)), c.clone().setY(1), 52);
+  for (const x of party) if (!x.dead) { const { v } = fbDmg(b, x, 1.25, { noCrit: true }); fbHurt(x, v, false, b); }
+  await fbWait(.9);
+  FB.cine = false; FB.skip = false; fbLetter(false);
+  const el = $('fbLim'); if (el) el.classList.remove('on');
+}
+/* ---- intro / finish ---- */
+async function fbIntro() {
+  FB.cine = true;
+  fbCut(new V3(1.6, .6, 1.8), new V3(0, 2.3, -2.3), 42);
+  fbName2(`${FB.boss.g} ${tl(FB.boss)}`, `BOSS ${String(FB.i + 1).padStart(2, '0')}`, '#ff6060');
+  await fbMove(new V3(-1.8, 1.4, 1.2), new V3(0, 1.8, -2.3), 1.4);
+  fbS('whoosh');
+  await fbMove(FB_HOME.p, FB_HOME.l, 1.1, 52);
+  FB.cine = false; FB.skip = false;
+}
+function fbFinish(win) {
+  if (!FB || FB.over) return;
+  FB.over = true; fbCmdHide();
+  const i = FB.i, first = win && i === rpg.cleared;
+  if (first) rpg.cleared = Math.min(BOSSES.length, rpg.cleared + 1);
+  const coins = win ? (first ? 400 + 250 * i : 100 + 50 * i) : 0;
+  const ups = [];
+  if (win) for (const u of FB.units.filter(x => x.team === 'w')) { const xp = (first ? 60 + 30 * i : 30 + 15 * i) + Math.min(80, u.xp) + (u.dead ? 0 : 20); const r = unitGainXp(u.T, xp); ups.push({ T: u.T, xp, ...r }); }
+  saveRpg(); if (coins) addCoins(coins, '', false);
+  if (win && first && i === BOSSES.length - 1) setTimeout(() => addCoins(10000, tl({ en: 'RPG cleared', zh: 'RPG 全破', ja: 'RPG 制覇' })), 1500);
+  if (win) { const w = fbAlive('w'); w.forEach(u => fbTw(.6, k => { u.r.lift = .3 * Math.sin(PI * k); })); fbMove(new V3(0, 2, 7.4), new V3(0, 1, 2.6), 1.2, 46); }
+  fbName2(win ? FB_L('VICTORY', '勝利', '勝利') : FB_L('DEFEAT', '戰敗', '敗北'), tl(FB.boss), win ? '#ffd23c' : '#ff4d4d');
+  const L = FB_L;
+  setTimeout(() => {
+    if (!FB) return;
+    let el = $('fbEnd'); if (!el) { el = document.createElement('div'); el.id = 'fbEnd'; el.className = 'modal'; document.body.appendChild(el); }
+    el.innerHTML = `<div class="card cardwrap srend fbend ${win ? 'win' : 'lose'}"><h2>${win ? L('VICTORY', '勝利', '勝利') : L('DEFEAT', '戰敗', '敗北')}</h2><p class="mono">${FB.boss.g} ${tl(FB.boss)} · ${L('turns', '回合', 'ターン')} ${FB.turn}</p>
+      ${coins ? `<div class="rw mono"><span>🪙 <b>+${fmtC(coins)}</b>${first ? ' · ' + L('first clear', '首次通關', '初クリア') : ''}</span></div>` : ''}
+      ${ups.length ? `<div class="ups mono">${ups.map(x => `<span>${PT_GLYPH[x.T]} EXP +${x.xp} · Lv ${x.lv}${x.up ? ' <b>LEVEL UP!</b>' : ''}${x.evo ? ` <b>${tl(x.evo.n)}</b>` : ''}</span>`).join('')}</div>` : ''}
+      <div class="tb"><button class="btn" id="fbAgain">${L('Retry', '再戰', '再戦')}</button><button class="btn" id="fbArmy">${L('Army & bosses', '軍隊／魔王', '軍・ボス')}</button><button class="btn" id="fbMenuB">${t('← Menu').replace(/^←\s*/, '')}</button></div></div>`;
+    el.hidden = false;
+    $('fbAgain').onclick = () => { el.hidden = true; fbEnd('retry'); };
+    $('fbArmy').onclick = () => { el.hidden = true; fbEnd('army'); };
+    $('fbMenuB').onclick = () => { el.hidden = true; fbEnd('menu'); };
+  }, 1900);
+}
+/* ---- boss preview: the boss, its guards, phases, rewards, and your party of four ---- */
+function fbPreview(i) {
+  const Bo = BOSSES[i], first = i === rpg.cleared, boss = fbMk(Bo.champT, 'b', i, true), ros = fbRoster(i), L = FB_L;
+  let party = fbParty();
+  let el = $('fbPv'); if (!el) { el = document.createElement('div'); el.id = 'fbPv'; el.className = 'modal'; document.body.appendChild(el); }
+  const draw = () => {
+    el.innerHTML = `<div class="card cardwrap srpv fbpv"><button class="mback mono" id="fbPvBack">← ${L('Back', '返回', '戻る')}</button>
+    <div class="ph"><span class="bg">${Bo.g}</span><div><b>${String(i + 1).padStart(2, '0')} · ${tl(Bo)}</b><small class="mono">${tl(Bo.d)}</small></div></div>
+    <div class="st mono"><span>Lv <b>${boss.lv}</b></span><span>HP <b>${boss.hpMax}</b></span><span>ATK <b>${boss.atk}</b></span><span>DEF <b>${boss.df}</b></span><span>SPD <b>${boss.spd}</b></span></div>
+    <div class="lab mono">${L('Enemies', '敵軍', '敵')}</div><p class="mono ens">${ros.map(e => `${PT_GLYPH[e.T]}${e.boss ? ' <b>BOSS</b>' : ''}`).join(' · ')}</p>
+    <div class="lab mono">${L('Boss moves', '魔王招式', 'ボスの技')}</div><p class="mono ens">${tl(FB_BSK[Bo.champT])} · ${L('Ultimate', '奧義', '奥義')}「${tl(FB_BULT[Bo.champT])}」${L('(from 33% HP)', '（HP 33% 以下）', '（HP33%以下）')}</p>
+    <div class="lab mono">${L('Your party · pick up to 4', '你的隊伍 · 最多揀 4 隻', 'パーティー · 最大4体')}</div>
+    <div class="fbPick">${'KQRBNP'.split('').map(T => { const on = party.includes(T), u = rpgU(T); return `<button class="${on ? 'on' : ''}" data-t="${T}"><i>${PT_GLYPH[T]}</i><b>Lv ${u.lv}</b><small>${tl(ULTS[T]).split(/[・·]/)[0]}</small></button>`; }).join('')}</div>
+    <p class="mono dim rule">${L('Turn-based: Attack, Skill, LIMIT (full gauge → the piece’s named ultimate), Item, Defend. Win: defeat the boss and its guards.', '回合制：攻擊、技能、極限技（儲滿 → 該棋子嘅必殺技）、道具、防禦。勝利：打倒魔王同護衛。', 'ターン制：たたかう・スキル・リミット（ゲージ満タンで必殺技）・アイテム・ぼうぎょ。勝利：ボスと護衛を倒す。')}</p>
+    <div class="lab mono">${L('Rewards', '獎勵', '報酬')}</div><p class="mono rw">EXP · 🪙 ${fmtC(first ? 400 + 250 * i : 100 + 50 * i)}${first ? ' · ' + L('first clear', '首次通關', '初クリア') : ''}${i === BOSSES.length - 1 && first ? ' · 🪙 10,000' : ''}</p>
+    <button class="btn go" id="fbGoB"${party.length ? '' : ' disabled'}>${L('BATTLE', '開戰', 'バトル')}</button></div>`;
+    $('fbPvBack').onclick = () => { el.hidden = true; };
+    $('fbGoB').onclick = () => { if (!party.length) return; try { localStorage.setItem('cf-ffParty', JSON.stringify(party)); } catch (e) { /* private */ } el.hidden = true; fbStart(i, party); };
+    el.querySelectorAll('.fbPick button').forEach(b => b.onclick = () => { const T = b.dataset.t; if (party.includes(T)) party = party.filter(x => x !== T); else { if (party.length >= 4) party.shift(); party.push(T); } party = 'KQRBNP'.split('').filter(x => party.includes(x)); draw(); });
+  };
+  draw(); el.hidden = false;
+}
+window.__ff = { get s() { return FB; }, start: fbStart, preview: fbPreview, go: (u, a) => fbGo(u, a), end: fbEnd, set auto(v) { if (FB) { FB.auto = v; if (v && FB.waiting) { const u = FB.waiting; FB.waiting = null; fbCmdHide(); fbAutoAct(u); } } }, lim: () => { if (FB) FB.units.forEach(u => { if (u.team === 'w') u.lim = 100; }); }, skip: () => { if (FB) FB.skip = true; } };
 function srLog(s) { if (!SR) return; SR.log.push(s); renderMoves(); }
 window.__srpg = { get s() { return SR; }, warp: (a, b) => srMoveAnim(SR.units[a], b), start: srStart, preview: srPreview, tap: s => srTap(s), cmd: c => srCmd(c), spirit: k => srSpirit(k), skill: k => srPickSkill(k), go: () => $('srGo') && $('srGo').click(), end: () => srEnemyPhase(), units: () => srUnits().map(u => `${u.team}${u.T}${E.sqName(u.sq)}:${u.hp}/${u.hpMax}`), moves: sq => SR.units[sq] ? srMoves(SR.units[sq]) : [] };   // test hook
 
@@ -14130,6 +15012,7 @@ function frame(ts = performance.now()) {
   gmUpdate(dt);
   duUpdate(dt);
   sgUpdate(SG ? dt * sgSpd : dt);
+  fbUpdate(dt);
   for (const d of moveDots) {
     if (d.userData.pulse === undefined) continue;   // steady markers (release tiles and dots) — an undefined pulse made their scale NaN
     const k = .85 + Math.sin(time * 4 + d.userData.pulse) * .12;
