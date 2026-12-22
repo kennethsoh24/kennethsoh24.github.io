@@ -384,8 +384,8 @@
   @keyframes dmgUp { from { transform: translateY(6px) scale(1.4); opacity: 1; } to { transform: translateY(-26px); opacity: 0; } }
   /* SIEGE lane battle */
   #sgModal { z-index: 32; background: rgba(4,5,7,.72) !important; backdrop-filter: blur(6px); }
-  #sgModal .sgwrap { width: min(440px, 95vw); background: linear-gradient(180deg, #1a0f0d, #08090c 160px) !important; color: #e9edf2 !important; border: 1px solid #7a3a2c !important; }
-  #sgModal h2 { color: #ffb3a8; }
+  #sgModal .sgwrap { width: min(440px, 95vw); background: linear-gradient(180deg, #071a20, #06080b 160px) !important; color: #e9edf2 !important; border: 1px solid rgba(34,211,238,.45) !important; }
+  #sgModal h2 { color: #e6fbff; }
   #sgModal .boss { background: linear-gradient(90deg, rgba(0,0,0,.9) 28%, rgba(0,0,0,.25) 75%, rgba(0,0,0,.05)), var(--sgbg) right center / cover no-repeat; min-height: 66px; border-color: rgba(255,255,255,.3); }
   #sgModal .boss.now { box-shadow: inset 0 0 0 1px #fff; } #sgModal .boss.lock { filter: grayscale(1) brightness(.55); }
   .sgSide { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; font-size: 12px; } .sgSide button { padding: 7px 14px; font-size: 13px; background: rgba(0,0,0,.35); color: inherit; border: 1px solid rgba(255,255,255,.35); }
@@ -495,7 +495,7 @@
   #sgHud .sgZ { min-width: 30px; padding: 4px 6px; font-size: 18px; } #sgHud #sgAuto.on { background: #fff; color: #000; box-shadow: 3px 3px 0 var(--cy), 0 0 12px rgba(255,255,255,.6); }
   #sgHud #sgUp:disabled { opacity: .5; } #sgHud .sgMid { gap: 6px; }
   #sgHud .sgMap { background: rgba(0,0,0,.85); border: 1px solid #fff; } #sgHud #sgView { border: 2px solid #fff; box-shadow: 0 0 6px rgba(255,255,255,.5); }
-  #sgHud .sgMap .tw.me { background: var(--cy); } #sgHud #sgDots i.w { background: var(--cy); } #sgHud #sgDots i.b { background: #ff4d64; }
+  #sgHud .sgMap .tw.me { background: var(--cy); } #sgHud .sgMap .tw.foe { background: #ff3b4e; } #sgHud #sgDots i.w { background: var(--cy); } #sgHud #sgDots i.b { background: #ff4d64; }
   #sgHud .sgEnBar { height: 26px; transform: skewX(var(--sk)); background: #000; border: 2px solid #fff; box-shadow: 3px 3px 0 rgba(255,255,255,.2); overflow: hidden; }
   #sgHud .sgEnBar s { background: linear-gradient(90deg, #0891b2, var(--cy)); box-shadow: inset -3px 0 0 #fff; }
   #sgHud .sgEnBar span { transform: skewX(calc(-1 * var(--sk))); display: flex; align-items: baseline; justify-content: center; gap: 2px; font: 900 italic 22px/1 var(--cn); color: #fff; text-shadow: 2px 2px 0 #000, -1px -1px 0 #000; }
@@ -514,7 +514,7 @@
   #sgHud .sgt.no, #sgHud .sgc.no { animation: sgNoQ .3s; } @keyframes sgNoQ { 25% { transform: skewX(var(--sk)) translateX(-4px); } 75% { transform: skewX(var(--sk)) translateX(4px); } }
   /* unit cards (portrait: row of 5) */
   #sgHud .sgc { display: block; height: 76px; padding: 0; transform: skewX(var(--sk)); background: linear-gradient(160deg, #1a1a1a, #000 60%); border: 2px solid #fff; box-shadow: 3px 3px 0 rgba(255,255,255,.2); overflow: hidden; }
-  #sgHud .sgc.big { border-color: #fff; background: linear-gradient(160deg, #2a0a10, #000 60%); }
+  #sgHud .sgc.big { border-color: var(--cy); background: linear-gradient(160deg, #06242b, #000 60%); }
   #sgHud .sgc > i { display: none; }
   #sgHud .sgc .lv { position: absolute; right: 8px; top: 3px; z-index: 2; transform: skewX(calc(-1 * var(--sk))); padding: 0 4px; font: 900 italic 12px/16px var(--cn); color: #000; background: var(--cy); box-shadow: 1px 1px 0 #000; pointer-events: none; }
   #sgHud .sgc .lv:empty { display: none; }
@@ -541,6 +541,21 @@
     #sgHud #sgAuto, #sgHud #sgQuit { font-size: 12px; padding: 4px 6px; } #sgHud .sgZ { min-width: 22px; font-size: 15px; padding: 3px 4px; } #sgHud .sgMid { gap: 4px; }
     #sgHud .sgt.frz b { display: none; } #sgHud .sgt small { font-size: 16px; } #sgHud .sgc small { font-size: 20px; } #sgHud .sgc b { font-size: 10.5px; padding-left: 5px; }
   }
+  /* portrait (any width): the towers' HP share the first row at full width; the buttons get their own row, so nothing is ever clipped */
+  @media (orientation: portrait) {
+    #sgHud .sgTop { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 14px; left: 10px; right: 10px; }
+    #sgHud .sgTop::before { height: calc(112px + env(safe-area-inset-top, 0px)); }
+    #sgHud .sgBase { min-width: 0; } #sgHud .sgBase b { font-size: clamp(18px, 5.4vw, 28px); overflow: visible; }
+    #sgHud .sgBase.me { grid-area: 1 / 1; } #sgHud .sgBase.foe { grid-area: 1 / 2; }
+    #sgHud .sgMid { grid-area: 2 / 1 / 3 / 3; display: grid; grid-template-columns: 2fr 1.2fr 1.2fr 1fr 1fr 1.2fr; gap: 9px; padding: 0 5px; }
+    #sgHud .sgMid > button { min-width: 0; width: 100%; height: 36px; padding: 0 !important; display: grid; place-items: center; box-shadow: none !important; font-size: 15px !important; }
+    #sgHud .sgMid > button.on { box-shadow: 0 0 10px rgba(34,211,238,.7) !important; }
+    .sgMap { top: calc(env(safe-area-inset-top, 0px) + 112px); }
+    body.siege #betaTag { top: calc(env(safe-area-inset-top, 0px) + 130px); }
+    #sgHud .sgTraps { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.1fr); gap: 7px; margin-right: 76px; padding: 0 0 0 5px; } #sgHud .sgt { min-width: 0; padding: 0 3px; gap: 3px; overflow: hidden; box-shadow: none; }
+    #sgHud .sgt b { display: none; } #sgHud .sgt i { width: 24px; height: 24px; } #sgHud .sgt small { font-size: 16px; min-width: 0; letter-spacing: -.02em; }
+    @media (max-width: 400px) { #sgHud .sgTraps { gap: 5px; margin-right: 68px; } #sgHud .sgt { gap: 1px; padding: 0 2px; } #sgHud .sgt i { width: 18px; height: 18px; } #sgHud .sgt i .tic { width: 18px; height: 18px; } #sgHud .sgt small { font-size: 14px; } }
+  }
   /* landscape phone: R3 layout — trap blades fanned over the king's cannon (bottom-right), unit ribbon along the bottom, SP blade above it */
   @media (orientation: landscape) and (max-height: 560px) {
     #sgHud .sgTop::before { height: calc(62px + env(safe-area-inset-top, 0px)); }
@@ -550,7 +565,7 @@
     #sgHud .sgEnBar { height: 24px; } #sgHud .sgEnBar span { font-size: 20px; }
     #sgHud .sgCards { margin: 48px 236px 0 6px; grid-template-columns: repeat(5, 1fr); gap: 0; filter: drop-shadow(3px 3px 0 rgba(255,255,255,.18)); }
     #sgHud .sgc { height: 44px; display: flex; align-items: flex-end; gap: 5px; padding: 0 6px 7px 16px; overflow: visible; background: #000; border: 2px solid #fff; border-right-width: 1px; box-shadow: none; }
-    #sgHud .sgc + .sgc { border-left-width: 1px; } #sgHud .sgc.big { background: linear-gradient(160deg, #2a0a10, #000 60%); }
+    #sgHud .sgc + .sgc { border-left-width: 1px; } #sgHud .sgc.big { background: linear-gradient(160deg, #06242b, #000 60%); }
     #sgHud .sgc .pt { inset: auto; left: 2px; bottom: 30px; width: 80px; height: 62px; overflow: visible; }
     #sgHud .sgc .pt img { left: 0; right: auto; bottom: 0; height: 62px; filter: drop-shadow(1px 0 0 rgba(255,255,255,.7)); }
     #sgHud.pw .sgc .pt img { filter: grayscale(1) invert(.88) contrast(1.15) drop-shadow(1px 0 0 #000); }
@@ -1668,6 +1683,16 @@
   #intro .bars { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 9vh 0 #000, inset 0 -9vh 0 #000; }
   #skip { position: absolute; right: 22px; bottom: calc(9vh + 14px); z-index: 2; background: rgba(0,0,0,.5); color: #fff; border: 1px solid #fff; padding: 8px 16px; }
   #skip:hover { background: #fff; color: #000; }
+  #morphModal { z-index: 40; overflow-y: auto; background: rgba(4,5,7,.8) !important; }
+  #morphModal .mgw { width: min(520px, 94vw); background: linear-gradient(180deg, #071a20, #06080b 160px) !important; color: #e9edf2 !important; border: 1px solid rgba(34,211,238,.45) !important; display: grid; gap: 12px; }
+  #morphModal h2 { color: #e6fbff; margin: 0; } #morphModal .mgp { margin: 0; font-size: 12px; line-height: 1.6; color: #a9bcc6; }
+  .mgr { display: grid; gap: 7px; padding: 10px; text-align: left; color: inherit; background: #05080b; border: 1px solid rgba(34,211,238,.28); cursor: pointer; } .mgr:active, .mgr:focus-visible { border-color: #ffd23c; }
+  .mgh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .mgh b { font: 800 17px var(--sans); } .mgh small { color: #67e8f9; font-size: 12px; }
+  .mgi { display: grid; grid-template-columns: repeat(4, 1fr); aspect-ratio: 768 / 320; background: center / 100% 100% no-repeat; } .mgi i { align-self: end; justify-self: center; padding: 2px 6px; margin-bottom: 3px; font-style: normal; font-size: 11px; color: #fff; background: rgba(0,0,0,.7); }
+  .mgt { font: 500 13px/1.55 var(--sans); color: #cdd8df; }
+  #skip { top: calc(env(safe-area-inset-top, 0px) + 50px); bottom: auto; right: 14px; min-width: 96px; min-height: 48px; font-size: 15px; background: rgba(0,0,0,.72); }   /* top right, a full thumb wide, there from the first frame */
+  .skipb { background: rgba(0,0,0,.6); color: #fff; border: 1px solid rgba(255,255,255,.7); min-height: 46px; padding: 0 18px; font-size: 14px; cursor: pointer; }
+  #stSkip { position: absolute; right: 14px; top: calc(env(safe-area-inset-top, 0px) + 50px); } #pressSkip { display: block; margin: 18px auto 0; position: relative; z-index: 2; }
   body.moon #skip { border-color: var(--cyan); color: var(--cyan); font-size: 14px; }
 
 
@@ -3061,6 +3086,7 @@
       <button class="mi" data-in="play" data-mode="demo"><span class="n">06</span><span class="t">COM vs COM</span><span class="a">→</span></button>
       <button class="mi grp" data-grp="col"><span class="n">02</span><span class="t">Collection</span><span class="a">→</span></button>
       <button class="mi" data-in="col" id="tGallery"><span class="n">01</span><span class="t">Gallery</span><span class="a">→</span></button>
+      <button class="mi" data-in="col" id="tMorph"><span class="n">◇</span><span class="t">Transform guide</span><span class="a">6</span></button>
       <button class="mi" data-in="col" id="tCards"><span class="n">02</span><span class="t">Cards</span><span class="a" id="tCardsN">0/50</span></button>
       <button class="mi" data-in="col" id="tShop"><span class="n">03</span><span class="t">Shop</span><span class="a" id="tShopN">0</span></button>
       <button class="mi" data-in="col" id="tAch"><span class="n">04</span><span class="t">Achievements</span><span class="a" id="tAchN">0</span></button>
@@ -3248,6 +3274,7 @@
   <div class="slider mono"><span>Chess</span><input id="gT" type="range" min="0" max="1" step="0.001" value="0" aria-label="transform amount"><span class="not-at">Mech</span><span class="at-only">Figure</span></div>
   <div class="row">
     <button class="btn" id="gGo">Transform</button>
+    <button class="btn" id="gMorph">Guide</button>
     <button class="btn" id="gAtk">Attack</button>
     <button class="btn at-only" id="gAct">Action</button>
     <button class="btn" id="gTeam">Team</button>
@@ -3292,6 +3319,7 @@
 <canvas id="static" width="160" height="90"></canvas>
 <section id="studio" aria-label="A Kenneth So Production" hidden>
   <div class="st"><span class="a mono">A</span><span class="n">Kenneth So</span><i class="rule"></i><span class="p mono"><span class="not-dc">Production</span><span class="dc-only">Game</span></span></div>
+  <button id="stSkip" class="mono skipb">Skip ›</button>
 </section>
 <section id="press" aria-label="Press start" hidden>
   <div class="bg" aria-hidden="true"></div>
@@ -3300,6 +3328,7 @@
     <img class="moonlogo-p" src="assets/logo_moon.webp" alt="Chess Fantasia">
     <button id="pressBtn" class="mono">Press start</button>
     <div class="hint mono">Click, tap or press any key — sound on</div>
+    <button id="pressSkip" class="mono skipb">Skip film — straight to menu ›</button>
   </div>
   <div class="kp mono">A Kenneth So Production</div>
 </section>
@@ -3328,7 +3357,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '276', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '277', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -3416,7 +3445,7 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 const V3 = THREE.Vector3, PI = Math.PI;
 const $ = id => document.getElementById(id);
 const isMobile = matchMedia('(max-width: 760px)').matches;
-const I18N = { zh: {"Tower": "試煉之塔", "Daily challenge": "每日挑戰", "Daily": "每日", "Achievements": "成就", "Quick match": "快速對局", "Mode —": "模式 —", "Pure chess": "純棋藝", "Fantasy traps": "奇幻陷阱", "Trap cards": "陷阱卡", "Party": "派對", "Share —": "分享 —", "Share": "分享", "Advanced +": "進階 +", "Advanced −": "進階 −", "UI —": "介面 —", "Orig": "原版", "Signal": "警示", "Line": "單線", "Swiss": "瑞士", "Glass": "玻璃", "Engrave": "雕刻", "Dot": "圓點", "Figure": "雕像", "Style —": "風格 —", "Style": "風格", "Atelier": "藝廊", "Pieces": "棋款", "Sculpture": "雕塑", "Commentary": "旁述", "Trap buttons": "陷阱掣", "Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Siege": "推塔戰", "Play": "對戰", "Collection": "收藏", "Single play": "單人對戰", "Resign": "認輸", "Draw?": "提和", "Threefold repetition": "三次重複局面", "{who} resigns": "{who}認輸", "View": "視角", "Map": "地圖", "Advisor": "顧問", "Skin": "外觀", "Board": "棋盤", "Continue": "繼續上一局", "Auto": "自動", "Traps": "意外陷阱", "Tournament": "錦標賽", "Cards": "收藏卡", "Shop": "商店", "RPG": "RPG 冒險", "Skin —": "顏色 —", "Color": "顏色", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "Review": "覆盤", "Menu": "主選單", "03 — Config": "03 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "02 — Log": "02 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Action": "動作", "act_bow": "鞠躬", "act_raise": "舉手", "act_cast": "施法", "act_push": "推掌", "act_cheer": "歡呼", "act_greet": "行禮", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
+const I18N = { zh: {"Tower": "試煉之塔", "Daily challenge": "每日挑戰", "Daily": "每日", "Achievements": "成就", "Quick match": "快速對局", "Mode —": "模式 —", "Pure chess": "純棋藝", "Fantasy traps": "奇幻陷阱", "Trap cards": "陷阱卡", "Party": "派對", "Share —": "分享 —", "Share": "分享", "Advanced +": "進階 +", "Advanced −": "進階 −", "UI —": "介面 —", "Orig": "原版", "Signal": "警示", "Line": "單線", "Swiss": "瑞士", "Glass": "玻璃", "Engrave": "雕刻", "Dot": "圓點", "Figure": "雕像", "Style —": "風格 —", "Style": "風格", "Atelier": "藝廊", "Pieces": "棋款", "Sculpture": "雕塑", "Commentary": "旁述", "Trap buttons": "陷阱掣", "Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Siege": "推塔戰", "Play": "對戰", "Collection": "收藏", "Single play": "單人對戰", "Resign": "認輸", "Draw?": "提和", "Threefold repetition": "三次重複局面", "{who} resigns": "{who}認輸", "View": "視角", "Map": "地圖", "Advisor": "顧問", "Skin": "外觀", "Board": "棋盤", "Continue": "繼續上一局", "Auto": "自動", "Traps": "意外陷阱", "Tournament": "錦標賽", "Cards": "收藏卡", "Shop": "商店", "RPG": "RPG 冒險", "Skin —": "顏色 —", "Color": "顏色", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "Review": "覆盤", "Menu": "主選單", "03 — Config": "03 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "02 — Log": "02 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Action": "動作", "act_bow": "鞠躬", "act_raise": "舉手", "act_cast": "施法", "act_push": "推掌", "act_cheer": "歡呼", "act_greet": "行禮", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Transform guide": "變身圖解", "Guide": "圖解", "Skip film — straight to menu ›": "唔睇片 — 直接入主選單 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
   ja: {"Tower": "試練の塔", "Daily challenge": "デイリー挑戦", "Daily": "デイリー", "Achievements": "実績", "Quick match": "クイック対戦", "Mode —": "モード —", "Pure chess": "純粋チェス", "Fantasy traps": "ファンタジー罠", "Trap cards": "罠カード", "Party": "パーティー", "Share —": "シェア —", "Share": "シェア", "Advanced +": "詳細 +", "Advanced −": "詳細 −", "UI —": "UI —", "Orig": "標準", "Signal": "シグナル", "Line": "ライン", "Swiss": "スイス", "Glass": "グラス", "Engrave": "彫刻", "Dot": "ドット", "Figure": "彫像", "Style —": "スタイル —", "Style": "スタイル", "Atelier": "アトリエ", "Pieces": "駒セット", "Sculpture": "彫刻", "Commentary": "実況", "Trap buttons": "トラップボタン", "Loading models": "モデル読み込み中", "Every piece transforms": "すべての駒が変形する", "Every piece transforms.": "すべての駒が変形する。", "Pawn 2": "ポーン 2", "Bishop 2.0": "ビショップ 2.0", "King": "キング", "Queen": "クイーン", "Knight": "ナイト", "Rook": "ルーク", "Bishop": "ビショップ", "Pawn": "ポーン", "On air — Channel 01": "オンエア — チャンネル 01", "Gear up": "全軍変形", "On air": "オンエア", "Channel 01": "チャンネル 01", "Tutorial": "チュートリアル", "Play White": "白で対戦", "Play Black": "黒で対戦", "Siege": "攻城戦", "Play": "対戦", "Collection": "コレクション", "Single play": "ひとりで対戦", "Resign": "投了", "Draw?": "引分提案", "Threefold repetition": "千日手（3回同一局面）", "{who} resigns": "{who}が投了", "View": "視点", "Map": "マップ", "Advisor": "アドバイス", "Skin": "スキン", "Board": "盤", "Continue": "続きから", "Auto": "オート", "Traps": "ハプニング", "Tournament": "トーナメント", "Cards": "カード", "Shop": "ショップ", "RPG": "RPG 冒険", "Skin —": "カラー —", "Color": "カラー", "Moves first": "先手", "vs AI": "対 AI", "Versus": "二人対戦", "COM vs COM": "COM 対 COM", "Gallery": "ギャラリー", "Config": "設定", "AI —": "AI —", "Easy": "やさしい", "Normal": "ふつう", "Hard": "むずかしい", "Finish —": "仕上げ —", "Mono": "モノ", "Glow": "グロウ", "Chrome": "クローム", "Metal": "メタル", "Music —": "音楽 —", "On": "オン", "Off": "オフ", "Theme —": "テーマ —", "Moonlit": "月夜", "Language —": "言語 —", "Cast — 4": "キャスト — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "ポーン 2 / ビショップ 2.0 / キング / クイーン", "3D via Higgsfield": "3D 制作：Higgsfield", "♪ Tap anywhere for sound": "♪ タップでサウンド", "← Menu": "← メニュー", "Live": "ライブ", "01 — Players": "01 — プレイヤー", "vs AI": "対 AI", "Black": "黒", "White": "白", "YOU": "あなた", "Your move": "あなたの番", "Undo": "待った", "Flip": "反転", "Cast": "キャスト", "Retry": "やり直し", "Review": "振り返り", "Menu": "メニュー", "03 — Config": "03 — 設定", "AI": "AI", "Morph": "変形", "Every move": "毎手", "On capture": "駒取り時", "Always mech": "常にメカ", "Never": "しない", "Battle": "バトル", "Full": "フル", "Quick": "クイック", "Graphics": "グラフィック", "Cinema": "シネマ", "Anime 2.5D": "アニメ 2.5D", "Anime 2.5D · Fine line": "アニメ 2.5D · 細線", "Monolith": "モノリス", "Monolith · Glow": "モノリス · グロウ", "Monolith · Chrome": "モノリス · クローム", "Monolith · Metal": "モノリス · メタル", "High": "高", "Classic": "クラシック", "Camera": "カメラ", "Cinematic": "シネマティック", "Fixed": "固定", "Music": "音楽", "Theme": "テーマ", "Speed": "速度", "Sound": "効果音", "Language": "言語", "Graphics quality": "画質", "Preset": "プリセット", "Ultra": "最高", "Medium": "中", "Low": "低", "Custom": "カスタム", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "フレームレート", "Max": "最大", "UI blur": "UIぼかし", "FPS meter": "FPS表示", "GPU bench": "GPU ベンチマーク", "Performance record": "パフォーマンス記録", "Shadows": "影", "AO": "AO", "Bloom": "ブルーム", "Fog": "霧", "Particles": "パーティクル", "Reflect": "反射", "Outlines": "輪郭線", "02 — Log": "02 — 棋譜", "Hint": "ヒント", "Gear": "全軍", "Up": "変形", "All units": "全ユニット", "Origin": "原画", "sketch → 3D": "原画 → 3D", "Hand-drawn sketch": "手描きスケッチ", "Higgsfield render": "Higgsfield レンダー", "3D model": "3D モデル", "Rigged mech in game": "ゲーム内のリグ付きメカ", "Close": "閉じる", "Skin": "スキン", "Chess": "駒", "Mech": "メカ", "Transform": "変形", "Attack": "攻撃", "Action": "アクション", "act_bow": "お辞儀", "act_raise": "手を上げる", "act_cast": "詠唱", "act_push": "押す", "act_cheer": "喝采", "act_greet": "挨拶", "Team": "チーム", "Spin": "回転", "Back": "戻る", "Pawn reached the last rank": "ポーンが最終段に到達", "Promotion": "プロモーション", "CH.02 — Battle feed": "CH.02 — バトル映像", "Skip ›": "スキップ ›", "Press start": "スタート", "Click, tap or press any key — sound on": "クリック・タップ・任意のキーで開始（音声あり）", "Done": "完了", "Checkmate": "チェックメイト", "Check": "チェック", "DRAW": "引き分け", "Game Start": "ゲームスタート", "Next Match": "次の対局", "Demo": "デモ", "Gear Up": "全軍変形", "Stalemate": "ステイルメイト", "50-move rule": "50手ルール", "Insufficient material": "駒不足", "Demo move limit": "デモ手数上限", "Draw — move limit": "引き分け — 手数上限", "Demo — auto play": "デモ — 自動対局", "Player 1": "プレイヤー 1", "Player 2": "プレイヤー 2", "EASY": "やさしい", "NORMAL": "ふつう", "HARD": "むずかしい", "Skip ✕": "スキップ ✕", "Close ✕": "閉じる ✕", "Lessons": "レッスン", "Next": "次へ", "Lesson complete ✓": "レッスン完了 ✓", "Play vs AI": "AI と対戦", "Next lesson": "次のレッスン", "New here? — 新手？": "はじめて？", "Start tutorial": "チュートリアル開始", "Skip": "スキップ", "Tutorial — 教學": "チュートリアル", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "1分チュートリアル：遊び方と、クイーンズ・ギャンビットなどの定跡。", "Moves": "手数", "Sector": "マス", "{who} to move": "{who}の番", "{who} is in check": "{who}がチェック", "{who} is plotting…": "{who}が思考中…", "{who} is thinking…": "{who}が思考中…", "Checkmate — {who} wins": "チェックメイト — {who}の勝ち", "{who} wins": "{who}の勝ち", "Draw — {why}": "引き分け — {why}", "{who} king": "{who}のキング", "Move {n}": "{n} 手目", "Cast {n} / 06 — {team}": "キャスト {n} / 06 — {team}", "{side} plays {san}.": "{side}：{san}。", "Nice. Next up: {name}.": "お見事！次は：{name}。", "Hint · {san}": "ヒント · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"} };
 // one language at a time: English, Traditional Chinese or Japanese
 let LANG = 'en';
@@ -4706,7 +4735,8 @@ function transformMat(pt, U) {
             ` : '') + (SKINS ? `{ bool sw = uAccent.b > uAccent.r; float bl = dot( body, vec3( 0.333 ) ); body = sw ? ${v3s(SKINS.wb)} * mix( 0.8, 1.0, L ) : ${v3s(SKINS.bb)} + ${v3s(SKINS.bt)} * ( 0.26 + 0.6 * bl ); trim = ( sw ? ${v3s(SKINS.wt)} : ${v3s(SKINS.bt)} ) * mix( 0.85, 1.1, mx ); }   // reward skin
             ` : '') + `if ( uEvo.w > 0.0 ) trim = mix( trim, uEvo.rgb * clamp( 0.45 + mx * 0.9, 0.0, 1.25 ), uEvo.w );   // RPG evolution colour
             o = mix( body, trim, w ); tfAcc = w;
-          }` + (METAL() ? `
+          } else if ( uEvo.w > 0.0 && uEvo.b > uEvo.r ) o = vec3( 0.05, 0.62, 0.74 ) * s.r;   // your side's cloth is cyan in battle: red belongs to the enemy
+          ` + (METAL() ? `
           if ( !red ) { o = uAccent.b > uAccent.r ? vec3( 0.8 ) : vec3( 0.045 ); tfAcc = 0.0; }` : '') + `
           diffuseColor.rgb *= pow( o, vec3( 2.2 ) );
         #endif`)
@@ -6601,9 +6631,9 @@ function updateTurnUI() {
   let aiElo = ''; try { aiElo = ' · ' + LEVELS[curLevel() - 1].elo; } catch (e) { aiElo = ''; }   // ratings on both names: the professional layer
   let myElo = ''; try { myElo = (settings.mode === 'ai-w' || settings.mode === 'ai-b') && !TOWER() && !DLY ? ' · ' + myRating() : ''; } catch (e) { myElo = ''; }
   const who = c => settings.mode === 'pvp' ? '' : settings.mode === 'demo' ? `COM ${c === 'w' ? 1 : 2} · ${lvl}` : (isHumanBase(c) ? t('YOU') + myElo + (autoMode() ? ' · AUTO' : '') : TOUR && TOUR.live ? `${tourEntrant(tourMyPair().find(x => x !== ME)).name} · ${tl(TOUR_ROUNDS[TOUR.round])}` : typeof persOn === 'function' && persOn() ? `${tl(persona().name)} · ${lvl}${aiElo}` : `AI · ${lvl}${aiElo}`);
-  $('nW').innerHTML = `${t('White')}<small>${who('w') || t('Player 1')}</small>`;
+  $('nW').innerHTML = `${t('White')}<small>${who('w') || t('Player 2')}</small>`;
   try { updateEval(); } catch (e) { /* boot */ }
-  $('nB').innerHTML = `${t('Black')}<small>${who('b') || t('Player 2')}</small>`;
+  $('nB').innerHTML = `${t('Black')}<small>${who('b') || t('Player 1')}</small>`;
   $('modeLabel').textContent = TOWER() ? t('Tower') + ' · F' + TW.floor : DLY ? t('Daily') + ' · ' + tl(DLY_TW[DLY.tw]) : practiceOn() ? tl({ en: 'Practice', zh: '練習', ja: '練習' }) : TOUR && TOUR.live ? 'Fantasia Cup' : t({ 'ai-w': 'vs AI', 'ai-b': 'vs AI', pvp: 'Versus', demo: 'COM vs COM', tutor: 'Tutorial', idle: '—' }[settings.mode] || '—');
   $('liveLabel').textContent = t(settings.mode === 'demo' ? 'Demo — auto play' : 'Live');
   $('mcount').textContent = t('Move {n}', { n: String(Math.floor(history.length / 2) + 1).padStart(3, '0') });
@@ -9052,6 +9082,8 @@ function fbStage() {
     const c = new THREE.Mesh(new THREE.CylinderGeometry(.42, .5, h, 10), pm); c.position.set(Math.cos(a) * r, h / 2, Math.sin(a) * r); c.rotation.z = ((k * 3) % 5 - 2) * .03; c.castShadow = c.receiveShadow = true; st.add(c);
     const cap = new THREE.Mesh(new THREE.BoxGeometry(1.15, .22, 1.15), pm); cap.position.set(c.position.x, h + .11, c.position.z); if (k % 3 !== 1) st.add(cap);
   }
+  const occ = []; if (FB) FB.occ = occ;   // things that can stand between the camera and the fight
+  st.children.forEach(o => { if (o.isMesh && o.material === pm) occ.push({ o, x: o.position.x, z: o.position.z, r: .6 }); });
   // props by biome: trees, mesas or a dense forest with a few crystals
   let seed = 17; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   const leaf = new THREE.MeshStandardMaterial({ color: bi.hill[1], roughness: .9 }), leaf2 = new THREE.MeshStandardMaterial({ color: bi.hill[0], roughness: .9 }), bark = new THREE.MeshStandardMaterial({ color: 0x5a3e28, roughness: 1 });
@@ -9070,7 +9102,7 @@ function fbStage() {
       const c2 = new THREE.Mesh(new THREE.ConeGeometry(.8, 1.6, 7), leaf2); c2.position.y = 2.7; g.add(c2);
       g.traverse(o => { if (o.isMesh) o.castShadow = true; });
     }
-    st.add(g);
+    st.add(g); occ.push({ o: g, x, z, r: (bi.prop === 'mesa' ? 3 : 1.15) * s });
   }
   if (bi.prop === 'forest') {
     const cg = new THREE.OctahedronGeometry(1, 0);
@@ -9092,15 +9124,19 @@ function fbRig(u, x, z) {
   r.root.scale.setScalar(PIECE_SCALE * sc); r.sc = sc;
   r.evo ??= new THREE.Vector4(0, 0, 0, 0);
   if (!mine) r.evo.set(1, .1, .12, 1);   // the enemy: pearl white with red trim
-  else if (ev && ev.c) r.evo.set(ev.c[0], ev.c[1], ev.c[2], 1);
+  else r.evo.set(.13, .83, .93, 1);   // you: always cyan trim, as in Siege; an evolution shows in the core's colour and the size
   r.root.position.set(x, 0, z); r.yaw.rotation.y = mine ? PI : 0;
   r.t = 1; r.apply();
   r.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  if (!mine) {   // the same red diamond on the ground as in Siege (you: a cyan ring)
+    const fd = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: sgMkTex('b'), transparent: true, depthWrite: false, toneMapped: false }));
+    fd.position.y = .03; fd.userData.keepMap = true; r.root.add(fd);
+  }
   // the core: cyan for you, red for the enemy — it breathes with the idle
-  const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: mine ? 0x22d3ee : 0xff2a3a, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
+  const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: mine ? (ev && ev.c ? new THREE.Color(...ev.c).getHex() : 0x22d3ee) : 0xff3b4e, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
   core.position.set(0, 1.42, .3); core.scale.setScalar(.5); r.yaw.add(core); u.core = core;
   if (mine) {   // a blue circle under each of your pieces (gold when it is acting)
-    const ring = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: FB_RING, color: 0x2a8cff, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    const ring = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: sgMkTex('w'), transparent: true, opacity: .95, depthWrite: false, toneMapped: false }));
     ring.position.y = .03; ring.userData.keepMap = true; r.root.add(ring); u.mark = ring;
   } else {      // a red diamond over each enemy (gold when it is acting or targeted)
     const dia = new THREE.Sprite(new THREE.SpriteMaterial({ map: FB_DIA, color: 0xff2a3a, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
@@ -9159,10 +9195,11 @@ function fbSafe() {
   const yTop = 1 - 2 * topPx / H, yBot = 1 - 2 * botPx / H;
   const list = (FB.idleOn && FB.idleFocus ? FB.idleFocus.filter(u => u && !u.dead) : FB.waiting || !FB.focus ? FB.units.filter(u => !u.dead) : FB.focus.filter(u => u && !u.dead)).filter(u => u.r && u.r.root.visible);
   // only the ones actually in the shot (their middle on screen, in front of the eye)
-  const inShot = list.filter(u => { _sfP.copy(u.r.root.position).setY(1).project(camera); return _sfP.z < 1 && Math.abs(_sfP.x) < 1.02 && _sfP.y < 1.4 && _sfP.y > -1.4; });
+  const wide = !cine && FB.waiting && (!FB.idleOn || FB.shot === 'pan');   // home and the pan show everyone: nobody is cut at the sides either
+  const inShot = wide ? list : list.filter(u => { _sfP.copy(u.r.root.position).setY(1).project(camera); return _sfP.z < 1 && Math.abs(_sfP.x) < 1.02 && _sfP.y < 1.4 && _sfP.y > -1.4; });
   if (!inShot.length) return;
   _sfD.copy(camera.position).sub(FB.cl);
-  for (let it = 0; it < 14; it++) {
+  for (let it = 0; it < 18; it++) {
     let ok = true;
     for (const u of inShot) {
       const r = u.r, h = (u.h || 2.4) * (r.root.scale.x / (PIECE_SCALE * (r.sc || 1))) + (r.lift || 0);
@@ -9170,10 +9207,13 @@ function fbSafe() {
       if (_sfP.z < 1 && _sfP.y > yTop) { ok = false; break; }
       _sfP.copy(r.root.position).setY(-.05).project(camera);
       if (_sfP.z < 1 && _sfP.y < yBot) { ok = false; break; }
+      if (wide && Math.abs(_sfP.x) > .86) { ok = false; break; }
       if (_sfP.z >= 1) { ok = false; break; }
     }
     if (ok) break;
-    _sfD.multiplyScalar(1.07); camera.position.copy(FB.cl).add(_sfD); camera.lookAt(FB.cl); camera.updateMatrixWorld();
+    if (cine && it > 3) break;   // a film shot backs off by a quarter at most: further and it ended up behind the enemy line
+    _sfD.multiplyScalar(1.07); camera.position.copy(FB.cl).add(_sfD); camera.position.y = Math.max(.3, camera.position.y);   // never through the floor (a low shot looking up used to be pushed under it)
+    camera.lookAt(FB.cl); camera.updateMatrixWorld();
   }
 }
 /* ---- start / end ---- */
@@ -9242,7 +9282,7 @@ function fbUpdate(dt) {
     if (u.core) { const p = .8 + .25 * Math.sin(time * 3 + r.phase), big = u.boss ? 1 + .35 * (FB.phase - 1) : 1; u.core.material.opacity = u.dead ? 0 : p; u.core.scale.setScalar((.42 + .1 * p) * big); }   // the boss keeps white armour; only its red core grows with each form
     if (u.mark) {
       const act = FB.actor === u || (FB.point === u && FB.waiting), gold = 0xffd23c;
-      u.mark.material.color.setHex(act ? gold : u.team === 'w' ? 0x2a8cff : 0xff2a3a); u.mark.visible = !u.dead;
+      u.mark.material.color.setHex(act ? (u.team === 'w' ? 0xffffff : gold) : u.team === 'w' ? 0xc8d0d4 : 0xff3b4e); if (u.team === 'w') u.mark.scale.setScalar(act ? 1.12 + .06 * Math.sin(time * 5) : 1); u.mark.visible = !u.dead;
       if (u.team === 'b') u.mark.position.y = 3.05 + Math.sin(time * 3) * .08;
     }
   }
@@ -9256,7 +9296,8 @@ function fbUpdate(dt) {
     FB.cp.lerp(FB.point ? hp.clone().lerp(FB.point.home.clone().setY(hp.y * .8), .12) : hp, k); FB.cl.lerp(tl2, k); FB.fov += (FB_HOME.fov - FB.fov) * k;
   }
   if (camera.fov !== FB.fov || camera.view?.enabled) { camera.fov = FB.fov; camera.clearViewOffset(); camera.updateProjectionMatrix(); }
-  camera.position.copy(FB.cp); controls.target.copy(FB.cl); camera.lookAt(FB.cl);
+  FB.cp.y = Math.max(.35, FB.cp.y);
+  camera.position.copy(FB.cp); controls.target.copy(FB.cl); camera.lookAt(FB.cl); fbClear();
   fbSafe();
   fbBars();
 }
@@ -9350,6 +9391,12 @@ function fbAdvance() {
   for (const u of al) { const tt = (100 - u.ct) / (u.spd + 6); if (tt < bt) { bt = tt; best = u; } }
   for (const u of al) u.ct += bt * (u.spd + 6);
   best.ct = 0; return best;
+}
+// a rock, tree or pillar between the camera and what it looks at steps out of the shot (a wide Limit camera used to end up inside a mesa)
+function fbClear() {
+  if (!FB || !FB.occ) return;
+  const ax = camera.position.x, az = camera.position.z, dx = FB.cl.x - ax, dz = FB.cl.z - az, L2 = dx * dx + dz * dz || 1;
+  for (const c of FB.occ) { const k = Math.min(1, Math.max(0, ((c.x - ax) * dx + (c.z - az) * dz) / L2)), ex = ax + dx * k - c.x, ez = az + dz * k - c.z; c.o.visible = ex * ex + ez * ez > (c.r + .35) ** 2; }
 }
 function fbLim(u, n) { if (!u || u.dead || u.limCd > 0) return; u.lim = Math.min(100, u.lim + n); }
 async function fbNext() {
@@ -10406,7 +10453,7 @@ function sgTower(team) {
   if (!at) g.add(sgThrone(team));   // Atelier: each side's king is its own sculpture, standing (no throne, no seated king)
   const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.35, .7, 8), new THREE.MeshStandardMaterial({ color: sgSkin(team) === 'w' ? 0xd8dde4 : 0x15171b, roughness: .5, metalness: .3 }));
   ped.visible = false;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.2, .05, 8, 40).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: team === 'w' ? (ATELIER ? 0xece3d3 : 0x5fb6ff) : (ATELIER ? 0xc29b5f : 0xffc23a) }));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.2, .05, 8, 40).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: team === 'w' ? (ATELIER ? 0xece3d3 : 0x22d3ee) : (ATELIER ? 0xc29b5f : 0xff3b4e) }));
   ring.position.y = .06; ring.scale.setScalar(1.3); g.add(ring);
   g.position.set(x, 0, 0); SG.stage.add(g);
   const k = makeRig('K', sgSkin(team)); k.t = at ? 0 : 1; k.apply(); k.root.scale.setScalar(PIECE_SCALE * (at ? 1.3 : 1)); k.sc = at ? 1.3 : 1; k.root.position.set(x + SG_THR.back * Math.cos(SG_THR.turn) * (team === 'w' ? 1 : -1), 0, SG_THR.back * Math.sin(SG_THR.turn)); k.yaw.rotation.y = (team === 'w' ? 1 : -1) * (PI / 2 - SG_THR.turn); SG.stage.add(k.root);   // on the throne, facing the lane
@@ -10623,28 +10670,33 @@ function sgIce(u, on) {
 var sgAutoOn = (() => { try { return localStorage.getItem('cf-sgauto') === '1'; } catch (e) { return false; } })();
 function sgAuto(dt) {
   SG.aT = (SG.aT || 0) - dt; if (SG.aT > 0) return;
-  SG.aT = SG.frz > 0 ? .22 : .55;
-  const foes = SG.units.filter(u => u.team === 'b' && u.hp > 0), mine = SG.units.filter(u => u.team === 'w'), lead = sgLead();
-  const ready = i => (SG.cd[SG_UNITS[i].T] || 0) <= 0 && SG.en >= SG_UNITS[i].cost;
-  // Time Freeze: when the enemy has something on the lane (or charges are piling up)
-  if (SG.fzN > 0 && SG.frz <= 0 && (foes.length >= 3 || foes.some(u => u.D.sz >= 1.5) || SG.fzN > 1)) { sgFreeze(); return; }
-  if (SG.frz > 0) { if (mine.length < SG_FRZ_CAP) sgSpawn('w', mine.filter(u => u.D.T === 'Q').length <= mine.filter(u => u.D.T === 'R').length ? 4 : 3); return; }
-  if (SG.can >= 25 && foes.length >= 2) { sgFireCannon(); return; }
-  // traps, keeping some energy back for pieces
+  SG.aT = SG.frz > 0 ? .22 : .35;
+  const X = u => u.r.root.position.x, foes = SG.units.filter(u => u.team === 'b' && u.hp > 0), mine = SG.units.filter(u => u.team === 'w' && u.hp > 0), lead = sgLead();
+  const n = T => mine.filter(u => u.D.T === T).length, cool = i => (SG.cd[SG_UNITS[i].T] || 0) <= 0, ready = i => cool(i) && SG.en >= SG_UNITS[i].cost;
+  const giant = foes.some(u => u.D.sz >= 1.5), home = foes.filter(u => X(u) < -1).length, weak = SG.me.hp / SG.me.max, danger = home >= 3 || (home && weak < .5) || (giant && home), full = SG.en / sgMaxEn();
+  const send = i => { if (!ready(i) || mine.length >= SG_CAP || !sgSpawn('w', i)) return false; SG.en -= SG_UNITS[i].cost; SG.cd[SG_UNITS[i].T] = SG_UNITS[i].cd; return true; };
+  // the big moves first. King's Cannon: never held back for long — a crowd, a giant, anything near the tower, or 5 s after it is ready
+  if (SG.can >= 25 && foes.length && (foes.length >= 2 || giant || home || SG.can > 30)) { sgFireCannon(); return; }
+  if (SG.fzN > 0 && SG.frz <= 0 && (foes.length >= 3 || giant || danger || SG.fzN > 1)) { sgFreeze(); return; }
+  if (SG.frz > 0) { if (mine.length < SG_FRZ_CAP) sgSpawn('w', n('Q') <= n('R') ? 4 : 3); return; }   // everything is free: queens and cannons
+  // traps: when they hit something worth it, or when SP is about to overflow
   if (lead) {
-    const near = foes.filter(u => Math.abs(u.r.root.position.x - lead.r.root.position.x) < 1.8).length, close = lead.r.root.position.x < 1;
-    const tr = i => (SG.tcd[SG_TRAPS[i].k] || 0) <= 0 && SG.en >= SG_TRAPS[i].cost + 60;
+    const near = foes.filter(u => Math.abs(X(u) - X(lead)) < 1.8).length, tr = i => (SG.tcd[SG_TRAPS[i].k] || 0) <= 0 && SG.en >= SG_TRAPS[i].cost;
     if (near >= 3 && tr(2)) { sgTrap(2); return; }
-    if (near >= 2 && close && tr(1)) { sgTrap(1); return; }
-    if ((lead.D.sz >= 1.5 || lead.r.root.position.x < -3) && tr(0)) { sgTrap(0); return; }
+    if (near >= 2 && (X(lead) < 1 || full > .85) && tr(1)) { sgTrap(1); return; }
+    if ((lead.D.sz >= 1.5 || X(lead) < -3.5) && tr(0)) { sgTrap(0); return; }
   }
-  if (SG.lvl < 6 && SG.en >= sgUpCost() && SG.en > sgMaxEn() * .9 && mine.length >= 3) { $('sgUp').click(); return; }
-  if (mine.length >= SG_CAP) return;
-  // pieces: a giant when there's the energy, a cannon behind the front, else a steady mix (mages behind melee)
-  const tank = mine.filter(u => u.D.rng < 2).length, rng = mine.length - tank;
-  let pick = ready(4) ? 4 : ready(3) && !mine.some(u => u.D.T === 'R') ? 3 : -1;
-  if (pick < 0 && SG.en > (foes.length ? 120 : 420)) pick = tank <= rng ? (ready(1) && Math.random() < .5 ? 1 : 0) : ready(2) ? 2 : 0;
-  if (pick >= 0 && ready(pick) && sgSpawn('w', pick)) { SG.en -= SG_UNITS[pick].cost; SG.cd[SG_UNITS[pick].T] = SG_UNITS[pick].cd; }
+  if (send(4)) return;                                    // the Queen, the moment she can be paid for
+  const front = mine.filter(u => u.D.rng < 2).length, back = mine.length - front;
+  if (danger) { for (const i of [3, 1, 2, 0]) if (send(i)) return; return; }
+  const calm = home === 0 && front >= Math.min(2, foes.length);
+  if (SG.lvl < 4 && calm && SG.en >= sgUpCost() + (foes.length ? 60 : 0)) { $('sgUp').click(); return; }   // energy levels early: SP refills faster for the whole battle
+  // saving for the Queen: she is off cooldown (or nearly), the lane holds and the bar is big enough
+  if (calm && front >= 2 && (SG.cd.Q || 0) < 4 && full < .98) return;
+  if (!n('R') && front >= 1 && send(3)) return;
+  // otherwise a steady mix, melee in front of mages; if the first choice is cooling down take the next one — SP never sits full
+  if (SG.en > (foes.length ? 110 : 160) || full > .8) { for (const i of front <= back + 1 ? [1, 0, 2] : [2, 1, 0]) if (send(i)) return; }
+  if (full > .95) { if (send(3)) return; if (SG.lvl < 6 && SG.en >= sgUpCost()) { $('sgUp').click(); return; } if (lead) for (const i of [2, 1, 0]) if (sgTrap(i)) return; }
 }
 // a deploy: a cyan transform flash where your pieces step onto the lane
 function sgDeployFx() { if (!SG) return; const x = -SG_X + 1.3; pulseLight(new V3(x, 1.2, 0), 0x22d3ee, 5, 5, .25); for (let n = 0; n < 10; n++) emitSpark(new V3(x, .3 + Math.random() * 1.4, (Math.random() - .5) * 1.2), new V3((Math.random() - .5) * 2, 1 + Math.random() * 2, (Math.random() - .5) * 2), 0x22d3ee, .5); }
@@ -10685,8 +10737,8 @@ function sgMkTex(team) {
   if (SG_MK[team]) return SG_MK[team];
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
   g.lineWidth = 12; g.shadowBlur = 10;
-  if (team === 'w') { g.strokeStyle = '#3ea8ff'; g.shadowColor = '#3ea8ff'; g.beginPath(); g.arc(64, 64, 50, 0, Math.PI * 2); g.stroke(); }
-  else { g.strokeStyle = '#ff2a2a'; g.shadowColor = '#ff2a2a'; g.beginPath(); g.moveTo(64, 10); g.lineTo(118, 64); g.lineTo(64, 118); g.lineTo(10, 64); g.closePath(); g.stroke(); }
+  if (team === 'w') { g.strokeStyle = '#22d3ee'; g.shadowColor = '#22d3ee'; g.beginPath(); g.arc(64, 64, 50, 0, Math.PI * 2); g.stroke(); }
+  else { g.strokeStyle = '#ff3b4e'; g.shadowColor = '#ff3b4e'; g.beginPath(); g.moveTo(64, 10); g.lineTo(118, 64); g.lineTo(64, 118); g.lineTo(10, 64); g.closePath(); g.stroke(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return SG_MK[team] = t;
 }
 function sgMark(u) {
@@ -10705,15 +10757,14 @@ function sgSpawn(team, i) {
   r.root.position.set(x, 0, (Math.random() - .5) * 1.3);
   r.yaw.rotation.y = team === 'w' ? PI / 2 : -PI / 2;
   r.t = 0; r.apply();
-  if (D.cleave) { r.evo ??= new THREE.Vector4(0, 0, 0, 0); r.evo.set(1, .14, .08, 1); }
   SG.stage.add(r.root);
   const u = { D, r, team, dir, hp: Math.round(D.hp * hm), max: Math.round(D.hp * hm), atk: D.atk * am, cd: .3, kb: 0, half: false, step: Math.random() * 6 };
-  if (D.cleave) { u.aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff2a1f, transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false })); u.aura.scale.set(2.4, 3.4, 1); SG.stage.add(u.aura); }
+  if (D.cleave) { u.aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: team === 'w' ? 0x22d3ee : 0xff3b4e, transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false })); u.aura.scale.set(2.4, 3.4, 1); SG.stage.add(u.aura); }
   sgMark(u);
   u.hb = sgBar(u);
   SG.units.push(u);
   morph(r, 1, .5);
-  pulseLight(r.root.position.clone().setY(1), team === 'w' ? 0x5fb6ff : 0xffc23a, 5, 4, .35);
+  pulseLight(r.root.position.clone().setY(1), team === 'w' ? 0x22d3ee : 0xff3b4e, 5, 4, .35);
   if (D.sz >= 1.5 && team === 'w' && !(SG.frz > 0)) { try { thud(true); } catch (e) { /* audio */ } sgSay(tl(D), '', 'big'); }
   return true;
 }
@@ -12458,7 +12509,7 @@ function newGame() {
   PW = { used: {}, banana: null }; ultReset(); powerUI();
   deselect(); syncAll(); renderMoves(); refreshStatus();
   if (SR) srAfterSync();
-  setCameraForSide(['ai-w', 'pvp', 'tutor'].includes(settings.mode) ? 'w' : 'b');   // Black's view by default (COM vs COM too)
+  setCameraForSide(['ai-w', 'tutor'].includes(settings.mode) ? 'w' : 'b');   // Black's view by default (COM vs COM too)
   if (!isHuman(state.turn)) setTimeout(aiTurn, 500);
 }
 function undo() {
@@ -15133,6 +15184,24 @@ async function closeGallery() {
 $('bGallery').onclick = () => { openGallery(false); toast(t('Gallery'), 1600, tl({ en: 'Character gallery — look at every piece and its mech', zh: '角色圖鑑 — 睇每隻棋同佢嘅機甲', ja: 'キャラクター図鑑 — 駒とメカを見る' })); };
 $('gClose').onclick = closeGallery;
 $('gGo').onclick = gAct(galleryGo);
+/* ---- transform guide: every piece in four real frames (chess piece → parts open → frame rises → mech), what moves, and how it fights ---- */
+const MORPH_TXT = {
+  P: [['The ball flips open into a visored helmet; the collar swings out as shoulders and a spear slides up.', '圓頭翻開變成面罩頭盔，頸圈向外打開做膊頭，長矛由身後升起。', '丸い頭が開いて兜になり、襟が肩に展開、槍がせり上がる。'], ['Spear thrust', '長矛突刺', '槍の突き']],
+  N: [['The horse head rides up on a new spine; the base splits into two legs and the mane becomes the crest.', '馬頭被新嘅脊柱托高，底座分開做雙腳，鬃毛變成頭冠。', '馬の頭が背骨で持ち上がり、台座が両脚に分かれ、たてがみが飾りになる。'], ['Lance charge', '長槍衝鋒', 'ランス突撃']],
+  B: [['The mitre cracks open into a horned crown; blades unfold into a red cape and a halberd-staff.', '主教帽裂開成雙角冠，刀片展開變紅披風同長杖。', '司教帽が二本角の冠に割れ、刃が赤いマントと長杖に展開する。'], ['Staff casting', '長杖施法', '杖の魔法']],
+  R: [['The base opens into four spider legs, the tower lifts, and a cannon swings up between the battlements.', '底座打開成四隻蜘蛛腳，塔身升高，大炮由城垛中間升起。', '台座が四本の蜘蛛脚に開き、塔が上がり、胸壁の間から大砲が現れる。'], ['Long-range shell', '遠程炮擊', '遠距離砲撃']],
+  Q: [['The base bursts into petals that fall as an armoured gown; the crown stretches into a spire and a sceptre appears.', '底座爆開成花瓣，落下變裝甲長裙；后冠拉長成尖塔，權杖現身。', '台座が花弁のように開いて装甲ドレスになり、冠が尖塔に伸び、王笏が現れる。'], ['Sweeping cleave', '橫掃斬擊', 'なぎ払い']],
+  K: [['Rings slide apart into a robed body; the crown rises as a tall spire and a segmented tail uncoils behind.', '一圈圈裝甲滑開變成長袍身軀，王冠升成高塔，背後展開節節鎖尾。', '輪がずれてローブ姿になり、王冠が高い尖塔へ、背後で節のある尾がほどける。'], ['Royal command', '王者號令', '王の号令']] };
+const morphModal = document.createElement('div'); morphModal.className = 'modal'; morphModal.id = 'morphModal'; morphModal.hidden = true; document.body.appendChild(morphModal);
+function openMorphGuide() {
+  const L = (en, zh, ja) => tl({ en, zh, ja }), st = [L('Piece', '棋子', '駒'), L('Open', '打開', '展開'), L('Rise', '升起', '起立'), L('Mech', '機甲', 'メカ')];
+  morphModal.innerHTML = `<div class="card cardwrap mgw"><button class="mback mono" id="mgX">← ${L('Back', '返回', '戻る')}</button><h2>${L('Transform guide', '變身圖解', '変形ガイド')}</h2><p class="mono mgp">${L('Every move plays this in 0.8 s. Tap a piece to watch it.', '每行一步都會用 0.8 秒播一次。撳任何一隻睇動畫。', '一手ごとに0.8秒で再生。タップで見る。')}</p>
+    ${'PNBRQK'.split('').map(T => `<button class="mgr" data-t="${T}"><span class="mgh"><b>${PT_GLYPH[T]} ${t(PT_NAME[T])}</b><small class="mono">⚔ ${L(...MORPH_TXT[T][1])}</small></span><span class="mgi" style="background-image:url(assets/morph_${T}.webp)">${st.map((x, k) => `<i class="mono">${k + 1} ${x}</i>`).join('')}</span><span class="mgt">${L(...MORPH_TXT[T][0])}</span></button>`).join('')}</div>`;
+  morphModal.hidden = false; morphModal.scrollTop = 0;
+  $('mgX').onclick = () => { morphModal.hidden = true; };
+  morphModal.querySelectorAll('.mgr').forEach(b => b.onclick = async () => { morphModal.hidden = true; if (!galleryOn) $('tGallery').click(); await galleryFastForward(); gIdx = CHARS.findIndex(c => c.type === b.dataset.t); buildGalleryRig(); clearTimeout(gIntroT); gIntroT = setTimeout(galleryGo, 500); });
+}
+$('tMorph').onclick = openMorphGuide; $('gMorph').onclick = openMorphGuide;
 $('gTeam').onclick = gAct(() => { gTeam = gTeam === 'w' ? 'b' : 'w'; buildGalleryRig(true); });
 // attack demo: a sparring Pawn of the other side steps in, and the selected piece performs its full attack on it
 async function galleryAttack() {
@@ -15775,10 +15844,12 @@ modelsReady.then(() => setTimeout(() => { try { gmPreload(); } catch (e) { /* no
     boot.classList.add('gone');
     setTimeout(() => boot.remove(), 450);
     if (soundOn) try { thud(); } catch (e) { /* audio blocked */ }
-    setTimeout(() => { res(); st.classList.add('gone'); setTimeout(() => { st.hidden = true; }, 520); }, 2600);
+    let out = false; const go = () => { if (out) return; out = true; res(); st.classList.add('gone'); setTimeout(() => { st.hidden = true; }, 520); };
+    st.addEventListener('pointerdown', go, { once: true }); $('stSkip').onclick = go; setTimeout(go, 2600);   // one tap anywhere passes the studio card
   });
   // called synchronously inside the tap, so the movie is allowed to start with sound
-  const startMovie = () => {
+  const startMovie = e => {
+    const noFilm = !!(e && e.target && e.target.closest && e.target.closest('#pressSkip'));   // 'straight to the menu': the same tap unlocks sound, no film
     const press = $('press');
     if (press.hidden || press.classList.contains('gone')) return;
     press.classList.add('gone');
@@ -15786,7 +15857,8 @@ modelsReady.then(() => setTimeout(() => { try { gmPreload(); } catch (e) { /* no
     try { ac().resume(); } catch (e) { /* audio blocked */ }
     musicUnlocked = true; soundReady = true; document.body.classList.add('sound-ready');
     primeMusic();
-    if (window.CF_RELEASE) { let seen = false; try { seen = localStorage.getItem('cf-introSeen') === '1'; localStorage.setItem('cf-introSeen', '1'); } catch (e) { /* storage */ } if (seen) { toTitle(); return; } }   // release: the film plays once
+    if (window.CF_RELEASE) { let seen = false; try { seen = window.CF_CHAN !== 'beta11' && localStorage.getItem('cf-introSeen') === '1'; localStorage.setItem('cf-introSeen', '1'); } catch (e) { /* storage */ } if (seen) { toTitle(); return; } }   // release: the film plays once
+    if (noFilm) { toTitle(); return; }
     if (ATELIER) { toTitle(); return; }   // the mech intro film belongs to the Mech mode: the gallery opens straight on its title
     intro.hidden = false;
     vid.muted = false; vid.volume = .85;
