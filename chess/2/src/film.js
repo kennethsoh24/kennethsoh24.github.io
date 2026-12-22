@@ -30,9 +30,9 @@ export async function promote(S, sq, type, side) { const g = S.pcs[sq]; const x 
 /* ---- the duel ---- */
 // a camera beside the fight, always on the side with more room and never inside another piece
 function side(S, a, b, o) { const m = a.clone().lerp(b, S.h > S.w && o.tk || (o.k ?? .5)), d = b.clone().sub(a).setY(0); const L = Math.max(d.length(), .8); d.normalize(); let n = V(-d.z, 0, d.x); if (n.dot(V(S.view.az ? Math.sin(S.view.az) : 0, 0, Math.cos(S.view.az))) < 0) n.negate(); if (o.flip) n.negate(); const tall = S.h > S.w, D = ((o.d || 3.4) * (tall ? 1.35 : 1) + L * (tall ? .75 : .55)) * Math.max(1, (o.h || 0) / 2.5), nn = tall && o.tn != null ? o.tn : o.n ?? 1, zz = tall && o.tz != null ? o.tz : o.z || 0, hs = Math.max(1, (o.h || 0) / 2.5); if (hs > 1) { o = { ...o, y: (o.y || 1) * hs, ly: (o.ly ?? .95) * hs * 1.02 }; } return { p: m.clone().addScaledVector(n, D * nn).addScaledVector(d, D * zz).setY(o.y || 1.0), l: m.clone().setY(o.ly ?? .95), f: o.f || 34 }; }
-function clearView(S, keep) { // bystanders between the camera and the duel fade to a thin wash
+export function clearView(S, keep) { // bystanders between the camera and the duel fade to a thin wash
   const c = S.c.p, l = S.c.l, dx = l.x - c.x, dz = l.z - c.z, L = dx * dx + dz * dz; for (const g of S.pcs) if (g && g.type !== 'x' && !keep.includes(g)) { const px = g.o.position.x - c.x, pz = g.o.position.z - c.z, k = (px * dx + pz * dz) / L, ex = px - dx * k, ez = pz - dz * k; const hide = (k > -.2 && k < .97 && ex * ex + ez * ez < (.55 + .9 * Math.max(0, k)) ** 2) || (k >= .97 && k < 1.45 && ex * ex + ez * ez < .5) || px * px + pz * pz < 1.2; g.o.visible = !hide; g.sh.visible = !hide; } }
-const showAll = S => { for (const g of S.pcs) if (g) { g.o.visible = true; g.sh.visible = true; } };
+export const showAll = S => { for (const g of S.pcs) if (g) { g.o.visible = true; g.sh.visible = true; } };
 const focus = (S, p, v) => { const q = S.screen(p.x, p.y, p.z); S.bu.uC.value.set(q[0] / S.w, 1 - q[1] / S.h); S.bu.uSpeed.value = v; };
 
 export const STYLE = {
