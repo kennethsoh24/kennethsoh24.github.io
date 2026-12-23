@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chess Fantasia BETA 1.1</title>
-<script>window.CF_RELEASE = true; window.CF_VER = 'Beta 1.1'; window.CF_CHAN = 'beta11'; window.CF_LEAN = true;</script>
+<script>window.CF_RELEASE = true; window.CF_VER = 'Beta 1.1'; window.CF_CHAN = 'beta11';</script>
 <script>/* Beta 1.1 keeps its own save: every cf-* key is stored as cf11-*, so Release 1.0 progress is never read or changed here and a first visit starts from fresh defaults */
 (function () { try { var P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem, L = window.localStorage;
   var m = function (o, k) { return o === L && typeof k === 'string' && k.indexOf('cf-') === 0 ? 'cf11-' + k.slice(3) : k; };
@@ -1376,7 +1376,7 @@
   /* release: nothing floats over the board — no piece read-out card, icon-only side buttons, solid panels */
   body.rel #tag { display: none !important; }
   body.rel .ticker { display: none !important; }
-  body.rel #cfgBody label.field:has(#lnNever) { display: none !important; }   /* the menu's Settings: AI level and Music already sit on the menu itself (in game they stay in the panel's Config) */
+  body.rel #cfgBody label.field:has(#level), body.rel #cfgBody label.field:has(#music) { display: none !important; }   /* the menu's Settings: AI level and Music already sit on the menu itself (in game they stay in the panel's Config) */
   /* contrast floor in every UI style: the armed Resign is always red with white text; the active player card always has dark text on its light fill */
   html body #panel #bResign.arm { background: #c8102e !important; color: #fff !important; border-color: #c8102e !important; text-shadow: none !important; }
   html body #panel #bResign.arm::before, html body #panel #bResign.arm::after { display: none !important; }   /* the hover fill (sticky after a tap on phones) used to cover the red: white on white */
@@ -3012,216 +3012,6 @@
   #panel .uiSw { margin-top: 8px; }
   @media (orientation: landscape) and (max-height: 520px) { html body.uix #trapBan { left: calc(50% - 150px); top: 16%; } html body.uix #fab { width: 64px !important; height: 64px !important; right: 66px !important; } html body.uix #fab .gt { font-size: 10.5px !important; } }
 </style>
-<style id="leanCss">
-  /* ================= Build 278 — one clear action per screen. The old nodes stay in the page (their handlers do the work);
-     this layer decides what is on screen, how big it is and where the thumb finds it. ================= */
-  body.lean { --g: #f2c14e; --lnbg: #0d1014; --lnln: rgba(233,237,242,.16); --lntx: #f1f4f7; --lndim: #a9b1bb; }
-  body.lean :is(#tHooks, .title-tap, .ticker, #poster, #scan, .loadbar) { display: none !important; }
-  /* ---------- title ---------- */
-  html body.lean #title { display: block !important; background: transparent !important; overflow: hidden; }
-  html body.lean #title > :is(.left, .right, #tfx) { display: none !important; }
-  html body.lean #title::before { content: ""; position: absolute; inset: 0; background: #07080a url(assets/keyart_monolith.jpg) 60% center / cover; filter: grayscale(1) brightness(.75); opacity: 1; transition: opacity .7s; pointer-events: none; } html body.lean.lnLive #title::before { opacity: 0; }
-  html body.lean.intro #langSw { display: none !important; }
-  #ln { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; color: var(--lntx); font-family: var(--sans);
-    padding: calc(env(safe-area-inset-top, 0px) + 20px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 22px) max(16px, env(safe-area-inset-left, 0px)); }
-  #ln::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: linear-gradient(180deg, rgba(7,8,10,.72) 0, rgba(7,8,10,0) 24%, rgba(7,8,10,0) 44%, rgba(7,8,10,.86) 70%, #07080a 90%); }
-  #ln .lnLogo { position: absolute; left: 20px; top: calc(env(safe-area-inset-top, 0px) + 44px); font: 900 clamp(48px, 15.5vw, 92px)/.84 var(--sans); font-stretch: 100%; letter-spacing: -.02em; text-transform: uppercase; color: #fff; text-shadow: 0 6px 30px rgba(0,0,0,.65); pointer-events: none; }
-  #ln .lnLogo em { display: block; font-style: normal; font-weight: 300; font-size: .72em; letter-spacing: -.01em; color: var(--g); }
-  :where(body.lean) :where(#ln, #lnSheet, #lnMore, #lnTop, #lnBar, #lnEnd) button, :where(#lnDock) > button.lnB { all: unset; box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-  body.lean :is(#ln, #lnSheet, #lnMore, #lnEnd, #lnDock) button:focus-visible { outline: 2px solid var(--g); outline-offset: 2px; }
-  html body.lean :is(#ln, #lnSheet, #lnMore, #lnDock, #lnEnd) [hidden] { display: none !important; }
-  .lnBig { display: grid !important; width: 100%; align-content: center; gap: 4px; min-height: 74px; padding: 10px 20px; background: rgba(233,237,242,.1); border: 1px solid rgba(233,237,242,.34) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: transform .08s; }
-  .lnBig:active, .lnRow:active, .lnNav button:active, .lnTile:active, #lnDock button:active { transform: scale(.975); }
-  .lnBig b { font: 800 23px/1.1 var(--sans); letter-spacing: .03em; } .lnBig small { font: 500 14px/1.25 var(--sans); opacity: .82; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lnBig.go { background: var(--g); border-color: var(--g) !important; color: #0b0c0e; box-shadow: 0 8px 34px rgba(242,193,78,.24); }
-  .lnPlayRow { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-  .lnChg { display: grid !important; place-items: center; align-content: center; gap: 5px; width: 76px; border: 1px solid rgba(233,237,242,.34) !important; background: rgba(10,12,15,.72); font: 600 13px/1 var(--sans); }
-  .lnChg svg { width: 24px; height: 24px; }
-  .lnNav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .lnNav button { display: grid; justify-items: center; align-content: center; gap: 7px; min-height: 78px; background: rgba(10,12,15,.72); border: 1px solid var(--lnln); font: 600 15px/1 var(--sans); }
-  body.lean .lnNav button { border: 1px solid var(--lnln); display: grid; }
-  .lnNav svg { width: 26px; height: 26px; color: var(--g); }
-  .lnFirst { display: flex !important; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 4px; font: 500 15px/1.2 var(--sans); color: var(--lntx); } .lnFirst b { color: var(--g); font-weight: 700; }
-  html body.lean #betaTag { left: 20px !important; top: calc(env(safe-area-inset-top, 0px) + 16px) !important; font-size: 12px !important; }
-  /* ---------- bottom sheets (start / modes / collection / in-game more) ---------- */
-  #lnSheet, #lnMore { position: fixed; inset: 0; z-index: 24; display: grid; align-items: end; background: rgba(4,5,7,.62); color: var(--lntx); font-family: var(--sans); }
-  #lnMore { z-index: 64; background: rgba(4,5,7,.5); } #lnSheet[hidden], #lnMore[hidden] { display: none; }
-  .lnCard { width: 100%; max-width: 560px; margin: 0 auto; max-height: 88vh; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--lnbg); border-top: 2px solid var(--g); padding: 6px 16px calc(env(safe-area-inset-bottom, 0px) + 18px); animation: lnUp .22s cubic-bezier(.2,.8,.2,1) both; scrollbar-width: none; }
-  .lnCard::-webkit-scrollbar { display: none; }
-  @keyframes lnUp { from { transform: translateY(40px); } to { transform: none; } }
-  .lnHead { position: sticky; top: -6px; z-index: 2; display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin: 0 -16px; padding: 0 6px 0 16px; background: var(--lnbg); } .lnHead h2 { margin: 0; font: 800 21px/1 var(--sans); letter-spacing: .02em; text-transform: none; color: #fff; }
-  .lnX { display: grid !important; place-items: center; width: 52px; height: 52px; font: 400 22px/1 var(--sans); }
-  .lnRow { display: grid !important; grid-template-columns: 40px 1fr auto; align-items: center; gap: 0 12px; width: 100%; min-height: 66px; padding: 9px 4px; border-top: 1px solid var(--lnln) !important; }
-  .lnRow svg { width: 28px; height: 28px; color: var(--g); justify-self: center; } .lnRow b { display: block; font: 700 18px/1.2 var(--sans); } .lnRow small { display: block; margin-top: 3px; font: 400 14px/1.3 var(--sans); color: var(--lndim); } .lnRow i { font: 600 14px/1 var(--mono); font-style: normal; color: var(--g); white-space: nowrap; }
-  .lnOpt { display: grid !important; grid-template-columns: 28px 1fr; align-items: center; gap: 2px 10px; width: 100%; min-height: 66px; margin-bottom: 8px; padding: 10px 14px; border: 1px solid var(--lnln) !important; }
-  .lnOpt u { width: 20px; height: 20px; border: 2px solid #7f8791; border-radius: 50%; } .lnOpt b { font: 700 18px/1.2 var(--sans); } .lnOpt small { grid-column: 2; font: 400 14px/1.35 var(--sans); color: var(--lndim); }
-  .lnOpt[aria-pressed="true"] { border-color: var(--g) !important; background: rgba(242,193,78,.1); } .lnOpt[aria-pressed="true"] u { border-color: var(--g); background: radial-gradient(circle, var(--g) 0 46%, transparent 52%); }
-  .lnLab { margin: 14px 0 8px; font: 600 14px/1 var(--sans); color: var(--lndim); }
-  .lnSeg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; } .lnSeg button { display: grid; place-items: center; min-height: 48px; border: 1px solid var(--lnln); font: 600 16px/1 var(--sans); }
-  body.lean .lnSeg button { border: 1px solid var(--lnln); display: grid; } body.lean .lnSeg button[aria-pressed="true"] { background: var(--g); border-color: var(--g); color: #0b0c0e; }
-  .lnLink { display: block !important; width: 100%; min-height: 46px; line-height: 46px; text-align: center; font: 500 14px/46px var(--sans); color: var(--lndim); text-decoration: underline; text-underline-offset: 4px; }
-  .lnSeed { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; } .lnSeed input { min-width: 0; height: 50px; padding: 0 14px; background: #07080a; color: #fff; border: 1px solid var(--lnln); border-radius: 0; font: 600 17px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-  .lnSeed button { display: grid; place-items: center; padding: 0 20px; background: rgba(233,237,242,.12); font: 700 16px var(--sans); } body.lean .lnSeed button { padding: 0 20px; background: rgba(233,237,242,.12); display: grid; }
-  .lnSeed[hidden] { display: none; }
-  #lnGo { position: sticky; bottom: 0; z-index: 2; }
-
-  /* ---------- in game, phone held upright: opponent on top, board in the middle, you + five big buttons under the thumb ---------- */
-  #lnTop, #lnBar, #lnDock, #lnEnd { display: none; }
-  html body.lnD :is(#hintBtn, #sideTools, #hudtop, #cineHint, #cineX2, #seedLikeG) { display: none !important; }
-  html body.lnD #panel { display: block !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important; width: auto !important; max-width: none !important; height: auto !important; max-height: none !important; overflow: visible !important; padding: 0 10px calc(env(safe-area-inset-bottom, 0px) + 10px) !important; border: 0 !important; background: linear-gradient(180deg, rgba(7,8,10,0), rgba(7,8,10,.94) 26px) !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-  html body.lnD #panel > :not(#lnBar):not(#lnDock):not(#lnEnd) { display: none !important; }
-  html body.lnD header { left: max(8px, env(safe-area-inset-left, 0px)); top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 14; }
-  html body.lnD header #bMenu { display: grid; place-items: center; width: 48px; height: 48px; background: rgba(7,8,10,.72); border: 1px solid var(--lnln); } html body.lnD header #bMenu > * { display: none !important; }
-  html body.lnD header #bMenu::before { content: ""; width: 12px; height: 12px; margin-left: 5px; border-left: 3px solid #fff; border-bottom: 3px solid #fff; transform: rotate(45deg); }
-  html body.lnD header #bMenu.queued { opacity: .5; }
-  html body.lnD #lnTop { position: fixed; z-index: 13; left: calc(max(8px, env(safe-area-inset-left, 0px)) + 56px); right: 8px; top: calc(env(safe-area-inset-top, 0px) + 8px); height: 48px; }
-  html body.lnD :is(#lnTop, #lnBar) { display: flex; align-items: center; gap: 10px; padding: 0 12px; color: var(--lntx); font-family: var(--sans); background: rgba(7,8,10,.72); border: 1px solid var(--lnln); }
-  html body.lnD #lnBar { height: 44px; margin: 8px 0; }
-  .lnWho { font: 700 17px/1.1 var(--sans); white-space: nowrap; } .lnWho small { margin-left: 7px; font: 500 13px/1 var(--sans); color: var(--lndim); }
-  .lnCap { flex: 1; min-width: 0; font: 400 15px/1 'Segoe UI Symbol', 'Noto Sans Symbols 2', var(--sans); letter-spacing: -.12em; color: #c9d0d8; white-space: nowrap; overflow: hidden; text-align: left; } .lnCap b { margin-left: 8px; letter-spacing: 0; font: 700 14px/1 var(--mono); color: #7ee2a8; }
-  .lnSt { font: 600 15px/1.1 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--lndim); }
-  html body.lnD .lnTurn { border-color: var(--g) !important; background: rgba(242,193,78,.15) !important; } .lnTurn .lnSt { color: var(--g); } html body.lnD .lnAlert { border-color: #ff5b4d !important; background: rgba(200,16,46,.3) !important; } .lnAlert .lnSt { color: #ffb3ab; }
-  .lnDots::after { content: "…"; display: inline-block; width: 1.1em; overflow: hidden; vertical-align: bottom; animation: lnDots 1.2s steps(4) infinite; } @keyframes lnDots { from { width: 0; } to { width: 1.1em; } }
-  html body.lnD #lnDock { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: 6px; }
-  html body.lnD #lnDock > .lnB, html body.lnD #lnDock #powerBar[data-n="1"] button { display: grid; justify-items: center; align-content: center; gap: 6px; width: 100%; height: 64px; box-sizing: border-box; background: rgba(20,24,30,.92); border: 1px solid var(--lnln); color: var(--lntx); font: 600 14px/1 var(--sans); letter-spacing: .02em; position: relative; }
-  #lnDock .lnB svg { width: 25px; height: 25px; } #lnDock .lnB.off { opacity: .36; }
-  html body.lnD #lnDock #fab { position: relative !important; inset: auto !important; transform: none !important; width: 100% !important; height: 78px !important; margin: 0; padding: 0 !important; display: grid; align-content: center; justify-items: center; gap: 2px; opacity: 1 !important; background: radial-gradient(circle at 50% 38%, rgba(255,60,40,.34), rgba(20,24,30,.94) 72%) !important; border: 1px solid rgba(255,90,70,.65) !important; z-index: auto; }
-  html body.lnD #lnDock #fab > :is(.g6, .g6p, .t, .mono, .gt) { display: none !important; } html body.lnD #lnDock #fab .gi { display: block; width: 50px; height: 50px; } html body.lnD #lnDock #fab::before { display: none; } html body.lnD #lnDock #fab::after { top: 34px; }
-  html body.lnD #lnDock #fab::marker { content: none; } #lnFabL { display: none; } html body.lnD #lnDock #fab #lnFabL { display: block !important; font: 800 14px/1 var(--sans); letter-spacing: .04em; color: #fff; white-space: nowrap; }
-  html body.lnD #lnDock #fab.on { background: radial-gradient(circle at 50% 38%, rgba(255,90,60,.6), rgba(60,12,10,.96) 74%) !important; } html body.lnD #lnDock #fab.coach { animation: coachPulse 1.1s ease-in-out infinite; }
-  html body.lnD #lnDock #powerBar { position: static !important; inset: auto !important; transform: none !important; display: block; width: auto; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; opacity: 1 !important; } html body.lnD #lnDock #powerBar[hidden] { display: none !important; }
-  html body.lnD #lnDock #powerBar[data-n="1"] button { padding: 0 !important; margin: 0 !important; } html body.lnD #lnDock #powerBar[data-n="1"] button span { display: block !important; max-width: none !important; font: 600 14px/1 var(--sans) !important; letter-spacing: .02em !important; }
-  html body.lnD #lnDock #powerBar button i { font-style: normal; display: grid; place-items: center; height: 26px; margin: 0; } html body.lnD #lnDock #powerBar button i :is(svg, img) { width: 28px; height: 28px; margin: 0; }
-  html body.lnD #lnDock #powerBar button em { position: absolute !important; top: 4px !important; right: 4px !important; left: auto !important; transform: none !important; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: var(--g) !important; color: #0b0c0e !important; font: 700 13px/20px var(--mono) !important; text-align: center; letter-spacing: 0 !important; }
-  html body.lnD #lnDock #powerBar button.on { background: var(--g) !important; color: #0b0c0e !important; outline: 0; } html body.lnD #lnDock #powerBar button:disabled { opacity: .36; } html body.lnD #lnDock #powerBar.wait button { opacity: .55; }
-  html body.lnD #lnDock #powerBar button.ultb.full { border-color: var(--uc, #ffd23c) !important; box-shadow: 0 0 18px var(--uc, #ffd23c); }
-  /* bought trap buttons: a row of their own above the five */
-  html body.lnD #lnDock:has(#powerBar:not([hidden]):not([data-n="1"]):not([data-n="0"])) { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  html body.lnD #lnDock #powerBar:not([data-n="1"]):not([data-n="0"]):not([hidden]) { order: -1; grid-column: 1 / -1; display: flex !important; gap: 6px; }
-  html body.lnD #lnDock #powerBar:not([data-n="1"]) button { flex: 1; min-width: 0; height: 52px; padding: 2px !important; position: relative; display: grid; place-items: center; background: rgba(20,24,30,.92); border: 1px solid var(--lnln); color: var(--lntx); } html body.lnD #lnDock #powerBar:not([data-n="1"]) button span { display: block !important; font: 600 12px/1 var(--sans) !important; letter-spacing: 0 !important; max-width: 100% !important; overflow: hidden; text-overflow: ellipsis; }
-  html body.lnD :is(#lnDock, #powerBar).idle { opacity: 1; }
-  html body.lnD.camCine #lnDock { opacity: .3; transition: opacity .2s; } html body.lnD.camCine #lnDock :is(#fab, #powerBar) { opacity: 1 !important; }
-  html body.lnD #cineBar { bottom: calc(var(--panH, 140px) + 10px) !important; right: 10px !important; } html body.lnD #cineSkip { min-width: 64px; min-height: 44px; font: 700 14px/1 var(--sans); letter-spacing: .04em; background: rgba(7,8,10,.82); color: #fff; border: 1px solid rgba(233,237,242,.4); }
-  html body.lnD #lnEnd { grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-top: 10px; } html body.lnD.lnOver #lnEnd { display: grid; } html body.lnD.lnOver #lnDock { display: none; }
-  #lnEnd button { display: grid; place-items: center; min-height: 60px; background: rgba(20,24,30,.94); font: 700 16px/1 var(--sans); color: var(--lntx); } body.lean #lnEnd button { display: grid; place-items: center; min-height: 60px; background: rgba(20,24,30,.94); border: 1px solid var(--lnln); } body.lean #lnEnd button:first-child { background: var(--g); color: #0b0c0e; border-color: var(--g); font-size: 18px; }
-  /* one-line coaching: a pill just above the buttons, gone with the first tap — never a dialog over the board */
-  html body.lnD .tipCard.soft { left: 10px !important; right: 10px; top: auto !important; bottom: calc(var(--panH, 140px) + 6px) !important; width: auto; max-width: none; transform: translateY(8px); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px; padding: 8px 6px 8px 14px; background: rgba(7,8,10,.94); border: 1px solid var(--g); z-index: 15; pointer-events: auto; }
-  html body.lnD .tipCard.soft.on { transform: none; } html body.lnD .tipCard.soft > b { display: none; } html body.lnD .tipCard.soft > p { margin: 0; font: 500 15px/1.4 var(--sans); letter-spacing: 0; color: #fff; } html body.lnD .tipCard.soft > div { margin: 0; } html body.lnD .tipCard.soft .off { display: none; }
-  html body.lnD .tipCard.soft .ok { min-width: 44px; min-height: 44px; padding: 0 8px; background: none; border: 0; color: var(--g); font: 700 15px/1 var(--sans); }
-  html body.lnD { --mapR: calc(max(10px, env(safe-area-inset-left, 0px)) + clamp(84px, 11.4vh, 104px) + 8px); }
-  html body.lnD:not(.map2d) #miniMap { transition: opacity .2s; visibility: visible !important; opacity: 1 !important; }
-  /* everything that talks sits in one place: beside the small board, above the big one */
-  html body.lnD:not(.map2d) :is(#toast:not(.onTop), #oppSay, #trapBan) { left: var(--mapR) !important; right: 8px !important; margin: 0 !important; max-width: none !important; width: auto !important; }
-  html body.lnD #oppSay { max-height: none; min-height: 48px; padding: 8px 12px 8px 8px; } html body.lnD #oppSay p { font: 500 15px/1.35 var(--sans); -webkit-line-clamp: 3; } html body.lnD #oppSay b, html body.lnD #oppSay small { font-size: 12px; }
-  html body.lnD #toast:not(.onTop) .txt { font-size: 19px !important; } html body.lnD #toast:not(.onTop) .sub { font: 500 14px/1.35 var(--sans) !important; letter-spacing: 0 !important; text-transform: none; }
-  html body.lnD:has(.tipCard.soft.on) #cineBar { display: none !important; }
-  /* a hint is one move and one reason */
-  html body.lnD #hintBox.routes { padding: 10px 12px; gap: 6px; border-color: var(--g) !important; } html body.lnD #hintBox .hh { font: 700 15px/1.3 var(--sans); letter-spacing: .01em; color: var(--g); } html body.lnD #hintBox .hh .san { font: 700 17px/1 var(--mono); }
-  html body.lnD #hintBox.routes:has(.best) .hrow:not(.best) { display: none; } html body.lnD #hintBox .hrow.best { display: block; padding: 0; background: none; box-shadow: none; border: 0; } html body.lnD #hintBox .hrow.best :is(.hn, .san, .ev) { display: none; } html body.lnD #hintBox .hrow.best em { display: block !important; font: 400 15px/1.45 var(--sans) !important; color: #fff; white-space: normal; }
-  html body.lean #cfgModal .fin b, html body.lean #cfgModal .fin span { font-size: 12px; }
-  html body.lnD #hintBox .hskip { min-height: 44px; box-sizing: border-box; padding: 0 12px; display: grid; place-items: center; font: 600 14px/1 var(--sans); }
-  /* more sheet */
-  .lnTiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .lnTile { display: grid !important; justify-items: center; align-content: center; gap: 8px; min-height: 76px; padding: 6px 4px; border: 1px solid var(--lnln) !important; background: rgba(233,237,242,.05); font: 600 15px/1.15 var(--sans); text-align: center; }
-  .lnTile svg { width: 25px; height: 25px; } .lnTile.on { background: rgba(242,193,78,.16); border-color: var(--g) !important; color: var(--g); } .lnTile.dim { opacity: .4; } .lnTile.arm { background: #c8102e; border-color: #c8102e !important; color: #fff; } .lnTile[hidden] { display: none !important; }
-  .lnLog { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--lnln); } .lnLog .ev { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font: 500 14px/1 var(--sans); color: var(--lndim); } .lnLog .ev s { height: 8px; background: #2a2f36; display: block; position: relative; overflow: hidden; } .lnLog .ev s i { position: absolute; inset: 0 auto 0 0; background: #eef2f6; } .lnLog .ev b { color: #fff; font: 600 14px/1 var(--mono); }
-  .lnLog p { margin: 10px 0 0; max-height: 72px; overflow-y: auto; font: 500 14px/1.65 var(--mono); color: #dfe4ea; } .lnLog p b { color: var(--g); }
-  /* ---------- result: one card, one obvious next step ---------- */
-  html body.lnD #winBand { top: auto !important; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); display: none; z-index: 16 !important; padding: 18px 16px 16px; background: rgba(9,11,14,.97); border: 1px solid var(--lnln); border-top: 3px solid var(--g); animation: lnUp .25s ease-out; }
-  html body.lnD #winBand.show { display: grid; grid-template-columns: 1fr; gap: 6px; } html body.lnD #winBand .bar, html body.lnD #winBand .seedLike { display: none !important; }
-  html body.lnD #winBand :is(.txt, .sub, .acts) { grid-area: auto !important; justify-self: stretch !important; margin: 0 !important; } html body.lnD #winBand .txt { font: 900 38px/1.1 var(--sans) !important; letter-spacing: .02em; text-align: center; clip-path: none; text-shadow: none; } html body.lnD #winBand .sub { opacity: 1 !important; font: 500 15px/1.45 var(--sans) !important; letter-spacing: 0; text-align: center; text-transform: none; color: #c9d0d8; }
-  html body.lnD #winBand.lnWin .txt { color: var(--g); } html body.lnD #winBand.lnLose { border-top-color: #8b929b; }
-  html body.lnD #winBand .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px !important; opacity: 1; } html body.lnD #winBand .acts button { display: grid; place-items: center; flex: 1 1 27%; width: auto; min-height: 50px; padding: 0 4px; box-sizing: border-box; font: 600 16px/1.1 var(--sans); letter-spacing: .02em; text-transform: none; text-align: center; background: rgba(233,237,242,.07); border: 1px solid var(--lnln); }
-  html body.lnD #winBand .acts button[hidden] { display: none; } html body.lnD #winBand .acts button.primary { flex-basis: 100%; min-height: 60px; font: 800 20px/1 var(--sans); background: var(--g); border-color: var(--g); color: #0b0c0e; } html body.lnD #winBand .acts #lnNext { flex-basis: 100%; border-color: var(--g); color: var(--g); }
-  html body.lnD:has(#winBand.show) #panel { visibility: hidden !important; } html body.lnD:has(#winBand.show) :is(#oppSay, #toast) { display: none !important; }
-  /* ---------- Config: what people change first, the rest one tap away ---------- */
-  html body.lean #cfgModal { align-items: end; place-items: end center; } html body.lean .cfgcard { width: 100%; max-width: 560px; max-height: 92vh; max-height: 92dvh; overflow-y: auto; margin: 0; padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 20px) !important; background: var(--lnbg) !important; border: 0 !important; border-top: 2px solid var(--g) !important; font-family: var(--sans); }
-  html body.lean .cfgcard h2 { display: none; } html body.lean .cfgcard .mback { position: sticky; top: 0; z-index: 3; display: flex !important; width: calc(100% + 32px) !important; margin: 0 -16px !important; min-height: 56px; align-items: center; gap: 10px; padding: 0 16px !important; background: var(--lnbg) !important; border: 0 !important; border-bottom: 1px solid var(--lnln) !important; font: 700 18px/1 var(--sans) !important; letter-spacing: .02em !important; color: #fff !important; text-transform: none !important; }
-  html body.lean .cfgcard #settings { display: flex; flex-direction: column; border: 0 !important; padding: 0 !important; margin: 0 !important; } html body.lean .cfgcard #settings::details-content { display: contents; } html body.lean .cfgcard #settings > summary, html body.lean .lnGone, html body.lean .cfgcard .qhead { display: none !important; }
-  html body.lean .cfgcard #settings label.field { display: grid !important; grid-template-columns: 1fr minmax(136px, 46%); align-items: center; gap: 12px; min-height: 58px; margin: 0 !important; padding: 5px 0; border-top: 1px solid var(--lnln); font: 500 16px/1.25 var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--lntx) !important; }
-  html body.lean .cfgcard #settings select { width: 100%; height: 46px; padding: 0 10px; font: 600 16px/1 var(--sans) !important; letter-spacing: 0 !important; background: #171b21 !important; color: #fff !important; border: 1px solid var(--lnln) !important; border-radius: 0; text-transform: none !important; } html body.lean .cfgcard #settings select:disabled { opacity: .5; }
-  html body.lean .cfgcard #settings > button { display: flex !important; align-items: center; width: 100% !important; min-height: 58px; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; border-top: 1px solid var(--lnln) !important; font: 500 16px/1.25 var(--sans) !important; letter-spacing: 0 !important; color: var(--lntx) !important; text-align: left; text-transform: none !important; opacity: 1; }
-  html body.lean .cfgcard #settings > #advTog { justify-content: center; margin-top: 6px !important; color: var(--g) !important; font-weight: 700 !important; } html body.lean:not(.advOn) .cfgcard #settings > .adv { display: none !important; }
-  html body.lean .cfgcard .cfgVer { order: 99; padding: 14px 0 0; font: 500 13px/1.4 var(--mono); color: var(--lndim); } html body.lean .cfgcard #cpTog { min-height: 58px; font: 500 16px/1 var(--sans) !important; letter-spacing: 0 !important; margin-top: 12px; }
-  .lnVal { margin-left: auto; padding-left: 12px; color: var(--g); font-weight: 700; }
-  /* ---------- the other rooms: one solid full screen each, Back on top, the one action at the thumb, nothing under 13 px ---------- */
-  @media (max-width: 700px) and (orientation: portrait) {
-    html body.lean :is(#twModal, #tourModal, #shopModal, #cardModal, #rpgModal, #sgModal, #morphModal, #fbPv):not([hidden]) { display: block; padding: 0; background: var(--lnbg) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-    html body.lean :is(#twModal, #tourModal, #shopModal, #cardModal, #rpgModal, #sgModal, #morphModal, #fbPv) > .card { --mpt: 0px; --mpx: 16px; display: flex; flex-direction: column; box-sizing: border-box; width: 100% !important; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: env(safe-area-inset-top, 0px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px) !important; border: 0 !important; border-radius: 0; box-shadow: none !important; background: var(--lnbg) !important; transform: none; }
-    html body.lean :is(#twModal, #tourModal, #shopModal, #cardModal, #rpgModal, #sgModal, #morphModal, #fbPv) > .card > * { flex: none; }
-    html body.lean:has(:is(#twModal, #tourModal, #shopModal, #cardModal, #rpgModal, #sgModal, #morphModal, #fbPv):not([hidden])) #betaTag { display: none !important; }
-  }
-  html body.lean :is(#twModal, #tourModal, #shopModal, #cardModal, #rpgModal, #sgModal, #morphModal, #fbPv) .mback { min-height: 56px; margin-bottom: 14px; font: 700 18px/1 var(--sans); letter-spacing: 0; background: var(--lnbg); }
-  html body.lean :is(#twModal, #tourModal, #shopModal, #cardModal, #rpgModal, #sgModal, #morphModal, #fbPv) h2 { font: 800 27px/1.15 var(--sans); letter-spacing: .01em; }
-  html body.lean :is(#twModal, #tourModal, #shopModal, #cardModal, #rpgModal, #sgModal, #morphModal, #fbPv) .lab { margin: 18px 0 8px; font: 600 14px/1.2 var(--sans); letter-spacing: 0; text-transform: none; opacity: 1; color: var(--lndim); }
-  html body.lean :is(#twModal, #tourModal, #shopModal, #cardModal, #rpgModal, #sgModal, #morphModal, #fbPv) .tb.lnGo { order: 90; position: sticky; bottom: 0; z-index: 4; margin: auto -16px calc(-1 * env(safe-area-inset-bottom, 0px) - 16px); padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px); background: linear-gradient(180deg, rgba(13,16,20,0), var(--lnbg) 16px); }
-  html body.lean :is(#twModal, #tourModal, #shopModal, #cardModal, #rpgModal, #sgModal, #morphModal, #fbPv) .btn { min-height: 50px; font: 600 16px/1.2 var(--sans); letter-spacing: 0; text-transform: none; }
-  html body.lean :is(#twModal, #tourModal, #shopModal, #cardModal, #rpgModal, #sgModal, #morphModal, #fbPv) .btn.primary, html body.lean #fbPv #fbGoB { min-height: 62px; background: var(--g) !important; border-color: var(--g) !important; color: #0b0c0e !important; font: 800 20px/1.1 var(--sans) !important; letter-spacing: .02em; }
-  html body.lean .tourcard :is(.tsub, .note) { font: 400 15px/1.5 var(--sans); letter-spacing: 0; text-transform: none; opacity: 1; color: var(--lndim); } html body.lean .tourcard .quote { font-size: 16px; } html body.lean .tourcard .tres { font: 500 14px/1.7 var(--sans); }
-  html body.lean .tourcard .vs { padding: 16px; } html body.lean .tourcard .vs .who { font: 800 21px/1.15 var(--sans); text-transform: none; } html body.lean .tourcard .vs .who small { margin-top: 5px; font: 400 14px/1.4 var(--sans); letter-spacing: 0; } html body.lean .tourcard .vs .x { font-size: 15px; }
-  html body.lean .tourcard .trounds span { padding: 8px 0; font: 600 13px/1.1 var(--sans); letter-spacing: 0; }
-  html body.lean .dcal { gap: 4px; font: 500 15px/1.2 var(--sans); } html body.lean .dcal i { padding: 9px 0; }
-  html body.lean .twpv { font: 400 14px/1.4 var(--sans); gap: 0; } html body.lean .twpv li { grid-template-columns: 74px 1fr auto; align-items: baseline; padding: 12px 2px; border: 0; border-top: 1px solid var(--lnln); background: none; } html body.lean .twpv b { font-size: 15px; }
-  html body.lean .tourcard .twpick { gap: 10px; } html body.lean .tourcard .twpick .twb { min-height: 84px; } html body.lean .tourcard .twpick .twb b { font-size: 18px; } html body.lean .tourcard .twpick .twb span { font-size: 15px; } html body.lean .tourcard .twpick .twb small { font: 500 13px/1.2 var(--sans); letter-spacing: 0; }
-  html body.lean .tourcard .achl > div { grid-template-columns: 40px 1fr; padding: 12px 10px; opacity: .72; } html body.lean .tourcard .achl b { font-size: 16px; } html body.lean .tourcard .achl span { font-size: 14px; }
-  /* shop, cards */
-  html body.lean .stabs { position: sticky; top: 56px; z-index: 4; margin: 10px -16px 12px; padding: 6px 16px; background: var(--lnbg); } html body.lean .stab { min-height: 46px; font: 600 15px/1 var(--sans); letter-spacing: 0; opacity: 1; }
-  html body.lean .sbtn { min-height: 46px; font: 700 16px/1 var(--sans); } html body.lean .sitem .sbtn.pv { min-height: 44px; font-size: 15px; opacity: 1; } html body.lean .sitem b { font-size: 16px; font-stretch: 100%; } html body.lean .sgrid.fins { grid-template-columns: repeat(2, 1fr); gap: 8px; } html body.lean .sgrid.fins .sitem b { font-size: 16px; } html body.lean .sgrid.fins .sbtn { font-size: 15px; } html body.lean .sgrid.fins .fsw { aspect-ratio: 16/9; }
-  html body.lean .spack p, html body.lean .iitem :is(span, small, p) { font: 400 14px/1.5 var(--sans); opacity: 1; } html body.lean .rates { font: 500 14px/1.4 var(--sans); } html body.lean .shopbal { font-size: 24px; }
-  html body.lean #cardModal :is(.tsub, .perks, .perks b, .perks s) { font: 400 14px/1.5 var(--sans); letter-spacing: 0; } html body.lean .cardgrid { grid-template-columns: repeat(3, 1fr); } html body.lean .cardgrid .ccard .cn b { font: 700 14px/1.2 var(--sans); } html body.lean .cardgrid .ccard .cn small { display: none; } html body.lean .cardgrid .ccard.lock .cn b, html body.lean .cardgrid .ccard .cv { display: none; } html body.lean .cardgrid .ccard .no { font-size: 13px; }
-  html body.lean #morphModal .mgp { font: 400 15px/1.5 var(--sans); letter-spacing: 0; } html body.lean #morphModal .mgr :is(small, p, span, em, figcaption) { font-size: 14px; font-family: var(--sans); letter-spacing: 0; }
-  html body.lean #cardModal .card:has(.reveal) { justify-content: center; } html body.lean #cardModal .card:has(.reveal) > .mback { align-self: flex-start; margin-bottom: auto; } html body.lean #cardModal .card:has(.reveal):has(.mback) .reveal { margin-bottom: auto; }
-  html body.lean #cardModal .reveal { width: min(300px, 74vw); } html body.lean #cardModal .reveal .ccard .cn small, html body.lean #cardModal .reveal .newtag, html body.lean #cardModal .reveal .ccard .no, html body.lean #cardModal .cardpay small { font: 600 13px/1.2 var(--sans); letter-spacing: 0; }
-  html body.lean #cardModal .card:has(.reveal) .mono:not(.mback):not(.newtag) { font-family: var(--sans); font-size: 15px; letter-spacing: 0; text-transform: none; } html body.lean #cardModal .cardpay { font-size: 26px !important; }
-  html body.lean #cardModal .tb { flex-wrap: wrap; } html body.lean #cardModal #cardOk { order: -1; flex: 1 1 100% !important; min-height: 60px; background: var(--g) !important; border-color: var(--g) !important; color: #0b0c0e !important; font: 800 20px/1 var(--sans); }
-  html body.lean #coinPop { left: auto; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 8px); transform: translate(0, -20px); } html body.lean #coinPop.on { transform: none; } html body.lean #coinPop small { font: 600 13px/1 var(--sans); letter-spacing: 0; }
-  /* gallery: pick a piece, transform it, done */
-  html body.lean #gallery { font-family: var(--sans); padding-bottom: env(safe-area-inset-bottom, 0px); } html body.lean #gallery .chips { grid-template-columns: repeat(6, 1fr); } html body.lean #gallery .btn { min-width: 0; min-height: 50px; padding: 0 2px; border-bottom: 0 !important; font: 600 15px/1.1 var(--sans); letter-spacing: 0; }
-  html body.lean #gallery .row { grid-template-columns: 2fr 1fr 1fr; gap: 8px; padding: 8px 14px 14px; border: 0; } html body.lean #gallery .row .btn { min-height: 56px; border: 1px solid var(--lnln) !important; font-size: 16px; } html body.lean #gallery .row :is(#gMorph, #gSpin, #gClose) { display: none; } html body.lean #gallery .row #gGo { background: var(--g); color: #0b0c0e; border-color: var(--g) !important; font-weight: 800; font-size: 19px; }
-  html body.lean #gallery input[type=range] { height: 44px; } html body.lean #gallery :is(.mono, label, span, p) { font-family: var(--sans); font-size: 14px; letter-spacing: 0; } html body.lean #gallery .cpTog { min-height: 48px; }
-  @media (max-width: 760px) { html body.lean.gallery #gName { top: calc(env(safe-area-inset-top, 0px) + 78px); } } html body.lean #gallery .cpTog { height: 48px; }
-  html body.lean.gallery header { left: max(8px, env(safe-area-inset-left, 0px)); top: calc(env(safe-area-inset-top, 0px) + 8px); } html body.lean.gallery header #bMenu { display: grid; place-items: center; width: 48px; height: 48px; background: rgba(7,8,10,.72); border: 1px solid var(--lnln); } html body.lean.gallery header #bMenu > * { display: none !important; }
-  html body.lean.gallery header #bMenu::before { content: ""; width: 12px; height: 12px; margin-left: 5px; border-left: 3px solid #fff; border-bottom: 3px solid #fff; transform: rotate(45deg); }
-  /* RPG */
-  html body.lean #rpgModal :is(.earn, .xpbar + .none) { display: none; } html body.lean #rpgModal .boss.lock ~ .boss.lock ~ .boss.lock { display: none; }
-  html body.lean button.boss { grid-template-columns: 46px 1fr 28px; min-height: 68px; box-sizing: border-box; padding: 10px 12px; } html body.lean button.boss .bt b { font: 700 18px/1.2 var(--sans); } html body.lean button.boss .bt small { display: block; margin-top: 4px; font: 400 14px/1.35 var(--sans); opacity: .85; } html body.lean button.boss.lock { opacity: .55; }
-  html body.lean .shead > .boss.now, html body.lean .lnNextB + .boss.now { min-height: 88px; border: 1px solid var(--g); box-shadow: none; background: rgba(242,193,78,.12); } html body.lean .lnNextB + .boss.now .bs { color: var(--g); font-size: 22px; }
-  html body.lean .army .unit { min-height: 72px; } html body.lean .army .unit b { font: 700 13px/1.1 var(--sans); } html body.lean .army .unit small { display: none; }
-  html body.lean .udet .uhead b { font: 700 19px/1.2 var(--sans); } html body.lean .udet .uhead small { font: 400 14px/1.3 var(--sans); } html body.lean .xpbar { height: 22px; } html body.lean .xpbar span { font: 600 13px/1 var(--sans); }
-  html body.lean .ustats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; } html body.lean .ustats span { font: 500 13px/1.3 var(--sans); } html body.lean .ustats b { font: 700 17px/1.2 var(--sans); }
-  html body.lean .evo b { font: 600 13px/1.2 var(--sans); } html body.lean .evo small { font: 500 12px/1.2 var(--sans); }
-  html body.lean .dsk .ds { min-height: 58px; } html body.lean .dsk .ds b { font: 700 16px/1.2 var(--sans); } html body.lean .dsk .ds small { font: 400 14px/1.35 var(--sans); } html body.lean .dsk .ds em { font: 600 14px/1 var(--sans); font-style: normal; } html body.lean .dsk .ds.lk { opacity: .5; }
-  html body.lean #fbPv :is(.ens, .syn, .st) { display: none; } html body.lean #fbPv .ph small { font: 400 13px/1.4 var(--sans); letter-spacing: 0; } html body.lean #fbPv :is(.fbWk, .lab, .tx small) { letter-spacing: 0 !important; } html body.lean #fbPv .fbPick button .pt em { font-size: 13px; } html body.lean #fbPv .ph b { font: 800 21px/1.2 var(--sans); } html body.lean #fbPv .fbWk { font: 600 16px/1.3 var(--sans); padding: 12px; }
-  html body.lean .fbPick button { min-height: 86px; } html body.lean .fbPick .tx b { font: 700 18px/1.2 var(--sans); } html body.lean .fbPick .tx small { font: 400 14px/1.35 var(--sans); } html body.lean .fbPick .tx b small, html body.lean .fbPick .tx .sk { font-size: 13px; } html body.lean #fbPv .rw { font: 500 15px/1.4 var(--sans); }
-  html body.lean #fbPv #fbGoB { order: 90; position: sticky; bottom: 0; margin-top: auto; }
-  /* RPG battle: commands a thumb can hit without looking */
-  html body.lean .fbCmd { width: 52%; max-height: 56vh; } html body.lean .fbCmd button { min-height: 48px; font-size: 17px; } html body.lean .fbCmd button em { font-size: 13px; } html body.lean .fbCmd button em :is(.wk, .ko) { font-size: 12px; } html body.lean .fbWho b { font-size: 15px; } html body.lean .fbWho small, html body.lean .fbHint { font-size: 13px; }
-  html body.lean :is(.fbQuit, .fbAuto) { min-height: 44px; min-width: 48px; font: 700 14px/1 var(--sans); } html body.lean .fbSide { display: none; } html body.lean .fbOrder { top: calc(env(safe-area-inset-top, 0px) + 60px); } html body.lean .fbBoss { top: calc(env(safe-area-inset-top, 0px) + 60px); } html body.lean .fbBoss .bh b { font-size: 16px; } html body.lean .fbBoss .bk { font-size: 13px; } html body.lean .fbBoss small { display: none; } html body.lean .fbBoss .hpb { height: 11px; }
-  html body.lean .fbRow b { font-size: 14px; } html body.lean .fbRow b em { font-size: 12px; } html body.lean .fbRow :is(.hp, .mp) { font-size: 13px; } html body.lean .fbRow :is(.hp i, .mp i, .lb, .bufs) { font-size: 12px; } html body.lean .fbCmd.on + .fbParty .fbRow :is(.lb, .mp i, .hp i) { display: none; } html body.lean .fbCmd.on + .fbParty .fbRow .lim { grid-column: 1 / -1; width: 100%; }
-  html body.lean .fbSkip { min-height: 46px; font: 700 15px/1 var(--sans); } html body.lean .fbSkName small { font-size: 13px; } html body.lean .fbTip { font-size: 14px; }
-  html body.lean :is(.fbTut, .fbAsk, .sgTutC) p { font-size: 16px; } html body.lean :is(.fbTut, .fbAsk, .sgTutC) b { font-size: 19px; } html body.lean :is(.fbTut, .fbAsk, .sgTutC) small { font-size: 13px; } html body.lean :is(.fbTut, .fbAsk, .sgTutC) button { min-height: 48px; min-width: 84px; font: 700 16px/1 var(--sans); }
-  html body.lean .fbend :is(.up small, .dim, p) { font: 400 14px/1.4 var(--sans); } html body.lean .fbend .ups { font-size: 15px; } html body.lean .fbend .tb { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } html body.lean .fbend .tb .btn { min-height: 50px; font: 600 16px/1.1 var(--sans); } html body.lean .fbend .tb .btn:first-child { grid-column: 1 / -1; min-height: 60px; background: var(--g) !important; color: #0b0c0e !important; font-size: 19px; }
-  /* Siege */
-  html body.lean #sgModal :is(p.dim, .sgSide) { display: none; } html body.lean #sgModal .bosses { margin-top: 14px; gap: 8px; } html body.lean #sgModal .boss { min-height: 92px; }
-  html body.lean #sgHud .sgZ { display: none; } html body.lean #sgHud :is(#sgAuto, #sgSpd, #sgPause, #sgQuit) { min-height: 44px; min-width: 48px; font-size: 17px; } html body.lean #sgHud .sgMid { gap: 8px; } @media (orientation: portrait) { html body.lean #sgHud .sgMid { grid-template-columns: 1.3fr 1fr 1fr 1fr; } html body.lean #sgHud .sgMid > #sgQuit { width: calc(100% - 22px); margin-left: 22px; } html body.lean #sgHud .sgMid > button { height: 44px; } }
-  html body.lean #sgHud .sgt { height: 46px; } html body.lean #sgHud #sgQuit.arm { background: #c8102e; } html body.lean #sgHud #sgUp { min-height: 44px; font-size: 17px; } html body.lean #sgHud .sgEnBar { height: 34px; } html body.lean #sgHud .sgEnBar span { align-items: center; } html body.lean #sgHud .sgc .rng { display: none; } html body.lean #sgHud .sgc { height: 84px; } html body.lean #sgHud .sgc b { font-size: 13px; } html body.lean #sgHud .sgBase b small { font-size: 13px; }
-  /* lessons, commentary */
-  html body.lean #tutCard .tlist { gap: 8px; } html body.lean #tutCard .tlist .btn { min-height: 54px; margin: 0; align-content: center; } html body.lean #tutCard .tx { min-width: 60px; min-height: 44px; display: grid; place-items: center end; font: 600 15px/1 var(--sans); letter-spacing: 0; } html body.lean #tutCard .th { font: 600 14px/1 var(--sans); letter-spacing: 0; margin-bottom: 2px; }
-  html body.lean #tutCard .ts { font-size: 17px; line-height: 1.45; } html body.lean #tutCard .tz { font-size: 15px; } html body.lean #tutCard .tb { gap: 8px; } html body.lean #tutCard .tb .btn { min-height: 54px; margin: 0; font: 600 16px/1 var(--sans); letter-spacing: 0; } html body.lean #tutCard .btn.primary { background: var(--g) !important; border-color: var(--g) !important; color: #0b0c0e !important; font-weight: 800; }
-  html body.lean.tutor :is(#sideTools, #langSw) { display: none !important; } html body.lean.tutor header #bMenu { min-height: 44px; }
-  html body.lnD #commentary { left: var(--mapR) !important; right: 8px !important; width: auto !important; font: 500 15px/1.4 var(--sans) !important; letter-spacing: 0; } html body.lnD #commentary p { font: 500 15px/1.4 var(--sans) !important; } html body.lnD #commentary :is(.ch, small, b) { font-size: 13px !important; } html body.lnD #commentary button { min-width: 44px; min-height: 44px; margin: -14px -10px -14px 0; font-size: 16px; }
-  html body.lnD.map2d #miniMap { z-index: 14; }
-  html body.lean #reviewCard { font-family: var(--sans); } html body.lean #reviewCard :is(.rp, .rfew, .rk, .rrep b, .seedLike) { font: 500 14px/1.4 var(--sans); letter-spacing: 0; } html body.lean #reviewCard .rh b { font: 700 17px/1 var(--sans); letter-spacing: 0; color: #fff; } html body.lean #reviewCard p { font-size: 15px; } html body.lean #reviewCard .rx { min-width: 44px; min-height: 44px; display: grid; place-items: center; font-size: 20px; margin: -8px -8px -8px 0; } html body.lean #reviewCard .rb button { min-height: 52px; box-sizing: border-box; display: grid; place-items: center; font-size: 20px; } html body.lean #reviewCard .seedLike { display: none !important; } html body.lean #reviewCard .rg { font: 700 14px/1.3 var(--sans); letter-spacing: 0; }
-  /* sideways and desktop keep the side panel, without the parts nobody needs mid-game */
-  html body.lean:not(.lnD) :is(#cineHint, #seedLikeG, #panel #bGallery) { display: none !important; }
-  html body.lean:not(.lnD) #panel :is(.mono, small, button) { font-family: var(--sans) !important; letter-spacing: 0; } html body.lean:not(.lnD) #panel .player small { font-size: 13px; } html body.lean:not(.lnD) #panel .btn { min-height: 44px; font-size: 13px; }
-  /* wide windows and phones held sideways: the same menu in a left column over the live board */
-  @media (min-aspect-ratio: 1/1) {
-    #ln { right: auto; width: min(460px, 52vw); justify-content: center; } #ln::before { right: -40vw; background: linear-gradient(90deg, rgba(7,8,10,.94) 0, rgba(7,8,10,.72) 46%, rgba(7,8,10,0)); } #ln .lnLogo { position: static; margin-bottom: auto; padding-top: 34px; font-size: clamp(34px, 12vh, 92px); }
-  }
-  @media (max-height: 480px) { #ln { gap: 6px; padding-bottom: 12px; } #ln .lnLogo { font-size: 30px; padding-top: 22px; } .lnBig { min-height: 54px; padding: 6px 16px; } .lnBig b { font-size: 19px; } .lnNav button { min-height: 52px !important; gap: 4px; } .lnNav svg { width: 20px; height: 20px; } .lnFirst { min-height: 44px; } }
-  @media (max-width: 380px) { .lnBig b { font-size: 21px; } html body.lnD #lnDock { gap: 4px; } html body.lnD #lnDock > .lnB, html body.lnD #lnDock #powerBar[data-n="1"] button span { font-size: 13px !important; } }
-</style>
 </head>
 <body class="intro">
 <script>
@@ -3567,7 +3357,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '278', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '279', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -3653,8 +3443,6 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 #endif`;
 
 const V3 = THREE.Vector3, PI = Math.PI;
-var lnDock = null, lnBack = null, lnHeld = null, lnCam = null;   // Build 278: the lean layer (end of this module) fills these in
-const lnOn = () => document.body.classList.contains('lnD');
 const $ = id => document.getElementById(id);
 const isMobile = matchMedia('(max-width: 760px)').matches;
 const I18N = { zh: {"Tower": "試煉之塔", "Daily challenge": "每日挑戰", "Daily": "每日", "Achievements": "成就", "Quick match": "快速對局", "Mode —": "模式 —", "Pure chess": "純棋藝", "Fantasy traps": "奇幻陷阱", "Trap cards": "陷阱卡", "Party": "派對", "Share —": "分享 —", "Share": "分享", "Advanced +": "進階 +", "Advanced −": "進階 −", "UI —": "介面 —", "Orig": "原版", "Signal": "警示", "Line": "單線", "Swiss": "瑞士", "Glass": "玻璃", "Engrave": "雕刻", "Dot": "圓點", "Figure": "雕像", "Style —": "風格 —", "Style": "風格", "Atelier": "藝廊", "Pieces": "棋款", "Sculpture": "雕塑", "Commentary": "旁述", "Trap buttons": "陷阱掣", "Loading models": "載入模型中", "Every piece transforms": "每一隻棋都會變身", "Every piece transforms.": "每一隻棋都會變身。", "Pawn 2": "兵 2", "Bishop 2.0": "象 2.0", "King": "王", "Queen": "后", "Knight": "馬", "Rook": "車", "Bishop": "象", "Pawn": "兵", "On air — Channel 01": "直播中 — 頻道 01", "Gear up": "全軍變身", "On air": "直播中", "Channel 01": "頻道 01", "Tutorial": "教學", "Play White": "執白對戰", "Play Black": "執黑對戰", "Siege": "推塔戰", "Play": "對戰", "Collection": "收藏", "Single play": "單人對戰", "Resign": "認輸", "Draw?": "提和", "Threefold repetition": "三次重複局面", "{who} resigns": "{who}認輸", "View": "視角", "Map": "地圖", "Advisor": "顧問", "Skin": "外觀", "Board": "棋盤", "Continue": "繼續上一局", "Auto": "自動", "Traps": "意外陷阱", "Tournament": "錦標賽", "Cards": "收藏卡", "Shop": "商店", "RPG": "RPG 冒險", "Skin —": "顏色 —", "Color": "顏色", "Moves first": "先行", "vs AI": "對 AI", "Versus": "雙人對戰", "COM vs COM": "電腦對電腦", "Gallery": "角色畫廊", "Config": "設定", "AI —": "AI —", "Easy": "易", "Normal": "普通", "Hard": "難", "Finish —": "外觀 —", "Mono": "黑白", "Glow": "發光", "Chrome": "鏡面", "Metal": "金屬", "Music —": "音樂 —", "On": "開", "Off": "關", "Theme —": "主題 —", "Moonlit": "月夜", "Language —": "語言 —", "Cast — 4": "登場角色 — 4", "Pawn 2 / Bishop 2.0 / King / Queen": "兵 2 / 象 2.0 / 王 / 后", "3D via Higgsfield": "3D 由 Higgsfield 製作", "♪ Tap anywhere for sound": "♪ 撳任何地方開聲", "← Menu": "← 主選單", "Live": "直播", "01 — Players": "01 — 玩家", "vs AI": "對 AI", "Black": "黑方", "White": "白方", "YOU": "你", "Your move": "輪到你", "Undo": "悔棋", "Flip": "翻轉", "Cast": "角色", "Retry": "重來", "Review": "覆盤", "Menu": "主選單", "03 — Config": "03 — 設定", "AI": "AI", "Morph": "變身", "Every move": "每一步", "On capture": "食子時", "Always mech": "永遠機械人", "Never": "唔變身", "Battle": "戰鬥", "Full": "完整", "Quick": "快速", "Graphics": "畫面", "Cinema": "電影", "Anime 2.5D": "動畫 2.5D", "Anime 2.5D · Fine line": "動畫 2.5D · 幼線", "Monolith": "巨石", "Monolith · Glow": "巨石 · 發光", "Monolith · Chrome": "巨石 · 鏡面", "Monolith · Metal": "巨石 · 金屬", "High": "高", "Classic": "經典", "Camera": "鏡頭", "Cinematic": "電影鏡頭", "Fixed": "固定", "Music": "音樂", "Theme": "主題", "Speed": "速度", "Sound": "音效", "Language": "語言", "Graphics quality": "畫質", "Preset": "預設", "Ultra": "極高", "Medium": "中", "Low": "低", "Custom": "自訂", "Resolution": "解像度", "Auto res": "自動解像度", "Frame rate": "幀率", "Max": "最高", "UI blur": "介面模糊", "FPS meter": "FPS 顯示", "GPU bench": "GPU 效能測試", "Performance record": "效能錄影", "Shadows": "陰影", "AO": "環境遮蔽", "Bloom": "光暈", "Fog": "霧", "Particles": "粒子", "Reflect": "倒影", "Outlines": "描邊", "02 — Log": "02 — 棋譜", "Hint": "提示", "Gear": "全軍", "Up": "變身", "All units": "所有單位", "Origin": "原稿", "sketch → 3D": "原稿 → 3D", "Hand-drawn sketch": "手繪設計稿", "Higgsfield render": "Higgsfield 渲染", "3D model": "3D 模型", "Rigged mech in game": "遊戲內骨架機械人", "Close": "關閉", "Skin": "外觀", "Chess": "棋子", "Mech": "機械人", "Transform": "變身", "Attack": "攻擊", "Action": "動作", "act_bow": "鞠躬", "act_raise": "舉手", "act_cast": "施法", "act_push": "推掌", "act_cheer": "歡呼", "act_greet": "行禮", "Team": "換隊", "Spin": "轉動", "Back": "返回", "Pawn reached the last rank": "兵到咗底線", "Promotion": "升變", "CH.02 — Battle feed": "CH.02 — 戰鬥畫面", "Skip ›": "跳過 ›", "Transform guide": "變身圖解", "Guide": "圖解", "Skip film — straight to menu ›": "唔睇片 — 直接入主選單 ›", "Press start": "撳一下開始", "Click, tap or press any key — sound on": "撳畫面或任何掣 — 有聲", "Done": "完成", "Checkmate": "將死", "Check": "將軍", "DRAW": "和局", "Game Start": "開始", "Next Match": "下一局", "Demo": "示範", "Gear Up": "全軍變身", "Stalemate": "無子可動", "50-move rule": "五十步規則", "Insufficient material": "子力不足", "Demo move limit": "示範步數上限", "Draw — move limit": "和局 — 步數上限", "Demo — auto play": "示範 — 自動對戰", "Player 1": "玩家 1", "Player 2": "玩家 2", "EASY": "易", "NORMAL": "普通", "HARD": "難", "Skip ✕": "跳過 ✕", "Close ✕": "關閉 ✕", "Lessons": "課程", "Next": "下一步", "Lesson complete ✓": "完成課程 ✓", "Play vs AI": "對 AI", "Next lesson": "下一課", "New here? — 新手？": "新手？", "Start tutorial": "開始教學", "Skip": "跳過", "Tutorial — 教學": "教學", "Take the one-minute tutorial: how to play, plus openings like the Queen's Gambit.": "一分鐘教學：基本玩法，同埋后翼棄兵等開局技巧。", "Moves": "步數", "Sector": "格", "{who} to move": "輪到{who}", "{who} is in check": "{who}被將軍", "{who} is plotting…": "{who}思考緊…", "{who} is thinking…": "{who}思考緊…", "Checkmate — {who} wins": "將死 — {who}勝", "{who} wins": "{who}勝出", "Draw — {why}": "和局 — {why}", "{who} king": "{who}王", "Move {n}": "第 {n} 步", "Cast {n} / 06 — {team}": "角色 {n} / 06 — {team}", "{side} plays {san}.": "{side}行 {san}。", "Nice. Next up: {name}.": "做得好！下一課：{name}。", "Hint · {san}": "提示 · {san}", "{name} · {k}/{n}": "{name} · {k}/{n}"},
@@ -3695,7 +3483,7 @@ function setLang(l) {
   if (typeof buildSkinUI === 'function') { buildSkinUI(); buildBoardUI(); }
   if (typeof showRating === 'function') showRating();
   // labels built in code keep the language they were made in: rebuild every one of them now
-  for (const f of [relUI, syncContinue, dlyMenuN, updateTurnUI, () => mapMode(), () => powerUI(), () => hooksUI(), () => memBtnUI(), () => b11UI(), () => p1UI(), () => window.__ln && __ln.home()]) try { f(); } catch (e) { /* not ready yet (first call during boot) */ }
+  for (const f of [relUI, syncContinue, dlyMenuN, updateTurnUI, () => mapMode(), () => powerUI(), () => hooksUI(), () => memBtnUI(), () => b11UI()]) try { f(); } catch (e) { /* not ready yet (first call during boot) */ }
   if (tut && !tutCard.hidden && !tutCard.classList.contains('picker')) renderStep();
   else if (!tutCard.hidden && tutCard.classList.contains('picker')) openLessonPicker();
 }
@@ -6542,7 +6330,7 @@ async function finish(vic, dir, style) {
   const burn = wait(style === 'slam' ? .16 : .32).then(() => tween(.5, k => { vic.fade = 1 - k; }));
   const tw0 = pm();
   if (style === 'slam') {
-    await tween(.28, k => { { const q = PIECE_SCALE * (vic.sc || 1); vic.root.scale.set(q * (1 + .35 * k), q * (1 - .8 * easeIO(k)), q * (1 + .35 * k)); } setPose(vic, { side: Math.sin(k * 40) * .1 * (1 - k), tw: tw0 * .4 * k }); });
+    await tween(.28, k => { vic.root.scale.set(PIECE_SCALE * (1 + .35 * k), PIECE_SCALE * (1 - .8 * easeIO(k)), PIECE_SCALE * (1 + .35 * k)); setPose(vic, { side: Math.sin(k * 40) * .1 * (1 - k), tw: tw0 * .4 * k }); });
   } else if (style === 'pierce') {
     await tween(.35, k => { vic.root.quaternion.copy(q0).premultiply(new THREE.Quaternion().setFromAxisAngle(axis, easeIO(k) * PI / 2)); setPose(vic, { lean: .4 * easeIO(k), tw: tw0 * .5 * k, sq: 1 - .2 * k }); });
   } else {
@@ -6751,8 +6539,7 @@ function formTarget(r) { if (settings.mode === 'demo' || (typeof TOUR !== 'undef
 function spawn(piece, s) {
   const rig = makeRig(piece.toUpperCase(), E.colorOf(piece));
   rig.root.position.copy(sqPos(s));
-  if (window.CF_LEAN && !SR && !RPG) rig.sc = 1.17;   // Build 278: easier to tell apart and to tap on a phone
-  rig.root.scale.setScalar(PIECE_SCALE * (rig.sc || 1));
+  rig.root.scale.setScalar(PIECE_SCALE);
   rig.yaw.rotation.y = homeYaw(rig.team, rig.type);
   rig.t = (() => { try { return formTarget(rig); } catch (e) { return settings.tmode === 'always' ? 1 : 0; } })();
   rig.apply();
@@ -8034,7 +7821,7 @@ async function ultFire(m, c) {
     for (const q of qs) { const p = sqPos(q), rig = rigs[q];
       flash(p.clone().setY(.8), col, 2); inkBurst(p.clone(), 14, col); hitStop(50);
       for (let i = 0; i < 26; i++) emitSpark(p.clone().setY(.5), new V3((Math.random() - .5) * 4, 2 + Math.random() * 3, (Math.random() - .5) * 4), col, .6);
-      if (rig) { rigs[q] = null; const y0 = rig.yaw.rotation.y; tween(.45, k => { rig.root.scale.setScalar(PIECE_SCALE * (rig.sc || 1) * (1 - k * .9)); rig.yaw.rotation.y = y0 + k * 6; rig.root.position.y = k * 1.2; }).then(() => rig.dispose()); }
+      if (rig) { rigs[q] = null; const y0 = rig.yaw.rotation.y; tween(.45, k => { rig.root.scale.setScalar(PIECE_SCALE * (1 - k * .9)); rig.yaw.rotation.y = y0 + k * 6; rig.root.position.y = k * 1.2; }).then(() => rig.dispose()); }
       await wait(.18); }
     await wait(.35);
   };
@@ -8193,7 +7980,7 @@ var powerBar = document.createElement('div'); powerBar.id = 'powerBar'; powerBar
 function powerUI() {
   if (!powerBar) return;
   const ks = powersNow();
-  const tcBtn = cardsOn() ? `<button data-tc="1" class="tcb${TC.arming ? ' on' : ''}"${TC[mySide()].left > 0 ? '' : ' disabled'}><i>${trIcon('hole')}</i><span>${TC.arming ? tl({ en: '✕ Cancel', zh: '✕ 取消', ja: '✕ 取消' }) : window.CF_LEAN ? tl({ en: 'Trap', zh: '陷阱', ja: '罠' }) : tl({ en: 'Set trap', zh: '佈陷阱', ja: '罠を仕掛ける' })}</span><em>${TC[mySide()].left}</em></button>` : '';
+  const tcBtn = cardsOn() ? `<button data-tc="1" class="tcb${TC.arming ? ' on' : ''}"${TC[mySide()].left > 0 ? '' : ' disabled'}><i>${trIcon('hole')}</i><span>${TC.arming ? tl({ en: '✕ Cancel', zh: '✕ 取消', ja: '✕ 取消' }) : tl({ en: 'Set trap', zh: '佈陷阱', ja: '罠を仕掛ける' })}</span><em title="${tl({ en: 'cards left', zh: '剩餘陷阱卡', ja: '残りカード' })}">${tl({ en: TC[mySide()].left + ' left', zh: '剩' + TC[mySide()].left, ja: '残' + TC[mySide()].left })}</em></button>` : '';
   powerBar.innerHTML = tcBtn + ks.map(k => { const left = powerUses() - (PW.used[k] || 0);
     return `<button data-pw="${k}"${left > 0 ? '' : ' disabled'} title="${tl(POWER_NAME[k])}"><i>${trIcon(k)}</i><span>${tl(POWER_NAME[k])}</span>${left > 0 ? `<em>${left}</em>` : ''}</button>`; }).join('');
   let ub = '';
@@ -10918,9 +10705,9 @@ function sgTut() {
   let done = false; try { done = localStorage.getItem('cf-sgTut') === '1'; } catch (e) { /* private */ }
   if (done || !SG) return;
   const L = (en, zh, ja) => tl({ en, zh, ja }), st = [
-    [L('Deploy', '出兵', '出撃'), L('Tap a card. The piece walks out of your tower and fights on its own.', '撳底下嘅卡，隻棋就會出陣，自己行自己打。', 'カードをタップ。駒が塔から出て自動で戦います。')],
-    [L('SP', 'SP', 'SP'), L('The number on a card is its price in SP. SP refills by itself; Lv↑ makes it faster.', '卡上數字係要用幾多 SP。SP 會自己儲，撳 Lv↑ 儲得更快。', 'カードの数字は必要な SP。自動で回復し、Lv↑で速くなります。')],
-    [L('King\'s cannon', '王炮', '王の大砲'), L('When the round button is full, tap it to blast every enemy near your tower.', '圓掣儲滿就撳，轟晒你座塔附近嘅敵人。', '丸いボタンが満ちたらタップ。塔の近くの敵を一掃します。')],
+    [L('Deploy', '出兵', '出撃'), L('Tap a card at the bottom: the piece steps out of your tower (cyan flash) and walks the lane. ⚔ melee · ◎ ranged, with its reach.', '撳底下嘅卡：棋子會由你座塔（青光位）出發行上前。⚔ 近戰 · ◎ 遠程，後面係射程。', '下のカードをタップ：駒が自軍の塔（シアンの光）から出撃。⚔近接・◎遠隔と射程。')],
+    [L('SP', 'SP 點儲', 'SP'), L('SP refills on its own and a little on each kill. Card number = SP cost; a dark card counts down its cooldown in seconds. Lv↑ raises the SP cap and refill.', 'SP 會自己回復，打低敵人會回少少。卡上數字 = SP 成本；冷卻中會顯示秒數。Lv↑ 提升 SP 上限同回復速度。', 'SPは自動回復、撃破でも少し回復。カードの数字＝コスト、冷却中は秒数表示。Lv↑で上限と回復が上がる。')],
+    [L('King\'s cannon', '王炮大招', '王の大砲'), L('The round button charges in 25 s — then FIRE hits every enemy near your tower. ❚❚ pauses, ×1/×2/×3 sets speed.', '圓形掣 25 秒儲滿 — FIRE 會轟晒你座塔附近嘅敵人。❚❚ 暫停，×1/×2/×3 改速度。', '丸ボタンは25秒で充填 — FIREで塔付近の敵を一掃。❚❚で一時停止、×1/×2/×3で速度。')],
   ];
   SG.pause = true; let k = 0; const el = document.createElement('div'); el.className = 'sgTutC'; document.body.appendChild(el);
   const fin = () => { try { localStorage.setItem('cf-sgTut', '1'); } catch (e) { /* private */ } el.remove(); if (SG) SG.pause = false; };
@@ -12127,8 +11914,7 @@ function tipNext() {
   const close = () => { c.classList.remove('on'); if (done) done(); setTimeout(() => { c.remove(); setTimeout(tipNext, 350); }, 400); };
   c.querySelector('.ok').onclick = close;
   if (c.querySelector('.off')) c.querySelector('.off').onclick = () => { onOff(); close(); };
-  if (REL) { c.classList.add('soft'); setTimeout(() => { if (c.isConnected && c.classList.contains('on')) close(); }, window.CF_LEAN ? 6500 : 9000);
-    if (window.CF_LEAN) { const tap = e => { if (e.target.closest && e.target.closest('.tipCard')) return; removeEventListener('pointerdown', tap, true); if (c.isConnected) close(); }; setTimeout(() => addEventListener('pointerdown', tap, true), 900); } }   // release: the game never waits on a tip
+  if (REL) { c.classList.add('soft'); setTimeout(() => { if (c.isConnected && c.classList.contains('on')) close(); }, 9000); }   // release: the game never waits on a tip
 }
 function trapTip() {
   if ((PW && PW.firing) || RPG) return;   // a power you fired is not a random trap: no 'switch traps off' tip
@@ -12749,8 +12535,7 @@ function undo() {
 const ELEV_P = +(new URLSearchParams(location.search).get('elev') || .8);   // phones: high enough that a back-rank piece no longer hides the pawn in front of it
 // phones: the whole board (near edge to the far pieces' tops) must sit between the top bar and the control
 // sheet, whatever the screen height (short screens with a button bar used to lose the near ranks under the sheet)
-function dockCard() {
-  if (lnOn() && $('winBand').classList.contains('show')) return $('winBand');   // the result card: the board fits above it   // phones: a card that takes the panel's place at the bottom (review, the coach's warning); the board fits above it
+function dockCard() {   // phones: a card that takes the panel's place at the bottom (review, the coach's warning); the board fits above it
   for (const id of ['advCard', 'reviewCard']) { const c = $(id); if (c && !c.hidden && c.getClientRects().length) return c; }
   for (const c of document.querySelectorAll('.tipCard:not(.soft)')) if (!c.hidden && c.getClientRects().length && getComputedStyle(c).display !== 'none') return c;   // the coach's "Wait —" card and other tips
   return null;
@@ -12773,7 +12558,7 @@ function fitPortrait(elev, dist0) {
     cam.position.set(0, Math.sin(elev) * dist, Math.cos(elev) * dist * sgn); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
     const yn = (1 - near.clone().project(cam).y) / 2 * h, yf = (1 - far.clone().project(cam).y) / 2 * h;
     const xn = (new V3((window.__xe ?? 4.5) * sgn, 0, 4.4 * sgn).project(cam).x + 1) / 2 * w;   // sgn: from Black's side +x is on the left of the screen — measure the right-hand edge either way   // the rank numbers beside the near squares stay on screen too   // the front corner (and the pieces on it) stays on screen
-    if (yn - yf <= bottom - top && xn <= w - 6) return { dist, fill: (yn - yf) / (bottom - top), sy: dockNow ? (yn + yf) / 2 - (top + bottom) / 2 - (lnOn() && !rev ? Math.min(34, Math.max(0, bottom - top - (yn - yf)) * .16) : 0) : xn > w - 30 ? Math.min(yn - bottom, (yn + yf) / 2 - (top + bottom) / 2 + 40) : (yn + yf) / 2 - (top + bottom) / 2 };   // phones: centred between the comment band and the tool row (the map and GEAR UP moved into the row)
+    if (yn - yf <= bottom - top && xn <= w - 6) return { dist, fill: (yn - yf) / (bottom - top), sy: dockNow ? (yn + yf) / 2 - (top + bottom) / 2 : xn > w - 30 ? Math.min(yn - bottom, (yn + yf) / 2 - (top + bottom) / 2 + 40) : (yn + yf) / 2 - (top + bottom) / 2 };   // phones: centred between the comment band and the tool row (the map and GEAR UP moved into the row)
   }
   return { dist, sy: 0, fill: 1 };
 }
@@ -12799,7 +12584,7 @@ function setCameraForSide(side, animate = true) {
   let elev = ABYSS() ? (asp < 1 ? ELEV_P : .5) : asp < 1 ? 1.0 : .87;   // Monolith sits lower, so the towers rise behind the board
   if (asp < 1) {   // phones: a width-bound board leaves a tall empty band — tilt the camera up (more top-down) until the board fills the height, so it is the visual centre
     let best = null;
-    const cap = lnOn() ? 1.21 : $('panel').classList.contains('folded') ? 1.36 : 1.18;   // a folded panel hands its height to the board: it may tilt further to fill it
+    const cap = $('panel').classList.contains('folded') ? 1.36 : 1.18;   // a folded panel hands its height to the board: it may tilt further to fill it
     for (const e of document.body.classList.contains('dock') ? [0, .08, .16, .24, .32, .40, .48, .56].map(d => elev + d).filter(e => e <= cap) : [elev]) {
       const f = fitPortrait(e, dist); if (!best || f.fill > best.fill + .01) best = { ...f, e }; if (f.fill >= .94) break; }
     if (window.__camE) { const f = fitPortrait(window.__camE, dist); best = { ...f, e: window.__camE }; }
@@ -12840,7 +12625,7 @@ async function gearUp() {
     : tl({ en: 'Looks only — the rules of chess stay the same', zh: '只係外觀變身 — 棋規不變', ja: '見た目だけ — ルールは同じ' }));
   else toast(t('Gear Up'), 1400, tl({ en: 'Back to chess pieces', zh: '變返棋子', ja: '駒に戻る' }));
   if (geared && REL && playMode() !== 'pure') setTimeout(() => tipOnce('c-skill', tl({ en: 'MECH SKILLS', zh: '機甲技能', ja: 'メカスキル' }),
-    window.CF_LEAN ? tl({ en: 'Cyan squares are special moves. One per piece type, per game.', zh: '青色格係特殊步，每種棋一局用一次。', ja: '水色のマスは特殊移動。駒の種類ごとに 1 局 1 回。' }) : tl({ en: 'In mech form each piece type has one special move per game, marked in cyan when you select it. Pawn: sidestep · Knight: dash one square straight · Bishop, Rook, Queen: vault over one piece.', zh: '機甲形態下，每種棋每局有一次特殊步，揀棋時用青色標示。兵：橫移 · 馬：直衝一格 · 象、車、后：飛越一隻棋。', ja: 'メカ形態では駒の種類ごとに1局1回の特殊な手があり、選ぶと水色で示されます。ポーン：横移動 · ナイト：まっすぐ1マス · ビショップ・ルーク・クイーン：駒を1つ跳び越える。' }),
+    tl({ en: 'In mech form each piece type has one special move per game, marked in cyan when you select it. Pawn: sidestep · Knight: dash one square straight · Bishop, Rook, Queen: vault over one piece.', zh: '機甲形態下，每種棋每局有一次特殊步，揀棋時用青色標示。兵：橫移 · 馬：直衝一格 · 象、車、后：飛越一隻棋。', ja: 'メカ形態では駒の種類ごとに1局1回の特殊な手があり、選ぶと水色で示されます。ポーン：横移動 · ナイト：まっすぐ1マス · ビショップ・ルーク・クイーン：駒を1つ跳び越える。' }),
     tl({ en: 'Got it', zh: '知道', ja: 'OK' }), () => {}), 1200);
 }
 
@@ -13083,13 +12868,13 @@ function startGame(mode) {
   if (map2d && typeof exitMap2d === 'function') exitMap2d();   // every mode starts on the 3D board
   setTimeout(() => { try { allRigs().forEach(r => morph(r, formTarget(r), .01)); } catch (e) { /* rigs not built yet */ } }, 0);
   controls.autoRotate = false;
-  setMusic('game'); if (lnDock && !SR) try { localStorage.setItem('cf-lnPlayed', '1'); railFit(); } catch (e) { /* storage */ }
+  setMusic('game');
   whenIdle(() => {
     newGame();
     servo(true, .5);
     if (DC) dcStart();
     if (['ai-w', 'ai-b', 'pvp'].includes(mode) && !DC && !(TOUR && TOUR.live) && !TOWER() && !DLY && !SR) setTimeout(offerTutorial, 1800);
-    if (DC || (window.CF_LEAN && !(playMode() === 'party' && mode !== 'pvp' && mode !== 'demo'))) { /* no banner: the board is the message */ } else if (mode !== 'tutor') setTimeout(() => mode === 'demo' ? toast(t('Demo'), 1600, t('COM vs COM')) : toast(t('Game Start'), 1800, REL && playMode() === 'party' && mode !== 'pvp' ? tl({ en: 'Party · random traps armed — any square can blow', zh: '派對 · 隨機陷阱已啟動 — 任何一格都可能爆', ja: 'パーティー · ランダム罠作動 — どのマスも危険' }) : t('Channel 01')), 500);
+    if (DC) { /* handled above */ } else if (mode !== 'tutor') setTimeout(() => mode === 'demo' ? toast(t('Demo'), 1600, t('COM vs COM')) : toast(t('Game Start'), 1800, REL && playMode() === 'party' && mode !== 'pvp' ? tl({ en: 'Party · random traps armed — any square can blow', zh: '派對 · 隨機陷阱已啟動 — 任何一格都可能爆', ja: 'パーティー · ランダム罠作動 — どのマスも危険' }) : t('Channel 01')), 500);
   });
 }
 document.querySelectorAll('#title [data-mode]').forEach(b => b.onclick = () => { if (TOUR) TOUR.live = false; startGame(b.dataset.mode); coach('start'); });
@@ -13510,7 +13295,7 @@ $('tQuick').onclick = () => { sidePick(false); if (TOUR) TOUR.live = false; cons
   if (!briefSeen()) setTimeout(() => runBrief().then(() => coach('start')), 1100); else coach('start'); };
 /* ---------- first-run briefing (~25 s, skippable, replay from Config): scan → traps light up → the opponent → GEAR UP → the king rule → YOUR MOVE ---------- */
 let BRIEF = null;
-const briefSeen = () => { if (!REL) return true; try { return window.CF_LEAN ? localStorage.getItem('cf-brief1') !== 'ask' : localStorage.getItem('cf-brief1') === '1'; } catch (e) { return true; } };
+const briefSeen = () => { if (!REL) return true; try { return localStorage.getItem('cf-brief1') === '1'; } catch (e) { return true; } };
 function hooksUI() { const h = $('tHooks'); if (!h) return;
   h.innerHTML = [['⊘', { en: 'Trapped board', zh: '陷阱棋盤', ja: '罠の盤' }], ['⚙', { en: 'Pieces transform', zh: '棋子變身', ja: '駒が変形' }], ['◉', { en: 'AI remembers you', zh: 'AI 記得你', ja: 'AIが覚えている' }]].map(([i, x]) => `<span>${i} ${tl(x)}</span>`).join(''); }
 hooksUI();
@@ -13581,7 +13366,7 @@ function runBrief() {
   void foe; return p;
 }
 memBtnUI(); $('persMem').onclick = () => { try { localStorage.setItem('cf-persMem', memOn() ? '0' : '1'); } catch (e) { /* storage */ } memBtnUI(); };
-$('briefAgain').onclick = () => { try { if (window.CF_LEAN) localStorage.setItem('cf-brief1', 'ask'); else localStorage.removeItem('cf-brief1'); } catch (e) { /* storage */ }
+$('briefAgain').onclick = () => { try { localStorage.removeItem('cf-brief1'); } catch (e) { /* storage */ }
   const inGame = ['ai-w', 'ai-b', 'pvp'].includes(settings.mode) && $('title').classList.contains('hide') && !gameOver;
   if (inGame) { const x = $('cfgX'); if (x && !cfgModal.hidden) x.click(); setTimeout(() => runBrief(), 350); }
   else toast(tl({ en: 'Briefing', zh: '簡報', ja: 'ブリーフィング' }), 2000, tl({ en: 'Plays at your next Quick match', zh: '下次快速對局時播放', ja: '次のクイック対戦で再生' })); };
@@ -13589,15 +13374,9 @@ $('briefAgain').onclick = () => { try { if (window.CF_LEAN) localStorage.setItem
 function coach(step) {
   if (!REL || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode) || PRACTICE || RPG || DC) return;
   const skip = tl({ en: 'Skip tips', zh: '跳過提示', ja: 'ヒントを飛ばす' }), off = () => { try { ['c-move', 'c-gear', 'traps'].forEach(k => localStorage.setItem('cf-tip-' + k, '1')); } catch (e) { /* storage */ } };
-  if (window.CF_LEAN) {
-    if (step === 'start') setTimeout(() => !away() && tipOnce('c-move', '', cardsOn() ? tl({ en: 'Tap a piece, then a dot. Or hide a trap with “Trap”.', zh: '撳隻棋，再撳光點。想陰人就撳「陷阱」。', ja: '駒をタップ、次に光る点。「罠」で罠も。' }) : tl({ en: 'Tap a piece, then a dot.', zh: '撳隻棋，再撳光點就行到。', ja: '駒をタップし、光る点をタップ。' }), '', off), 700);
-    if (step === 'moved') setTimeout(() => { if (away()) return; const f = $('fab'); f.classList.add('coach');
-      tipOnce('c-gear', '', playMode() !== 'pure' ? tl({ en: 'Gear up: your army turns mech, and each type gets one special move.', zh: '撳「變身」：全軍變機甲，每種棋可以用一次特殊步。', ja: '「変身」で全軍メカに。駒ごとに特殊移動が 1 回。' }) : tl({ en: 'Gear up turns your army into mechs. The rules stay the same.', zh: '撳「變身」全軍變機甲，棋規不變。', ja: '「変身」で全軍メカに。ルールは同じ。' }), '', off).then(() => f.classList.remove('coach')); }, 900);
-    return;
-  }
   if (step === 'start') setTimeout(() => !away() && tipOnce('c-move', tl({ en: 'YOUR MOVE', zh: '到你行', ja: 'あなたの番' }),
     tl({ en: 'Tap one of your pieces, then a marked square. Dots are moves, red rings are captures.', zh: '撳你一隻棋，再撳有標記嘅格。圓點係可以行嘅位，紅圈係食子。', ja: '自分の駒をタップし、印のあるマスへ。点は移動先、赤い輪は駒取り。' }), skip, off), 900);
-  function away() { return gameOver || document.body.classList.contains('intro') || !$('title').classList.contains('hide') || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode); }
+  const away = () => gameOver || document.body.classList.contains('intro') || !$('title').classList.contains('hide') || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode);
   if (step === 'moved') setTimeout(() => { if (away()) return; const f = $('fab'); f.classList.add('coach');
     tipOnce('c-gear', tl({ en: 'GEAR UP', zh: '變身', ja: 'ギアアップ' }),
       REL && playMode() !== 'pure'
@@ -13899,7 +13678,6 @@ function closeTutorial(silent) {
 }
 // first real game ever: offer the tutorial once (skippable)
 function offerTutorial() {
-  if (window.CF_LEAN) return;   // the menu offers the lesson to a new player; a game that has started is never interrupted
   if (BRIEF || !briefSeen()) return;   // the briefing is the first-run guide; the tutorial offer waits for the next game
   try { if (localStorage.getItem('cf-tut-seen')) return; localStorage.setItem('cf-tut-seen', '1'); } catch (e) { return; }
   tutCard.hidden = false; tutCard.classList.remove('picker');
@@ -14130,7 +13908,6 @@ const pathSqs = m => {   // the squares a sliding piece passes over (none for a 
 };
 function placeRouteBox() {   // portrait phones: the strip between the top bar and the far edge of the board, beside GEAR UP
   if (!document.body.classList.contains('dock')) return false;
-  if (lnOn()) { Object.assign(hintBox.style, { left: 'var(--mapR, 120px)', right: '8px', top: 'calc(var(--laneTop, 62px) + 4px)', width: 'auto' }); return true; }
   const f = $('fab'), fr = f && getComputedStyle(f).display !== 'none' ? f.getBoundingClientRect() : null;
   const right = fr && fr.width ? fr.left - 6 : innerWidth - 8;
   hintBox.style.left = '8px'; hintBox.style.right = 'auto'; hintBox.style.top = '58px'; hintBox.style.width = Math.max(240, right - 8) + 'px';
@@ -14290,10 +14067,8 @@ $('tGallery').onclick = () => { document.body.classList.remove('intro'); $('titl
 let menuQueued = false;
 // the phone's Back button inside a game: close the 2D board / a dialog first, else save and go to the menu (Continue resumes) — never leave the page and lose the game
 { const inPlay = () => !document.body.classList.contains('intro') && settings.mode !== 'idle';
-  setInterval(() => { try { if ((inPlay() || (lnHeld && lnHeld())) && !(window.history.state && window.history.state.cf)) window.history.pushState({ cf: 1 }, ''); } catch (e) { /* sandboxed */ } }, 700);   // window.history: 'history' is the move list in here
-  addEventListener('click', () => setTimeout(() => { try { if ((inPlay() || (lnHeld && lnHeld())) && !(window.history.state && window.history.state.cf)) window.history.pushState({ cf: 1 }, ''); } catch (e) { /* sandboxed */ } }, 0), true);
+  setInterval(() => { try { if (inPlay() && !(window.history.state && window.history.state.cf)) window.history.pushState({ cf: 1 }, ''); } catch (e) { /* sandboxed */ } }, 700);   // window.history: 'history' is the move list in here
   addEventListener('popstate', () => {
-    if (lnBack && lnBack()) return;
     if (!inPlay()) return;
     if (typeof exitMap2d === 'function' && exitMap2d()) return;
     if (galleryOn) { closeGallery(); return; }
@@ -15784,7 +15559,7 @@ function frame(ts = performance.now()) {
     d.scale.setScalar(k);
   }
   if (checkMark.visible) checkMark.material.opacity = .55 + Math.sin(time * 6) * .3;
-  const live = lnCam ? lnCam(dt, time) : false;
+  boardLight(dt);
   controls.update();
   const off = shakeAmt > .002 && !rmOn ? new V3((Math.random() - .5) * shakeAmt, (Math.random() - .5) * shakeAmt, (Math.random() - .5) * shakeAmt) : null;
   if (off) camera.position.add(off);
@@ -15801,7 +15576,7 @@ function frame(ts = performance.now()) {
     renderer.shadowMap.needsUpdate = (frame.shHold = (frame.shHold || 0) - 1) >= 0 && (frame.shN === 0 || frame.shHold < 1);
   }
   // the title menu is opaque and covers the whole canvas: don't draw a 3D frame nobody can see
-  const covered = !titleEl.classList.contains('hide') && !(live && !document.querySelector('.modal:not([hidden])') && (frame.count & 1 || !isMobile));   // the menu shows the real board, at half rate on phones; a sheet that covers it stops the drawing
+  const covered = !titleEl.classList.contains('hide');
   spotGlare();
   if (!covered) { SKIP_HIDDEN = true; try { if (usePost() && composer) composer.render(); else renderer.render(scene, camera); } finally { SKIP_HIDDEN = false; } }
   if (off) camera.position.sub(off);
@@ -16109,13 +15884,7 @@ modelsReady.then(() => setTimeout(() => { try { gmPreload(); } catch (e) { /* no
     });
     cueLoop();
   };
-  const straightIn = () => {
-    done = true; $('press').hidden = true; $('press').classList.add('gone'); $('studio').hidden = true; boot.classList.add('gone'); setTimeout(() => boot.remove(), 450);
-    replayTitle(); setMusic('title');
-    const wake = () => { removeEventListener('pointerdown', wake, true); removeEventListener('keydown', wake, true); try { ac().resume(); } catch (e) { /* audio blocked */ } musicUnlocked = true; soundReady = true; document.body.classList.add('sound-ready'); try { primeMusic(); setMusic(); } catch (e) { /* no music */ } };
-    addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
-  };
-  const play = window.CF_LEAN ? straightIn : async () => {
+  const play = async () => {
     await studio();
     $('press').hidden = false;
     $('press').addEventListener('click', startMovie);
@@ -16127,9 +15896,9 @@ modelsReady.then(() => setTimeout(() => { try { gmPreload(); } catch (e) { /* no
   const TRAILER = false;   // the new portrait trailer (assets/intro_trailer.mp4) is parked: the original intro plays everywhere
   // const TRAILER = !DC && THEME !== 'moon' && innerHeight > innerWidth;
   if (TRAILER) intro.classList.add('trailer');
-  if (!ATELIER && !window.CF_LEAN) vid.src = TRAILER ? 'assets/intro_trailer.mp4' : `assets/intro_${THEME === 'ops' ? 'mono' : THEME}.mp4`;
-  const videoReady = ATELIER || window.CF_LEAN ? Promise.resolve() : new Promise(res => { vid.addEventListener('canplaythrough', res, { once: true }); vid.addEventListener('error', res, { once: true }); setTimeout(res, 8000); });
-  Promise.all([modelsReady, videoReady]).then(() => setTimeout(play, window.CF_LEAN ? 60 : 350));
+  if (!ATELIER) vid.src = TRAILER ? 'assets/intro_trailer.mp4' : `assets/intro_${THEME === 'ops' ? 'mono' : THEME}.mp4`;
+  const videoReady = ATELIER ? Promise.resolve() : new Promise(res => { vid.addEventListener('canplaythrough', res, { once: true }); vid.addEventListener('error', res, { once: true }); setTimeout(res, 8000); });
+  Promise.all([modelsReady, videoReady]).then(() => setTimeout(play, 350));
   $('soundOn').onclick = e => { e.stopPropagation(); vid.muted = false; vid.play().catch(() => {}); $('soundOn').hidden = true; };
   $('skip').onclick = toTitle;
   addEventListener('keydown', e => { if (!intro.hidden && ['Escape', 'Enter', ' '].includes(e.key)) toTitle(); });
@@ -16174,12 +15943,9 @@ function railFit() {
   const pn = $('panel'), st = $('sideTools'), hb = $('hintBtn'), pb = $('powerBar');
   const clear = el => { if (el) { el.style.top = el.style.bottom = el.style.gridAutoFlow = el.style.right = el.style.left = ''; } };
   let h = 0;
-  if (!dockOn()) { if (lnDock) lnDock(false); [st, hb, pb].forEach(clear); document.body.classList.remove('dock');
+  if (!dockOn()) { [st, hb, pb].forEach(clear); document.body.classList.remove('dock');
     for (const el of [$('fab'), $('miniMap')]) if (el) { el.style.top = el.style.bottom = el.style.left = el.style.right = el.style.transform = el.style.transformOrigin = el.style.width = el.style.height = el.style.visibility = ''; } }
-  else if (lnDock) {
-    document.body.classList.add('dock'); lnDock(true); [st, hb].forEach(clear);
-    const pt = Math.round(pn.getBoundingClientRect().top); document.body.style.setProperty('--panTop', pt + 'px'); document.body.style.setProperty('--panH', (innerHeight - pt) + 'px'); document.body.style.setProperty('--dockH', '0px');
-  } else {
+  else {
     document.body.classList.add('dock');
     document.body.style.setProperty('--panTop', Math.round(pn.getBoundingClientRect().top) + 'px');
     const base = innerHeight - pn.getBoundingClientRect().top + 4, vis = el => el && !el.hidden && getComputedStyle(el).display !== 'none';
@@ -16326,7 +16092,6 @@ function trailerReplay() {
   const close = () => { if (intro.hidden) return; vid.pause(); intro.classList.add('gone'); setTimeout(() => { intro.hidden = true; intro.classList.remove('replay'); }, 500); setMusic(document.body.classList.contains('intro') ? 'title' : 'game'); };
   intro.classList.remove('fadeout', 'gone'); intro.classList.add('replay'); intro.hidden = false;
   try { $('introEnd').classList.remove('on'); } catch (e) { /* no end card */ }
-  if (!vid.getAttribute('src')) vid.src = 'assets/intro_mono.mp4';   // the film is only downloaded when you ask for it
   vid.currentTime = 0; vid.muted = !soundOn; vid.volume = .85 * Math.max(.3, SFXV || .3);
   try { if (musicEl) musicEl.pause(); } catch (e) { /* no music */ }
   vid.play().catch(() => { vid.muted = true; vid.play().catch(close); });
@@ -16464,232 +16229,17 @@ function seedLikeSync() {   // the seed's code and Like: in the game (under the 
 }
 setInterval(seedLikeSync, 400);
 // identity poster: once a session, when the menu first opens
-setInterval(() => { try { if (window.CF_LEAN || sessionStorage.getItem('cf11-poster') || !document.body.classList.contains('intro') || ($('press') && !$('press').classList.contains('gone')) || ($('intro') && !$('intro').hidden) || $('title').classList.contains('hide')) return; sessionStorage.setItem('cf11-poster', '1'); } catch (e) { return; }
+setInterval(() => { try { if (sessionStorage.getItem('cf11-poster') || !document.body.classList.contains('intro') || ($('press') && !$('press').classList.contains('gone')) || ($('intro') && !$('intro').hidden) || $('title').classList.contains('hide')) return; sessionStorage.setItem('cf11-poster', '1'); } catch (e) { return; }
   const el = document.createElement('div'); el.id = 'poster';
   el.innerHTML = `<div class="pk">CHESS<br>FANTASIA</div><div class="ps">GEAR UP.<br>WATCH YOUR STEP.</div><div class="pt">${[{ en: 'Trapped board', zh: '陷阱棋盤', ja: '罠の盤' }, { en: 'Pieces transform', zh: '棋子變身', ja: '駒が変形' }, { en: 'AI remembers you', zh: 'AI 記得你', ja: 'AIが覚えている' }].map(x => `<span>${tl(x)}</span>`).join('')}</div><div class="pv">BETA 1.1</div>`;
   document.body.append(el); const go = () => { el.classList.add('gone'); setTimeout(() => el.remove(), 450); }; el.onclick = go; setTimeout(go, 2400); }, 400);
-/* ================= Build 278 — the lean layer: one clear action per screen ================= */
-{
-  const B = document.body, L3 = (en, zh, ja) => tl({ en, zh, ja }), store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
-  const sv = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  const IC = {
-    swap: sv('<path d="M4 8h13l-3-3M20 16H7l3 3"/>'), modes: sv('<path d="M5 5l9 9M19 5l-9 9M4 16l4 4M20 16l-4 4M7 17l-3 3M17 17l3 3"/>'), col: sv('<rect x="4" y="5" width="10" height="14"/><path d="M14 7l6 1.6-3 11-3-.8"/>'), cfg: sv('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
-    day: sv('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'), tower: sv('<path d="M7 21V9H6V4h2.5v2h2V4h3v2h2V4H18v5h-1v12zM10.5 21v-5h3v5"/>'), rpg: sv('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M12 8v7M9.5 11h5"/>'),
-    siege: sv('<path d="M3 20h18M5 20v-9l3-3 3 3v9M14 20v-6h5v6M16.5 14V6l3 2-3 2"/>'), cup: sv('<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 3 1.5 5 4 5M16 6h4c0 3-1.5 5-4 5M12 14v4M8 20h8"/>'), two: sv('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-4 2-6 5-6s5 2 5 6M14 14.4c.6-.3 1.3-.4 2-.4 3 0 5 2 5 6"/>'), com: sv('<rect x="5" y="8" width="14" height="11"/><path d="M12 4v4M9 13h.01M15 13h.01M10 16h4"/>'), tut: sv('<path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.500c-3-.5-6 0-8 1.500zM12 6v14.500"/>'),
-    gal: sv('<path d="M12 3a3 3 0 0 1 1.500 5.600L15 16H9l1.500-7.400A3 3 0 0 1 12 3zM7 21h10l-1-5H8z"/>'), morph: sv('<path d="M4 12a8 8 0 0 1 14-5l2 2M20 5v4h-4M20 12a8 8 0 0 1-14 5l-2-2M4 19v-4h4"/>'), shop: sv('<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>'), ach: sv('<path d="M12 4l2.400 5 5.600.700-4 3.900 1 5.400-5-2.700L7 19l1-5.400-4-3.900L9.600 9z"/>'), film: sv('<rect x="3" y="6" width="18" height="12"/><path d="M10 9.500v5l4.500-2.500z"/>'),
-    undo: sv('<path d="M8 5L4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/>'), hint: sv('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.500.400.500 1 .500 1.600h6c0-.600 0-1.200.500-1.600A6 6 0 0 0 12 3z"/>'), more: sv('<path d="M4 7h16M4 12h16M4 17h16"/>'),
-    b2: sv('<rect x="4" y="4" width="16" height="16"/><path d="M12 4v16M4 12h16"/>'), view: sv('<path d="M4 12a8 4 0 0 0 16 0M20 12a8 4 0 0 0-16 0M12 4v3M12 17v3"/><circle cx="12" cy="12" r="1.500"/>'), flip: sv('<path d="M8 4v15l-4-4M16 20V5l4 4"/>'), adv: sv('<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'), auto: sv('<path d="M5 6l7 6-7 6zM13 6l7 6-7 6z"/>'), fast: sv('<path d="M12 21a9 9 0 1 1 9-9"/><path d="M12 7v5l3 2M16 19h5M19 16l3 3-3 3"/>'),
-    again: sv('<path d="M20 12a8 8 0 1 1-2.500-5.800L20 9M20 4v5h-5"/>'), draw: sv('<path d="M5 9h14M5 15h14"/>'), flag: sv('<path d="M6 21V4h11l-2 4 2 4H6"/>') };
-  B.classList.add('lean');
-  /* ---------- the menu: logo, one big button, three doors ---------- */
-  const ln = document.createElement('div'); ln.id = 'ln';
-  ln.innerHTML = `<div class="lnLogo">Chess<em>Fantasia</em></div><button class="lnBig go" id="lnCont" hidden><b></b><small></small></button>
-    <div class="lnPlayRow"><button class="lnBig" id="lnPlay"><b></b><small></small></button><button class="lnChg" id="lnChg">${IC.swap}<span></span></button></div>
-    <button class="lnFirst" id="lnFirst" hidden><span></span><b></b></button>
-    <div class="lnNav"><button id="lnModes">${IC.modes}<span></span></button><button id="lnCol">${IC.col}<span></span></button><button id="lnCfg">${IC.cfg}<span></span></button></div>`;
-  $('title').append(ln);
-  const sheet = document.createElement('div'); sheet.id = 'lnSheet'; sheet.hidden = true; $('title').append(sheet);
-  let sheetKind = '';
-  const closeSheet = () => { sheet.hidden = true; sheetKind = ''; };
-  const head = (h, id) => `<div class="lnHead"><h2>${h}</h2><button class="lnX" id="${id}" aria-label="${L3('Close', '關閉', '閉じる')}">✕</button></div>`;
-  const MODE = () => [['pure', t('Pure chess'), L3('Plain chess. Counts for your rating.', '正宗國際象棋，計棋力分。', '普通のチェス。レート対象。')],
-    ['cards', t('Trap cards'), L3('Hide 3 traps. Whoever steps on one falls.', '每邊收埋 3 個陷阱，邊個踩中邊個跌。', '罠を 3 枚隠す。踏んだ駒は落ちる。')],
-    ['party', t('Party'), L3('Random traps and ultimates. Pure chaos.', '隨機陷阱加必殺技，最癲最好笑。', 'ランダム罠と必殺技の大混乱。')]];
-  const MODES = () => [['tDaily', 'day', t('Daily challenge'), L3('One special game a day', '每日一局，全世界同一題', '1 日 1 局の特別戦'), 'tDailyN'], ['tTower', 'tower', t('Tower'), L3('10 floors, pick a boost each time', '爬 10 層，每層揀一個強化', '10 階を登り、強化を選ぶ'), 'tTowerN'],
-    ['tRpg', 'rpg', 'RPG', L3('Turn-based boss battles', '回合制打魔王，養大你隊軍', 'ターン制ボス戦と育成'), 'tRpgN'], ['tSiege', 'siege', t('Siege'), L3('Real-time: push the tower down', '即時出兵，推冧對面座塔', 'リアルタイムで塔を落とす'), ''],
-    ['tTour', 'cup', t('Tournament'), L3('Win five in a row', '連贏五場攞冠軍', '5 連勝で優勝'), ''], ['pvp', 'two', t('Versus'), L3('Two players, one phone', '兩個人用同一部機', '1 台で 2 人対戦'), ''],
-    ['demo', 'com', t('COM vs COM'), L3('Sit back and watch', '齋睇電腦對打', 'CPU 同士を観戦'), ''], ['tTutorial', 'tut', t('Tutorial'), L3('Rules and openings, step by step', '由零開始，一步步教', 'ルールと定跡を順番に'), '']];
-  const COLS = () => [['tGallery', 'gal', t('Gallery'), L3('Every piece up close, in 3D', '近距離睇每隻棋', '全駒を 3D で見る'), ''], ['tMorph', 'morph', t('Transform guide'), L3('How each piece transforms', '逐隻睇點樣變身', '変形の仕組み'), ''], ['tCards', 'col', t('Cards'), L3('Win games to collect', '贏棋儲卡', '勝って集める'), 'tCardsN'],
-    ['tShop', 'shop', t('Shop'), L3('Spend your coins', '用金幣買嘢', 'コインで買う'), 'tShopN'], ['tAch', 'ach', t('Achievements'), L3('What you have done so far', '你做到咗啲乜', 'これまでの記録'), 'tAchN'], ['film', 'film', L3('Opening film', '開場片', 'オープニング映像'), L3('Watch it any time', '想睇先至睇', 'いつでも見られる'), '']];
-  const rows = list => list.map(([id, ic, n, d, st]) => { const a = st && $(st) ? $(st).textContent.trim() : ''; return `<button class="lnRow" data-go="${id}">${IC[ic]}<span><b>${n}</b><small>${d}</small></span><i>${a && a !== '→' ? a.replace(/</g, '&lt;') : ''}</i></button>`; }).join('');
-  function openSheet(kind) {
-    sheetKind = kind; let h = '';
-    if (kind === 'start') h = head(L3('Choose your game', '揀玩法', '遊び方を選ぶ'), 'lnShX') + MODE().map(([k, n, d]) => `<button class="lnOpt" data-pm="${k}" aria-pressed="${playMode() === k}"><u></u><b>${n}</b><small>${d}</small></button>`).join('')
-      + `<div class="lnLab">${L3('Opponent', '對手幾強', '相手の強さ')}</div><div class="lnSeg">${LEVELS.map((x, i) => `<button data-lv="${i + 1}" aria-pressed="${settings.level === i + 1}">${tl(x)}</button>`).join('')}</div>`
-      + `<button class="lnBig go" id="lnGo"><b>${L3('Start', '開始', '開始')}</b></button><button class="lnLink" id="lnSeedT">${L3('Play a friend’s code', '輸入朋友嘅種子碼', '友だちのコードで遊ぶ')}</button><div class="lnSeed" hidden><input id="lnSeedIn" maxlength="10" placeholder="CF-Y3K9QZ" autocomplete="off" spellcheck="false"><button id="lnSeedGo">${L3('Go', '開始', '開始')}</button></div>`;
-    else if (kind === 'modes') h = head(L3('Modes', '模式', 'モード'), 'lnShX') + rows(MODES());
-    else h = head(t('Collection'), 'lnShX') + rows(COLS());
-    const sc = sheet.querySelector('.lnCard'), y = sc && !sheet.hidden ? sc.scrollTop : 0;
-    sheet.innerHTML = `<div class="lnCard" role="dialog">${h}</div>`; if (!sheet.hidden) sheet.firstChild.style.animation = 'none'; sheet.hidden = false; sheet.firstChild.scrollTop = y;
-  }
-  sheet.addEventListener('click', e => {
-    if (e.target === sheet || e.target.closest('#lnShX')) { closeSheet(); return; }
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.pm) { document.querySelector(`#qRow [data-play="${b.dataset.pm}"]`).click(); openSheet('start'); home(); }
-    else if (b.dataset.lv) { document.querySelector(`#tLevel [data-l="${b.dataset.lv}"]`).click(); openSheet('start'); home(); }
-    else if (b.id === 'lnGo') { closeSheet(); $('tQuick').click(); }
-    else if (b.id === 'lnSeedT') { const s = sheet.querySelector('.lnSeed'); s.hidden = !s.hidden; if (!s.hidden) $('lnSeedIn').focus(); }
-    else if (b.id === 'lnSeedGo') { const sd = seedParse($('lnSeedIn').value); $('seedIn').value = $('lnSeedIn').value; if (sd) closeSheet(); $('seedGo').click(); }
-    else if (b.dataset.go) { const g = b.dataset.go;   // the list stays open underneath: Back brings you here again
-      if (g === 'film') trailerReplay(); else if (g === 'pvp' || g === 'demo') document.querySelector(`#title nav [data-mode="${g}"]`).click(); else $(g).click(); }
-  });
-  $('lnCont').onclick = () => $('tContinue').click(); $('lnPlay').onclick = () => $('tQuick').click(); $('lnChg').onclick = () => openSheet('start'); $('lnModes').onclick = () => openSheet('modes'); $('lnCol').onclick = () => openSheet('col'); $('lnCfg').onclick = () => $('tConfig').click();
-  $('lnFirst').onclick = () => { store('cf-tut-seen', '1'); $('tTutorial').click(); };
-  const put = (el, s) => { if (el && el.textContent !== s) el.textContent = s; };
-  function home() {
-    const sv0 = savedGame(), has = !!sv0; const c = $('lnCont'), p = $('lnPlay');
-    c.hidden = !has; p.classList.toggle('go', !has);
-    if (has) { put(c.querySelector('b'), t('Continue')); put(c.querySelector('small'), $('tContinueN').textContent.trim()); }
-    put(p.querySelector('b'), has ? L3('New game', '新一局', '新しい対局') : L3('Play', '開始對局', '対局開始'));
-    put(p.querySelector('small'), `${MODE().find(m => m[0] === playMode())[1]} · ${tl(LEVELS[settings.level - 1] || LEVELS[0])}`);
-    put($('lnChg').querySelector('span'), L3('Change', '轉玩法', '変更')); put($('lnModes').querySelector('span'), L3('Modes', '模式', 'モード')); put($('lnCol').querySelector('span'), t('Collection')); put($('lnCfg').querySelector('span'), t('Config'));
-    const first = !store('cf-tut-seen') && !has && !store('cf-lnPlayed'); $('lnFirst').hidden = !first; if (first) { put($('lnFirst').querySelector('span'), L3('New to chess?', '未玩過國際象棋？', 'チェスは初めて？')); put($('lnFirst').querySelector('b'), L3('1-minute lesson →', '1 分鐘教識你 →', '1 分レッスン →')); }
-  }
-  setInterval(() => { if (B.classList.contains('intro')) home(); }, 1000); home();
-  window.__ln = { home, openSheet, closeSheet, get sheet() { return sheetKind; } };
-
-  /* ---------- in game (phone upright): who, what is happening, five big buttons ---------- */
-  const top = document.createElement('div'); top.id = 'lnTop'; top.innerHTML = '<span class="lnWho"></span><span class="lnCap"></span><span class="lnSt"></span>'; B.append(top);
-  const pan = $('panel'), bar = document.createElement('div'); bar.id = 'lnBar'; bar.innerHTML = top.innerHTML;
-  const dock = document.createElement('div'); dock.id = 'lnDock'; dock.innerHTML = `<button class="lnB" id="lnUndo">${IC.undo}<span></span></button><button class="lnB" id="lnHint">${IC.hint}<span></span></button><button class="lnB" id="lnMoreB">${IC.more}<span></span></button>`;
-  const end = document.createElement('div'); end.id = 'lnEnd'; end.innerHTML = '<button id="lnAgain"></button><button id="lnRev"></button><button id="lnMenuB"></button>'; pan.append(bar, dock, end);
-  const fabL = document.createElement('span'); fabL.id = 'lnFabL'; $('fab').append(fabL);
-  const homes = new Map();
-  const ROOM = () => ['ffb', 'siege', 'duel', 'srpg', 'gallery', 'intro'].some(c => B.classList.contains(c));   // these screens bring their own controls
-  setInterval(() => { if (B.classList.contains('dock') && B.classList.contains('lnD') === ROOM()) railFit(); }, 250);
-  lnDock = on => {   // the live GEAR UP and trap-card buttons move into the dock and back: one button each, one handler each
-    if (ROOM()) on = false; if (on === B.classList.contains('lnD')) return; B.classList.toggle('lnD', on);
-    for (const id of ['fab', 'powerBar']) { const e = $(id);
-      if (on) { homes.set(id, [e.parentNode, e.nextSibling]); e.style.cssText = ''; dock.insertBefore(e, $('lnMoreB')); }
-      else if (homes.has(id)) { const [p, n] = homes.get(id); if (n && n.parentNode === p) p.insertBefore(e, n); else p.append(e); } }
-    if (!on) closeMore(); bars();
-  };
-  const okL = id => { const b = $(id); return b && !b.hidden && !b.disabled; };
-  const say = (x, y) => toast(x, 1500, y);
-  $('lnUndo').onclick = () => { if (!history.length) { say(t('Undo'), L3('No move to take back yet', '未行過棋', 'まだ指していません')); return; } $('bUndo').click(); };
-  $('lnHint').onclick = () => { if (gameOver) return; if (hintBtn.hidden || busy || !isHuman(state.turn)) { say(t('Hint'), L3('On your turn', '到你行先用得', '自分の番で使えます')); return; } hintBtn.click(); };
-  $('lnAgain').onclick = () => { if (!$('wbRetry').hidden && $('wbRetry').onclick) $('wbRetry').onclick(); else $('bNew').click(); }; $('lnRev').onclick = () => { hideWinBand(); openReview(); }; $('lnMenuB').onclick = () => $('bMenu').click();
-  const nm = c => { const n = $(c === 'w' ? 'nW' : 'nB'), sm = n.querySelector('small'); const s = sm ? sm.textContent.trim() : '', col = (n.firstChild && n.firstChild.nodeValue || '').trim(); return [col, s]; };
-  function bars() {
-    if (!B.classList.contains('lnD')) return;
-    const me = settings.mode === 'pvp' || settings.mode === 'demo' ? 'b' : mySide(), op = me === 'w' ? 'b' : 'w', vs = settings.mode === 'ai-w' || settings.mode === 'ai-b';
-    const over = gameOver, turn = state.turn, chk = !over && $('status').className.includes('check'), full = $('status').textContent.trim();
-    for (const [el, c] of [[top, op], [bar, me]]) {
-      const [col, who] = nm(c), mine = vs && c === me, parts = who.split(' · ');
-      const nA = mine ? L3('You', '你', 'あなた') : vs ? parts[0] || 'AI' : col, nB = mine ? '' : vs ? (parts[1] || '') : settings.mode === 'demo' ? (parts[1] || '') : '';
-      const key = nA + '|' + nB; const w = el.querySelector('.lnWho'); if (w.dataset.k !== key) { w.dataset.k = key; w.innerHTML = `${nA.replace(/</g, '&lt;')}${nB ? `<small>${nB.replace(/</g, '&lt;')}</small>` : ''}`; }
-      const cap = $(c === 'w' ? 'cW' : 'cB').textContent, ad = $(c === 'w' ? 'aW' : 'aB').textContent, ck = cap + '|' + ad, ce = el.querySelector('.lnCap'); if (ce.dataset.k !== ck) { ce.dataset.k = ck; ce.innerHTML = cap + (ad ? `<b>${ad}</b>` : ''); }
-      const on = !over && turn === c, st = el.querySelector('.lnSt'), hum = isHuman(c);
-      let s = ''; if (over) s = c === me ? '' : ''; else if (on) s = chk ? L3('Check!', '被將軍！', 'チェック！') : vs ? (mine ? (hum ? L3('Your move', '到你行', 'あなたの番') : L3('Auto', '自動行緊', '自動')) : L3('Thinking', '諗緊', '考え中')) : L3('To move', '到佢行', '手番');
-      put(st, s); el.classList.toggle('lnTurn', on && !chk); el.classList.toggle('lnAlert', on && chk); st.classList.toggle('lnDots', on && !mine && vs && !chk);
-    }
-    if (over) put(bar.querySelector('.lnSt'), full);
-    put($('lnUndo').querySelector('span'), t('Undo')); put($('lnHint').querySelector('span'), t('Hint')); put($('lnMoreB').querySelector('span'), L3('More', '更多', 'その他')); put(fabL, geared ? L3('Revert', '還原', '戻す') : L3('Gear up', '變身', '変身'));
-    $('lnUndo').classList.toggle('off', !history.length || over); $('lnHint').classList.toggle('off', over || !isHuman(turn) || busy); $('lnHint').hidden = !hintOn || settings.mode === 'demo'; $('lnUndo').hidden = settings.mode === 'demo' || !!(TOUR && TOUR.live);
-    B.classList.toggle('lnOver', over && !replayOn && settings.mode !== 'demo'); put($('lnAgain'), $('wbRetry').hidden ? L3('Menu', '主選單', 'メニュー') : L3('Play again', '再嚟一局', 'もう一局')); put($('lnRev'), L3('Review', '覆盤', '振り返り')); put($('lnMenuB'), L3('Menu', '主選單', 'メニュー')); $('lnRev').hidden = history.length < 2;
-    if (over && $('wbRetry').hidden) $('lnAgain').onclick = () => $('bMenu').click(); else if (over) $('lnAgain').onclick = () => $('wbRetry').onclick();
-  }
-  setInterval(bars, 200);
-
-  /* ---------- More: everything you need now and then, in one drawer ---------- */
-  const more = document.createElement('div'); more.id = 'lnMore'; more.hidden = true; B.append(more);
-  let armed = '', armT = 0;
-  const TILES = () => [['stMap', 'b2', B.classList.contains('map2d') ? L3('3D board', '返回 3D', '3D 盤') : L3('2D board', '2D 棋盤', '2D 盤')], ['stView', 'view', L3('Reset view', '擺正鏡頭', '視点を戻す')], ['bFlip', 'flip', L3('Flip board', '反轉棋盤', '盤を反転')],
-    ['stAdv', 'adv', L3('Blunder alert', '行錯提我', '悪手警告'), advOn], ['stAuto', 'auto', AUTO ? L3('Auto: on', '自動行：開', '自動：オン') : L3('Play for me', '電腦幫我行', '自動で指す'), AUTO], ['x2', 'fast', L3('Double speed', '兩倍速', '2 倍速'), x2On],
-    ['bNew', 'again', L3('Restart', '重新開始', '最初から')], ['bDraw', 'draw', L3('Offer a draw', '提和', '引き分け提案')], ['bResign', 'flag', L3('Resign', '認輸', '投了')]];
-  function moreUI() {
-    if (more.hidden) return; const sure = L3('Tap again', '再撳確定', 'もう一度');
-    more.querySelectorAll('.lnTile').forEach(b => { const T = TILES().find(x => x[0] === b.dataset.t); put(b.querySelector('span'), armed === T[0] ? sure : T[2]); b.classList.toggle('on', !!T[3]); b.classList.toggle('arm', armed === T[0]);
-      const src = $(T[0]); b.hidden = !!(src && /^st/.test(T[0]) && src.hidden) || (['bNew', 'bDraw', 'bResign'].includes(T[0]) && settings.mode === 'demo') || (T[0] === 'bFlip' && B.classList.contains('map2d')); b.classList.toggle('dim', !!(src && src.classList.contains('dim'))); });
-    const e = more.querySelector('.ev s i'); if (e) { const w = parseFloat($('evalBar').querySelector('i').style.width) || 50; e.style.width = (100 - w) + '%'; put(more.querySelector('.ev b'), $('evalTxt').textContent.replace(/^([+-])(?=\d)/, (m, s) => s === '+' ? '−' : '+').replace('−0.0', '0.0').replace('+0.0', '0.0')); }
-  }
-  function closeMore() { more.hidden = true; armed = ''; }
-  function openMore() {
-    let mv = ''; history.forEach((h, i) => { if (i % 2 === 0) mv += `${i / 2 + 1}. `; mv += (i === history.length - 1 ? `<b>${String(h.san).replace(/</g, '&lt;')}</b>` : String(h.san).replace(/</g, '&lt;')) + '  '; });
-    more.innerHTML = `<div class="lnCard" role="dialog">${head(L3('More', '更多', 'その他'), 'lnMoX')}<div class="lnTiles">${TILES().map(x => `<button class="lnTile" data-t="${x[0]}">${IC[x[1]]}<span></span></button>`).join('')}</div>
-      <div class="lnLog"><div class="ev"><span>${L3('Your side', '你嘅贏面', 'あなたの形勢')}</span><s><i></i></s><b></b></div><p>${mv || L3('No moves yet', '未行過棋', 'まだ指していません')}</p></div>
-      <button class="lnRow" data-t="cfg" style="margin-top:6px">${IC.cfg}<span><b>${t('Config')}</b></span><i></i></button></div>`;
-    more.hidden = false; moreUI(); const p = more.querySelector('p'); p.scrollTop = p.scrollHeight;
-  }
-  more.addEventListener('click', e => {
-    if (e.target === more || e.target.closest('#lnMoX')) { closeMore(); return; }
-    const b = e.target.closest('[data-t]'); if (!b) return; const k = b.dataset.t;
-    if (k === 'cfg') { closeMore(); $('tConfig').onclick(); return; }
-    if (k === 'x2') { x2On = !x2On; store('cf-x2', x2On ? '1' : '0'); SPEED = baseSpeed * (x2On ? 2 : 1); $('cineX2').setAttribute('aria-pressed', x2On); moreUI(); return; }
-    if (k === 'stAdv') { $('stAdv').click(); moreUI(); return; }
-    const ask = (k === 'bResign' && !resignWhyNot()) || (k === 'bNew' && history.length > 2 && !gameOver) || (k === 'stAuto' && !AUTO);   // the three you would regret by accident
-    if (ask && armed !== k) { armed = k; clearTimeout(armT); armT = setTimeout(() => { armed = ''; moreUI(); }, 6000); moreUI(); return; }
-    armed = ''; closeMore();
-    if (k === 'bResign' && ask) { $('bResign').click(); $('bResign').click(); } else if (k === 'stAuto' && ask) { $('stAuto').click(); $('stAuto').click(); } else $(k).click();
-  });
-  $('lnMoreB').onclick = openMore; setInterval(moreUI, 400);
-
-  /* ---------- the other rooms: what to do next comes first, words that never helped a choice are gone ---------- */
-  const each = (id, fn) => { const e = $(id); if (e) new MutationObserver(() => { if (!e.hidden) fn(e); }).observe(e, { childList: true }); };
-  each('rpgModal', e => {
-    const w = e.querySelector('.rpgwrap'), det = e.querySelector('.udet'); if (!w || !det || w.dataset.ln) return; w.dataset.ln = '1';
-    const lab = x => { const d = document.createElement('div'); d.className = 'lab lnNextB'; d.textContent = x; return d; }, now = e.querySelector('.boss.now'), head = w.querySelector('.shead');
-    if (now) { const l = lab(L3('Next boss', '下一個魔王', '次のボス')); head.after(l); l.after(now); }
-    // the numbers and moves this piece really has in a boss battle (the old list sold skills that boss battles never use)
-    const T = rpgSel, u = fbMk(T, 'w', 0), lv = rpgU(T).lv; det.querySelector('.uhead small').textContent = `${tl(evoOf(lv).n)} · ${tl(FB_ROLE[T])}`;
-    det.querySelector('.ustats').innerHTML = [['HP', u.hpMax], ['MP', u.mpMax], ['ATK', u.atk], ['DEF', u.df], ['SPD', u.spd]].map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('');
-    const dsk = det.querySelector('.dsk'); dsk.previousElementSibling.textContent = L3('Moves', '招式', '技');
-    dsk.innerHTML = FB_SK[T].map(k => `<div class="ds has${lv < k.lv ? ' lk' : ''}"><i style="color:${FB_ELN[FB_EL[T]].c}">${FB_ELN[FB_EL[T]].g}</i><span><b>${tl(k)}</b><small>${fbSkDesc(k, u)}</small></span>${lv < k.lv ? `<em>Lv ${k.lv}</em>` : ''}</div>`).join('');
-  });
-  each('twModal', e => { const c = e.querySelector('.card'), go = e.querySelector('#dlyPlay, #twPlay, #twNew, #tourPlay'); if (c && go && !c.dataset.ln) { c.dataset.ln = '1'; go.closest('.tb').classList.add('lnGo'); const n = e.querySelector('.twpv .now'); if (n) n.remove(); } });
-  each('tourModal', e => { const go = e.querySelector('.tb .btn.primary'); if (go) go.closest('.tb').classList.add('lnGo'); });
-
-  { const q = $('sgQuit'), go = q.onclick; let at = 0;   // ✕ sits in the row you use while fighting: one slip must not end the battle
-    q.onclick = () => { if (!SG) return; if (at && Date.now() - at < 3000) { at = 0; q.classList.remove('arm'); q.textContent = '✕'; go(); return; } at = Date.now(); q.classList.add('arm'); q.textContent = L3('Leave?', '離開？', '退出？'); setTimeout(() => { if (Date.now() - at >= 2900) { at = 0; q.classList.remove('arm'); q.textContent = '✕'; } }, 3000); }; }
-
-  /* ---------- the phone's Back button closes what is on top first ---------- */
-  const topModal = () => [...document.querySelectorAll('.modal')].filter(m => !m.hidden && m.getClientRects().length).pop();
-  lnBack = () => { if (!$('intro').hidden) { $('skip').click(); return true; } if (!more.hidden) { closeMore(); return true; } const m = topModal(); if (m) { const b = m.querySelector('.mback'); if (b) { b.click(); return true; } } if (!sheet.hidden && B.classList.contains('intro')) { closeSheet(); return true; } return false; };
-  lnHeld = () => B.classList.contains('intro') && (!sheet.hidden || !!topModal() || !$('intro').hidden);
-
-  /* ---------- result card: your result in your words, then one obvious button ---------- */
-  const acts = $('winBand').querySelector('.acts'), nx = document.createElement('button'); nx.id = 'lnNext'; nx.hidden = true; $('wbRetry').after(nx);
-  nx.onclick = () => { const v = +nx.dataset.lv; if (v) document.querySelector(`#tLevel [data-l="${v}"]`).click(); $('wbRetry').onclick(); };
-  let lossRun = 0, lastSeen = null;
-  new MutationObserver(() => {
-    const b = $('winBand'); if (!b.classList.contains('show')) return; const r = LAST_END; const vs = settings.mode === 'ai-w' || settings.mode === 'ai-b';
-    const res = !r || !r.win || b.querySelector('.txt').textContent === t('DRAW') ? 'draw' : r.win === mySide() ? 'win' : 'lose';
-    b.classList.toggle('lnWin', vs && res === 'win'); b.classList.toggle('lnLose', vs && res === 'lose');
-    if (vs) put(b.querySelector('.txt'), res === 'win' ? L3('You win!', '你贏咗！', 'あなたの勝ち！') : res === 'lose' ? L3('You lost', '你輸咗', 'あなたの負け') : t('DRAW'));
-    if (!$('wbRetry').hidden && !RPG && !TOWER() && !DLY) put($('wbRetry'), L3('Play again', '再嚟一局', 'もう一局'));
-    if (r && r !== lastSeen) { lastSeen = r; lossRun = vs && res === 'lose' ? lossRun + 1 : 0; }
-    const plain = vs && !TOWER() && !DLY && !RPG && !MONEY && !(TOUR && TOUR.live), up = plain && res === 'win' && settings.level < 6, dn = plain && lossRun >= 2 && settings.level > 1, to = up ? settings.level + 1 : dn ? settings.level - 1 : 0;   // the next step follows the result: stronger after a win, gentler after two losses
-    nx.hidden = !to; if (to) { nx.dataset.lv = to; put(nx, up ? L3('Step up: ', '挑戰更強：', '次の強さへ：') + tl(LEVELS[to - 1]) : L3('Try an easier one: ', '試下易啲：', '一つやさしく：') + tl(LEVELS[to - 1])); }
-    refitBoard(true);
-  }).observe($('winBand'), { attributes: true, attributeFilter: ['class'] });
-
-  /* ---------- Config: nine everyday rows first, the rest under Advanced ---------- */
-  const S = $('settings'), row = id => { const e = $(id); return e && (e.closest('label.field') || e); };
-  const BASIC = ['lang', 'level', 'music', 'sfxBtn', 'hapBtn', 'tmode', 'cam', 'qPreset', 'bigBtn'];
-  for (const id of ['sound', 'mySide', 'minHudBtn']) row(id).classList.add('lnGone');   // the same switch twice, a locked choice, and a HUD option this build answers by itself
-  { const n = row('qPreset').firstChild; ORIG.set(n, 'Graphics'); n.nodeValue = t('Graphics'); }
-  BASIC.forEach((id, i) => { const r = row(id); r.classList.remove('adv'); r.style.cssText = ''; r.dataset.ln = '1'; S.insertBefore(r, S.children[1 + i]); });
-  S.insertBefore($('advTog'), S.children[1 + BASIC.length]);
-  [...S.children].forEach(c => { if (c.dataset.ln || c.id === 'advTog' || c.tagName === 'SUMMARY' || c.classList.contains('cfgVer') || c.classList.contains('qhead')) return; if (c.style && c.tagName === 'BUTTON') c.style.cssText = ''; c.classList.add('adv'); });
-  const share = document.createElement('button'); share.type = 'button'; share.id = 'lnShare'; share.onclick = () => $('tShare').click(); $('advTog').after(share);
-  $('tConfig').addEventListener('click', () => { S.scrollTop = 0; const c = document.querySelector('.cfgcard'); c.scrollTop = 0; });
-  // "Sound effects: 100%" reads as a name and a value, like the rows with a menu
-  const split = () => { if (cfgModal.hidden) return; S.querySelectorAll(':scope > button:not(#advTog)').forEach(b => { if (b.querySelector('.lnVal')) return; const s = b.textContent.replace(/^[^\p{L}]+/u, '').trim(), m = s.match(/^(.*?)\s*[:：]\s*(.+)$/); b.innerHTML = m ? `<span>${m[1]}</span><span class="lnVal">${m[2]}</span>` : `<span>${s}</span><span class="lnVal">→</span>`; }); put(share.querySelector('span') || share, L3('Share the game', '分享畀朋友', '友だちに共有')); };
-  setInterval(split, 150);
-
-  /* ---------- the live board behind the menu: your army, a slow camera, one piece transforming at a time ---------- */
-  const LX = window.__lx = { ex: 1.02, he: .75, li: .85, k: 0 };
-  // one material at a time with a breath in between, so a tap on Play is never kept waiting
-  const warm = async () => {
-    const rest = ms => new Promise(r => setTimeout(r, ms)), seen = new Set(), todo = []; await rest(500);
-    scene.traverseVisible(o => { for (const m of [].concat(o.material || [])) { const k = m.uuid + !!o.isInstancedMesh + !!o.isSkinnedMesh; if (!seen.has(k)) { seen.add(k); todo.push(o); break; } } });
-    for (const o of todo) { if (!B.classList.contains('intro')) return; if (!o.parent) continue; try { const kids = o.children; o.children = []; try { renderer.compile(o, camera, scene); } finally { o.children = kids; } } catch (e) { /* drawn later anyway */ } await rest(30); }
-    LX.ready = true; B.classList.add('lnLive');
-  };
-  let was = false, mt = 0, mi = 0, cur = null;
-  lnCam = (dt, time) => {
-    if (GFX.startsWith('monolith')) { const own = SG || SR || RPG || B.classList.contains('ffb') || B.classList.contains('duel') || B.classList.contains('gallery'), far = !own && !B.classList.contains('camCine'), k = own ? 1 : Math.min(1, dt * 5); LX.k += ((far ? 1 : 0) - LX.k) * k; const mix = (a, b) => a + (b - a) * LX.k; renderer.toneMappingExposure = mix(.7, LX.ex); hemi.intensity = mix(.36, LX.he); PIECE_LIFT.value = mix(.5, LX.li); }   // the whole board is lit to be read; close-ups fall back to the darker film light, so sparks and flashes do not glare
-    const on = B.classList.contains('intro') && !$('title').classList.contains('hide') && !galleryOn && !SG && !B.classList.contains('ffb') && !B.classList.contains('duel');
-    if (!on) { if (was) { was = false; if (cur) { morph(cur, formTarget(cur), .01); cur = null; } resize(); } return false; }
-    // the menu is there at once over a still picture; the 3D board is prepared behind it and fades in when it can be drawn without a hitch
-    if (!LX.warm && !document.querySelector('#boot:not(.gone)')) { LX.warm = 1; warm(); }
-    was = true; const w = innerWidth, h = innerHeight, tall = h > w, s = myCol() === 'b' ? -1 : 1, a = Math.sin(time * .16) * .42 + (s < 0 ? PI : 0);
-    const r = tall ? 7.2 : 8, tz = 2.6 * s;
-    controls.target.set(0, .9, tz); camera.position.set(Math.sin(a + PI) * r * .8, 2.15 + Math.sin(time * .11) * .35, tz + Math.cos(a + PI) * r); camera.setViewOffset(w, h, tall ? 0 : -w * .2, tall ? h * .075 : 0, w, h);
-    if (!rmOn && time > mt && !tweens.size) { const T = ['K', 'Q', 'N', 'R', 'B'], mine = allRigs().filter(x => x.team === myCol());
-      if (cur) { const c = cur; cur = null; morph(c, formTarget(c), 1.2); mt = time + 1.6; } else { const k = T[mi++ % T.length], c = mine.filter(x => x.type === k); cur = c[Math.floor(Math.random() * c.length)] || mine[0] || null; if (cur) morph(cur, 1, 1.4); mt = time + 4.2; } }
-    return !!LX.ready;
-  };
+// the whole board is lit to be read; close-ups fall back to the darker film light, so sparks and flashes do not glare. RPG, Siege and the gallery keep their own light
+function boardLight(dt) {
+  if (!GFX.startsWith('monolith')) return;
+  const B = document.body.classList, own = SG || SR || RPG || B.contains('ffb') || B.contains('duel') || B.contains('gallery'), far = !own && !B.contains('camCine');
+  boardLight.k = boardLight.k || 0; boardLight.k += ((far ? 1 : 0) - boardLight.k) * (own ? 1 : Math.min(1, dt * 5));
+  const mix = (a, b) => a + (b - a) * boardLight.k;
+  renderer.toneMappingExposure = mix(.7, 1.02); hemi.intensity = mix(.36, .75); PIECE_LIFT.value = mix(.5, .85);
 }
 window.__party = { routes: () => markGroup.children.filter(o => o.userData.route).length, get seed() { return SEED; }, get mine() { return mineSq; }, get sus() { return PARTY_SUS.slice(); }, get geared() { return geared; }, boom: c => trapMine(c), ban: () => trapSay('mine', 'BOOM!', '爆炸！', '爆発！', { en: 'test', zh: '測試', ja: 'テスト' }), forms: () => allRigs().map(r => r.t) };   // test hook
 window.__chess = { get tmode() { return settings.tmode; }, rigT: s => rigs[s] ? +rigs[s].t.toFixed(2) : null, proj: (x, y, z) => { const v = new V3(x, y, z); boardGroup.localToWorld(v); v.project(camera); return [Math.round((v.x + 1) / 2 * innerWidth), Math.round((1 - v.y) / 2 * innerHeight)]; }, get flipped() { return flipped; }, tapSq: s => onSquare(s), pos: (b, turn) => { state = { ...E.initialState(), board: b, turn, castle: { K: false, Q: false, k: false, q: false }, ep: -1 }; history = []; gameOver = false; syncAll(); refreshStatus(); if (!isHuman(state.turn)) setTimeout(aiTurn, 300); }, move: (f, t) => { const m = E.legalMoves(state).find(x => x.from === f && x.to === t && (!x.promo || /q/i.test(x.promo))); return m ? play(m) : null; }, legal: () => E.legalMoves(state).map(x => [x.from, x.to, x.piece]), get sel() { return selected; }, top: s => { const r = rigs[s]; return r ? visTop(r.root) : 0; }, forms: () => allRigs().map(r => r.team + (r.t > .5 ? "M" : "c")).sort().join(""), get geared() { return geared; }, trapSay: (...a) => trapSay(...a), trIcon: k => trIcon(k), get state() { return state; }, get R() { return { renderer, scene, camera, composer, controls }; }, sq: (s, h = 0) => { const v = sqPos(s).setY(h).project(camera); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, play: m => play(m), E, openGallery, closeGallery, gearUp, settings,
