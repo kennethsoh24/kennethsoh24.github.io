@@ -1452,6 +1452,7 @@
   body.rel.monolith #panel, body.rel.strand #panel { background: rgba(8,9,11,.97); }
   body.rel.atelier #panel { background: rgba(20,17,14,.97); }
   body.rel.moon #panel { background: linear-gradient(160deg, rgba(11,58,140,.97), rgba(3,11,31,.98)); }
+  .tipCard.soft .ok, .tipCard.soft div:not(:has(.off)) { display: none; } .tipCard.soft:not(:has(.off)) p { margin: 0; }
   .tipCard.soft { pointer-events: none; } .tipCard.soft button { pointer-events: auto; }
   #bResign.arm { background: #c8102e !important; color: #fff !important; }
   #gmBox { display: none !important; } body.selOn #title:not(.hide) #gmBox { display: flex !important; }
@@ -1597,7 +1598,7 @@
   .title-tap { position: fixed; z-index: 25; top: auto; bottom: 46px; }
   body:not(.intro) .title-tap, body.sound-ready .tapsound { display: none; }
   body.moon .tapsound { background: var(--cyan); color: var(--abyss); }
-  #soundOn { font-size: 14px; padding: 10px 18px !important; }
+  #soundOn { font-size: 14px; padding: 10px 18px !important; } html body #soundOn { top: auto; right: auto; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); transform: translateX(-50%); white-space: nowrap; }
   /* press start (right before the movie, so the movie starts from a real tap with sound) */
   #press { position: fixed; inset: 0; z-index: 57; display: grid; place-items: center; background: var(--paper); cursor: pointer; transition: opacity .45s; }
   #press[hidden] { display: none; }
@@ -3357,7 +3358,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '279', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '280', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -6425,11 +6426,18 @@ addEventListener('blur', () => { setTimeout(() => { if (document.hidden) bgPause
 // browsers only allow audio after a gesture
 // browsers keep pages silent until the first tap / key: that first gesture turns everything on
 let soundReady = false;
-function unlockSound() {
+var OPENING = true;   // loading, studio card and film: until the menu opens
+function unlockSound(ev) {
   try { ac().resume(); } catch (e) { /* audio blocked */ }
   const vid = $('introVid');
+  // the first tap or key before the menu turns the film's sound on (browsers start it silent); the menu music waits for the menu
+  if (OPENING && !$('title').classList.contains('hide')) {
+    if (!soundReady) { soundReady = true; document.body.classList.add('sound-ready'); primeMusic(); }
+    if (!$('intro').hidden && soundOn && vid.muted && !(ev && ev.target && ev.target.closest && ev.target.closest('#skip'))) { vid.muted = false; $('soundOn').hidden = true; }
+  }
   // during the movie a tap only resumes it if the browser paused it; it never pauses or skips
   if (!$('intro').hidden) { if (vid.paused && !vid.ended && vid.dataset.started) vid.play().catch(() => {}); return; }
+  if (OPENING && !$('title').classList.contains('hide')) return;
   if (!document.getElementById('boot') && $('press').hidden) {
     musicUnlocked = true;
     if (musicOn && musicEl && musicEl.paused) musicEl.play().then(() => fadeVol(musicEl, .42, 600), () => {});
@@ -7262,15 +7270,7 @@ function setAuto(on) {
   refreshStatus();
   if (on && !busy && !gameOver && !isHuman(state.turn)) setTimeout(aiTurn, 250);
 }
-$('stAuto').onclick = () => {   // turning Auto on lets the AI move for you: it asks once first (a second tap within 3 s)
-  const b = $('stAuto'), sp = b.querySelector('span');
-  if (!AUTO && !b.classList.contains('armed')) {
-    b.classList.add('armed'); b.dataset.t = sp.textContent; sp.textContent = tl({ en: 'OK?', zh: '確認', ja: '確認' });
-    toast(t('Auto'), 2200, tl({ en: 'Tap again: the AI plays your moves', zh: '再撳一下確認：AI 會代你行棋', ja: 'もう一度タップ：AI が代わりに指す' }));
-    clearTimeout(b.armT); b.armT = setTimeout(() => { b.classList.remove('armed'); sp.textContent = b.dataset.t || t('Auto'); }, 3000);
-    return;
-  }
-  clearTimeout(b.armT); if (b.classList.contains('armed')) { b.classList.remove('armed'); sp.textContent = b.dataset.t || t('Auto'); }
+$('stAuto').onclick = () => {   // one tap on, one tap off
   setAuto(!AUTO);
   toast(t('Auto'), 1300, tl(AUTO ? { en: 'On — the AI plays for you', zh: '開 — AI 幫你行', ja: 'オン — AI が代わりに指す' } : { en: 'Off — your move', zh: '關 — 到你自己行', ja: 'オフ — あなたが指す' }));
 };
@@ -11914,7 +11914,8 @@ function tipNext() {
   const close = () => { c.classList.remove('on'); if (done) done(); setTimeout(() => { c.remove(); setTimeout(tipNext, 350); }, 400); };
   c.querySelector('.ok').onclick = close;
   if (c.querySelector('.off')) c.querySelector('.off').onclick = () => { onOff(); close(); };
-  if (REL) { c.classList.add('soft'); setTimeout(() => { if (c.isConnected && c.classList.contains('on')) close(); }, 9000); }   // release: the game never waits on a tip
+  if (REL) { c.classList.add('soft'); setTimeout(() => { if (c.isConnected && c.classList.contains('on')) close(); }, 9000);
+    const tap = e => { if (e.target.closest && e.target.closest('.tipCard')) return; removeEventListener('pointerdown', tap, true); if (c.isConnected && c.classList.contains('on')) close(); }; setTimeout(() => addEventListener('pointerdown', tap, true), 900); }   // release: the game never waits on a tip
 }
 function trapTip() {
   if ((PW && PW.firing) || RPG) return;   // a power you fired is not a random trap: no 'switch traps off' tip
@@ -12873,7 +12874,7 @@ function startGame(mode) {
     newGame();
     servo(true, .5);
     if (DC) dcStart();
-    if (['ai-w', 'ai-b', 'pvp'].includes(mode) && !DC && !(TOUR && TOUR.live) && !TOWER() && !DLY && !SR) setTimeout(offerTutorial, 1800);
+    if (['ai-w', 'ai-b', 'pvp'].includes(mode) && !DC && !(TOUR && TOUR.live) && !TOWER() && !DLY && !SR) { /* no 'take the tutorial?' question: Tutorial is on the menu */ }
     if (DC) { /* handled above */ } else if (mode !== 'tutor') setTimeout(() => mode === 'demo' ? toast(t('Demo'), 1600, t('COM vs COM')) : toast(t('Game Start'), 1800, REL && playMode() === 'party' && mode !== 'pvp' ? tl({ en: 'Party · random traps armed — any square can blow', zh: '派對 · 隨機陷阱已啟動 — 任何一格都可能爆', ja: 'パーティー · ランダム罠作動 — どのマスも危険' }) : t('Channel 01')), 500);
   });
 }
@@ -13250,7 +13251,7 @@ addEventListener('gamepadconnected', () => { if (GP.on) return; GP.on = true; to
 // the row comes back in place: without .settled it would replay its entrance (invisible, sliding up from below)
 // and for half a second a tap meant for it landed on the Versus row underneath
 const sidePick = open => { $('tSingle').classList.add('settled'); $('sidePick').hidden = !open; $('tSingle').hidden = open; if (open) { const m = myCol(); $('sidePick').querySelectorAll('.sp').forEach(b => { const me = b.dataset.mode === 'ai-' + m; b.classList.toggle('on', me); b.hidden = !me; }); $('sidePick').classList.add('one'); $('sidePick').querySelector(m === 'w' ? '.sp-w' : '.sp-b').focus(); } };   // your side comes from Config only: the row shows that one side (gold edge)
-$('tSingle').onclick = () => sidePick(true);
+$('tSingle').onclick = () => $('sidePick').querySelector(myCol() === 'w' ? '.sp-w' : '.sp-b').click();   // one side to choose from is no choice: straight into the game
 function sideUI() {   // Config ▸ Side is the one place to change it; every mode reads myCol()
   const sel = $('mySide'); if (!sel) return; sel.value = myCol();
   sel.options[0].textContent = tl({ en: '♚ Black · locked', zh: '♚ 黑方 · 固定', ja: '♚ 黒 · 固定' });
@@ -13377,12 +13378,13 @@ function coach(step) {
   if (step === 'start') setTimeout(() => !away() && tipOnce('c-move', tl({ en: 'YOUR MOVE', zh: '到你行', ja: 'あなたの番' }),
     tl({ en: 'Tap one of your pieces, then a marked square. Dots are moves, red rings are captures.', zh: '撳你一隻棋，再撳有標記嘅格。圓點係可以行嘅位，紅圈係食子。', ja: '自分の駒をタップし、印のあるマスへ。点は移動先、赤い輪は駒取り。' }), skip, off), 900);
   const away = () => gameOver || document.body.classList.contains('intro') || !$('title').classList.contains('hide') || !['ai-w', 'ai-b', 'pvp'].includes(settings.mode);
-  if (step === 'moved') setTimeout(() => { if (away()) return; const f = $('fab'); f.classList.add('coach');
+  const gearTip = () => { if (away()) return; if (busy || document.body.classList.contains('camCine')) { setTimeout(gearTip, 300); return; } const f = $('fab'); f.classList.add('coach');
     tipOnce('c-gear', tl({ en: 'GEAR UP', zh: '變身', ja: 'ギアアップ' }),
       REL && playMode() !== 'pure'
         ? tl({ en: 'Tap GEAR UP (round button) to turn YOUR army into mechs — the AI\'s stays as chess pieces. In mech form each piece type gets ONE special move per game (cyan dots): pawn sidestep, knight dashes one square straight, bishop / rook / queen vault over a piece. Choose the moment.', zh: '撳圓形 GEAR UP 掣，只係你嘅軍隊變機甲 — AI 嗰邊仍然係棋子。機甲形態下每種棋每局有一次特殊步（青色圓點）：兵橫移、馬直衝一格、象／車／后飛越一隻棋。揀啱時機先變。', ja: '丸い GEAR UP で自軍だけがメカに（AI は駒のまま）。メカ形態では駒の種類ごとに1局1回の特殊移動（シアンの点）：ポーンは横移動、ナイトは直進1マス、ビショップ/ルーク/クイーンは駒を跳び越える。使い時を選ぼう。' })
         : tl({ en: 'Every piece is a mech in disguise. Tap GEAR UP (the round button) to transform your army — captures become battles.', zh: '每隻棋都係變裝嘅機甲。撳圓形嘅 GEAR UP 掣，你嘅軍隊即刻變身 — 食子會變成對決。', ja: 'すべての駒は変装したメカ。丸い GEAR UP ボタンで軍が変形し、駒取りがバトルになります。' }), skip, off)
-      .then(() => f.classList.remove('coach')); }, 900);
+      .then(() => f.classList.remove('coach')); };
+  if (step === 'moved') setTimeout(gearTip, 900);
 }
 // three ways to play: Pure chess (rated), Trap cards (you place them), Party (random accident traps)
 document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => {
@@ -15794,7 +15796,7 @@ modelsReady.then(() => setTimeout(() => { try { gmPreload(); } catch (e) { /* no
   let done = false;
   const toTitle = () => {
     if (done) return;
-    done = true;
+    done = true; OPENING = false; $('soundOn').hidden = true;
     // 1) picture and sound fade out together
     intro.classList.add('fadeout');
     fadeVol(vid, 0, 900);
@@ -15851,25 +15853,19 @@ modelsReady.then(() => setTimeout(() => { try { gmPreload(); } catch (e) { /* no
   // called synchronously inside the tap, so the movie is allowed to start with sound
   const startMovie = e => {
     const noFilm = !!(e && e.target && e.target.closest && e.target.closest('#pressSkip'));   // 'straight to the menu': the same tap unlocks sound, no film
-    const press = $('press');
-    if (press.hidden || press.classList.contains('gone')) return;
-    press.classList.add('gone');
-    setTimeout(() => { press.hidden = true; }, 450);
-    try { ac().resume(); } catch (e) { /* audio blocked */ }
-    musicUnlocked = true; soundReady = true; document.body.classList.add('sound-ready');
-    primeMusic();
+    $('press').classList.add('gone');   // Build 280: the film starts by itself, there is no 'press start / skip film' screen
     if (window.CF_RELEASE) { let seen = false; try { seen = window.CF_CHAN !== 'beta11' && localStorage.getItem('cf-introSeen') === '1'; localStorage.setItem('cf-introSeen', '1'); } catch (e) { /* storage */ } if (seen) { toTitle(); return; } }   // release: the film plays once
     if (noFilm) { toTitle(); return; }
     if (ATELIER) { toTitle(); return; }   // the mech intro film belongs to the Mech mode: the gallery opens straight on its title
     intro.hidden = false;
-    vid.muted = false; vid.volume = .85;
+    vid.muted = !soundOn; vid.volume = .85;
     vid.onended = () => setTimeout(toTitle, 900);
     vid.onerror = toTitle;
     vid.dataset.started = '1';
     // a movie that gets paused by anything other than us resumes (muted if the browser insists)
     vid.addEventListener('pause', () => {
       if (done || vid.ended) return;
-      vid.play().catch(() => { vid.muted = true; vid.play().then(() => { $('soundOn').hidden = false; }, () => toTitle()); });
+      vid.play().catch(() => { vid.muted = true; vid.play().then(() => { $('soundOn').hidden = !vid.muted || !soundOn; }, () => toTitle()); });
     });
     let lastT = -1, still = 0;
     const dog = setInterval(() => {
@@ -15878,18 +15874,15 @@ modelsReady.then(() => setTimeout(() => { try { gmPreload(); } catch (e) { /* no
       lastT = vid.currentTime;
     }, 1000);
     const p = vid.play();
-    if (p) p.catch(() => {
+    if (p) p.then(() => { if (!vid.muted && !soundReady) { soundReady = true; document.body.classList.add('sound-ready'); primeMusic(); } }, () => {
       // the browser still refused sound: play silently with a sound button rather than not at all
-      vid.muted = true; vid.play().then(() => { $('soundOn').hidden = false; }, () => toTitle());
+      vid.muted = true; vid.play().then(() => { $('soundOn').hidden = !vid.muted || !soundOn; }, () => toTitle());
     });
     cueLoop();
   };
   const play = async () => {
     await studio();
-    $('press').hidden = false;
-    $('press').addEventListener('click', startMovie);
-    addEventListener('keydown', e => { if (!$('press').hidden && !['Tab', 'Shift', 'Alt', 'Control', 'Meta'].includes(e.key)) { e.preventDefault(); startMovie(); } });
-    $('pressBtn').focus({ preventScroll: true });
+    startMovie();
   };
   // portrait phones get the new trailer (portrait, its own titles and ending); wide screens keep the landscape intro
   // portrait phones: the new trailer (cut to the Classic title theme's beat); wide screens keep the landscape intro
@@ -16228,11 +16221,6 @@ function seedLikeSync() {   // the seed's code and Like: in the game (under the 
     const k = SEED.code + likes().includes(SEED.code) + LANG; if (r.dataset.k !== k) { r.dataset.k = k; r.innerHTML = seedLikeHTML(); } }
 }
 setInterval(seedLikeSync, 400);
-// identity poster: once a session, when the menu first opens
-setInterval(() => { try { if (sessionStorage.getItem('cf11-poster') || !document.body.classList.contains('intro') || ($('press') && !$('press').classList.contains('gone')) || ($('intro') && !$('intro').hidden) || $('title').classList.contains('hide')) return; sessionStorage.setItem('cf11-poster', '1'); } catch (e) { return; }
-  const el = document.createElement('div'); el.id = 'poster';
-  el.innerHTML = `<div class="pk">CHESS<br>FANTASIA</div><div class="ps">GEAR UP.<br>WATCH YOUR STEP.</div><div class="pt">${[{ en: 'Trapped board', zh: '陷阱棋盤', ja: '罠の盤' }, { en: 'Pieces transform', zh: '棋子變身', ja: '駒が変形' }, { en: 'AI remembers you', zh: 'AI 記得你', ja: 'AIが覚えている' }].map(x => `<span>${tl(x)}</span>`).join('')}</div><div class="pv">BETA 1.1</div>`;
-  document.body.append(el); const go = () => { el.classList.add('gone'); setTimeout(() => el.remove(), 450); }; el.onclick = go; setTimeout(go, 2400); }, 400);
 // the whole board is lit to be read; close-ups fall back to the darker film light, so sparks and flashes do not glare. RPG, Siege and the gallery keep their own light
 function boardLight(dt) {
   if (!GFX.startsWith('monolith')) return;
