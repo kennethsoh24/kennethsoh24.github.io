@@ -3012,6 +3012,15 @@
   body.uix .uiSw .btn + .btn { margin-left: 3px; }
   #panel .uiSw { margin-top: 8px; }
   @media (orientation: landscape) and (max-height: 520px) { html body.uix #trapBan { left: calc(50% - 150px); top: 16%; } html body.uix #fab { width: 64px !important; height: 64px !important; right: 66px !important; } html body.uix #fab .gt { font-size: 10.5px !important; } }
+  /* Build 281: nothing under 12px on the RPG pages and the card collection */
+  #rpgModal .lab, #fbPv .lab, #rpgModal .earn { font-size: 12px; } #rpgModal .unit b { font-size: 13px; } #rpgModal .unit small { font-size: 12px; letter-spacing: 0; } #rpgModal .uhead small, #rpgModal .xpbar span { font-size: 12px; } #rpgModal .xpbar { height: 18px; } #rpgModal .xpbar span { line-height: 18px; }
+  #rpgModal .ustats { grid-template-columns: repeat(5, 1fr); font-size: 12px; } #rpgModal .ustats b { font-size: 15px; } #rpgModal .evo b { font-size: 12px; } #rpgModal .evo small { font-size: 12px; letter-spacing: 0; } #rpgModal .ds b { font-size: 14px; } #rpgModal .ds small { font: 500 12px/1.4 var(--sans); } #rpgModal .ds em { font-style: normal; font-size: 12px; opacity: .8; padding-right: 6px; } #rpgModal .boss small { font: 500 12px/1.4 var(--sans); }
+  #fbPv .ph small, #fbPv .ens, #fbPv .syn, #fbPv .rw, #fbPv .fbWk { font: 500 12px/1.45 var(--sans); } #fbPv .fbPick .pt em { font-size: 12px; } #fbPv .fbPick .tx { gap: 2px; } #fbPv .fbPick .tx b { font-size: 14px; } #fbPv .fbPick .tx b small, #fbPv .fbPick .tx small, #fbPv .fbPick .tx small i { font: 500 12px/1.35 var(--sans); font-style: normal; letter-spacing: 0; } #fbPv .btn.go { font-size: 15px; }
+  #cardModal .tsub, #cardModal .perks { font-size: 12px; } .cardgrid .ccard .no, .cardgrid .ccard .cv { font-size: 12px; letter-spacing: 0; } .cardgrid .ccard .cn b { font-size: 13px; } .cardgrid .ccard .cn small { font-size: 12px; letter-spacing: 0; }
+  @media (max-width: 480px) { .cardgrid { grid-template-columns: repeat(3, 1fr); gap: 8px; } }
+  #fbPv .ph small, #fbPv .ens, #fbPv .syn, #fbPv .rw, #fbPv .fbWk, #fbPv .fbPick small { letter-spacing: 0; text-transform: none; } #fbPv .ph small span { white-space: nowrap; margin-right: 6px; } #fbPv .fbPick .st { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4px; } #fbPv .fbPick .st span { white-space: nowrap; } #fbPv .fbPick small.sk { padding: 3px 4px; }
+  @media (max-height: 780px) and (orientation: portrait) { #fbPv .fbPick button { padding: 4px 6px; } #fbPv .fbPick small.sk { padding: 1px 4px; } #fbPv .fbPick .tx { gap: 1px; } #fbPv .ph { margin: 2px 0; } }
+  #rpgModal .army { grid-template-columns: repeat(6, minmax(0, 1fr)); } #rpgModal .unit small { font: 700 12px var(--sans); font-stretch: 70%; letter-spacing: -.02em; } #rpgModal .evo { grid-template-columns: repeat(5, auto); gap: 2px; } #rpgModal .evo b { font-stretch: 75%; letter-spacing: -.02em; }
 </style>
 </head>
 <body class="intro">
@@ -3358,7 +3367,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '280', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '281', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -6835,8 +6844,8 @@ function refreshStatus() {
       if (wasTour) tourResult(TOUR.color === 'b' ? 'win' : 'loss', true);
     } else {
       const win = wK ? 'w' : 'b';
-      setStatus(tl({ en: 'Trap KO — ', zh: '陷阱 KO — ', ja: '罠で KO — ' }) + t('{who} wins', { who: t(NAME[win]) }), 'over');
-      toast(tl({ en: 'TRAP KO!', zh: '陷阱 KO！', ja: '罠で KO！' }), 4200, t('{who} wins', { who: t(NAME[win]) }));
+      setStatus(tl({ en: 'Trap KO — ', zh: '陷阱 KO — ', ja: '罠で KO — ' }) + winTxt(win), 'over');
+      toast(tl({ en: 'TRAP KO!', zh: '陷阱 KO！', ja: '罠で KO！' }), 4200, winTxt(win));
       victory(win, tl({ en: 'Trap KO', zh: '陷阱 KO', ja: '罠で KO' }));
       if (DC) dcEnd(win);
       demoNext();
@@ -6854,8 +6863,8 @@ function refreshStatus() {
   if (st === 'checkmate') {
     const win = state.turn === 'w' ? 'b' : 'w';
     gameOver = true;
-    setStatus(t('Checkmate — {who} wins', { who: t(NAME[win]) }), 'over');
-    toast(t('Checkmate'), 4200, t('{who} wins', { who: t(NAME[win]) }));
+    setStatus(t('Checkmate') + ' — ' + winTxt(win), 'over');
+    toast(t('Checkmate'), 4200, winTxt(win));
     gameOver = true;
     victory(win, t('Checkmate'));
     if (DC) dcEnd(win);
@@ -7001,10 +7010,11 @@ async function showWin(win, why) {
   if (state !== end || document.body.classList.contains('intro')) { givePendingCard(600); return; }
   winBandUp(win, why);
 }
+const winTxt = win => settings.mode === 'ai-w' || settings.mode === 'ai-b' ? (win === mySide() ? tl({ en: 'You win!', zh: '你贏咗！', ja: 'あなたの勝ち！' }) : tl({ en: 'You lose', zh: '你輸咗', ja: 'あなたの負け' })) : t('{who} wins', { who: t(NAME[win]) });
 function winBandUp(win, why) {
   if (LAST_END) LAST_END.shown = true;
   const band = $('winBand');
-  band.querySelector('.txt').textContent = t('{who} wins', { who: t(NAME[win]) });
+  band.querySelector('.txt').textContent = winTxt(win);
   band.querySelector('.sub').textContent = (why || '') + rateTxt() + payTxt() + rpgTxt();
   $('wbRetry').textContent = t('Retry'); $('wbMenu').textContent = t('← Menu').replace(/^←\s*/, '');
   $('wbRetry').hidden = !!(TOUR && TOUR.live) || twResult.done; bandRetryFor(); $('wbReview').textContent = tl({ en: 'Review', zh: '覆盤', ja: '振り返り' }); $('wbReview').hidden = history.length < 2;
@@ -8128,20 +8138,19 @@ function evoCss(e) { return e.c ? `rgb(${e.c.map(v => Math.round(v * 255)).join(
 function openRpg() {
   const L = (en, zh, ja) => tl({ en, zh, ja });
   const T = rpgSel, u = rpgU(T), e = evoOf(u.lv), need = unitNeed(u.lv), B = RPG_BASE[T];
-  const fake = { type: T, team: 'w', sc: e.s }; const st = unitOf(fake);
+  const fu = fbMk(T, 'w', 0);   // the same unit the battle uses
   rpgModal.innerHTML = `<div class="card cardwrap rpgwrap"><button class="mback mono" id="rpgClose">${'← ' + tl({ en: 'Back', zh: '返回', ja: '戻る' })}</button><div class="shead"><h2>RPG</h2><div class="rlv mono">★ <b>${rpg.cleared}</b>/${BOSSES.length}</div></div>
     <div class="lab mono">${L('Your army · tap a piece to train', '你的軍隊 · 撳棋子培養', 'あなたの軍 · タップで育成')}</div>
     <div class="army">${'KQRBNP'.split('').map(k => { const v = rpgU(k), ev = evoOf(v.lv);
-      return `<button class="unit${k === T ? ' on' : ''}" data-t="${k}" style="--ec:${evoCss(ev)}"><i>${PT_GLYPH[k]}</i><b>Lv ${v.lv}</b><small>${tl(ev.n)}</small>${v.sp ? `<em>${v.sp}</em>` : ''}</button>`; }).join('')}</div>
+      return `<button class="unit${k === T ? ' on' : ''}" data-t="${k}" style="--ec:${evoCss(ev)}"><i>${PT_GLYPH[k]}</i><b>Lv ${v.lv}</b><small>${tl(ev.n)}</small></button>`; }).join('')}</div>
     <div class="udet" style="--ec:${evoCss(e)}">
-      <div class="uhead"><i>${PT_GLYPH[T]}</i><div><b>${t(PT_NAME[T])} · Lv ${u.lv}</b><small>${tl(e.n)} · ${L('skill points', '技能點', 'スキルP')} ${u.sp}</small></div></div>
+      <div class="uhead"><i>${PT_GLYPH[T]}</i><div><b>${t(PT_NAME[T])} · Lv ${u.lv}</b><small>${tl(e.n)} · ${tl(FB_ROLE[T])}</small></div></div>
       <div class="xpbar"><s style="width:${(100 * u.xp / need).toFixed(1)}%"></s><span class="mono">XP ${u.xp} / ${need}</span></div>
-      <div class="ustats mono"><span>HP <b>${st.hpMax}</b></span><span>ATK <b>${Math.round(st.atk)}</b></span><span>${L('RANGE', '範圍', '範囲')} <b>${st.rng.toFixed(2)}</b></span><span>${L('SIZE', '體型', 'サイズ')} <b>×${e.s.toFixed(2)}</b></span></div>
+      <div class="ustats mono">${[['HP', fu.hpMax], ['MP', fu.mpMax], ['ATK', fu.atk], ['DEF', fu.df], ['SPD', fu.spd]].map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('')}</div>
       <div class="lab mono">${L('Evolution', '進化', '進化')}</div>
       <div class="evo">${EVO.map(x => `<span class="${u.lv >= x.lv ? 'got' : ''}${x === e ? ' cur' : ''}" style="--c:${evoCss(x)}"><i></i><b>${tl(x.n)}</b><small>Lv ${x.lv}</small></span>`).join('')}</div>
-      <div class="lab mono">${L('Skills · learn with points, equip up to 3', '技能 · 用技能點學，最多裝備 3 個', 'スキル · ポイントで習得、3つまで装備')}</div>
-      <div class="dsk">${DSK.map(s => { const has = u.sk.includes(s.k), eq = (u.eq || []).includes(s.k), can = !has && u.lv >= s.lv && u.sp > 0;
-        return `<div class="ds${has ? ' has' : ''}${eq ? ' eq' : ''}"><i>${s.g}</i><span><b>${tl(s)}</b><small>${tl(s.d)} · CD ${s.cd}s</small></span>${has ? `<button data-eq="${s.k}">${eq ? L('EQUIPPED', '已裝備', '装備中') : L('EQUIP', '裝備', '装備')}</button>` : u.lv < s.lv ? `<button disabled>Lv ${s.lv}</button>` : `<button data-learn="${s.k}"${can ? '' : ' disabled'}>${L('LEARN', '學習', '習得')} · 1</button>`}</div>`; }).join('')}</div>
+      <div class="lab mono">${L('Moves in battle', '戰鬥招式', '戦闘の技')}</div>
+      <div class="dsk">${FB_SK[T].map(k => `<div class="ds${u.lv >= k.lv ? ' has' : ''}"><i style="color:${FB_ELN[FB_EL[T]].c}">${FB_ELN[FB_EL[T]].g}</i><span><b>${tl(k)}</b><small>${fbSkDesc(k, fu)}</small></span>${u.lv < k.lv ? `<em class="mono">Lv ${k.lv}</em>` : ''}</div>`).join('')}</div>
     </div>
     <div class="lab mono">${L('Bosses', '魔王', 'ボス')} · ${rpg.cleared} / ${BOSSES.length}</div>
     <div class="bosses">${BOSSES.map((Bo, i) => { const s2 = i < rpg.cleared ? 'done' : i === rpg.cleared ? 'now' : 'lock';
@@ -8151,9 +8160,6 @@ function openRpg() {
   rpgModal.hidden = false;
   $('rpgClose').onclick = () => { rpgModal.hidden = true; };
   rpgModal.querySelectorAll('.unit').forEach(b => b.onclick = () => { rpgSel = b.dataset.t; const y = rpgModal.querySelector('.rpgwrap').scrollTop; openRpg(); rpgModal.querySelector('.rpgwrap').scrollTop = y; });
-  const redo = () => { saveRpg(); const y = rpgModal.querySelector('.rpgwrap').scrollTop; openRpg(); rpgModal.querySelector('.rpgwrap').scrollTop = y; };
-  rpgModal.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => { if (u.sp < 1) return; u.sp--; u.sk.push(b.dataset.learn); u.eq ??= []; if (u.eq.length < 3) u.eq.push(b.dataset.learn); try { sfx('alert'); } catch (er) { /* audio */ } redo(); });
-  rpgModal.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { const k = b.dataset.eq; u.eq ??= []; if (u.eq.includes(k)) u.eq = u.eq.filter(x => x !== k); else { if (u.eq.length >= 3) u.eq.shift(); u.eq.push(k); } redo(); });
   rpgModal.querySelectorAll('.boss:not([disabled])').forEach(b => b.onclick = () => fbPreview(+b.dataset.i));
 }
 function rpgStart(i) {
@@ -9974,12 +9980,12 @@ function fbPreview(i) {
   const draw = () => {
     const syn = [party.includes('B') ? L('✓ healing', '✓ 有治療', '✓ 回復あり') : L('✗ no healer', '✗ 冇治療', '✗ 回復なし'), party.includes('K') ? L('✓ ATK buff', '✓ 攻擊增益', '✓ 攻撃バフ') : '', party.includes('R') ? L('✓ DEF buff', '✓ 防禦增益', '✓ 防御バフ') : '', party.some(T => FB_EL[T] === wk) ? L(`✓ hits the weakness ${W.g}`, `✓ 打中弱點 ${W.g}`, `✓ 弱点を突ける ${W.g}`) : L(`✗ nobody hits ${W.g}`, `✗ 冇人打到弱點 ${W.g}`, `✗ 弱点 ${W.g} なし`)].filter(Boolean);
     el.innerHTML = `<div class="card cardwrap srpv fbpv"><button class="mback mono" id="fbPvBack">← ${L('Back', '返回', '戻る')}</button>
-    <div class="ph"><span class="bg">${PT_HOLLOW[Bo.champT]}</span><div><b>${String(i + 1).padStart(2, '0')} · ${tl(Bo)}</b><small class="mono">Lv ${boss.lv} · HP ${boss.hpMax} · ATK ${boss.atk} · DEF ${boss.df} · SPD ${boss.spd}</small></div></div>
+    <div class="ph"><span class="bg">${PT_HOLLOW[Bo.champT]}</span><div><b>${String(i + 1).padStart(2, '0')} · ${tl(Bo)}</b><small class="mono">${[['Lv', boss.lv], ['HP', boss.hpMax], ['ATK', boss.atk], ['DEF', boss.df], ['SPD', boss.spd]].map(([k, v]) => `<span>${k} ${v}</span>`).join(' ')}</small></div></div>
     <div class="fbWk mono"><span>${L('Weak to', '弱點', '弱点')} <b style="color:${W.c}">${W.g} ${tl(W)} ×1.5</b></span><span>${L('Guards', '護衛', '護衛')} ${ros.filter(e => !e.boss).map(e => PT_HOLLOW[e.T]).join(' ')}</span></div>
     <p class="mono ens">${L('Boss moves', '魔王招式', 'ボスの技')}：${tl(FB_BSK[Bo.champT])} · ${L('ultimate', '奧義', '奥義')}「${tl(FB_BULT[Bo.champT])}」${L('below 33% HP', 'HP 33% 以下', 'HP33%以下')}</p>
     <div class="lab mono"><b class="fbMy">${mySideTxt()}</b> · ${L('pick up to 4', '揀最多 4 隻', '最大4体')} · ${L('recommended', '推薦', 'おすすめ')} ${rec.map(T => PT_GLYPH[T]).join('')}</div>
     <div class="fbPick">${'KQRBNP'.split('').map(T => { const on = party.includes(T), u = fbMk(T, 'w', i), E = FB_ELN[FB_EL[T]], sk = fbSkills(u).map(s => tl(s)).join(' · ');
-      return `<button class="${on ? 'on' : ''}" data-t="${T}"><span class="pt"><i>${PT_GLYPH[T]}</i>${rec.includes(T) ? '<em class="mono">★</em>' : ''}</span><span class="tx"><b>${t(PT_NAME[T])} <small class="mono">Lv${u.lv}</small></b><small class="mono">${tl(FB_ROLE[T])} · <i style="color:${E.c}">${E.g}</i></small><small class="mono st">HP ${u.hpMax} · MP ${u.mpMax} · ATK ${u.atk} · SPD ${u.spd}</small><small class="sk">${sk}</small></span></button>`; }).join('')}</div>
+      return `<button class="${on ? 'on' : ''}" data-t="${T}"><span class="pt"><i>${PT_GLYPH[T]}</i>${rec.includes(T) ? '<em class="mono">★</em>' : ''}</span><span class="tx"><b>${t(PT_NAME[T])} <small class="mono">Lv${u.lv}</small></b><small class="mono">${tl(FB_ROLE[T])} · <i style="color:${E.c}">${E.g}</i></small><small class="mono st">${[['HP', u.hpMax], ['MP', u.mpMax], ['ATK', u.atk], ['SPD', u.spd]].map(([k, v]) => `<span>${k} ${v}</span>`).join(' ')}</small><small class="sk">${sk}</small></span></button>`; }).join('')}</div>
     <p class="mono syn">${syn.join(' · ')}</p>
     <div class="lab mono">${L('Rewards', '獎勵', '報酬')}</div><p class="mono rw">EXP · 🪙 ${fmtC(first ? 400 + 250 * i : 100 + 50 * i)}${first ? ' · ' + L('first clear', '首次通關', '初クリア') : ''}${i === BOSSES.length - 1 && first ? ' · 🪙 10,000' : ''}</p>
     <button class="btn go" id="fbGoB"${party.length ? '' : ' disabled'}>${L('BATTLE', '開戰', 'バトル')} · ${party.map(T => PT_GLYPH[T]).join('')}</button></div>`;
@@ -10324,7 +10330,7 @@ async function duelFail(m, res, san, before) {
   if (E.inCheck(state, mover)) {
     const win = otherSide(mover);
     gameOver = true;
-    setStatus('KING EXPOSED — ' + t('{who} wins', { who: t(NAME[win]) }), 'over'); toast('KING EXPOSED', 3000, t('{who} wins', { who: t(NAME[win]) }));
+    setStatus('KING EXPOSED — ' + winTxt(win), 'over'); toast('KING EXPOSED', 3000, winTxt(win));
     if (win === 'w' && !autoUsed) { pendingCard = null; pendingCardOn = true; }
     victory(win, 'KING EXPOSED'); updateTurnUI(); return;
   }
@@ -11394,7 +11400,7 @@ async function gmEnd(fromBlast) {
   if (king) {   // the enemy king fell: game over, with the result band (and a card when it is a win against the AI)
     gmKO = koRec;
     gameOver = true;
-    setStatus('BERSERK — ' + t('{who} wins', { who: t(NAME[mover]) }), 'over'); toast('BERSERK', 3000, t('{who} wins', { who: t(NAME[mover]) }));
+    setStatus('BERSERK — ' + winTxt(mover), 'over'); toast('BERSERK', 3000, winTxt(mover));
     const wasTour = TOUR && TOUR.live;
     if (wasTour) tourResult(mover === TOUR.color ? 'win' : 'loss');
     if ((settings.mode === 'ai-w' || settings.mode === 'ai-b') && mover === (settings.mode === 'ai-w' ? 'w' : 'b') && !autoUsed) { pendingCard = wasTour && TOUR.champion ? 'mx' : null; pendingCardOn = true; }
@@ -12552,6 +12558,7 @@ function fitPortrait(elev, dist0) {
   const band = dockNow ? (window.__laneTop || 52) + 56 : 0;   // the lane top, not the line's live position (it steps down under a banner): a banner never re-sizes the board   // phones: header + the comment band above the board (the opponent's line and banners live there)
   let bottom = (pr && pTop > h * .3 && pTop < h ? pTop : h * .62) - 10 - (tutor || rev ? 0 : DOCK_H); const top = dockNow ? Math.max(62, band) : 62;
   if (dockNow && !tutor) for (const id of ['sideTools', 'hintBtn', 'powerBar']) { const e = $(id); if (!e || e.hidden || !e.getClientRects().length) continue; const q = e.getBoundingClientRect(); if (q.height && q.top > h * .45 && q.top < pTop) bottom = Math.min(bottom, q.top - 8); }   // Build 275: the tool row under the board never covers the near rank
+  fitPortrait.used = tutor || rev ? 0 : bottom;
   const cam = new THREE.PerspectiveCamera(w < h ? PFOV() : 36, w / h, .1, 300);
   const near = new V3(0, 0, 4.75 * sgn), far = new V3(0, 1.55, -4.6 * sgn);
   let dist = dist0;
@@ -12564,6 +12571,11 @@ function fitPortrait(elev, dist0) {
   return { dist, sy: 0, fill: 1 };
 }
 var BOARD_SY = null;   // var: resize() runs before this line
+// the tool row shows up a moment after the camera is placed: when it covers what the camera took for free, the board fits again (never while a move, a drag or your own angle is on)
+setInterval(() => { try {
+  const b = document.body.classList; if (!b.contains('dock') || b.contains('intro') || b.contains('tutor') || b.contains('camCine') || $('sideTools').hidden || !fitPortrait.used) return;
+  const q = $('sideTools').getBoundingClientRect(); if (q.height && q.top > innerHeight * .4 && q.top - 8 < fitPortrait.used - 3) refitBoard();
+} catch (e) { /* next time */ } }, 250);
 // the board re-fits when what sits under it changes (panel folded / unfolded, a lesson card)
 let refitT = 0;
 function refitBoard(animate = true) {
@@ -12657,7 +12669,7 @@ $('bResign').onclick = () => {
     return; }
   clearTimeout(rb._t); rb.classList.remove('arm'); rb.textContent = rb.dataset.t;
   gameOver = true;
-  setStatus(t('{who} resigns', { who: t(NAME[loser]) }) + ' — ' + t('{who} wins', { who: t(NAME[win]) }), 'over');
+  setStatus(t('{who} resigns', { who: t(NAME[loser]) }) + ' — ' + winTxt(win), 'over');
   RESIGNED = true;
   saveGame();   // (no Resign toast: the result band says it, and the two used to stack)   // the game is over: the saved copy goes, so the menu no longer offers Continue
   victory(win, t('Resign')); updateTurnUI();
@@ -14068,9 +14080,16 @@ document.querySelector('#settings > summary').addEventListener('click', e => { i
 $('tGallery').onclick = () => { document.body.classList.remove('intro'); $('title').classList.add('hide'); openGallery(true); };
 let menuQueued = false;
 // the phone's Back button inside a game: close the 2D board / a dialog first, else save and go to the menu (Continue resumes) — never leave the page and lose the game
-{ const inPlay = () => !document.body.classList.contains('intro') && settings.mode !== 'idle';
-  setInterval(() => { try { if (inPlay() && !(window.history.state && window.history.state.cf)) window.history.pushState({ cf: 1 }, ''); } catch (e) { /* sandboxed */ } }, 700);   // window.history: 'history' is the move list in here
-  addEventListener('popstate', () => {
+{ const inPlay = () => !document.body.classList.contains('intro') && settings.mode !== 'idle', nav = document.querySelector('#title nav');
+  // Build 281: a page opened from the menu (Shop, RPG, Config …), the menu's inner lists and the film hold Back too: it closes them, one at a time
+  const page = () => [...document.querySelectorAll('.modal')].filter(m => !m.hidden && m.getClientRects().length && m.querySelector('.mback')).pop(), onMenu = () => document.body.classList.contains('intro');
+  const held = () => inPlay() || !!page() || (onMenu() && !!nav.dataset.g) || !$('intro').hidden;
+  const hold = () => { try { if (held() && !(window.history.state && window.history.state.cf)) window.history.pushState({ cf: 1 }, ''); } catch (e) { /* sandboxed */ } };   // window.history: 'history' is the move list in here
+  setInterval(hold, 700); addEventListener('click', () => setTimeout(hold, 0), true);   // at the tap itself, so Back right after opening a page is safe
+  addEventListener('popstate', () => { setTimeout(hold, 0);
+    if (!$('intro').hidden) { $('skip').click(); return; }
+    const m = page(); if (m) { m.querySelector('.mback').click(); return; }
+    if (onMenu() && nav.dataset.g) { menuGroup(''); return; }
     if (!inPlay()) return;
     if (typeof exitMap2d === 'function' && exitMap2d()) return;
     if (galleryOn) { closeGallery(); return; }
@@ -15788,14 +15807,15 @@ function rollCredits() {
   $('creditsSkip').onclick = end;
 }
 
-const modelsReady = loadModels();
+let goModels = null; const modelsReady = new Promise(r => { goModels = r; }).then(loadModels);
 modelsReady.then(() => setTimeout(() => { try { gmPreload(); } catch (e) { /* not ready */ } }, 4000));   // GM cut-in art, in the background
 /* ---------- loading → opening movie (auto) → title ---------- */
 {
   const boot = $('boot'), intro = $('intro'), vid = $('introVid');
-  let done = false;
+  let done = false, waiting = false;
   const toTitle = () => {
-    if (done) return;
+    if (done || waiting) return;
+    if (!modelsIn) { waiting = true; fadeVol(vid, 0, 500); boot.classList.remove('gone'); modelsReady.then(() => { waiting = false; modelsIn = true; toTitle(); boot.classList.add('gone'); setTimeout(() => boot.remove(), 450); }); return; }
     done = true; OPENING = false; $('soundOn').hidden = true;
     // 1) picture and sound fade out together
     intro.classList.add('fadeout');
@@ -15845,7 +15865,7 @@ modelsReady.then(() => setTimeout(() => { try { gmPreload(); } catch (e) { /* no
     const st = $('studio');
     st.hidden = false;
     boot.classList.add('gone');
-    setTimeout(() => boot.remove(), 450);
+    modelsReady.then(() => setTimeout(() => { if (boot.classList.contains('gone')) boot.remove(); }, 450));   // kept while the pieces load: it comes back if you skip the film early
     if (soundOn) try { thud(); } catch (e) { /* audio blocked */ }
     let out = false; const go = () => { if (out) return; out = true; res(); st.classList.add('gone'); setTimeout(() => { st.hidden = true; }, 520); };
     st.addEventListener('pointerdown', go, { once: true }); $('stSkip').onclick = go; setTimeout(go, 2600);   // one tap anywhere passes the studio card
@@ -15891,7 +15911,9 @@ modelsReady.then(() => setTimeout(() => { try { gmPreload(); } catch (e) { /* no
   if (TRAILER) intro.classList.add('trailer');
   if (!ATELIER) vid.src = TRAILER ? 'assets/intro_trailer.mp4' : `assets/intro_${THEME === 'ops' ? 'mono' : THEME}.mp4`;
   const videoReady = ATELIER ? Promise.resolve() : new Promise(res => { vid.addEventListener('canplaythrough', res, { once: true }); vid.addEventListener('error', res, { once: true }); setTimeout(res, 8000); });
-  Promise.all([modelsReady, videoReady]).then(() => setTimeout(play, 350));
+  let modelsIn = false; modelsReady.then(() => { modelsIn = true; });
+  videoReady.then(goModels); setTimeout(goModels, 5000);
+  videoReady.then(() => setTimeout(play, 350));
   $('soundOn').onclick = e => { e.stopPropagation(); vid.muted = false; vid.play().catch(() => {}); $('soundOn').hidden = true; };
   $('skip').onclick = toTitle;
   addEventListener('keydown', e => { if (!intro.hidden && ['Escape', 'Enter', ' '].includes(e.key)) toTitle(); });
