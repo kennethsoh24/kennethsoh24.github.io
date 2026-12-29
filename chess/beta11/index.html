@@ -3021,6 +3021,25 @@
   #fbPv .ph small, #fbPv .ens, #fbPv .syn, #fbPv .rw, #fbPv .fbWk, #fbPv .fbPick small { letter-spacing: 0; text-transform: none; } #fbPv .ph small span { white-space: nowrap; margin-right: 6px; } #fbPv .fbPick .st { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4px; } #fbPv .fbPick .st span { white-space: nowrap; } #fbPv .fbPick small.sk { padding: 3px 4px; }
   @media (max-height: 780px) and (orientation: portrait) { #fbPv .fbPick button { padding: 4px 6px; } #fbPv .fbPick small.sk { padding: 1px 4px; } #fbPv .fbPick .tx { gap: 1px; } #fbPv .ph { margin: 2px 0; } }
   #rpgModal .army { grid-template-columns: repeat(6, minmax(0, 1fr)); } #rpgModal .unit small { font: 700 12px var(--sans); font-stretch: 70%; letter-spacing: -.02em; } #rpgModal .evo { grid-template-columns: repeat(5, auto); gap: 2px; } #rpgModal .evo b { font-stretch: 75%; letter-spacing: -.02em; }
+  /* Build 282: positions only. The small map sits level with the title, so the board can take the middle */
+  html body.dock:not(.map2d) #miniMap { top: calc(env(safe-area-inset-top, 0px) + 10px) !important; left: auto !important; right: max(8px, env(safe-area-inset-right, 0px)) !important; }
+  html body.dock:not(.map2d):has(#toast.show, #oppSay.on, #trapBan.on) :is(#toast, #oppSay, #trapBan) { margin-left: 0; margin-right: calc(clamp(84px, 11.4vh, 104px) + 10px); }
+  html body.dock:not(.map2d) #commentary { max-width: calc(100vw - clamp(84px, 11.4vh, 104px) - 26px); }
+  html body.dock:not(.map2d) #cutIn.t1 .cb { right: calc(clamp(84px, 11.4vh, 104px) + 18px); }
+  html body.dock.dockEven #sideTools { gap: 4px; }
+  html body.dock.dockEven #sideTools button { width: var(--cell) !important; }
+  html body.dock.dockEven #hintBtn { width: var(--cell); height: 44px; min-height: 0; align-content: center; padding: 5px 0 4px !important; border: 1px solid rgba(217,222,228,.18) !important; font-size: clamp(8px, 2.4vw, 10px) !important; letter-spacing: 0 !important; }
+  html body.dock.dockEven #powerBar { gap: 4px; }
+  html body.dock.dockEven #powerBar button, html body.dock.dockEven #powerBar button.tcb { width: var(--cell); }
+  html body.dock.dockEven #powerBar button.tcb span { max-width: calc(var(--cell) - 2px); font-size: clamp(8px, 2.4vw, 10px); letter-spacing: 0; }
+  html body.dock.dockEven #sideTools button span { font-size: clamp(8px, 2.4vw, 10px); max-width: calc(var(--cell) - 4px); letter-spacing: 0; }
+  html body.dock #panel .players .player { position: relative; align-items: start; }
+  html body.dock #panel .player.active .name::after { position: absolute; right: 7px; top: 6px; content: "●"; font-size: 9px; line-height: 1; }
+  html body.dock #panel .player .adv { align-self: end; }
+  html body.dock #panel .tools { display: flex; } html body.dock #panel .tools .btn { flex: 1 1 auto; min-width: 0; padding-left: 2px; padding-right: 2px; }
+  @media (orientation: portrait) and (max-width: 760px) { html body.tutor #sideTools { top: calc(env(safe-area-inset-top, 0px) + 12px) !important; bottom: auto !important; right: 8px !important; grid-auto-flow: column; } }   /* lessons: view / enlarge sit level with the title, off the board */
+  html body.dock #winBand .seedLike, html body.dock #winBand #seedLike { justify-self: center; width: max-content; margin: 8px auto 0; padding: 4px 10px; background: rgba(7,8,10,.88); }
+  html body.dock #winBand { top: calc(var(--boardMid, 36vh) - 92px); }
 </style>
 </head>
 <body class="intro">
@@ -3367,7 +3386,7 @@
    is checked on load and whenever the tab comes back to the front: on the title screen it reloads straight away
    into a fresh copy (a new URL, so no cache can answer); mid-game it offers a tap-to-update instead. */
 (function () {
-  var BUILD = window.CF_BUILD = '281', last = 0, toast = null;
+  var BUILD = window.CF_BUILD = '282', last = 0, toast = null;
   var VLAB = (window.CF_VER || 'Beta') + ' · Build ' + BUILD;   // the one version label: boot screen, menu footer and Config all read it
   try { document.getElementById('bootBuild').textContent = VLAB; } catch (e) { /* none */ }
   document.addEventListener('DOMContentLoaded', function () { try { document.querySelectorAll('.verTag').forEach(function (e) { e.textContent = VLAB; }); } catch (e) { /* none */ } });
@@ -5644,7 +5663,8 @@ let cineTok = 0, cineSkipFn = null;
 const realDur = sec => sec * SPEED;   // tween() runs at game speed; camera moves keep their own real-time pace
 // the player's own angle: one-finger orbit / pinch at any time (a cinematic in flight gives way at once). It is kept:
 // every cinematic comes back to it, and only ⟲ View (or a new game / Flip) puts the camera back on the default seat.
-let userView = null, userDrag = false, cineCut = false, skipDown = null, dragFrom = null;
+const TAP_PX = 10;   // a finger that moves less than this has tapped; more is an orbit
+let userView = null, userDrag = false, cineCut = false, skipDown = null, dragFrom = null, dragXY = null, dragPx = 0, wheelAt = -1e4;
 const cineActive = () => !!(camFollow || camReturning || cineSkipFn || camSaved || camHome);
 const homeView = () => userView ? { pos: userView.pos.clone(), target: userView.target.clone() } : camSideHome ? { pos: camSideHome.clone(), target: new V3(0, .3, 0) } : { pos: camera.position.clone(), target: controls.target.clone() };
 // stop the camera's own move right where it is and hand the controls to the player (the piece's move carries on)
@@ -5669,11 +5689,18 @@ canvas.addEventListener('pointerdown', e => { if (galleryOn || !cineActive()) re
 addEventListener('pointerup', e => { if (!skipDown) return; const d = Math.hypot(e.clientX - skipDown[0], e.clientY - skipDown[1]); skipDown = null;
   try { downAt = null; } catch (er) { /* picking not wired yet */ }   // the tap that stopped the camera picks nothing
   let multi = false; try { multi = boardMulti; } catch (er) { /* not wired yet */ }
-  if (d <= 7 && !multi) { const h = homeView(), p0 = camera.position.clone(), t0 = controls.target.clone(), tok = ++cineTok;
+  if (d <= TAP_PX && !multi) { const h = homeView(), p0 = camera.position.clone(), t0 = controls.target.clone(), tok = ++cineTok;
     tween(realDur(.35), k => { if (tok !== cineTok) return; const e2 = easeIO(k); camera.position.lerpVectors(p0, h.pos, e2); controls.target.lerpVectors(t0, h.target, e2); }).then(() => { if (tok === cineTok) controls.minDistance = 5; }); }
 }, true);
-controls.addEventListener('start', () => { userDrag = true; dragFrom = { pos: camera.position.clone(), target: controls.target.clone() }; if (cineActive()) cineAbort(); });
+controls.addEventListener('start', () => { const going = userDrag && dragFrom; userDrag = true; if (!going) dragFrom = { pos: camera.position.clone(), target: controls.target.clone() }; if (cineActive()) cineAbort(); });
+canvas.addEventListener('pointerdown', e => { if (e.isPrimary !== false) { dragXY = [e.clientX, e.clientY]; dragPx = 0; } }, true);
+addEventListener('pointermove', e => { if (dragXY && e.isPrimary !== false) dragPx = Math.max(dragPx, Math.hypot(e.clientX - dragXY[0], e.clientY - dragXY[1])); }, true);
+canvas.addEventListener('wheel', () => { wheelAt = performance.now(); }, { capture: true, passive: true });
 controls.addEventListener('end', () => { userDrag = false;
+  let own = dragPx > TAP_PX || performance.now() - wheelAt < 80; try { own = own || boardMulti; } catch (er) { /* not wired yet */ }
+  if (!own && dragFrom && !galleryOn) {   // only a tap: the camera goes back to exactly where it was, with no glide left over
+    const d = controls.enableDamping; controls.enableDamping = false; controls.update(); controls.enableDamping = d;
+    camera.position.copy(dragFrom.pos); controls.target.copy(dragFrom.target); dragFrom = null; return; }
   const moved = dragFrom && (dragFrom.pos.distanceTo(camera.position) > .02 || dragFrom.target.distanceTo(controls.target) > .02); dragFrom = null;
   if (moved && !galleryOn && !skipDown) { controls.minDistance = 5; userView = { pos: camera.position.clone(), target: controls.target.clone() }; } });
 controls.addEventListener('change', () => { if (userView && !userDrag && !cineActive() && !galleryOn && controls.enabled) { userView.pos.copy(camera.position); userView.target.copy(controls.target); } });   // the swipe's glide-out is part of the angle
@@ -6492,7 +6519,9 @@ let camCineCls = false;
 window.__cam = () => ({ follow: !!camFollow, ret: camReturning, home: !!camHome, saved: !!camSaved, skip: !!cineSkipFn, cut: cineCut, drag: userDrag, user: userView && [...userView.pos.toArray(), ...userView.target.toArray()].map(v => +v.toFixed(2)), hp: camHome && camHome.pos.toArray().map(v => +v.toFixed(2)), en: controls.enabled, minD: controls.minDistance });
 // SKIP sits where the side tools are (they cannot be used mid-move): bottom-right of the 3D view, clear of the board's labels, the comment bar and the panel
 function placeSkip() { const st = $('sideTools'), b = $('cineBar'); if (!b) return; let y = innerHeight - 340;
-  if (st && !st.hidden) { const r = st.getBoundingClientRect(); if (r.height) y = r.top + Math.min(r.height, 44) / 2 - 16; }
+  const les = document.body.classList.contains('tutor') && innerWidth <= 760 && innerHeight > innerWidth && $('tutCard');   // a lesson: just above its card
+  if (les && !les.hidden) y = les.getBoundingClientRect().top - 44;
+  else if (st && !st.hidden) { const r = st.getBoundingClientRect(); if (r.height) y = r.top + Math.min(r.height, 44) / 2 - 16; }
   else { const pn = $('panel'); if (pn) { const r = pn.getBoundingClientRect(); if (r.top > innerHeight * .4) y = r.top - 52; } }
   b.style.setProperty('--skipB', Math.max(12, innerHeight - y - 32) + 'px'); }
 function updateCamera(dt) {
@@ -12555,8 +12584,9 @@ function fitPortrait(elev, dist0) {
   let pTop = pr ? pr.top : 0;
   if (!tutor && !rev) { if (document.body.classList.contains('cfgOpen') && fitPortrait.pTop) pTop = fitPortrait.pTop; else fitPortrait.pTop = pTop; }   // Config open: it lies over the board as a sheet, the board does not shrink or move
   const dockNow = document.body.classList.contains('dock');
-  const band = dockNow ? (window.__laneTop || 52) + 56 : 0;   // the lane top, not the line's live position (it steps down under a banner): a banner never re-sizes the board   // phones: header + the comment band above the board (the opponent's line and banners live there)
-  let bottom = (pr && pTop > h * .3 && pTop < h ? pTop : h * .62) - 10 - (tutor || rev ? 0 : DOCK_H); const top = dockNow ? Math.max(62, band) : 62;
+  const mm = $('miniMap'), mapB = !dockNow ? 0 : mm && !mm.hidden && !document.body.classList.contains('map2d') && mm.getClientRects().length ? mm.getBoundingClientRect().bottom : 12 + Math.max(84, Math.min(104, h * .114)), menuB = (window.__laneTop || 57) - 6;
+  const band = dockNow ? mapB + 4 : 0;   // the lane top, not the line's live position (it steps down under a banner): a banner never re-sizes the board   // phones: header + the comment band above the board (the opponent's line and banners live there)
+  let bottom = (pr && pTop > h * .3 && pTop < h ? pTop : h * .62) - 10 - (tutor || rev ? 0 : Math.max(DOCK_H || 0, dockNow ? 54 : 0)); const top = dockNow ? Math.max(62, band) : 62;
   if (dockNow && !tutor) for (const id of ['sideTools', 'hintBtn', 'powerBar']) { const e = $(id); if (!e || e.hidden || !e.getClientRects().length) continue; const q = e.getBoundingClientRect(); if (q.height && q.top > h * .45 && q.top < pTop) bottom = Math.min(bottom, q.top - 8); }   // Build 275: the tool row under the board never covers the near rank
   fitPortrait.used = tutor || rev ? 0 : bottom;
   const cam = new THREE.PerspectiveCamera(w < h ? PFOV() : 36, w / h, .1, 300);
@@ -12566,6 +12596,12 @@ function fitPortrait(elev, dist0) {
     cam.position.set(0, Math.sin(elev) * dist, Math.cos(elev) * dist * sgn); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
     const yn = (1 - near.clone().project(cam).y) / 2 * h, yf = (1 - far.clone().project(cam).y) / 2 * h;
     const xn = (new V3((window.__xe ?? 4.5) * sgn, 0, 4.4 * sgn).project(cam).x + 1) / 2 * w;   // sgn: from Black's side +x is on the left of the screen — measure the right-hand edge either way   // the rank numbers beside the near squares stay on screen too   // the front corner (and the pieces on it) stays on screen
+    if (dockNow || tutor) {   // phones: the frame of the board itself is what gets centred between ← MENU and the tool row or the lesson card (never under the small map)
+      const fr = (1 - new V3(0, 0, -4.95 * sgn).project(cam).y) / 2 * h, nr = (1 - new V3(0, 0, 4.95 * sgn).project(cam).y) / 2 * h, tall = nr - fr;
+      if (tall > bottom - top || xn > w - 6) continue;
+      const mid = Math.max((menuB + bottom + (tutor || rev ? 10 : 8)) / 2, top + tall / 2); document.body.style.setProperty('--boardMid', Math.round(mid) + 'px');
+      return { dist, fill: tall / (bottom - top), sy: (nr + fr) / 2 - mid };
+    }
     if (yn - yf <= bottom - top && xn <= w - 6) return { dist, fill: (yn - yf) / (bottom - top), sy: dockNow ? (yn + yf) / 2 - (top + bottom) / 2 : xn > w - 30 ? Math.min(yn - bottom, (yn + yf) / 2 - (top + bottom) / 2 + 40) : (yn + yf) / 2 - (top + bottom) / 2 };   // phones: centred between the comment band and the tool row (the map and GEAR UP moved into the row)
   }
   return { dist, sy: 0, fill: 1 };
@@ -12586,6 +12622,7 @@ function setCameraForSide(side, animate = true) {
   try { ++cineTok; cineSkipFn = null; camSaved = null; userView = null; } catch (e) { /* booting: no close-up yet */ }   // a close-up in flight stops; the new seat is home
   if (camFollow || camReturning) { camHome = null; camFollow = null; camReturning = false; controls.enabled = true; controls.minDistance = 5; }
   flipped = side === 'b';
+  try { railFit(); } catch (e) { /* booting */ }   // the tool row takes its place first, so the very first view already counts it
   if (COORD_MESH && COORD_MESH.material.map !== COORD_TEX[side]) { COORD_MESH.material.map = COORD_TEX[side]; COORD_MESH.material.needsUpdate = true; }   // coordinates read upright from the side you play
   { const d = controls.enableDamping; controls.enableDamping = false; controls.update(); controls.enableDamping = d; }   // drop leftover swipe momentum
   controls.target.set(0, .3, 0);   // undo any two-finger pan
@@ -12598,7 +12635,7 @@ function setCameraForSide(side, animate = true) {
   if (asp < 1) {   // phones: a width-bound board leaves a tall empty band — tilt the camera up (more top-down) until the board fills the height, so it is the visual centre
     let best = null;
     const cap = $('panel').classList.contains('folded') ? 1.36 : 1.18;   // a folded panel hands its height to the board: it may tilt further to fill it
-    for (const e of document.body.classList.contains('dock') ? [0, .08, .16, .24, .32, .40, .48, .56].map(d => elev + d).filter(e => e <= cap) : [elev]) {
+    for (const e of document.body.classList.contains('dock') || (document.body.classList.contains('tutor') && innerWidth <= 760) ? [0, .08, .16, .24, .32, .40, .48, .56].map(d => elev + d).filter(e => e <= cap) : [elev]) {
       const f = fitPortrait(e, dist); if (!best || f.fill > best.fill + .01) best = { ...f, e }; if (f.fill >= .94) break; }
     if (window.__camE) { const f = fitPortrait(window.__camE, dist); best = { ...f, e: window.__camE }; }
     elev = best.e; dist = best.dist; BOARD_SY = best.sy; resize(); }
@@ -14203,7 +14240,7 @@ let downAt = null;
 canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
 canvas.addEventListener('pointerup', e => {
   if (boardMulti) { downAt = null; return; }   // fingers lifting after a two/three-finger gesture are not taps
-  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 7) return;
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > TAP_PX) return;
   downAt = null;
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
@@ -15965,13 +16002,16 @@ function railFit() {
     document.body.style.setProperty('--panTop', Math.round(pn.getBoundingClientRect().top) + 'px');
     const base = innerHeight - pn.getBoundingClientRect().top + 4, vis = el => el && !el.hidden && getComputedStyle(el).display !== 'none';
     let right = 0, rowH = 0;
-    { const need = (vis(st) ? st.scrollWidth : 0) + (vis(hb) ? hb.offsetWidth + 4 : 0) + 8; if (need > innerWidth) document.body.classList.add('dockTight'); else if (need < innerWidth - 60) document.body.classList.remove('dockTight'); }   // narrow phones: slimmer buttons, never past the edge
-    if (vis(st)) { st.style.top = 'auto'; st.style.bottom = base + 'px'; st.style.right = '4px'; const r = st.getBoundingClientRect(); right = r.width + 8; rowH = r.height; }
+    const nT = vis(st) ? [...st.children].filter(b => !b.hidden).length : 0, nP = vis(pb) ? [...pb.children].filter(b => !b.hidden && getComputedStyle(b).display !== 'none').length : 0, slots = nT + nP + 2, cw = (innerWidth - 16 - 4 * (slots - 1)) / slots, even = nT > 0 && cw >= 43;
+    document.body.classList.toggle('dockEven', even); if (even) document.body.style.setProperty('--cell', cw.toFixed(2) + 'px');
+    { const need = (vis(st) ? st.scrollWidth : 0) + (vis(hb) ? hb.offsetWidth + 4 : 0) + 8; if (even) document.body.classList.remove('dockTight'); else if (need > innerWidth) document.body.classList.add('dockTight'); else if (need < innerWidth - 60) document.body.classList.remove('dockTight'); }   // narrow phones: slimmer buttons, never past the edge
+    if (vis(st)) { st.style.top = 'auto'; st.style.bottom = base + 'px'; st.style.right = even ? '8px' : '4px'; const r = st.getBoundingClientRect(); right = r.width + (even ? 12 : 8); rowH = r.height; }
     if (vis(hb)) { hb.style.top = 'auto'; hb.style.bottom = base + 'px'; hb.style.right = right + 'px'; const r = hb.getBoundingClientRect(); right += r.width + 4; railFit.hbH = r.height; }
     rowH = Math.max(rowH, railFit.hbH || 42);   // Hint comes and goes with the turn: the row keeps its height, so the board does not re-fit (and the camera jump) every move
     if (vis(pb)) {
       pb.style.top = 'auto'; pb.style.left = 'max(6px, env(safe-area-inset-left, 0px))';   // never flush with the screen edge: the badge, border and the ✕ Cancel outline stay inside
-      const r = pb.getBoundingClientRect(), up = r.width + right + 12 > innerWidth;   // no room beside the tools: a row of its own above them
+      const r = pb.getBoundingClientRect(), up = !even && r.width + right + 12 > innerWidth;   // no room beside the tools: a row of its own above them
+      if (even) { pb.style.left = '8px'; }
       pb.style.bottom = (up ? base + rowH + 4 : base) + 'px';
       if (!up) railFit.left = r.right + 6; else railFit.left = 6;
       rowH = up ? rowH + 4 + r.height : Math.max(rowH, r.height);
@@ -15981,6 +16021,7 @@ function railFit() {
       const room = () => innerWidth - Math.max(right, railFit.rMax = Math.max(railFit.rMax || 0, right)) - 6 - x;   // the widest the right-hand tools have been: GEAR UP keeps one size whether Hint shows or not
       if (vis(fb)) { fb.style.transform = ''; fb.style.top = fb.style.right = 'auto'; fb.style.bottom = base + 'px'; fb.style.left = x + 'px'; fb.style.transformOrigin = '0 100%';
         const w0 = fb.offsetWidth || 84, h0 = fb.offsetHeight || 84; let sc = rh / h0; if (w0 * sc > room() - 4) sc = Math.max(36 / h0, (room() - 4) / w0);
+        if (even) { sc = Math.min(rh / h0, cw / w0); fb.style.left = (8 + nP * (cw + 4) + (cw - w0 * sc) / 2).toFixed(1) + 'px'; }   // GEAR UP is the first cell after the trap / skill buttons
         fb.style.transform = `scale(${sc.toFixed(3)})`; x += w0 * sc + 6; }
       if (mm) mm.style.visibility = ''; }   // phones: the small map is back, top left under the HUD lane (above the board's corner); a tap opens the 2D board   // phones: no mini map in the tool row — at this size it cannot be read, and it slid about as Hint came and went (the 2D board is under Enlarge)
     h = rowH ? rowH + 8 : 0;
